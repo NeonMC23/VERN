@@ -1,0 +1,78 @@
+{
+  "id": "certbot",
+  "name": "Certbot",
+  "type": "application",
+  "content": {
+    "introduction": {
+      "category": "FAIT",
+      "text": "Certbot is a free, open source **ACME client** — 'a free, open source software tool for automatically using Let's Encrypt certificates on manually-administrated websites to enable HTTPS' (official About page, consulted 2026-11-14) — made by the **Electronic Frontier Foundation (EFF)**. The official repository states its scope precisely: 'Certbot is EFF's tool to obtain certs from Let's Encrypt and (optionally) auto-enable HTTPS on your server. It can also act as a client for **any other CA that uses the ACME protocol**'. This fiche documents Certbot strictly as a **client**: it is not a certification authority — Let's Encrypt (a CA) is a separate entity and product, and their roles are never merged here (D-L26-3). No installation or certificate operation was performed in this phase (D-L26-7)."
+    },
+    "origin_and_history": {
+      "category": "FAIT+NON ÉTABLI",
+      "text": "Certbot is 'made by the Electronic Frontier Foundation (EFF), a 501(c)3 nonprofit based in San Francisco, CA, that defends digital privacy, free speech, and innovation' (About page). It emerged from the Let's Encrypt launch effort: the founders' CCS '19 paper lists 'Certbot, a software agent we created to automate HTTPS deployment' among the ACME client ecosystem, with EFF and University of Michigan authors in the originating team. The User Guide notes legacy deployments where 'the `certbot` script on your web server might be named `letsencrypt` if your system uses an older package' — evidence of the earlier tool name [FAIT as documented]. The precise founding date and the complete version history are **[NON ÉTABLI]** from the consulted pages (the repository carries `CHANGELOG.md`, `AUTHORS.md` and `newsfragments` but their contents were not examined)."
+    },
+    "rendering_engine_and_technical_architecture": {
+      "category": "FAIT",
+      "text": "No rendering engine — this section documents the client's real architecture (canvas adaptation D-L26-2). Certbot is a **Python** command-line application organised as a monorepo (repository layout, consulted 2026-11-14): a reusable **`acme`** package implementing the ACME protocol (RFC 8555) as a library; the **`certbot`** core (CLI, account/order/renewal logic, storage under `/etc/letsencrypt/live/`); installer plugins **`certbot-apache`** and **`certbot-nginx`** (the latter incorporating third-party `nginxparser` code, MIT); **13 DNS authenticator packages** (`certbot-dns-cloudflare`, `-digitalocean`, `-dnsimple`, `-dnsmadeeasy`, `-gehirn`, `-google`, `-linode`, `-luadns`, `-nsone`, `-ovh`, `-rfc2136`, `-route53`, `-sakuracloud`); plus `snap` packaging, `certbot-ci`, `certbot-compatibility-test`, `letstest` and the legacy `letsencrypt-auto-source`. The repository shows 11,465 commits on `main` [VERSION 2026-11-14]. Operationally Certbot proves domain control via ACME challenges, stores issued certificates/private keys on the server, and can rewrite web-server configuration to serve HTTPS."
+    },
+    "interface_and_documented_features": {
+      "category": "FAIT",
+      "text": "Interface: **command line only** — 'Certbot is run from a command-line interface, usually on a Unix-like server' accessed over SSH (official glossary). Documented subcommands (User Guide, consulted 2026-11-14): `certbot` / `certbot run` (obtain **and** install), `certbot certonly` (obtain without installing), `certbot certonly -d example.com -d www.example.com` (multiple domains), plus documented renewal and revocation actions. Plugin roles: **authenticators** (always required to obtain a certificate) and **installers** (optional; modify server configuration) — e.g. `--apache` and `--nginx` do both; `--webroot`/`-w`, `--standalone` (needs free port 80), `--manual` (no autorenewal unless hook scripts automate validation) and DNS plugins (`dns-01`, the only path to Let's Encrypt **wildcard** certificates); `--preferred-challenges` selects among challenge types. The site's **instruction generator** composes environment-specific commands (Apache/Nginx/HAProxy/Plesk/other × Bitnami/FreeBSD/OpenBSD/macOS/Linux snap/Linux pip). Certificates are saved under `/etc/letsencrypt/live/` and renewed on a regular schedule (User Guide)."
+    },
+    "installation_and_distribution": {
+      "category": "FAIT",
+      "text": "Distribution is per the official instruction generator (consulted 2026-11-14): OS-packaged installs (**Linux snap**, **Linux pip**), platform packages for **FreeBSD**, **OpenBSD**, **macOS**, Bitnami stacks and web-hosting products; the site also points users to hosting providers with built-in HTTPS instead of Certbot. Prerequisites documented on the site: comfort with the command line, an already-online HTTP website reachable on **port 80** for webroot/apache/nginx/standalone modes (DNS validation needs no inbound connection). Typical deployment target is a self-administered server — 'Most successful Certbot users are running Certbot in a VPS environment' [ÉDITEUR]. **No installation was executed in this phase** (D-L26-7); nothing here is an operational deployment procedure."
+    },
+    "platforms_and_hardware_architectures": {
+      "category": "FAIT+NON ÉTABLI",
+      "text": "Documented platforms (instruction generator + User Guide): server-side Unix-like systems — Linux (snap/pip, incl. Debian-family for the Apache plugin), FreeBSD, OpenBSD, macOS, Bitnami and various hosting products; the Apache plugin 'currently supports modern OSes based on Debian, Fedora, SUSE, Gentoo, CentOS and Darwin'. Hardware requirements are not published on the consulted pages **[NON ÉTABLI]**; **Windows support is not documented** on the consulted pages **[NON ÉTABLI]** (the tool is presented as running 'usually on a Unix-like server')."
+    },
+    "extensions_and_add_on_store": {
+      "category": "FAIT",
+      "text": "No app store — a documented **plugin architecture** instead: authenticator/installer plugins (apache, nginx, webroot, standalone, manual, DNS providers), 13 first-party DNS packages in the official repository, and 'many third-party plugins' referenced by the User Guide (listing not consulted). Combining a distinct authenticator with a distinct installer is supported ('it is possible to specify a distinct combination of authenticator and plugin')."
+    },
+    "privacy_and_security_model": {
+      "category": "FAIT+NON ÉTABLI",
+      "text": "Certbot handles sensitive material by design: account key pairs, certificate private keys and issued certificates stored under `/etc/letsencrypt/live/` on the administered server; domain control is proven through ACME challenges (`http-01` on port 80 via files in the webroot or a temporary listener; `dns-01` on port 53 via DNS record updates — DNS mode 'does not require… any inbound connection to your server'). `manual` mode without automation hooks cannot autorenew, which the docs flag explicitly. The tool only automates what ACME CAs authorise: it cannot bypass validation and issues nothing itself. EFF's own privacy practices and the tool's telemetry behaviour were **not** examined here **[NON ÉTABLI]**. No keys were generated, no challenges performed and no certificates obtained in this phase (D-L26-7)."
+    },
+    "update_channels_and_release_cadence": {
+      "category": "FAIT+VERSION",
+      "text": "Observed 2026-11-14 [VERSION]: the official User Guide is served as 'Certbot **5.11.0.dev0** documentation' (readthedocs, `latest` branch label — a documentation version label, not necessarily the current stable release); the repository shows `main` with 11,465 commits and a `CHANGELOG.md`/`newsfragments` convention. Distribution channels documented: OS packages, **snap**, **pip**, FreeBSD/OpenBSD/macOS packages. A formal release cadence is **[NON ÉTABLI]** from the consulted pages."
+    },
+    "licensing_and_governance": {
+      "category": "FAIT",
+      "text": "License: **Apache License 2.0** — the repository's `LICENSE.txt` states: 'Certbot ACME Client — Copyright (c) Electronic Frontier Foundation and others — Licensed Apache Version 2.0', and notes the nginx plugin incorporates `nginxparser` (Copyright 2014 Fatih Erikli, **MIT**). Governance: an EFF project ('a project of the Electronic Frontier Foundation', site header) — EFF is a 501(c)(3) nonprofit; the site solicits donations for 'support work on Certbot' and provides contribute/help pages. The project is developed publicly on GitHub (certbot/certbot) with community contribution paths documented on certbot.eff.org."
+    },
+    "limitations_and_scope": {
+      "category": "FAIT+NON ÉTABLI",
+      "text": "Documented limits: command-line comfort required ('you'll need to be able to install and run it on the command line'); most modes require an existing online site and an open port 80 (firewall/ISP caveats documented); `manual` mode lacks autorenewal without hooks; plugin coverage varies by server/OS (the Apache plugin's supported OS families are enumerated); the site itself warns many users need no Certbot because their hosting provider already enables HTTPS. Scope boundaries: it is **only a client** — any ACME-compatible CA can be used, and Let's Encrypt's policies (90→64-day lifetimes) constrain certificate lifetimes, not Certbot. **[NON ÉTABLI]**: Windows support, release cadence, complete third-party plugin list. **No functional test, installation or certificate operation was executed** (D-L26-7) — commands and capabilities are documentary only."
+    },
+    "advantages": {
+      "category": "FAIT",
+      "text": "Documented strengths: free and open source (Apache-2.0) from a mission-driven nonprofit (EFF); one tool that both obtains and optionally installs certificates by configuring the web server; a mature plugin matrix (Apache, Nginx, webroot, standalone, manual, 13 DNS providers + third parties); wildcard support via dns-01; automated renewal scheduling; CA-agnostic (works with any ACME CA per the repository description); extensive, environment-specific official instructions and glossary for non-experts."
+    },
+    "disadvantages": {
+      "category": "FAIT",
+      "text": "Documented limits: CLI-only UX excludes non-technical users; port-80/online-site prerequisites complicate locked-down or air-gapped setups; manual mode's renewal gap is a footgun (documented); plugin/OS support is uneven (e.g. Apache plugin limited to listed OS families); shared hosting without shell access is out of its target ('Most successful Certbot users… VPS' [ÉDITEUR]); it cannot extend certificate lifetime beyond CA policy; version/compatibility limits change over time [VERSION]; none of its functions were tested in this phase (D-L26-7)."
+    },
+    "who_is_it_for": {
+      "category": "FAIT",
+      "text": "Administrators of their own web servers (dedicated, VPS or cloud-hosted) who are comfortable with the command line and want automated HTTPS — 'to switch an existing HTTP site to work in HTTPS and, afterward, to continue renewing the site's HTTPS certificates whenever necessary' (official glossary); operators preferring an EFF-maintained, CA-agnostic open-source client."
+    },
+    "who_is_it_not_for": {
+      "category": "FAIT",
+      "text": "Not aimed at: customers of hosting providers with built-in HTTPS tooling (the site directs them there first); users without command-line access (e.g. plain shared hosting); anyone needing non-ACME certificates or organisation validation; those treating it as a certification authority (it is a client — the CA is a separate service such as Let's Encrypt); Windows-server environments, whose support is undocumented here [NON ÉTABLI]."
+    },
+    "verdict": {
+      "category": "FAIT",
+      "text": "Certbot (`application`, EFF) is the documented free, open source, Apache-2.0 **ACME client** that automatically obtains TLS certificates from Let's Encrypt — or any other ACME-compatible CA — and can install them into Apache/Nginx (or leave them in `/etc/letsencrypt/live/` for manual use), with authenticator/installer plugins, 13 DNS providers, CLI commands (`run`, `certonly`, `renew`, `revoke`) and scheduled renewal. It is strictly distinct from the Let's Encrypt certification authority (D-L26-3): the CA validates and issues; Certbot only speaks ACME on the operator's server. **This phase was documentary only: Certbot was not installed, no certificate was requested, no challenge completed and no server configuration modified.** All cited URLs reachable on 2026-11-14."
+    }
+  },
+  "sources": [
+    {"title": "certbot.eff.org — official site (EFF project; instruction generator; prerequisites: CLI, port 80)", "url": "https://certbot.eff.org/", "type": "official_site", "publisher": "Electronic Frontier Foundation", "accessed": "2026-11-14"},
+    {"title": "About Certbot — 'free, open source software tool… made by the Electronic Frontier Foundation (EFF), a 501(c)3 nonprofit'", "url": "https://certbot.eff.org/pages/about", "type": "official_documentation", "publisher": "Electronic Frontier Foundation", "accessed": "2026-11-14"},
+    {"title": "Certbot User Guide (Certbot 5.11.0.dev0 docs) — commands, authenticator/installer plugins, http-01/dns-01 challenges, renewal", "url": "https://certbot.eff.org/docs/using.html", "type": "official_documentation", "publisher": "Electronic Frontier Foundation", "accessed": "2026-11-14"},
+    {"title": "certbot/certbot — official GitHub repository (client for Let's Encrypt and any ACME CA; monorepo acme/certbot/plugins; 11,465 commits)", "url": "https://github.com/certbot/certbot", "type": "repository", "publisher": "Electronic Frontier Foundation", "accessed": "2026-11-14"},
+    {"title": "LICENSE.txt — 'Certbot ACME Client… Licensed Apache Version 2.0' (nginx plugin: nginxparser, MIT)", "url": "https://raw.githubusercontent.com/certbot/certbot/main/LICENSE.txt", "type": "license_file", "publisher": "Electronic Frontier Foundation", "accessed": "2026-11-14"}
+  ]
+}

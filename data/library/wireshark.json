@@ -1,0 +1,79 @@
+{
+  "id": "wireshark",
+  "name": "Wireshark",
+  "type": "application",
+  "content": {
+    "introduction": {
+      "category": "FAIT+ÉDITEUR",
+      "text": "Wireshark is a free and open source **network protocol analyzer**: it 'lets you capture and interactively browse the traffic running on a computer network' (official FAQ, consulted 2026-11-14) and provides deep inspection of network traffic at the packet level. The project describes itself as 'the world's leading network protocol analyzer' and 'the de facto (and often de jure) standard across many industries and educational institutions' [ÉDITEUR]. It is released under the GNU General Public License version 2, runs on Windows, macOS, Linux, UNIX and BSD platforms, and is maintained by a global community under the Wireshark Foundation. This entry is purely documentary: **no capture, sniffing or traffic analysis was performed in this phase** (D-L26-7)."
+    },
+    "origin_and_history": {
+      "category": "FAIT+NON ÉTABLI",
+      "text": "The About page states that Wireshark development 'is the continuation of a project that started in 1998' [FAIT]. The FAQ records that 'Wireshark used to be known as Ethereal®' and warns that Ethereal 'is unsupported and has known security vulnerabilities' [FAIT]. The project is 'developed and maintained by a global team of protocol experts' and supported by the **Wireshark Foundation**, 'a non-profit organization dedicated to supporting the development and distribution of Wireshark' (homepage). Recent official news (consulted 2026-11-14): 'Wireshark Expands Board of Directors with a Renewed Vision for the Future' (2026-10-06) and 'What's New In Wireshark 4.6?' (2025-10-08). The exact date of the Ethereal→Wireshark rename and of the Foundation's creation are **[NON ÉTABLI]** from the consulted pages."
+    },
+    "rendering_engine_and_technical_architecture": {
+      "category": "FAIT",
+      "text": "No rendering engine — this section documents the analyzer's real architecture (canvas adaptation D-L26-2). Wireshark is built around a **protocol-dissection engine** (hundreds of dissectors contributed over time) over a capture-file layer (the repository's `wiretap` and `capture` components are visible in the official GitLab tree, consulted 2026-11-14). Traffic is acquired live through **libpcap** (UNIX/Linux, the 'any' device) or **Npcap/WinPcap** on Windows (FAQ), or read offline from capture files; gzip-compressed captures can be 'decompressed on the fly' (About). The GUI shows a standard **three-pane packet browser**; the same data can be analyzed from a terminal with **TShark** (TTY mode) or headless tools (`dumpcap`, `rawshark`, `sharkd` with JSON-RPC). Documented decryption support covers 'IPsec, ISAKMP, Kerberos, SNMPv3, SSL/TLS, WEP, and WPA/WPA2' when the relevant keys/material are provided (About). The `extcap` interface lets external capture utilities plug in (man pages), and remote capture helpers exist over SSH (`sshdump`, `wifidump`, `ciscodump`, `androiddump`)."
+    },
+    "interface_and_documented_features": {
+      "category": "FAIT",
+      "text": "Interfaces: the Wireshark GUI (packaged as `wireshark-qt` on several Linux distributions per the FAQ) and the CLI suite documented in the official man pages (consulted 2026-11-14): `tshark`, `dumpcap`, `editcap` (edit/translate capture formats), `mergecap`, `capinfos`/`captype`, `reordercap`, `text2pcap`, `randpkt`, `mmdbresolve`, `rawshark`, `sharkd`, `stratoshark` (system-call/event-log analysis), `idl2wrs` and others. Filtering has two documented roles: **capture filters** (traffic to record — 'Capture filtering is handled by libpcap', man `pcap-filter`) and **display filters** (traffic shown, syntax in the `wireshark-filter` man page); the project calls its display filters 'the most powerful display filters in the industry' [ÉDITEUR]. Other documented features: live capture and offline analysis, rich **VoIP analysis**, **coloring rules** on the packet list, and **export to XML, PostScript, CSV or plain text** (About)."
+    },
+    "installation_and_distribution": {
+      "category": "FAIT",
+      "text": "Official downloads (homepage, consulted 2026-11-14): Windows x64 and Arm64 installers plus a PortableApps package; a macOS Universal disk image (the old-stable branch also offers separate Arm/Intel images); Ubuntu packages via a Launchpad PPA; and source tarballs (`.tar.xz`). The User's Guide/FAQ documentation states that official packages are **signed by the Wireshark Foundation** (macOS installers additionally notarized) and that release hash files (`SIGNATURES-*.txt`) are GPG-signed and published with the announcements. Many distributions split the software into a non-GUI package (TShark, dumpcap, editcap…) and a GUI package (e.g. `wireshark-qt`) [FAIT as documented]. No installation was performed in this phase (D-L26-7)."
+    },
+    "platforms_and_hardware_architectures": {
+      "category": "FAIT",
+      "text": "Documented platforms (About + FAQ): 'Windows, Linux, macOS, FreeBSD, NetBSD, and many others', buildable from source on additional platforms; Windows x64 and Arm64 binaries are offered (homepage) [VERSION 2026-11-14]. Live capture media depend on the OS: 'Ethernet, IEEE 802.11, PPP/HDLC, ATM, Bluetooth, USB, Token Ring, Frame Relay, FDDI, and others (depending on your platform)' (About). Windows support is tied to each release branch's lifecycle (e.g. Wireshark 3.2.x kept supporting Windows 7 through that OS's end of support) [FAIT as documented]. The FAQ notes Npcap may not work well on Windows 8 and earlier (WinPcap suggested instead)."
+    },
+    "extensions_and_add_on_store": {
+      "category": "FAIT",
+      "text": "No app store — the documented extension model is contribution-based: protocol dissectors are contributed by 'a large number of people' and the FAQ states that support for protocols and capture formats is added 'as a result of people contributing that support' (no formal roadmap for specific protocols/formats). Technical extension points observed in the official distribution: **dissector plugins**, the **extcap** external-capture interface, `idl2wrs` (CORBA IDL → Wireshark plugin generator), and Lua/… scripting beyond the consulted pages' scope **[NON ÉTABLI]**. A commercial marketplace of third-party add-ons is not documented on the consulted pages."
+    },
+    "privacy_and_security_model": {
+      "category": "FAIT+NON ÉTABLI",
+      "text": "As a passive analyzer, Wireshark reads traffic visible to the machine/NIC it runs on — the FAQ documents visibility limits (switched networks replicate unicast only to involved ports; hub placement or SPAN/mirror ports are required for wider views) and the role of promiscuous mode. The tool can decrypt several protocols **when the operator supplies the keys material** (About: IPsec, ISAKMP, Kerberos, SNMPv3, SSL/TLS, WEP, WPA/WPA2) — a documented capability, not a bypass of cryptography. The FAQ treats commercial use inside 'our company's networks or in our customer's networks' as permitted under the GPL, with GPL obligations for derived works. The project warns users off legacy Ethereal builds ('known security vulnerabilities'). Capturing traffic on networks without authorisation is outside any documented legitimate use; **this phase executed no capture and no traffic inspection** (D-L26-7). A dedicated security/audit policy page was not consulted **[NON ÉTABLI]**."
+    },
+    "update_channels_and_release_cadence": {
+      "category": "FAIT+VERSION",
+      "text": "As observed on the official site on 2026-11-14 [VERSION]: **Stable Release 4.6.9**, **Old Stable Release 4.4.19**, **Development Release 5.0.0rc2**. The GitLab repository shows protected release branches (4.6, 4.4, 4.2, 4.0, 3.6, 3.4…) and tags matching those versions, with active development — the most recent commit was authored on 2026-11-14 itself. Announcements are archived on the wireshark-announce mailing list; each release publishes GPG-signed hash files (User's Guide). A formal release-cadence policy was not found on the consulted pages **[NON ÉTABLI]**."
+    },
+    "licensing_and_governance": {
+      "category": "FAIT",
+      "text": "License: **GNU General Public License version 2** — confirmed verbatim in the repository's `COPYING` file (GPL v2, June 1991 text) and repeated in the FAQ: 'the license under which Wireshark is issued is the GNU General Public License version 2'. The FAQ documents that commercial use is allowed, that derived works must remain GPL with sources available, and recommends keeping commercial products separate ('communicating over sockets or pipes'). Governance: the project is community-driven ('a global team of protocol experts') and **maintained by the Wireshark Foundation**, a non-profit 'funded by donations from users and organizations' (homepage); the Foundation signs installers and offers compliance/legal assistance 'for a nominal fee' (FAQ). The homepage displays a sponsorship programme (Platinum/Gold/Silver members observed) and a **Wireshark Certified Analyst (WCA)** certification programme [ÉDITEUR as marketed]. The repository is hosted as 'Wireshark Foundation / Wireshark' on GitLab, with a documented AI-usage-disclosure policy for contributions."
+    },
+    "limitations_and_scope": {
+      "category": "FAIT+NON ÉTABLI",
+      "text": "Documented limits: protocol and format coverage is community-grown — 'hundreds of supported protocols and media', with no guarantee any specific protocol or foreign capture format will ever be supported (FAQ); live capture is bounded by OS/driver/capture-library support (libpcap/Npcap), and the FAQ's media list contains 'Unknown' entries meaning untested; visibility on switched networks requires mirror ports or taps; capture crashes are often attributable to OS/driver/Npcap bugs, not Wireshark itself; Windows support ends per branch lifecycle; GPL obligations constrain proprietary embedding. **[NON ÉTABLI]**: exact dissector count, independent security audits, precise rename/Foundation dates. Marketing figures (20M+ downloads/year, 100K+ contributors, 'most powerful display filters') are **[ÉDITEUR]** claims. **No functional test was executed** (D-L26-7): all capabilities above are documentation-based, not verified in this phase."
+    },
+    "advantages": {
+      "category": "FAIT",
+      "text": "Documented strengths: deep, granular packet inspection across 'hundreds of protocols'; genuinely free full-featured software under GPL v2 (no demo tiers); broad platform support (Windows/macOS/Linux/BSD); a mature dual-interface design (Qt GUI + TShark and a large CLI toolbox); very wide capture-file import coverage (dozens of third-party formats listed in the FAQ) and XML/CSV/text export; powerful display filters with a dedicated reference; VoIP analysis and protocol decryption support; active project (commits as recent as 2026-11-14) with signed releases and a non-profit backing (Wireshark Foundation)."
+    },
+    "disadvantages": {
+      "category": "FAIT",
+      "text": "Documented limits: the GPL v2 copyleft restricts use inside proprietary derived works; the feature set is extensive and can be daunting to newcomers (the User's Guide concedes this to the unfamiliar [FAIT as documented]); live capture depends on OS drivers and Npcap/WinPcap behaviour (crash reports often originate there); no formal roadmap for protocol/format requests; switched-network visibility requires extra hardware configuration; security support for the legacy Ethereal line is explicitly absent; adoption and quality claims are unverified [ÉDITEUR]; no functional validation was performed in this phase (D-L26-7)."
+    },
+    "who_is_it_for": {
+      "category": "FAIT",
+      "text": "Per the FAQ: 'Network professionals, security experts, developers, and educators around the world use it regularly' — anyone who needs to see and dissect network traffic at packet level on their own networks or on networks they are authorised to analyse; teams wanting a free, standard, scriptable analyzer with both GUI and CLI workflows."
+    },
+    "who_is_it_not_for": {
+      "category": "FAIT",
+      "text": "Not aimed at: users wanting a hosted/managed SaaS (it is a local installable tool); integrators needing a permissively licensed library (GPL v2 applies); environments where capturing traffic is impossible (no privileges, fully switched visibility) or unauthorised (out of documented scope); non-technical users unwilling to learn protocol analysis; anyone on the unsupported Ethereal line (explicitly warned off)."
+    },
+    "verdict": {
+      "category": "FAIT",
+      "text": "Wireshark (`application`, Wireshark Foundation community) is the documented, GPL-v2 network protocol analyzer that captures and dissects traffic through a three-pane GUI and a deep CLI suite (TShark, dumpcap, editcap…), with capture/display filters, dozens of import formats and XML/CSV/text exports, running on Windows, macOS, Linux and BSD — actively developed (stable 4.6.9 / dev 5.0.0rc2 as of 2026-11-14). All facts above come from the official site, FAQ, man pages, GitLab repository and COPYING license file; marketing claims are flagged [ÉDITEUR]. **This phase was documentary only: no Wireshark installation, no network capture, no sniffing and no traffic analysis occurred.** All cited URLs reachable on 2026-11-14 (one 404 on a guessed license path, documented in the sources register)."
+    }
+  },
+  "sources": [
+    {"title": "wireshark.org — official site ('The world's leading network protocol analyzer'; stable 4.6.9 / old stable 4.4.19 / dev 5.0.0rc2)", "url": "https://www.wireshark.org/", "type": "official_site", "publisher": "Wireshark Foundation / Wireshark project", "accessed": "2026-11-14"},
+    {"title": "About Wireshark — features, history (project started 1998), platforms, export formats, decryption support", "url": "https://www.wireshark.org/about.html", "type": "official_documentation", "publisher": "Wireshark Foundation / Wireshark project", "accessed": "2026-11-14"},
+    {"title": "Wireshark FAQ — GPL v2 licence, Ethereal heritage, protocols & capture formats, capture media, Windows lifecycle", "url": "https://www.wireshark.org/faq", "type": "official_documentation", "publisher": "Wireshark Foundation / Wireshark project", "accessed": "2026-11-14"},
+    {"title": "Wireshark Foundation / Wireshark — official GitLab repository (release branches/tags, active commits)", "url": "https://gitlab.com/wireshark/wireshark", "type": "repository", "publisher": "Wireshark Foundation", "accessed": "2026-11-14"},
+    {"title": "COPYING — GNU General Public License Version 2, June 1991 (verbatim project licence)", "url": "https://gitlab.com/wireshark/wireshark/-/raw/master/COPYING", "type": "license_file", "publisher": "Wireshark Foundation", "accessed": "2026-11-14"},
+    {"title": "Wireshark Manual Pages — CLI suite (tshark, dumpcap, editcap, mergecap, capinfos, extcap, wireshark-filter; capture filters via libpcap)", "url": "https://www.wireshark.org/docs/man-pages/", "type": "official_documentation", "publisher": "Wireshark Foundation / Wireshark project", "accessed": "2026-11-14"}
+  ]
+}

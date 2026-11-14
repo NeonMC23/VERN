@@ -207,7 +207,10 @@ var LIBRARY_RESOURCES = [
   "owasp-zap",
   "http-toolkit",
   "mitmproxy",
-  "fiddler"
+  "fiddler",
+  "wireshark",
+  "lets-encrypt",
+  "certbot"
 ];
 
 (function () {
