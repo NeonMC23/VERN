@@ -210,7 +210,10 @@ var LIBRARY_RESOURCES = [
   "fiddler",
   "wireshark",
   "lets-encrypt",
-  "certbot"
+  "certbot",
+  "internet-archive",
+  "wayback-machine",
+  "common-crawl"
 ];
 
 (function () {

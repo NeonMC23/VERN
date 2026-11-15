@@ -1,0 +1,69 @@
+{
+  "id": "wayback-machine",
+  "name": "Wayback Machine",
+  "type": "service",
+  "content": {
+    "introduction": {
+      "category": "FAIT+ÉDITEUR",
+      "text": "The Wayback Machine is a **web-archiving consultation service** — 'a service that allows people to visit archived versions of Web sites' (Internet Archive Help Center, consulted 2026-11-15): you type a URL, select a date range and 'begin surfing on an archived version of the Web'. Its homepage invites visitors to 'Explore more than **1 trillion web pages** saved over time' [ÉDITEUR]. It is **owned and operated by the Internet Archive** (FAQ) and is documented here strictly as that organisation's **service** — the organisation itself is a separate documentary object (`internet-archive` entry, mandate §1), and Common Crawl is unrelated to it (D-L27-3). Crucially, an archive is **never** a complete or exact reproduction of the original page: a page that existed may never have been captured; a capture may be consultable yet incomplete; and faithful re-rendering of the original experience is not guaranteed (D-L27-4)."
+    },
+    "what_is_it": {
+      "category": "FAIT",
+      "text": "A free public service for consulting **historical captures of web pages**, plus on-demand capture ('Save Page Now — Capture a web page as it appears now for use as a trusted citation in the future', homepage). Per the FAQ, captures come from many sources: 'Every day **hundreds of web crawls** contribute to the web captures available via the Wayback Machine', and each capture can be traced to the crawl collection it came from ('who, why, when and how'). The name references 'Mr. Peabody's WABAC (pronounced way-back) machine from the Rocky and Bullwinkle cartoon show'. Access is free ('at no cost to researchers, historians, and scholars'; anyone can use the public site)."
+    },
+    "origin_and_history": {
+      "category": "FAIT+VERSION",
+      "text": "The FAQ records the origin: 'The original idea for the Internet Archive Wayback Machine began in **1996**, when the Internet Archive first began archiving the web. Now, five years later, with over **100 terabytes and a dozen web crawls** completed, the Internet Archive has made the Internet Archive Wayback Machine available to the public' (i.e. public availability around **2001**). 'The Internet Archive has relied on donations of web crawls, technology, and expertise from **Alexa Internet** and others', and 'Alexa Internet, in cooperation with the Internet Archive, has designed a **three dimensional index** that allows browsing of web documents over multiple time periods, and turned this unique feature into the Wayback Machine'. Ever since, the service has grown to the 'more than 1 trillion web pages' it advertises today [VERSION 2026-11-15]."
+    },
+    "operation_and_infrastructure": {
+      "category": "FAIT",
+      "text": "Documented at a general level (FAQ, Developer Portal): captured web pages are stored as **WARC** files (Web ARChive — an extension of the legacy ARC format of early crawls; the WARC 1.1 specification is referenced by the Internet Archive Developer Portal); the service exposes these captures through an indexed, time-addressable interface (URL + timestamp), backed by the multi-dimensional index described in the FAQ. Capture intake is plural: 'hundreds of web crawls' daily contribute captures — the Internet Archive's own crawls, **Archive-It** partner collections and other documented crawl donations; each capture links back to its source collection. On-demand capture is offered via **Save Page Now**. The parent organisation reports keeping 'at least 2 copies of everything' in 200+ PB of storage (`internet-archive` entry). No capture, playback request or API call was executed in this phase (D-L27-7)."
+    },
+    "protocols_and_encryption": {
+      "category": "FAIT+NON ÉTABLI",
+      "text": "Playback and capture operate over ordinary web protocols: pages are fetched and re-served as HTTP(S) document resources with timestamped URLs (the service site itself is offered in HTTPS; the parent organisation states it 'offer[s] our site in https (secure) protocol'). Storage follows the WARC 1.1 standard (headers + payload blocks per record). Documented capture limits are protocol-sensitive: 'pages on secure servers' are cited among what is not archived (FAQ), and pages requiring passwords or form submissions are out of scope. The Developer Portal documents read/update/upload APIs and a Python/CLI tooling surface (documentary description only). The precise handling of mixed content, redirects and embedded third-party resources at playback is **[NON ÉTABLI]** from the consulted documentation beyond the FAQ's statement that host-dependent interactivity is not reproduced."
+    },
+    "privacy_and_security_model": {
+      "category": "FAIT",
+      "text": "Documented posture (FAQ, Terms): the service archives 'web pages that are publicly available' — not 'chat systems or personal email messages' (outside Usenet/public boards) — though 'these may include pages with personal information'; the parent organisation states it avoids keeping readers' IP addresses. Rights and removal: 'The Internet Archive respects the intellectual property rights… may, in appropriate circumstances and at its discretion, remove certain content or disable access'; a copyright notice procedure exists (Copyright Agent, 300 Funston Ave, San Francisco); site owners can exclude their sites (robots exclusions 'and some sites are excluded by direct site owner request'), and the Terms add that authors/publishers may request removal 'without notice'. The archived material itself is third-party content over which the Archive claims no new rights (Developer Portal). **No circumvention of exclusions or removal policies was attempted** (D-L27-7)."
+    },
+    "configuration_and_access": {
+      "category": "FAIT",
+      "text": "Documented access paths (homepage/FAQ, 2026-11-15): the **web interface** (URL search, date-range selection, calendar of captures with per-capture provenance links — 'why' links pointing to the originating crawl collection); **Save Page Now** for on-demand capture; **mobile apps** (iOS, Android); **browser extensions** (Chrome, Firefox, Safari, Edge); an experimental discovery layer ('From the Labs', incl. the 2026 Salon Explorer); **Archive-It** subscriptions letting institutions 'Build Collections' (documented in the `internet-archive` entry). Programmatic access exists via Internet Archive APIs (Developer Portal) — documented descriptively here; **no API request, no archived-page query and no mass download was performed** (mandate §9). The Help Center notes programmatic use 'takes someone with a certain level of technical knowledge… but there is no requirement that a user be affiliated with any particular organization'."
+    },
+    "governance_and_operator": {
+      "category": "FAIT",
+      "text": "'The Internet Archive Wayback Machine is **owned and operated by the Internet Archive**' (FAQ) — the 501(c)(3) digital-heritage organisation documented in its own entry (governance, funding, FDLP status there). Operational lineage includes the documented contributions of **Alexa Internet** (crawl donations, technology, and the original time-browsing index). Editorial/curation input comes from the Archive and its Archive-It partners ('1,400+ library and other partners… identify important web pages'). Policy surface: Terms of Use (31 Dec 2014), copyright policy and exclusion practice, all administered by the Archive (addresses and contact published in the FAQ)."
+    },
+    "limitations_and_scope": {
+      "category": "FAIT",
+      "text": "Documented limits — the four states must never be conflated (D-L27-4): (1) **a page that existed** is not necessarily captured ('Do you collect all the sites on the Web? — No… publicly available [pages]' only; no password pages, no form-driven pages, no pages on secure servers; robots exclusions; owner exclusions); (2) **a captured page** may be partial — dynamic pages 'fall apart completely' in some cases; (3) **a consultable capture** may lack its original context (images/JS/hosts gone); (4) **faithful re-rendering** of the original experience is not provided — 'When a dynamic page contains forms, JavaScript, or other elements that require interaction with the originating host, the archive will not contain the original site's functionality', and the Terms warrant nothing ('as-is', no accuracy/completeness guarantee, access may be interrupted). Capture frequency per site is not scheduled publicly — only 'hundreds of web crawls' daily across the whole service [FAIT as documented]; per-site cadence **[NON ÉTABLI]**. Content can disappear via takedowns 'without notice'. **Nothing was captured, queried or replayed in this phase** (D-L27-7)."
+    },
+    "advantages": {
+      "category": "FAIT",
+      "text": "Documented strengths: the largest advertised public web-history corpus ('more than 1 trillion web pages', [ÉDITEUR] 2026-11-15) with three decades of reach; free, registration-free consultation; transparent per-capture provenance (source crawl links); on-demand preservation (Save Page Now) for trusted citations; wide client surface (web, iOS/Android apps, four browser extensions); institutional curation via Archive-It partners; a documented, legitimate removal/exclusion process; time-addressable URLs usable as citations in research."
+    },
+    "disadvantages": {
+      "category": "FAIT",
+      "text": "Documented limits: coverage is inherently partial (exclusions, secure pages, forms, robots) and unscheduled per site; dynamic pages and interactivity are frequently lost; no completeness/accuracy warranty; captures can be removed 'without notice' on rights or owner requests; playback fidelity depends on surviving sub-resources; the service is centralised under one operator (availability risk acknowledged by the Terms' disclaimer); marketing counts are self-reported [ÉDITEUR]; **no functional verification** was performed in this phase (D-L27-7)."
+    },
+    "who_is_it_for": {
+      "category": "FAIT",
+      "text": "'Researchers, historians, and scholars' and the general public consulting the historical Web; journalists and courts needing citable snapshots ('a trusted citation in the future'); site owners saving their own pages now; libraries building curated web collections through Archive-It; anyone studying how a website looked at a past date."
+    },
+    "who_is_it_not_for": {
+      "category": "FAIT",
+      "text": "Not aimed at: anyone expecting exhaustive or real-time coverage of the live Web; restoration of interactive applications (host-dependent functionality is not archived); legally binding complete records of a page (no warranty; captures may be partial or later removed); bulk harvesting at scale (Terms and FAQ discourage automated heavy use; mandate §9 forbids it in this phase); users needing archived private/authenticated content (explicitly out of scope)."
+    },
+    "verdict": {
+      "category": "FAIT",
+      "text": "Wayback Machine (`service`, Internet Archive) is the documented web-archiving consultation service that lets anyone browse timestamped captures from 'hundreds of web crawls' across 'more than 1 trillion web pages' [ÉDITEUR], with Save Page Now on-demand capture, apps/extensions and time-addressable citation URLs — owned and operated by the Internet Archive (separate `internet-archive` entry) and entirely unrelated to Common Crawl (separate `project` entry). Its cardinal documented caveat: existed ≠ captured ≠ consultable ≠ faithfully restituted — dynamic pages break, exclusions apply, and nothing is warranted. **This phase was documentary only: no capture, no archived-page query, no API call, no bulk download.** All cited URLs reachable on 2026-11-15 (the historical `about/exclude.php` page now returns 404 — documented; exclusion policy taken from the official FAQ)."
+    }
+  },
+  "sources": [
+    {"title": "Wayback Machine — service homepage ('Explore more than 1 trillion web pages saved over time'; Save Page Now; apps & extensions)", "url": "https://web.archive.org/", "type": "official_site", "publisher": "Internet Archive", "accessed": "2026-11-15"},
+    {"title": "Wayback Machine General Information — Internet Archive Help Center (captures & crawls, dynamic pages, coverage limits, copyright policy)", "url": "https://help.archive.org/help/wayback-machine-general-information/", "type": "official_documentation", "publisher": "Internet Archive", "accessed": "2026-11-15"},
+    {"title": "Terms of Use (31 Dec 2014) — takedowns 'without notice', as-is/no-warranty basis for fidelity limits", "url": "https://archive.org/about/terms/", "type": "legal_terms", "publisher": "Internet Archive", "accessed": "2026-11-15"},
+    {"title": "Internet Archive Developer Portal — WARC 1.1 storage format, APIs & tooling (documentary)", "url": "https://archive.org/developers/", "type": "official_documentation", "publisher": "Internet Archive", "accessed": "2026-11-15"}
+  ]
+}
