@@ -213,7 +213,10 @@ var LIBRARY_RESOURCES = [
   "certbot",
   "internet-archive",
   "wayback-machine",
-  "common-crawl"
+  "common-crawl",
+  "arquivo-pt",
+  "memento-web",
+  "httrack"
 ];
 
 (function () {
