@@ -1,0 +1,75 @@
+{
+  "id": "tuta-mail",
+  "name": "Tuta Mail",
+  "type": "service",
+  "content": {
+    "introduction": "Tuta Mail (formerly Tutanota) is a hosted, end-to-end encrypted email service operated from Germany, bundling mail, calendar and contacts in one account [SOURCE: tuta.com homepage, consulted 2026-11-26]. Unlike desktop clients such as Thunderbird, Tuta is a service: accounts and servers are run by its operator, and access goes through Tuta's own web, desktop and mobile clients [SOURCE: tuta.com/support/general, consulted 2026-11-26]. Encryption is automatic between Tuta accounts and covers subjects, attachments, calendars and contacts; external recipients get password-protected messages on request. All clients are open source under GPLv3 (tutao/tutanota, 14,782 commits at consultation). Free and paid plans exist; the operator advertises over 10 million users [ÉDITEUR, 2026-11-26].",
+    "what_is_it": "A hosted email service with built-in end-to-end encryption, an encrypted calendar and an encrypted address book, delivered as one product across web, desktop and mobile clients [SOURCE: tuta.com, tuta.com/encryption, consulted 2026-11-26]. The service is distinct from a mail user agent: Tuta stores mailboxes on its own servers in Germany (ISO 27001 certified data centers [ÉDITEUR]) and decrypts content locally on the user's device [SOURCE: tuta.com/pricing, tuta.com/encryption, consulted 2026-11-26]. It is also distinct from protocol-complete providers: the consulted pages document no IMAP, POP3, SMTP, CardDAV or CalDAV access; clients speak a REST protocol without public API documentation [SOURCE: tuta.com/support/general, consulted 2026-11-26].",
+    "origin_and_history": "Tuta derives its name from Latin for 'secure, safe' and succeeded the Tutanota brand [SOURCE: tuta.com/support/general, consulted 2026-11-26]. The operator's contact addresses use the tutao.de domain (hello@tutao.de, abuse@tutao.de) [SOURCE: tuta.com/support, consulted 2026-11-26]; the exact legal entity name and founding date are [NON ÉTABLI] on consulted pages. Tuta reports an extensive penetration test by SySS GmbH in November 2013 whose testers did not access the system or retrieve confidential data [SOURCE: tuta.com/support/general, consulted 2026-11-26; [ÉDITEUR] report of the test]. Post-quantum migration (Kyber-1024) and the encrypted calendar with encrypted push notifications are presented as product milestones by the vendor [SOURCE: tuta.com/encryption, consulted 2026-11-26].",
+    "what_it_provides": "Mail with automatic end-to-end encryption between Tuta accounts; password-protected emails to external recipients (shared password per contact, AES-256 symmetric); an end-to-end encrypted calendar with encrypted push reminders handled locally; an encrypted address book including contacts' email addresses; encrypted search over an encrypted index; aliases and custom domains on paid plans; contact lists shareable between users; email import of EML/MBOX files in the desktop clients; 2FA via TOTP and U2F; business options with whitelabel domains [SOURCE: tuta.com/pricing, tuta.com/encryption, tuta.com/support/general, consulted 2026-11-26]. Free accounts are deleted after six months without login, with address re-use possible only by the credential holder [SOURCE: tuta.com/support/general, consulted 2026-11-26].",
+    "source_and_legal_model": "All Tuta clients (web, desktop, Android, iOS) are open source under the GNU GPL v3.0 in github.com/tutao/tutanota; the repository contains app-android, app-ios, a Rust tuta-sdk and Nextcloud integration directories [SOURCE: github.com/tutao/tutanota + LICENSE.txt, consulted 2026-11-26]. The hosted service itself is a commercial operation sold by subscription; its server side is not offered as a product and the clients use REST services for which no public API documentation exists yet, with third-party integration unsupported at consultation [SOURCE: tuta.com/support/general, consulted 2026-11-26]. Open-source clients therefore do not imply an open service: the account and hosting remain vendor-operated.",
+    "how_it_works": "At registration each client generates a key pair locally; the private key is encrypted with the user's password (Argon2-derived AES password key; a cryptographically independent password verifier is sent to the server for authentication) [SOURCE: tuta.com/encryption, consulted 2026-11-26]. Data is encrypted with AES-256 and RSA-2048 or x25519 with Kyber-1024 key encapsulation; decryption happens locally after authentication [SOURCE: tuta.com/encryption, consulted 2026-11-26]. Tuta-to-Tuta mail is end-to-end encrypted automatically; external recipients receive symmetric password-protected messages after a password exchange, while unencrypted external delivery remains selectable as default [SOURCE: tuta.com/support/general, consulted 2026-11-26]. Sender, recipient and user addresses stay unencrypted; the operator claims zero access to mailbox content [ÉDITEUR, tuta.com/pricing, consulted 2026-11-26].",
+    "economics": "Personal plans at 2026-11-26 (taxes included): Free 0 EUR/month with 1 GB, one calendar and three labels; Revolutionary 3 EUR/month billed yearly with 20 GB, 15 extra addresses and 3 custom domains; Legend 8 EUR/month billed yearly with 500 GB, 30 extra addresses and 10 custom domains; monthly billing exists at higher effective prices [SOURCE: tuta.com/pricing, consulted 2026-11-26; [VERSION] prices to be re-dated]. A Black Friday '2 for 1 / +12 months free' promotion was active at consultation [SOURCE: tuta.com/pricing, 2026-11-26]. Business plans, family multi-user options (contact support), an NPO/school donation programme and referral credits are documented; the service is funded by subscriptions and donations rather than advertising [SOURCE: tuta.com/pricing, tuta.com/support/general, consulted 2026-11-26; funding claims [ÉDITEUR]].",
+    "roadmap": "Tuta announces collaboration features (shared tasks and documents) as future work, with calendar and template sharing between paid accounts already available; a public API documentation is promised for the future; perfect forward secrecy is described as achieved 'in a prototype' rather than shipped [SOURCE: tuta.com/support/general, tuta.com/encryption, consulted 2026-11-26; [ÉDITEUR] roadmap statements].",
+    "community_and_governance": "Development happens publicly in github.com/tutao/tutanota (14,782 commits, 705 branches, 2,052 tags at consultation); issues are triaged on GitHub and contributions are welcomed by the operator [SOURCE: github.com/tutao/tutanota, consulted 2026-11-26]. Support and abuse contacts run through tutao.de addresses in English or German; a GDPR data processing agreement is offered for business accounts [SOURCE: tuta.com/support/general, consulted 2026-11-26]. Governance of the service itself is corporate (single operator); there is no documented external governance body on consulted pages [NON ÉTABLI beyond vendor documentation].",
+    "releases_and_versions": "Clients are released in a monorepo with dated version tags such as v373.261126.0 (2026-11-26, built by CI; 2,052 tags at consultation); Android, iOS and desktop code are cut from the same release train [SOURCE: github.com/tutao/tutanota, consulted 2026-11-26]. Release notes surface on GitHub releases and the app stores' listing texts [SOURCE: tuta.com/support/general, consulted 2026-11-26]. Server-side service versions are not published [NON ÉTABLI].",
+    "distribution_and_installation": "Access is through the web client and Tuta's own applications: desktop clients for Linux, macOS and Windows (import paths for ~/.config/tutanota-desktop are documented), and mobile apps with app-android/app-ios directories in the repository; supported browsers at consultation are current Firefox, Opera, Chrome, Safari and Edge [SOURCE: tuta.com/support/general, github.com/tutao/tutanota, consulted 2026-11-26]. No third-party client protocol access (IMAP/POP3/SMTP) is documented on consulted pages; contacts can be synced with the device contacts app on Android/iOS when enabled [SOURCE: tuta.com/support/general, consulted 2026-11-26].",
+    "performance": "Tuta performs search over an encrypted index built and queried client-side and reports mailbox compression that effectively exceeds the nominal free 1 GB; offline support is a paid-plan feature; attachments are capped at 25 MB [SOURCE: tuta.com/support/general, tuta.com/pricing, consulted 2026-11-26; storage-efficiency claims [ÉDITEUR]]. Encrypted push notifications for calendar events are delivered to and processed on the device rather than on Tuta's servers [SOURCE: tuta.com/encryption, consulted 2026-11-26; architecture claim [ÉDITEUR]]. No independent performance measurements are recorded here [NON ÉTABLI].",
+    "faq": [
+      {
+        "q": "How does Tuta encrypt messages for external recipients?",
+        "a": "Tuta sends a symmetric, password-protected message: sender and recipient share a password once per contact, and emails between two Tuta accounts are end-to-end encrypted automatically without passwords [SOURCE: tuta.com/encryption + tuta.com/support/general, consulted 2026-11-26]."
+      },
+      {
+        "q": "Is Tuta using OpenPGP?",
+        "a": "No. Tuta uses AES-256 with RSA-2048 or x25519 and Kyber-1024, and states it avoids PGP because PGP leaves subject lines unencrypted, is hard to evolve, and lacks shipped forward secrecy [SOURCE: tuta.com/encryption, consulted 2026-11-26; design rationale is the vendor's own]."
+      },
+      {
+        "q": "Can third-party mail clients such as Thunderbird connect to Tuta?",
+        "a": "Not on the consulted pages: no IMAP, POP3 or SMTP access is documented, and the clients use a REST protocol without public API documentation; integration help is currently not offered [SOURCE: tuta.com/support/general, consulted 2026-11-26]."
+      },
+      {
+        "q": "What happens to inactive free accounts?",
+        "a": "Free accounts are permanently deleted after six months without login; addresses are never recycled for new signups, and re-use requires the original credentials on a paid account [SOURCE: tuta.com/support/general, consulted 2026-11-26]."
+      }
+    ],
+    "verdict": "Tuta Mail is a relevant hosted encrypted-mail reference with a documented, precisely scoped end-to-end model (subjects, calendars and contacts included; addresses and routing metadata excluded), GPLv3 clients and dated free/paid plans (2026-11-26). Limits: security claims beyond the 2013 SySS test are vendor statements without independent verification in this phase; absence of standard protocol access constrains client choice; promotional prices and release versions require re-dating (R-P200-1). Not a client of bureau and not a protocol-complete provider: a proprietary hosted service with open-source client applications."
+  },
+  "sources": [
+    {
+      "title": "Tuta: Turn ON privacy for free with secure emails, calendars & contacts",
+      "url": "https://tuta.com/",
+      "type": "official product site",
+      "publisher": "Tuta",
+      "accessed": "2026-11-26"
+    },
+    {
+      "title": "Create a free email account today (pricing: Free, Revolutionary, Legend)",
+      "url": "https://tuta.com/pricing",
+      "type": "official pricing page",
+      "publisher": "Tuta",
+      "accessed": "2026-11-26"
+    },
+    {
+      "title": "Everything you need to know about Tuta's encryption",
+      "url": "https://tuta.com/encryption",
+      "type": "official security documentation",
+      "publisher": "Tuta",
+      "accessed": "2026-11-26"
+    },
+    {
+      "title": "Tuta Support - General questions",
+      "url": "https://tuta.com/support/general",
+      "type": "official help center",
+      "publisher": "Tuta",
+      "accessed": "2026-11-26"
+    },
+    {
+      "title": "GitHub - tutao/tutanota (clients; LICENSE.txt = GPL-3.0)",
+      "url": "https://github.com/tutao/tutanota",
+      "type": "official source repository",
+      "publisher": "Tuta",
+      "accessed": "2026-11-26"
+    }
+  ]
+}

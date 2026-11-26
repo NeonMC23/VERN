@@ -222,7 +222,10 @@ var LIBRARY_RESOURCES = [
   "archivebox",
   "thunderbird",
   "betterbird",
-  "proton-mail"
+  "proton-mail",
+  "tuta-mail",
+  "fastmail",
+  "mailbox-org"
 ];
 
 (function () {

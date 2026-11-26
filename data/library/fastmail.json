@@ -1,0 +1,75 @@
+{
+  "id": "fastmail",
+  "name": "Fastmail",
+  "type": "service",
+  "content": {
+    "introduction": "Fastmail is a paid hosted email, calendar and contacts service from an independent company, positioning itself on speed, privacy and open email standards rather than end-to-end encryption [SOURCE: fastmail.com homepage, consulted 2026-11-26]. Accounts live on Fastmail's servers; the web app, native apps and third-party clients (JMAP, IMAP, POP, SMTP) all connect under mandated TLS [SOURCE: fastmail.com/policies/dpa/annex2, consulted 2026-11-26]. Fastmail co-authors JMAP (RFC 8620) and maintains Cyrus, the open-source server storing customer mail [SOURCE: fastmail.com/company/open-source, consulted 2026-11-26]. Mail is encrypted at rest with keys kept solely by Fastmail: the service reads content to index and search it, so end-to-end security requires external PGP or S/MIME. Plans start at 6 USD/month with a 30-day trial [SOURCE: fastmail.com/pricing, consulted 2026-11-26].",
+    "what_is_it": "A hosted mail service with integrated calendar, contacts and file storage, delivered through a web application (app.fastmail.com), official native apps and standards-based external clients [SOURCE: fastmail.com, fastmail.com/pricing, consulted 2026-11-26]. It is a service, not a mail client: mailboxes, search indexes and backups are operated centrally, and features include Masked Email, aliases, custom domains, snooze, scheduled send, offline support and 24/7 human support [SOURCE: fastmail.com/pricing, consulted 2026-11-26]. Accounts can choose EU or USA data residency [SOURCE: fastmail.com homepage, consulted 2026-11-26]. Fastmail is distinct from end-to-end encrypted providers such as Tuta Mail or Proton Mail: its own documentation states end-to-end security needs external PGP or S/MIME.",
+    "origin_and_history": "Fastmail states it has delivered email for over 20 years [SOURCE: fastmail.com homepage, consulted 2026-11-26; [ÉDITEUR]]; a company page (fastmail.com/company/) could not be fetched at consultation [FAILED 2026-11-26]. The about page lists the leadership team (including Bron Gondwana, Rob Mueller and Neil Jenkins) and an Australian Business Number contact, indicating an Australian company [SOURCE: fastmail.com/company/about/, consulted 2026-11-26]. Founding date 1999 in Melbourne appears in secondary sources only and remains [NON ÉTABLI] here. Protocol leadership is documented: JMAP design at IETF, roles at M3AAWG and CalConnect [SOURCE: fastmail.com/company/open-source, consulted 2026-11-26].",
+    "what_it_provides": "Email, calendars, contacts and file storage (10 GB files plus 50 GB mail per Individual user at consultation), aliases and Masked Email integration with 1Password and Bitwarden, custom domains, import or automatic contact building, private memos on messages, offline read/draft/search, scheduled send, snooze, VIP notifications, and use with third-party apps such as Outlook or iPhone Mail [SOURCE: fastmail.com/pricing, fastmail.com homepage, consulted 2026-11-26]. Data residency choice (EU/USA), 24/7 support, remote logout, 2FA (TOTP, U2F, YubiKey OTP) and SMS account recovery are documented [SOURCE: fastmail.com/policies/dpa/annex2, consulted 2026-11-26].",
+    "source_and_legal_model": "The hosted service is proprietary and subscription-funded ('as a paid service, we only serve you, our customer… no ads, ever' [ÉDITEUR, fastmail.com, 2026-11-26]). Selected components are open source on github.com/fastmail: Cyrus IMAP (originating at Carnegie Mellon, maintained by Fastmail as primary contributor for years, adding JMAP support), Squire (rich-text editor used by other webmails), Overture (JS framework), Hopscotch, Ix and authentication_milter [SOURCE: fastmail.com/company/open-source, consulted 2026-11-26]. Open components and standards work must not be conflated with the hosted service's license status, which is commercial.",
+    "how_it_works": "Every connection to Fastmail servers is TLS/SSL-mandated (webmail, apps, JMAP/IMAP/POP/SMTP) with Perfect Forward Secrecy and HSTS; inter-server mail is TLS-encrypted whenever the remote server supports it [SOURCE: fastmail.com/policies/dpa/annex2, consulted 2026-11-26]. Data at rest including backups sits on encrypted volumes, but 'all encryption keys are retained solely under the control of Fastmail', and systems process unencrypted data to build search indexes and push calendar alarms [SOURCE: fastmail.com/policies/dpa/annex2, consulted 2026-11-26]. Passwords are stored non-reversibly; third-party passwords (POP links, calendar links) are kept in Hardware Security Modules [SOURCE: same]. The annex states the only way to ensure end-to-end security is external PGP or S/MIME: at-rest encryption and TLS are therefore distinct from zero-access and end-to-end encryption.",
+    "economics": "Subscription plans at 2026-11-26 (USD page, region-dependent): Individual 6 USD/month monthly, 5 USD/month yearly (60 USD/12 months), 4.75 at 24 and 4.67 at 36 months; Duo 10/8 USD for two inboxes (120 GB); Family up to six users 14/11 USD (360 GB); storage is 50 GB mail/calendar/contacts plus 10 GB files per person, expandable; a 30-day trial runs without credit card; business plans with admin controls are offered [SOURCE: fastmail.com/pricing, consulted 2026-11-26; [VERSION] prices and currency to be re-dated]. There is no free ad-supported tier on the consulted pricing page.",
+    "roadmap": "Fastmail declares continued standards work (JMAP evolution, IMAP improvements, anti-abuse measures) and open-sourcing of further components; a EU data residency option was announced as a product direction [SOURCE: fastmail.com/company/open-source, fastmail.com homepage, consulted 2026-11-26; [ÉDITEUR] statements]. No dated public roadmap for the hosted service is recorded here [NON ÉTABLI].",
+    "community_and_governance": "Governance is corporate (single company); community interaction runs through standards bodies (IETF, M3AAWG, CalConnect), public GitHub repositories and a bug bounty program, plus external vendor audits and penetration tests [SOURCE: fastmail.com/company/open-source, fastmail.com/policies/dpa/annex2, consulted 2026-11-26]. Audit results and bug-bounty statistics were not published on consulted pages [NON ÉTABLI]. Support operates 24/7 [SOURCE: fastmail.com/pricing, consulted 2026-11-26].",
+    "releases_and_versions": "The hosted service does not publish software version numbers on consulted pages [NON ÉTABLI]. Open-source components carry independent release histories on their GitHub repositories (cyrus-imapd, Squire, Overture, Hopscotch, Ix, authentication_milter) [SOURCE: fastmail.com/company/open-source, consulted 2026-11-26]. Client access settings at consultation: imap.fastmail.com:993, pop.fastmail.com:995, smtp.fastmail.com:465/587 with app passwords as the only external-client credential [secondary, univik.com, 2026-11-26 — not adopted as primary proof; annex2 confirms JMAP/IMAP/POP/SMTP support with app-specific credentials [ÉDITEUR]].",
+    "distribution_and_installation": "Access via the web app, official native apps, and third-party clients over JMAP, IMAP, POP and SMTP, with calendar and contacts sync through CalDAV and CardDAV (Cyrus supports JMAP/IMAP/CardDAV/CalDAV) [SOURCE: fastmail.com/policies/dpa/annex2, fastmail.com/company/open-source, consulted 2026-11-26]. External clients require app passwords; the account password is rejected there (vendor documentation of credential policy) [SOURCE: fastmail.com/policies/dpa/annex2, consulted 2026-11-26]. Migration tools and 'no lock-in' data export are advertised [SOURCE: fastmail.com homepage, consulted 2026-11-26; [ÉDITEUR]].",
+    "performance": "Fastmail builds its web app on JMAP, described as batching requests over HTTPS and fetching only changes, a design it attributes to the protocol it co-authors; offline support and fast search are headline features [SOURCE: fastmail.com homepage, fastmail.com/company/open-source, consulted 2026-11-26; performance framing [ÉDITEUR]]. Backup integrity checks and disaster-recovery testing are documented processes [SOURCE: fastmail.com/policies/dpa/annex2, consulted 2026-11-26]. No independent performance measurements are recorded here [NON ÉTABLI].",
+    "faq": [
+      {
+        "q": "Is Fastmail end-to-end encrypted?",
+        "a": "No. Mail is encrypted at rest on encrypted volumes with keys held solely by Fastmail, and content is processed unencrypted for search and calendar alarms; the company states end-to-end security requires external PGP or S/MIME [SOURCE: fastmail.com/policies/dpa/annex2, consulted 2026-11-26]."
+      },
+      {
+        "q": "Which protocols do external clients use?",
+        "a": "JMAP, IMAP, POP and SMTP over mandated TLS, with CalDAV/CardDAV for calendars and contacts; external clients authenticate with app passwords rather than the account password [SOURCE: fastmail.com/policies/dpa/annex2, consulted 2026-11-26]."
+      },
+      {
+        "q": "What open-source software does Fastmail publish?",
+        "a": "Cyrus (its mail server, Carnegie Mellon origin), Squire, Overture, Hopscotch, Ix and an authentication milter, alongside JMAP standards work (RFC 8620) at IETF [SOURCE: fastmail.com/company/open-source, consulted 2026-11-26]."
+      },
+      {
+        "q": "Where is data hosted?",
+        "a": "Customers choose a primary data residency region, EU or USA, at signup or migration, per the company's data-region offer [SOURCE: fastmail.com homepage, consulted 2026-11-26; [ÉDITEUR]]."
+      }
+    ],
+    "verdict": "Fastmail is a relevant hosted-mail reference for the protocol-complete, non-end-to-end-encrypted segment: mandated TLS everywhere, at-rest encryption with keys under provider control, published technical controls (DPA annex), JMAP leadership and real open-source components (Cyrus and others). Limits: security statements are the vendor's own (audits and bug bounty cited without published results); prices are dated 2026-11-26 USD figures; founding details remain [NON ÉTABLI] from primary pages. A service with open-source building blocks, not an open service, and not an end-to-end encrypted mailbox."
+  },
+  "sources": [
+    {
+      "title": "Email and calendar made better | Fastmail",
+      "url": "https://www.fastmail.com/",
+      "type": "official product site",
+      "publisher": "Fastmail",
+      "accessed": "2026-11-26"
+    },
+    {
+      "title": "Data Protection Agreement - Annex 2: Organisational and technical controls",
+      "url": "https://www.fastmail.com/policies/dpa/annex2/",
+      "type": "official technical policy",
+      "publisher": "Fastmail",
+      "accessed": "2026-11-26"
+    },
+    {
+      "title": "Pricing | Fastmail",
+      "url": "https://www.fastmail.com/pricing/",
+      "type": "official pricing page",
+      "publisher": "Fastmail",
+      "accessed": "2026-11-26"
+    },
+    {
+      "title": "Open source and standards | Fastmail",
+      "url": "https://www.fastmail.com/company/open-source/",
+      "type": "official open-source page",
+      "publisher": "Fastmail",
+      "accessed": "2026-11-26"
+    },
+    {
+      "title": "About us | Fastmail",
+      "url": "https://www.fastmail.com/company/about/",
+      "type": "official about page",
+      "publisher": "Fastmail",
+      "accessed": "2026-11-26"
+    }
+  ]
+}
