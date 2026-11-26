@@ -234,6 +234,24 @@ var LIBRARY_RESOURCES = [
   // Site root, shared with the <base> element installed by the inline
   // bootstrap in <head>. Works at a domain root and under a project subpath
   // such as /VERN/ — nothing is hardcoded.
+  /* ------------------------------------------------------- official categories
+   * Functional classification of resources, independent from the schema's
+   * technical `type` field. Fixed list — exact spelling and casing — so the
+   * filter always offers the eight official categories even when a category
+   * currently holds no resource. Each resource carries exactly one primary
+   * category in data/library/<id>.json ("category").
+   */
+  var CATEGORIES = [
+    "Browser",
+    "Extension",
+    "Website",
+    "Web Engine",
+    "Web Technology",
+    "Web Tool",
+    "Web Service",
+    "Application"
+  ];
+
   function siteBase() {
     var el = document.querySelector("base");
     if (el) return new URL(el.getAttribute("href"), location.href).pathname;
@@ -336,16 +354,24 @@ var LIBRARY_RESOURCES = [
   }
 
   function buildEntry(id, data) {
-    var parts = [id, data.name, data.summary, data.type, data.status, data.license];
+    var parts = [id, data.name, data.summary, data.type, data.category, data.status, data.license];
     if (Array.isArray(data.tags)) parts = parts.concat(data.tags);
     if (Array.isArray(data.platforms)) parts = parts.concat(data.platforms);
     collectText(data.content, 0, parts);
+
+    // A resource without a functional category is never hidden, but it can
+    // not match the Category filter either — surface it instead of failing
+    // silently (console only; the card still renders).
+    if (!isStr(data.category) && typeof console !== "undefined" && console.warn) {
+      console.warn("VERN library: resource \"" + id + "\" has no category field");
+    }
 
     return {
       id: id,
       data: data,
       name: isStr(data.name) ? data.name : id,
       type: isStr(data.type) ? data.type : "",
+      category: isStr(data.category) ? data.category : "",
       status: isStr(data.status) ? data.status : "",
       license: isStr(data.license) ? data.license : "",
       tags: Array.isArray(data.tags) ? data.tags.filter(isStr) : [],
@@ -362,6 +388,7 @@ var LIBRARY_RESOURCES = [
   var ALL = [];
   var state = {
     query: "",
+    category: [],
     type: [],
     status: [],
     tags: [],
@@ -399,6 +426,7 @@ var LIBRARY_RESOURCES = [
   function visibleEntries() {
     var out = ALL.filter(function (e) {
       return matchesQuery(e, state.query)
+        && matchesCategory(state.category, e.category ? [e.category] : [])
         && matchesCategory(state.type, e.type ? [e.type] : [])
         && matchesCategory(state.status, e.status ? [e.status] : [])
         && matchesCategory(state.tags, e.tags)
@@ -416,7 +444,7 @@ var LIBRARY_RESOURCES = [
   }
 
   function activeFilterCount() {
-    return state.type.length + state.status.length + state.tags.length
+    return state.category.length + state.type.length + state.status.length + state.tags.length
       + state.platforms.length + state.license.length;
   }
 
@@ -436,8 +464,13 @@ var LIBRARY_RESOURCES = [
       ]
     }));
 
-    // Compact identity row: type + status, directly under the title.
+    // Compact identity row: category + type + status, directly under the title.
     var meta = el("ul", { className: "pill-row card__ident" });
+    if (entry.category) {
+      meta.appendChild(el("li", {
+        children: [el("span", { className: "badge", text: entry.category })]
+      }));
+    }
     if (entry.type) {
       meta.appendChild(el("li", {
         children: [el("span", { className: "badge badge--type", text: humanize(entry.type) })]
@@ -600,6 +633,7 @@ var LIBRARY_RESOURCES = [
 
     var grid = el("div", { className: "filters__grid" });
     [
+      filterGroup("Category", "category", CATEGORIES, false),
       filterGroup("Type", "type", types, true),
       filterGroup("Status", "status", statuses, true),
       filterGroup("Tags", "tags", tags, false),

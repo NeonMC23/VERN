@@ -433,7 +433,7 @@
     { key: "sources",    label: "Sources",             render: renderLinks }
   ];
 
-  var HEADER_KEYS = ["id", "name", "type", "summary", "tags", "status",
+  var HEADER_KEYS = ["id", "name", "type", "category", "summary", "tags", "status",
                      "platforms", "license", "last_verified"];
 
   function metaBadge(key, value, accent) {
@@ -463,6 +463,7 @@
     }
 
     var meta = el("ul", { className: "resource__meta", attrs: { "aria-label": "Metadata" } });
+    if (isStr(data.category)) meta.appendChild(metaBadge("category", data.category));
     if (isStr(data.status)) meta.appendChild(metaBadge("status", data.status, true));
     if (isStr(data.license)) meta.appendChild(metaBadge("license", data.license));
     if (isStrArray(data.platforms)) meta.appendChild(metaBadge("platforms", data.platforms.join(", ")));
