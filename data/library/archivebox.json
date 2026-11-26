@@ -1,0 +1,60 @@
+{
+  "id": "archivebox",
+  "name": "ArchiveBox",
+  "type": "application",
+  "content": {
+    "introduction": "ArchiveBox is an open-source, self-hosted Web archiving application: 'The open-source self-hosted internet archive', as its documentation states. It takes lists of URLs, browser history, bookmarks and similar inputs and saves pages as durable local files (HTML, PDF, PNG, TXT, JSON, WARC, MP4, SQLite and more), driven by a CLI, a web UI, apps and extensions against infrastructure the operator controls. MIT-licensed (Copyright 2026 Nick Sweeting), active development on the dev branch (0.9.78rc412 on 2026-11-22), with the v0.9 major release announced by the maintainer. ArchiveBox is personal archiving software — not a public archive and not comparable to institutional services such as the Internet Archive.",
+    "what_is_it": "A personal Web-archiving tool that runs on the user's own machine or server: 'Free, self-hosted, 0 analytics', 'own your own data and maintain your privacy by self-hosting'. Each collection is ordinary files and folders plus a SQLite index (data/index.sqlite3), 'no complex proprietary formats, all data is readable without needing to run ArchiveBox'. Pages are saved by multiple extractors into standard formats and browsed through a local web UI (port 5797 by default) or apps connected by API key. This is archiving personnel: the collection, custody and access rules belong to the operator, not to a shared public service.",
+    "languages_and_technologies": "Written in Python (the documented install flow uses uv/pip with Python 3.13 in the current quickstart, and the dev docs reference the Python API); the web stack is Django-based with a SQLite database (PostgreSQL support added in v0.9, SQLite remaining the default). Archiving itself delegates to standard external tools run as extractors: Chrome/Chromium (screenshots, PDF, DOM), wget (plain HTML, static files, WARC), yt-dlp (media), git (repository cloning), readability and SingleFile (via Node). Storage is plain files and folders; job queues and a REST API (ALPHA) plus Python API (BETA) are documented.",
+    "architecture_and_runtime": "Runtime model: a CLI (archivebox init / install / add / status) and optional server (Docker Compose recommended) manage a collection; each added URL becomes a snapshot folder with per-format outputs and index files. Extractors are modular — missing dependencies simply disable the corresponding extractor. The v0.9 generation adds scheduled crawls in the UI ('No separate cron sidecar required'), live progress per crawl/page/extractor with pause/resume/retry/stop, queue recovery after restarts, bounded crawl depth/URL count/runtime/size ('Keep a recursive crawl from taking over your machine'), and resource-aware admission under CPU/memory pressure. A standalone oneshot CLI, abx-dl, runs the same plugins without a full server.",
+    "integration_in_software": "Integration surface: a self-hosted web UI and admin, CLI, filesystem/SQL/REST/Python APIs, mobile and desktop apps (iOS/macOS/Windows/Linux/Android) that connect to a user-run server via API key with LAN/Tailscale discovery, a browser extension (Chrome, Brave, Edge, Firefox, Safari) that saves tabs or batches, imports bookmarks/history and can sync cookies to server-side Personas, RSS imports and per-collection user RSS feeds ('Subscribe from another ArchiveBox instance to build shared or redundant archives'), chat-bot hooks, and an AI layer (MCP server, SKILL.md, built-in agent). Notably, by default it also 'saves all pages to archive.org as well for redundancy' — a documented optional submission to a public archive, disableable for local-only mode.",
+    "performance": "Publisher-stated targets rather than verified benchmarks: the v0.9 announcement aims for UI interactions 'respond to user actions in <=100ms (when served on a 4GPU 4GB VPS with 1M snapshots in its DB)', alongside 'massive performance and stability gains' and resource-aware scheduling. No independently measured figures are established here.",
+    "limitations_and_scope": "Scope is personal, self-hosted archiving: ArchiveBox is not a public archive, offers no institutional preservation mandate, no shared access infrastructure, and no guarantee beyond what the operator maintains ('the part of the internet you care about… preserved… for decades' is a goal statement). Output fidelity depends on external extractors and on what servers expose; logged-in/paywalled archiving needs browser profiles and carries documented security caveats. The README marks REST API as ALPHA and Python API as BETA; Apple clients are beta and Android is a beta APK; local retention controls in the extension 'do not erase browser history or every trace of a visit'. Cookie syncing 'gives the selected server access to those sessions'. Documentation is versioned (0.0.3 through 0.9.77) and older generations describe older dependency sets.",
+    "security_model": "Self-hosting keeps data on infrastructure the operator controls; the project states '0 analytics. 0 data collection.' Access control is the operator's (admin accounts, API keys, optional auth setup guide); a Security Overview is part of the official docs. v0.9 adds provenance features described as 'bulletproof chain-of-custody: new merkle hashes, TLSNotary attestation, and OpenTimestamps integration' (publisher's wording). Login/cookie-based archiving is explicitly caveated ('see wiki security caveats!'). TLS/identity handling of the deployed instance is operator responsibility.",
+    "governance_and_development_process": "MIT-licensed, Copyright (c) 2026 Nick Sweeting; developed openly on GitHub (pirate/ArchiveBox) with very high commit volume (10,336 commits; automated 'ArchiveBox Release Bot' version bumps), pre-commit tooling, CI, and an AGENTS.md-guided workflow; community channels include a wiki, forum and issues; docs live on GitHub wiki and Read the Docs; funding via donations (Donations page). Extractors are maintained in a separate plugin repository within the project's organisation.",
+    "installation_and_configuration": "Documented paths: Docker Compose (recommended: 'easiest install/update UX + best security + all extras out-of-the-box'; `docker compose up -d --wait` initialises ./data/index.sqlite3 and listens on 127.0.0.1:5797), docker run (archivebox/archivebox:dev), macOS ArchiveBox Server.app, or uv/pip install of the Python package (`uv tool install --python 3.13 --prerelease explicit --upgrade 'archivebox>=0.9.0rc0,<0.10'`), plus brew/apt variants (the apt package is described as a thin dev-channel wrapper). `archivebox install` fetches extractor dependencies. Supported OSs listed: Ubuntu, macOS, Docker (CPUs amd64/arm64). Nothing was installed or executed for this entry.",
+    "cross_platform_and_localisation": "Server: Ubuntu/macOS/Docker (amd64, arm64) per the README quickstart; Docker images cover typical Linux hosts. Clients: iOS/iPadOS, Android (beta APK), macOS, Windows, Linux desktop via Electron, plus browser extensions across Chrome/Brave/Edge/Firefox/Safari. Documentation is in English; the v0.9 announcement notes app-store localisations are not detailed on the consulted pages (not established).",
+    "compliance_and_certifications": "MIT License (Copyright 2026 Nick Sweeting): commercial use, modification, distribution and private use permitted; liability and warranty disclaimed; the copyright notice must be preserved. No formal certification programme is claimed. Archiving third-party content remains governed by applicable law and site terms — the operator's responsibility, per the self-hosted model.",
+    "use_cases_and_pitfalls": "Documented use cases: personal archives of bookmarks, browser history, RSS feeds and research material; scheduled/realtime imports with change detection; OSINT preservation and verification (documented guide); publishing one's own archive; redundant collections via user RSS feeds between instances; optional redundancy by submitting to archive.org. Pitfalls: it is a tool, not a public service — custody, storage growth and legal risk sit with the operator; crawl bounds exist because 'a recursive crawl' can 'take over your machine'; extractor coverage varies with installed dependencies; API channels are declared ALPHA/BETA; beta clients; cookie/session features trade convenience for exposure.",
+    "releases_and_versions": "v0.9 major release announced by the maintainer (note dated around 2026-09; 'long time since our last major release back in 2024') with a new archiving engine, apps and '50+ new plugins'. Repository channel: dev branch at 0.9.78rc412 (release-bot bump, 2026-11-22), 2,234 tags; versioned docs run v0.0.3 → v0.9.77 (v0.9.77 current on Read the Docs at consultation). Historical generations (0.4.x, 0.6.2) describe older interfaces. All facts dated 2026-11-22; re-date before reuse.",
+    "distribution_and_installation": "Distributed via Docker Hub (archivebox/archivebox), PyPI (archivebox), the apt repository, GitHub releases and dedicated app channels (app.archivebox.io, android.archivebox.io, electron.archivebox.io, extension.archivebox.io); source and README on github.com/ArchiveBox/ArchiveBox; docs at docs.archivebox.io and the GitHub wiki. Nothing was downloaded, installed or executed for this entry.",
+    "verdict": "ArchiveBox is an actively developed, MIT-licensed, self-hosted personal Web-archiving application with a rich extractor and client ecosystem and explicit data-ownership framing; it is infrastructure one runs oneself — the opposite of a public archive — and its performance and chain-of-custody claims are publisher statements pending independent verification."
+  },
+  "sources": [
+    {
+      "title": "ArchiveBox - official site (Open-source self-hosted web archiving)",
+      "url": "https://archivebox.io/",
+      "type": "official project site",
+      "publisher": "Nick Sweeting / ArchiveBox",
+      "accessed": "2026-11-22"
+    },
+    {
+      "title": "GitHub - ArchiveBox/ArchiveBox (official repository and README)",
+      "url": "https://github.com/ArchiveBox/ArchiveBox",
+      "type": "official source repository",
+      "publisher": "Nick Sweeting / ArchiveBox contributors",
+      "accessed": "2026-11-22"
+    },
+    {
+      "title": "ArchiveBox LICENSE (MIT, Copyright (c) 2026 Nick Sweeting)",
+      "url": "https://github.com/ArchiveBox/ArchiveBox/blob/dev/LICENSE",
+      "type": "official licence file",
+      "publisher": "Nick Sweeting / ArchiveBox",
+      "accessed": "2026-11-22"
+    },
+    {
+      "title": "ArchiveBox v0.9 is now released (maintainer announcement)",
+      "url": "https://docs.sweeting.me/s/archivebox-v0.9-announcement",
+      "type": "official release announcement",
+      "publisher": "Nick Sweeting",
+      "accessed": "2026-11-22"
+    },
+    {
+      "title": "ArchiveBox documentation v0.9.77 (Read the Docs)",
+      "url": "https://docs.archivebox.io/",
+      "type": "official versioned documentation",
+      "publisher": "ArchiveBox / Read the Docs",
+      "accessed": "2026-11-22"
+    }
+  ]
+}

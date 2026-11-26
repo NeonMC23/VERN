@@ -1,0 +1,53 @@
+{
+  "id": "curl",
+  "name": "curl",
+  "type": "application",
+  "content": {
+    "introduction": "curl is a command-line tool and library for transferring data with URLs — the official site's own definition. The project, started by Daniel Stenberg in 1996 (the site celebrates 'curl 30 years, 1996 - 2026'), ships two distinct deliverables that share one codebase and one licence: the curl command-line tool for transferring data in scripts and terminals, and libcurl, a client-side URL transfer library used as the transfer engine by countless applications. Latest stable release: 8.23.0 (2026-10-14). Both are transfer software: neither is an archiving service or a crawler.",
+    "what_is_it": "curl is the command-line front end: 'curl is used in command lines or scripts to transfer data.' libcurl is the library face of the same project: 'curl is also libcurl' — a free, thread-safe, IPv6-compatible client-side URL transfer library with a documented C API kept API/ABI stable and bindings for other languages. The relationship is project-level unity with deliverable-level separation: one repository (github.com/curl/curl) hosts both the library sources (lib/, include/) and the tool; one licence covers both; the tool and the library remain different things — a program you run versus a component you link. This entry documents the project while keeping that distinction explicit.",
+    "languages_and_technologies": "The implementation is C (repository sources under lib/ and include/, CMake and autotools/m4 build systems, commit-level style rules for C code). The technology surface published on curl.se spans protocols DICT, FILE, FTP, FTPS, GOPHER, GOPHERS, HTTP, HTTPS, IMAP, IMAPS, LDAP, LDAPS, MQTT, MQTTS, POP3, POP3S, RTSP, SCP, SFTP, SMTP, SMTPS, TELNET, TFTP, WS and WSS; HTTP versions 0.9 through HTTP/3; TLS 1.0-1.3 with ECH, OCSP stapling and PQC readiness; QUIC 0-RTT; proxies (SOCKS4/5, HTTP, HTTPS, unix sockets, haproxy chains); compression gzip, brotli, zstd; DNS-over-HTTPS and custom resolvers.",
+    "architecture_and_runtime": "Runtime behaviour is per-transfer over URL syntax: unlimited numbers of URLs, parallel or serial transfers, globbing, rate limiting and stall detection, retries and timeouts, connection reuse, Happy Eyeballs, TCP Fast Open, MPTCP, unix domain sockets. HTTP methods GET/POST/PUT/HEAD and multipart formposts, custom methods and headers, ranges, etags, cookies, PSL, HSTS and Alt-Svc are supported; authentication covers Basic, Plain, Digest, CRAM-MD5, SCRAM-SHA, NTLM, Negotiate, Kerberos, Bearer tokens, AWS Sigv4, SASL and .netrc. libcurl exposes this as a C API with per-function man pages; bindings let other languages drive the same engine.",
+    "integration_in_software": "libcurl is designed for embedding: the official site lists it as the transfer engine inside 'cars, television sets, routers, printers, audio equipment, mobile phones, tablets, medical devices, settop boxes, computer games, media players' and 'countless software applications in over twenty billion installations' (publisher's figure). The project maintains API and ABI stability for the C API, publishes language bindings, and offers commercial support. As a CLI, curl integrates into shell scripts and pipelines; as a library, it links into third-party programs of any licence (the project's own FAQ positions the licence as compatible with GPL use).",
+    "performance": "The official pages describe libcurl as 'fast' and the library 'most portable, most powerful and most often used' (publisher's claim), but publish no benchmark tables; specific throughput figures are not established here. Connection-level performance features (reuse, Happy Eyeballs, parallel transfers, rate limiting) are documented as capabilities, not measured numbers.",
+    "limitations_and_scope": "curl and libcurl move data to and from URLs; they do not crawl recursively, do not mirror site structures, and are not archiving services — persistence beyond the transfer itself is out of scope. The project notes a naming caveat: 'There are other computer-related projects using the name curl as well', with a published position on the curl name. Licensing nuance flagged by the project: compiling optional features of libcurl that depend on other libraries (such as OpenSSL) may affect the licensing obligations of the application. Security advisories were not surveyed in this documentation pass.",
+    "security_model": "The documented security surface is protocol-level: TLS 1.0-1.3 with mutual authentication, STARTTLS, OCSP stapling, ECH, False Start, key pinning, session resumption and early data; QUIC 0-RTT; strong host verification via SSH known-hosts fingerprints for SCP/SFTP. At project level, curl states it 'follows well established open source best practices' (Core Infrastructure Initiative best practices, Gold level). The licence disclaims warranties ('AS IS'), placing correctness and security review on integrators.",
+    "governance_and_development_process": "Copyright '1996 - 2026, Daniel Stenberg, and many contributors, see the THANKS file'; the site credits 'thousands of contributors (over 3,000 named contributors)' and sponsors (Haxx, wolfSSL, Fastly, GitHub, TeamViewer among top sponsors), with commercial support offered. Development is open on GitHub (curl/curl, master, 40,568 commits at consultation), with continuous commits from Stenberg ('bagder'), CI across platforms, CMake and autotools builds, and public release announcements.",
+    "installation_and_configuration": "Binary packages are listed on the curl download page (109 listed downloads carried the latest version at consultation); source builds come from GitHub (CMake or autotools). Configuration is done at build time (feature and TLS backend selection) and at run time via options and .netrc. Per this documentation task's rules, curl was not installed or executed as part of this mission (noting that curl exists incidentally on many systems; no curl command was run for the mission's purposes).",
+    "cross_platform_and_localisation": "libcurl 'builds and works identically on numerous platforms, including Solaris, NetBSD, FreeBSD, OpenBSD, Darwin, HPUX, IRIX, AIX, Tru64, Linux, UnixWare, HURD, Windows, Amiga, OS/2, BeOs, macOS, Ultrix, QNX, OpenVMS, RISC OS, Novell NetWare, DOS and more'. The project ships documentation in English (site, man pages, 'Everything curl' ebook); translations of the tool's messages are not documented on the consulted pages.",
+    "compliance_and_certifications": "Licence: 'the curl license' — 'inspired by MIT/X, but not identical', SPDX identifier 'curl' — with free use, modification and redistribution (commercial use included), conditioned on keeping the copyright notice; the copyright holder's name may not be used in advertising without written permission. No formal certification programme is claimed; the CII Gold best-practices badge is self-declared project metadata.",
+    "use_cases_and_pitfalls": "Documented use cases: scripted data transfer (GET/POST/PUT), API calls, form posting, uploads (FTP/SFTP/SCP/SMTP), health checks and automation, and embedding as a transfer engine in applications and devices. Pitfalls: it transfers, it does not archive; optional dependent libraries change licence obligations; the name 'curl' is shared by unrelated projects; wide protocol support means behaviour varies per protocol — the feature matrix is the reference, and no benchmark or security-advisory review is implied by this entry.",
+    "releases_and_versions": "Stable 8.23.0 released 2026-10-14 (announced on curl.se, with 109 listed downloads carrying it). The repository's RELEASE-NOTES were bumped to '8.23.1 for now' on the same date, marking the development cycle; master remained active afterwards (latest commit 2026-11-22; 220 tags; 48 branches). Project age markers: created 1996, '30 years' banner 1996-2026. All version facts are dated 2026-11-22 and must be re-dated before reuse.",
+    "distribution_and_installation": "Download page curl.se/download.html (binary packages per platform plus libcurl-specific packages); source at github.com/curl/curl (master); documentation at curl.se/docs/ (man pages, FAQ, copyright, thanks) and the free ebook everything.curl.dev; licence text at curl.se/docs/copyright.html; sponsor and support pages for commercial backing. Nothing was downloaded or installed for this entry.",
+    "verdict": "curl is a mature, C-implemented, MIT-inspired ('curl' SPDX) transfer toolkit whose two deliverables — the curl CLI and the libcurl library — are distinct but inseparable as a project; it is infrastructure for moving data with URLs, not an archiving service, and its scale claims remain publisher statements."
+  },
+  "sources": [
+    {
+      "title": "curl - official site (command line tool and library for transferring data with URLs)",
+      "url": "https://curl.se/",
+      "type": "official project site",
+      "publisher": "Daniel Stenberg / curl project",
+      "accessed": "2026-11-22"
+    },
+    {
+      "title": "curl - Copyright / License (the curl license, SPDX: curl)",
+      "url": "https://curl.se/docs/copyright.html",
+      "type": "official licence text",
+      "publisher": "Daniel Stenberg / curl project",
+      "accessed": "2026-11-22"
+    },
+    {
+      "title": "libcurl - your network transfer library (overview)",
+      "url": "https://curl.se/libcurl/",
+      "type": "official library documentation",
+      "publisher": "Daniel Stenberg / curl project",
+      "accessed": "2026-11-22"
+    },
+    {
+      "title": "GitHub - curl/curl: A command line tool and library for transferring data with URL syntax (official repository)",
+      "url": "https://github.com/curl/curl",
+      "type": "official source repository",
+      "publisher": "Daniel Stenberg / curl contributors",
+      "accessed": "2026-11-22"
+    }
+  ]
+}

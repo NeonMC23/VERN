@@ -1,0 +1,60 @@
+{
+  "id": "betterbird",
+  "name": "Betterbird",
+  "type": "application",
+  "content": {
+    "introduction": "Betterbird is a soft fork of Mozilla Thunderbird — 'a fine-tuned version of Mozilla Thunderbird, Thunderbird on steroids, if you will', in its own words. It ships as a standalone desktop mail client built by applying a public series of patches to the Thunderbird sources and tracks the Thunderbird ESR line closely: current release 153.8.0esr-bb14 (2026-11-21) on the Thunderbird 153.8.0esr base. The project claims three kinds of additions — exclusive features, exclusive bug fixes, and fixes Thunderbird may ship later — and submits changes upstream. It is not an official Mozilla edition: it is headed by a former Thunderbird maintainer and contributors, with its own trademark, builds and support policy.",
+    "what_is_it": "A desktop email client derived from Thunderbird: 'Betterbird is a soft fork of Mozilla Thunderbird. Soft fork means that it is closely following the Thunderbird Extended Support Releases (ESR) therefore avoiding the mistakes of other forks which quickly lost track of upstream Thunderbird' (official FAQ). Architecture verified: the project keeps a public repository of patches ('Betterbird is a fork of Mozilla Thunderbird. Here are the patches that provide all the goodness') organised per Thunderbird version series (91/102/115/128/140/153 directories) plus build and repack scripts — Betterbird is a patched, re-packaged application, not a theme, not an extension, and not an official Mozilla release. Profile compatibility with Thunderbird is a design goal: the same dot-release can run in parallel on the same profile.",
+    "languages_and_technologies": "The technical base is the Thunderbird codebase (C++/JavaScript-family sources kept in Mozilla's repositories) plus a Shell/patch toolchain: the GitHub repo stores .patch files, repack scripts, metadata pinning the Thunderbird base ('Switch from 153.7.0 to 153.8.0 in repack scripts and metadata'), Linux install scripts and macOS arm64 CI workflows. Own-technology additions documented by the project: multi-line message view, system-tray tooltip with Windows parity on Linux (SNI handling), 'attach recent files', collapse-all-folders (View menu, Ctrl+/), OpenPGP decryption fixes for restored tabs, and Mork (MSF) database logging. Language packs are Betterbird-specific (Thunderbird packs 'do not work since Betterbird has additional strings').",
+    "architecture_and_runtime": "Build model: Thunderbird source (Mozilla repositories) + Betterbird patch series → repacked binaries, versioned as 'Thunderbird ESR version + -bbN' (e.g. 153.8.0esr-bb14). The patches directories per series (91…153) evidence synchronisation with each ESR line; the metadata/commit history shows the base switch (153.7.0 → 153.8.0) performed in step with Thunderbird ESR dot releases. Runtime behaviour is Thunderbird's (same profiles, same account system, same add-on host at addons.thunderbird.net — '98% of what runs in Thunderbird will run in Betterbird'), with the listed UI/behaviour deltas applied on top.",
+    "integration_in_software": "Betterbird integrates with the Thunderbird ecosystem by design: shared profiles with Thunderbird ('install Betterbird at the same time as Thunderbird and run them on the same profile… without needing the -allow-downgrade command line switch'), the same add-on catalogue (addons.thunderbird.net; incompatible add-ons are blocked 'to protect the host application'), and the same protocols and account types inherited from upstream. The project also publishes its own add-on repositories (e.g. sender-frequency, outlook-ab-enabler) and contributes patches upstream: 'We will submit all changes to upstream to eventually benefit Thunderbird' — with accepted changes visible in Mozilla's comm-central log under rev=betterbird.",
+    "performance": "No benchmarks are published; the project's quality claims are qualitative (faster delivery of fixes than the ESR cadence for selected bugs, regression analysis of Thunderbird releases such as the 2026-11-26 study of Thunderbird 161 where it states '26% of the fixes (6 of 23) shipping in Thunderbird 161 are fixing regressions on the Release channel'). Those are the project's own analyses of Bugzilla data, not measured performance of Betterbird itself.",
+    "limitations_and_scope": "Scope is a patched Thunderbird for desktop mail; it is not a mail service or provider. Being a soft fork carries the classic caveats, acknowledged by the project: changes are proposed upstream and may land in Thunderbird later; Thunderbird language packs do not work; a small share of add-ons (2%) may be incompatible and get blocked; support is limited ('we cannot give user support with account setup…', troubleshooting requires a minimum donation). Old series are declared end-of-life (115: 2025-02-04; 128: 2025-09-14; 140: 2026-08-18, 'earlier than for Thunderbird') with an explicit warning against using unpatched versions. Critiques of Thunderbird QA and management on the site and blog are the project's opinions.",
+    "security_model": "Security posture is inherited from the Thunderbird ESR base: 'closely following the Thunderbird Extended Support Releases (ESR)… avoiding… security vulnerabilities' of stale forks; per-series security updates follow the ESR dot releases (base switches documented in the patch repo). The project ships its own fixes too (e.g. the OpenPGP blank-tab decryption fix in 153.8.0esr-bb14) and warns explicitly about unpatched old builds. No independent security audit of Betterbird is claimed; the red-orange colour scheme and logo are a registered trademark of the project.",
+    "governance_and_development_process": "Self-described: 'Betterbird is headed by Thunderbird's former maintainer who has been joined by a group of people who share the view that users deserve a better experience and who do not agree with the approach of the Thunderbird management'; the GitHub org bio adds 'Maintained by former Thunderbird peer Jorg K (who made 2000+ commits to Thunderbird, 2016-2020)' [publisher's statement]. Development is public on GitHub (thunderbird-patches, main branch, 299 tags, 3,376 commits; active daily work as of 2026-11-25), funded by donations (a Shop and Donate pages exist), with a public support policy and a blog documenting releases and opinions.",
+    "installation_and_configuration": "Distribution: Windows (installer, portable version; Winget/Chocolatey/Softpedia listings), macOS ('Mac build for Intel and Silicon Macs in English only', added April 2022), Linux (install script in the repo plus third-party APT, Fedora COPR, Arch AUR, Flatpak, AppImage; Launchpad PPA 'in preparation'). Configuration mirrors Thunderbird's; Betterbird-specific settings include the system-tray behaviour and custom icons. Per this documentation task's rules, Betterbird was not installed or executed.",
+    "cross_platform_and_localisation": "Windows first ('Biggest bang for the buck'), then Linux and macOS (Intel + Silicon). Localisations shipped: English, German, Dutch, French, Italian, Japanese, Spanish, Portuguese, Russian, simplified Chinese, Czech, Polish, Swedish, Turkish, Ukrainian — 'other languages on request'; Betterbird language packs exist since September 2022 because Thunderbird's packs do not fit its extra strings.",
+    "compliance_and_certifications": "Licensing follows the Thunderbird/MPL codebase it patches (the patch repository itself carries the project's own notices); no separate certification programme is claimed. The Betterbird name and red-orange colour scheme are stated as a registered trademark. Distribution through third-party stores (Winget, Chocolatey, Flathub, AUR) is listed by the project but not verified further here.",
+    "use_cases_and_pitfalls": "Documented use cases: users who want the Thunderbird ESR experience with earlier fixes and extras (multi-line view, systray integration, collapse-all-folders, recent-file attach); parallel installs on a shared profile for easy adoption; distributions that build Thunderbird switching to Betterbird ('We're happy to help'). Pitfalls: it is not an official Mozilla edition; compatibility is claimed at '100% with Thunderbird's ESR version' but add-ons can be blocked; language packs differ; end-of-life series carry unpatched vulnerabilities; support is paid/donation-gated; some of its statements about Thunderbird are advocacy, not neutral fact.",
+    "releases_and_versions": "Versioning follows Thunderbird: '153.8.0esr-bb14' = Thunderbird 153.8.0esr base + Betterbird patch level 14 (released 2026-11-21: collapse-all-folders, SNI message, password-prompt improvements, OpenPGP fix). Prior bases track ESR dot releases (153.7.0esr-bb13, 153.5.0esr-bb11, 153.4.0esr-bb10 in 2026). End-of-life: 115 (2025-02-04), 128 (2025-09-14), 140 (2026-08-18). Repo state 2026-11-25: main at 153.8.0 metadata, 299 tags. All facts dated 2026-11-26; re-date before reuse.",
+    "distribution_and_installation": "Official site betterbird.eu (downloads, release notes, system requirements, FAQ, expert tips, add-ons list, donate/shop); source and patches at github.com/Betterbird (thunderbird-patches); third-party channels listed: Winget, Chocolatey, Softpedia, Chip, newlifelinux APT, Fedora COPR, Arch AUR, Flathub, AppImage. Nothing was downloaded, installed or executed for this entry.",
+    "verdict": "Betterbird is a transparent, patch-based soft fork of Thunderbird ESR offering targeted fixes and features on a compatible base, with upstream submission of changes and explicit end-of-life discipline; it is a distinct community product — not a Mozilla edition — documented here on its own official sources, with its critiques of Thunderbird clearly marked as the project's own claims."
+  },
+  "sources": [
+    {
+      "title": "Betterbird. Simply better. (official site)",
+      "url": "https://www.betterbird.eu/",
+      "type": "official project site",
+      "publisher": "Betterbird project",
+      "accessed": "2026-11-26"
+    },
+    {
+      "title": "Betterbird: FAQ (soft fork, ESR tracking, compatibility, platforms)",
+      "url": "https://www.betterbird.eu/faq/",
+      "type": "official documentation",
+      "publisher": "Betterbird project",
+      "accessed": "2026-11-26"
+    },
+    {
+      "title": "GitHub - Betterbird/thunderbird-patches (official patch repository)",
+      "url": "https://github.com/Betterbird/thunderbird-patches",
+      "type": "official source repository",
+      "publisher": "Betterbird project",
+      "accessed": "2026-11-26"
+    },
+    {
+      "title": "GitHub - Betterbird (organisation, maintainer bio)",
+      "url": "https://github.com/Betterbird",
+      "type": "official development organisation",
+      "publisher": "Betterbird project",
+      "accessed": "2026-11-26"
+    },
+    {
+      "title": "Betterbird Blog (releases, regression analyses, support policy)",
+      "url": "https://blog.betterbird.eu/",
+      "type": "official blog",
+      "publisher": "Betterbird project",
+      "accessed": "2026-11-26"
+    }
+  ]
+}

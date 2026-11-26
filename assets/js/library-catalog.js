@@ -216,7 +216,13 @@ var LIBRARY_RESOURCES = [
   "common-crawl",
   "arquivo-pt",
   "memento-web",
-  "httrack"
+  "httrack",
+  "gnu-wget",
+  "curl",
+  "archivebox",
+  "thunderbird",
+  "betterbird",
+  "proton-mail"
 ];
 
 (function () {

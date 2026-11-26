@@ -1,0 +1,71 @@
+{
+  "id": "proton-mail",
+  "name": "Proton Mail",
+  "type": "service",
+  "content": {
+    "introduction": "Proton Mail is a hosted, encrypted email service provided by Proton, 'an encrypted email service based in Switzerland' (incorporated and headquartered there). It offers web, iOS and Android clients — all open source — plus Proton Mail Bridge so desktop clients such as Thunderbird or Apple Mail can connect through local IMAP/SMTP. Its security model is precisely scoped: end-to-end encryption between Proton addresses, zero-access encryption for everything stored, TLS in transit toward other providers, and explicit limits (subject lines are not end-to-end encrypted; external recipients are not E2EE by default). Free and paid plans (Free, Mail Plus, Unlimited, Business). All security and privacy statements are Proton's own; this entry performs no independent verification.",
+    "what_is_it": "A subscription email service (not client software): Proton hosts mailboxes on its own servers and supplies applications to reach them. The service is distinct from desktop mail clients like Thunderbird or Betterbird — those are applications, this is the hosted mailbox and its platform. Clients: web app, iOS app, Android app (each with a public source repository), and Bridge (Windows, macOS, Linux) which 'creates IMAP and SMTP servers on your computer' so existing desktop clients can be used while mail stays encrypted at rest. The encryption scope is the product's core claim and is documented feature by feature rather than as a blanket guarantee.",
+    "origin_and_history": "Proton Mail is the email product of Proton, a company 'incorporated and headquartered in Switzerland'; the original address domain was @protonmail.ch (accounts created before 2016 keep an extra free address on it), today defaulted to @proton.me, with @protonmail.com and @pm.me as alternatives. The publisher claims 'over 100 million users and organizations' and positions itself as 'funded by subscribers, not your data', with an ad-free free tier 'supported by paid subscriptions'. The product line extends to Calendar, Drive, Pass, Meet and Bridge. A precise founding timeline is not established by the pages consulted in this pass — left as not established here.",
+    "what_it_provides": "Hosted mailboxes with: web/mobile clients; zero-access storage of all received mail; automatic E2EE between Proton addresses; Password-protected Emails (and PGP support, incl. WKD) for E2EE toward non-Proton addresses; encrypted contacts (zero-access + digital signatures per the product page); tracker blocking; Easy Switch import (Gmail ongoing sync; Outlook/Yahoo/Apple import) and sending from a connected Gmail address; custom domains and aliases on paid plans; SMTP submission tokens for apps/devices; Proton Mail Bridge for desktop clients; a documented API/client ecosystem (WebClients monorepo, ios-mail, android-mail, proton-bridge, go-proton-api).",
+    "source_and_legal_model": "Proton operates the service under Swiss jurisdiction: 'your data is protected by some of the world's strictest privacy laws' (publisher's claim). Published limits reinforce the legal reality: subject-line access 'would require a court order that is approved by a Swiss judge'; sender providers may retain copies of messages sent from their side; 'zero-access' means Proton holds no decryption key for stored mail. Contract model: Terms/paid subscriptions with a 30-day money-back guarantee on the plans shown; Bridge is 'available for all paid subscribers'. Independent legal analysis is out of scope here.",
+    "how_it_works": "Mail to and from other providers travels over TLS where supported ('Most third-party email providers support this'); inside Proton, messages between Proton addresses 'are always end-to-end encrypted'; everything landing in a Proton mailbox — including mail from external senders — is stored with zero-access encryption (body and attachments encrypted with the recipient's keys). Because IMAP 'can't decrypt your emails', direct client connections are not possible: Bridge downloads and decrypts mail locally and serves loopback-only IMAP/SMTP to local apps, encrypting on send. SMTP submission tokens let devices send as the user (those sends 'are not end-to-end encrypted', only zero-access at rest).",
+    "economics": "Freemium subscription model, 'funded by subscribers, not your data': Proton Free (0 — 1 GB, 1 address) with 'the same level of security… as our paid plans'; Mail Plus (shown at 2.49 USD/month on a Black Friday 2026 promotion, list 4.99 — 15 GB, 10 extra addresses, 1 custom domain, 10 aliases); Proton Unlimited (shown at 6.49 USD/month, list 12.99 — 500 GB, 15 extra addresses, 3 custom domains, plus VPN/Pass/Drive/Calendar); Proton for Business offers; 30-day money-back guarantee; currencies CHF/EUR/USD. Prices are dated promotional figures as of 2026-11-26 and must be re-dated.",
+    "roadmap": "The consulted product pages present the current feature set (Easy Switch, tracker blocking, Key Transparency mentioned on the security page, Bridge apps) rather than a dated forward roadmap; future commitments beyond the paid/free plan structure are not established here.",
+    "community_and_governance": "Governed commercially by Proton (Swiss company) with open development on GitHub: the ProtonMail organisation hosts 187 public repositories — WebClients (TypeScript, GPL-3.0), ios-mail (Swift, GPL-3.0), android-mail (Kotlin, GPL-3.0), proton-bridge (Go, GPL-3.0), plus MIT-licensed libraries (go-proton-api, gosop, proton-crypto-rs) — actively maintained (updates minutes/hours before consultation). Support runs through the proton.me help centre; the publisher states all apps are 'open source and independently audited' and maintains open-source encryption libraries.",
+    "releases_and_versions": "Versioned state observed 2026-11-26: client repositories updated continuously (WebClients '1 hour ago', WebPackages '18 minutes ago', android-mail '2 days ago', proton-bridge '3 weeks ago'); pricing page in a Black Friday 2026 promotion (Free/Mail Plus/Unlimited figures above); help pages carry their own update stamps (encryption article updated 2022-12-15). Per-product release numbers were not published on the consulted pages — not established here.",
+    "distribution_and_installation": "The service is accessed as SaaS: webmail at proton.me/mail, mobile apps (stores listed on the product page), and Bridge installers for Windows/macOS/Linux (docs: install, then configure the favourite client). Source of clients on github.com/ProtonMail. Per this documentation task's rules, no account was created or connected, nothing was installed, and no message was ever sent or imported.",
+    "performance": "No independent performance figures; publisher claims include 'Trusted by over 100 million users and organizations', '4.5+ app rating', and app-store/editor mentions (TechCrunch, Forbes, PCMag 'Editors' Choice'). These are marketing statements of Proton, not verified metrics.",
+    "faq": [
+      {
+        "q": "Is Proton Mail end-to-end encrypted for everything?",
+        "a": "No — the scope is precise. Between Proton addresses, messages are always E2EE (body and attachments). Mail sent to non-Proton addresses is only TLS-protected in transit and is not E2EE on arrival unless you use password-protected emails or PGP. Subject lines are never E2EE (OpenPGP header packet, standards/interoperability). Everything stored in a Proton mailbox — including external mail — is zero-access encrypted."
+      },
+      {
+        "q": "Can I use Thunderbird or Betterbird with Proton Mail?",
+        "a": "Not directly: 'you can't configure your client to connect directly with Proton Mail' because IMAP cannot decrypt zero-access mail. Proton Mail Bridge (Windows/macOS/Linux, for paid subscribers) runs local IMAP/SMTP servers, decrypts on your computer, and lets desktop clients such as Thunderbird work while keeping mail encrypted at rest. A separate SMTP submission-token feature exists for sending from apps and devices (those sends are not E2EE)."
+      },
+      {
+        "q": "Are Proton Mail and Thunderbird the same kind of product?",
+        "a": "No. Proton Mail is a hosted email service (accounts, servers, subscriptions, Swiss company). Thunderbird and Betterbird are desktop email client applications. The documented relationship is interoperability through Bridge, not any shared product identity."
+      }
+    ],
+    "verdict": "Proton Mail is a Swiss hosted encrypted-email service with open-source clients and a carefully scoped security story (E2EE Proton-to-Proton, zero-access at rest, TLS externally, no E2EE for subjects or default external recipients); it is a service of Proton's, distinct from desktop clients like Thunderbird/Betterbird except via Bridge, and all its security assurances remain publisher claims pending independent verification."
+  },
+  "sources": [
+    {
+      "title": "Proton Mail: Get a free email account with privacy and encryption",
+      "url": "https://proton.me/mail/",
+      "type": "official product site",
+      "publisher": "Proton AG",
+      "accessed": "2026-11-26"
+    },
+    {
+      "title": "How Proton Mail messages are encrypted (E2EE / zero-access scope and limits)",
+      "url": "https://proton.me/support/proton-mail-encryption-explained",
+      "type": "official technical documentation",
+      "publisher": "Proton AG",
+      "accessed": "2026-11-26"
+    },
+    {
+      "title": "Why you need Proton Mail Bridge (local IMAP/SMTP gateway)",
+      "url": "https://proton.me/support/why-you-need-bridge",
+      "type": "official technical documentation",
+      "publisher": "Proton AG",
+      "accessed": "2026-11-26"
+    },
+    {
+      "title": "Support for Proton Mail (FAQ: security, plans, domains, Bridge)",
+      "url": "https://proton.me/support/mail",
+      "type": "official help centre",
+      "publisher": "Proton AG",
+      "accessed": "2026-11-26"
+    },
+    {
+      "title": "GitHub - ProtonMail (official client repositories)",
+      "url": "https://github.com/ProtonMail",
+      "type": "official source repositories",
+      "publisher": "Proton AG",
+      "accessed": "2026-11-26"
+    }
+  ]
+}

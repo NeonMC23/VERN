@@ -1,0 +1,60 @@
+{
+  "id": "thunderbird",
+  "name": "Thunderbird",
+  "type": "application",
+  "content": {
+    "introduction": "Thunderbird is a free and open-source desktop email client founded in 2003 and part of the Mozilla family: 'Access all your messages, calendars, and contacts in one fast app', with unified inboxes, tags, add-ons and built-in OpenPGP. It is developed by MZLA-style subsidiary staff and contributors under the Mozilla Public License 2.0, funded by user donations, and governed by an elected Thunderbird Council (est. 2014). Current channels: monthly Release (161.0, 2026-11-24) and yearly ESR (153.8.0esr). Mobile exists as Thunderbird for Android, with Thunderbird for iOS in native development. Thunderbird is a mail client — not a mail provider: it connects to services and protocols, it does not host mailboxes.",
+    "what_is_it": "Thunderbird is a desktop application for reading and sending email, managing calendars, contacts and feeds across accounts ('Manage all accounts separately or in a unified inbox'). Three things must stay distinct: (1) the desktop software (Windows, macOS, Linux installers up to 161.0, plus a Windows 7/8.1 legacy line at 115.18.0); (2) the mobile versions — Thunderbird for Android (first stable 8.0, announced via the project blog, distributed on Google Play and F-Droid as net.thunderbird.android) and Thunderbird for iOS, 'building natively from scratch' as of October 2026 and not yet shipped to the App Store; (3) services and protocols it connects to — mail services, Exchange/Graph, calendars — including the project's separate hosted offering Thundermail (tb.pro), which is a service in early access, not the client.",
+    "languages_and_technologies": "The official pages consulted describe features rather than the implementation language (not stated there — left as not established). Documented technology surface: mail protocols IMAP, POP3 and SMTP (with fixes for IMAP folders and SMTP CRAM-MD5 in 161.0); Microsoft Exchange support (accounts and offline downloads in the 161.0 notes) and, per the official blog, native Microsoft Graph API support announced in September 2026 as Microsoft retires EWS on Microsoft 365; address books via CardDAV, vCard 3.0 and Google contacts; calendars with CalDAV and iCalendar subscriptions; chat with OTR encryption (disabled by default in 161.0 for profiles that never used it); add-ons including Manifest V3 extensions; built-in OpenPGP (no external PGP add-on required).",
+    "architecture_and_runtime": "A local desktop application storing mail, calendars and address books in user profiles on the machine; accounts connect outward to mail services over IMAP/POP3/SMTP and related protocols. The 161.0 release notes evidence the runtime surface: message list and threads, Quick Filter and saved searches, compose window (send shortcuts, paste behaviour), feed articles, unified folders, offline Exchange downloads, and an add-on host for Manifest V3 extensions. Mobile clients are separate codebases: Android ships as a product (Google Play/F-Droid), while the iOS app is 'built from scratch' and still in development per the October 2026 blog.",
+    "integration_in_software": "Thunderbird integrates externally in three documented ways: add-ons (ecosystem hosted at addons.thunderbird.net; the blog runs a 'Desktop Add-ons Spotlight' series with the Thunderbird Council); protocols/services (mail providers via IMAP/POP3/SMTP/OAuth, Microsoft 365 via EWS then Microsoft Graph, Google address books, CardDAV/CalDAV servers); and the project's own hosted service Thundermail, shipped as a 'Thundermail built-in add-on' (v2.0.30 in 161.0) against the separate tb.pro service. Third-party documentation (e.g. Proton's help center) positions Thunderbird as a desktop client reachable through gateway apps such as Proton Mail Bridge — a documented interop pattern, not a service bundled with Thunderbird.",
+    "performance": "No benchmark figures are published on the consulted official pages; performance characteristics are not established here. The 161.0 notes reference responsiveness fixes (contact edits by MV3 extensions causing slowdowns, endless message-pane reloads) as bug fixes rather than measured claims.",
+    "limitations_and_scope": "Thunderbird is a client: it provides no mailbox, no hosting, and no mail service of its own (the separate Thundermail service is a distinct offering in early access). It needs accounts on mail services or servers to be useful. Platform support is mainstream desktop (Windows 64/32 + MSI, macOS, Linux 64/32) with a frozen Windows 7/8.1 build at 115.18.0; iOS support is pending; OTR chat is being disabled by default for unused profiles. Security advisories (MFSA series) exist but were not surveyed in this pass. Optional paid services are mentioned as sustainability vehicles, not as part of the client.",
+    "security_model": "Documented security posture: free and open-source code under MPL 2.0 ('available to see, modify, use, and share freely'); privacy commitments published (no collection 'unless you ask us to', never sold); built-in OpenPGP for end-to-end encryption of mail where keys are exchanged; per-release security fixes with Mozilla advisories (161.0 links 'Security fixes' to the known-vulnerabilities database). Claims about not collecting personal data are the project's own statements; no independent audit is cited on the consulted pages.",
+    "governance_and_development_process": "Founded 2003; 'part of the Mozilla family'; 'Thunderbird operates in a separate, for-profit subsidiary of the not-for-profit Mozilla.org' with 'optional paid services to sustain Thunderbird's development'. Governance: the Thunderbird Council, 'established in 2014', elected by contributors, 'oversees funds, approves budgets, and shapes the product roadmap' (members listed publicly, incl. chair Philipp Preisser-Kewisch). Paid staff include a CEO (Ryan Sipes) and COO (Lisa McCormack) plus engineering, release and design teams; development is community-inclusive (contributions, testing, localisation, donations).",
+    "installation_and_configuration": "Downloads from thunderbird.net (Windows 64/32-bit and MSI, macOS, Linux 64/32-bit; legacy Windows 7/8.1 = 115.18.0), with 'Download and languages options' and system requirements per release; Android via Google Play and F-Droid. Configuration happens through account setup (including automatic configuration) and settings; the blog tracks a settings redesign (plain language, v160 content updates). Per this documentation task's rules, Thunderbird was not installed or executed and no account was ever connected.",
+    "cross_platform_and_localisation": "Desktop: Windows, macOS, Linux (installer variants above); mobile: Android (stable), iOS (in development, 'native… from scratch'). 'Download and languages options' page documents localisations; the product ships translated interfaces (release notes are published per locale under /en-US/ in this documentation).",
+    "compliance_and_certifications": "Licence: Mozilla Public License 2.0 (official 'Learn About MPL 2.0' link). No formal certification programme is claimed on the consulted pages. Privacy policy is linked from the About page; the project states data-ownership commitments ('You are not the product').",
+    "use_cases_and_pitfalls": "Documented use cases: managing multiple mail accounts in one app (unified inbox), calendars and contacts (CardDAV/CalDAV/Google), feeds, OpenPGP-encrypted mail, extensibility via add-ons, and connecting to Microsoft 365 (EWS today, Graph next). Pitfalls: it is not a provider — losing the mail service means losing the mailbox; the Thundermail name belongs to the separate hosted service, not to the client; iOS users must wait; OTR chat defaults are changing in 161; add-on (MV3) behaviour can affect contacts performance, per the 161.0 fixes.",
+    "releases_and_versions": "Two channels, per the official release index: monthly Release — 161.0 (2026-11-24; unread badges on Linux taskbars, Thundermail add-on v2.0.30, OTR default change), 160.0, 159.0, 158.0 … 154.0 (2026 series); yearly ESR — 153 line (153.0esr through 153.8.0esr, 'Thunderbird 153 Meadow', July 2026) and the previous 140 line (140.0esr–140.17.0esr). Mobile: Thunderbird for Android 8.0 (first stable, October 2024 per the blog announcement); iOS unreleased. All facts dated 2026-11-26; re-date before reuse.",
+    "distribution_and_installation": "Official distribution: download.mozilla.org-hosted installers linked from thunderbird.net (Windows/Mac/Linux), Microsoft-independent; Android on Google Play and F-Droid; add-ons from addons.thunderbird.net; source development on Mozilla repositories (referenced by the Betterbird FAQ as hg.mozilla.org). Free 'forever', funded by donations; optional paid services exist at project level. Nothing was downloaded, installed or executed for this entry.",
+    "verdict": "Thunderbird is a mature, donation-funded, MPL-2.0 desktop email client with an elected governance model, dual Release/ESR channels and an Android sibling (iOS pending); it is client software that connects to mail services and protocols — never a mail provider itself — with the project's Thundermail offering kept strictly separate."
+  },
+  "sources": [
+    {
+      "title": "Thunderbird — Free Your Inbox (official site)",
+      "url": "https://www.thunderbird.net/en-US/",
+      "type": "official product site",
+      "publisher": "Thunderbird project",
+      "accessed": "2026-11-26"
+    },
+    {
+      "title": "Who We Are — Thunderbird (values, governance, organisation)",
+      "url": "https://www.thunderbird.net/en-US/about/",
+      "type": "official institutional page",
+      "publisher": "Thunderbird project",
+      "accessed": "2026-11-26"
+    },
+    {
+      "title": "Release Notes — Thunderbird 161.0",
+      "url": "https://www.thunderbird.net/en-US/thunderbird/161.0/releasenotes/",
+      "type": "official release notes",
+      "publisher": "Thunderbird project",
+      "accessed": "2026-11-26"
+    },
+    {
+      "title": "Releases — Thunderbird (official release index)",
+      "url": "https://www.thunderbird.net/en-US/thunderbird/releases/",
+      "type": "official release index",
+      "publisher": "Thunderbird project",
+      "accessed": "2026-11-26"
+    },
+    {
+      "title": "The Thunderbird Blog (iOS development, Microsoft Graph, Thundermail, add-ons)",
+      "url": "https://blog.thunderbird.net/",
+      "type": "official blog",
+      "publisher": "Thunderbird project",
+      "accessed": "2026-11-26"
+    }
+  ]
+}

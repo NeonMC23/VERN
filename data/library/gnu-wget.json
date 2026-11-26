@@ -1,0 +1,53 @@
+{
+  "id": "gnu-wget",
+  "name": "GNU Wget",
+  "type": "application",
+  "content": {
+    "introduction": "GNU Wget is a free software package of the GNU project for retrieving files using HTTP, HTTPS, FTP and FTPS. It is a non-interactive command-line tool, easily called from scripts, cron jobs, or terminals without X-Windows support, with features aimed at retrieving large files and mirroring entire web or FTP sites: resumable downloads, recursive mirroring, and optional conversion of absolute links to relative ones. Distributed under the GNU General Public License and maintained by Tim Ruhsen, Darshit Shah and Giuseppe Scrivano (original author: Hrvoje Niksic). Latest stable release on the official GNU mirror: 1.25.0 (2024-11-10). GNU Wget is a retrieval and copying tool, not an archiving service.",
+    "what_is_it": "GNU Wget is a command-line downloader and site-mirroring utility: it fetches resources identified by URLs and can build local copies of whole sites or directory trees. This is file retrieval and local copying, not Web archiving in any institutional or preservation sense: Wget operates no archive, no replay service, and no preservation mandate. Its identity is also distinct from GNU Wget2: the GNU page states 'Currently GNU Wget2 is being developed', and the Wget2 maintainer calls Wget2 'the successor of GNU Wget', 'designed and written from scratch' around the libwget library, with its own licences (Wget2 GPLv3+, libwget LGPLv3+), repository, and release line. The two are documented here without being merged.",
+    "languages_and_technologies": "The consulted official pages document the technology surface rather than the implementation language (which they do not state): transfer protocols HTTP, HTTPS, FTP and FTPS; HTTP features proxies, cookies and persistent connections; byte-range resumption via the REST and RANGE mechanisms; NLS-based message files for many languages; local file timestamps for incremental mirroring. The GNU download infrastructure distributes signed source tarballs (.tar.gz and .tar.lz with .sig signatures). By contrast, Wget2 is built around the libwget library (its repository separates src/, libwget/ and include/wget/wget.h) and advertises HTTP/2 and multi-threading.",
+    "architecture_and_runtime": "Wget is a non-interactive batch tool: it runs unattended in the background, resumes aborted downloads (REST/RANGE), accepts filename wildcards, recursively mirrors directories, and optionally rewrites absolute links in downloaded documents to relative ones so the local copy links to itself. Timestamp comparison avoids re-downloading unchanged documents during a mirror. The official feature list also covers HTTP proxies, cookies and persistent connections. Wget2, by its maintainer's account, 'works multi-threaded', wraps libwget for its web-client primitives, and 'in many cases downloads much faster than Wget due to HTTP2, HTTP compression, parallel connections, use of If-Modified-Since'.",
+    "integration_in_software": "As a non-interactive CLI, Wget integrates into scripts, cron pipelines and headless environments by design. Its download/mirror role makes it a common building block inside other tools: for example, ArchiveBox documents wget among the standard tools it runs to save plain HTML, static files and WARC data (a factual cross-reference only, no structural link claimed). The wider Wget family is organised as a split codebase: GNU Wget (this entry) and the separate Wget2/libwget project, whose 'breaking changes and new functionalities go into Wget2 / libwget' while 'Wget will be maintained further'.",
+    "performance": "The consulted official pages publish no benchmark figures for GNU Wget; throughput and concurrency claims are not established here. The only comparative performance statements available come from the Wget2 maintainer (Wget2 'in many cases downloads much faster than Wget' through HTTP/2, compression and parallel connections) and concern Wget2, not this tool.",
+    "limitations_and_scope": "Scope is retrieval and local copying: Wget is not a public or institutional Web archive, not a preservation repository, and not a replay platform; any 'archive' it produces is merely a local mirror whose custody is the user's problem. It is non-interactive, so it suits automation rather than browsing. The relation to Wget2 carries an explicit compatibility caveat published by the maintainer: 'Except for WARC and FTP, Wget2 is a drop-in replacement for Wget in most cases. Of course there may be subtle differences, so make sure to test well before replacing Wget by Wget2.' Security advisories for Wget were not surveyed in this documentation pass.",
+    "security_model": "The documented security-relevant surface is protocol-level: HTTPS support, HTTP cookies and proxy handling, persistent connections, and signed releases (GNU mirror publishes .sig signatures for source tarballs; Wget2 announcements are OpenPGP-signed with a published key). The GNU page instructs users to report bugs via the mailing list rather than contacting maintainers directly. A systematic review of security advisories or hardening options is out of scope for this entry and is left as not established here.",
+    "governance_and_development_process": "GNU Wget is maintained 'by Tim Ruhsen, Darshit Shah and Giuseppe Scrivano' with 'the original author of GNU Wget is Hrvoje Niksic', as stated on the official GNU page; it sits in the GNU project under the Free Software Foundation umbrella, with the bug-wget mailing list as the support and contribution channel and acknowledged donor support (AOE media). The sibling Wget2 project develops on GitLab (gnuwget/wget2) with active commits from Tim Ruhsen and collaborators, CI pipelines, fuzzing infrastructure and a wiki; releases are announced on the GNU lists with GPG signatures.",
+    "installation_and_configuration": "Installation is from source tarballs on the GNU download server (ftp.gnu.org/gnu/wget/) or a nearby GNU mirror (ftpmirror.gnu.org/wget), with signed .tar.gz/.tar.lz archives; the tool is 'fully configurable' via its command-line options and documented in the online GNU Wget manual. The official page also points to an FAQ for download options. Per this documentation task's rules, GNU Wget was not installed and no download or mirror was executed.",
+    "cross_platform_and_localisation": "Officially 'runs on most UNIX-like operating systems as well as Microsoft Windows', with NLS-based message files 'for many different languages'. Wget2 claims direct Windows support among its improvements; that claim belongs to the Wget2 identity, kept separate here.",
+    "compliance_and_certifications": "The licence is the GNU General Public License as stated by the GNU page; no further compliance programme or certification is claimed on the consulted official pages (not established here). Signed source distributions (.sig) provide release integrity metadata on the official mirror.",
+    "use_cases_and_pitfalls": "Documented use cases: scripted and scheduled retrieval of files; resuming interrupted downloads; mirroring entire web or FTP sites for offline or local use; headless environments without X. Pitfalls: a Wget mirror is a user-run local copy, not a preserved archive; timestamp-based mirroring and link rewriting are heuristics, not fidelity guarantees; replacing Wget by Wget2 'in most cases' is qualified by the maintainer's own caveats (WARC and FTP exception, subtle differences); etiquette and legal aspects of mirroring third-party sites are the operator's responsibility and are not documented by the tool's pages consulted here.",
+    "releases_and_versions": "Official GNU mirror series: wget-1.5.3 (1998-09-23) through wget-1.21.4 (2023-05-10) and wget-1.24.5 (2024-03-10) up to the latest stable wget-1.25.0 (2024-11-10; wget-latest points to the same archive). The separate Wget2 line on the same mirror runs 1.99.2 (2019-08-30), 2.0.0 (2021-09-12), 2.0.1 (2022-05-27), 2.1.0 (2023-08-31), 2.2.0 (2024-11-24), 2.2.1 (2025-12-30) and 2.3.0 (2026-09-21), with matching GitLab tags (v2.3.0 latest) and ongoing master activity. Both lines are dated states as of 2026-11-22 and must be re-dated before reuse.",
+    "distribution_and_installation": "Distributed as signed source archives from ftp.gnu.org/gnu/wget/ and GNU mirrors (ftpmirror.gnu.org/wget); documentation at gnu.org/software/wget/manual/; community support via the bug-wget list; Wget2 lives at gitlab.com/gnuwget/wget2 with its own downloads (wget2-*.tar.gz/lz on the same mirror), reference docs and coverage/fuzzing dashboards. Nothing was downloaded, installed or executed in the course of preparing this entry.",
+    "verdict": "GNU Wget is a mature, GPL-licensed, non-interactive retrieval and mirroring tool for scripts and headless use, documented here strictly as a downloader/copier; its successor Wget2 (distinct identity, distinct licences and releases) is described as context, and neither is an archiving service."
+  },
+  "sources": [
+    {
+      "title": "GNU Wget - GNU Project - Free Software Foundation",
+      "url": "https://www.gnu.org/software/wget/",
+      "type": "official project page",
+      "publisher": "Free Software Foundation / GNU Project",
+      "accessed": "2026-11-22"
+    },
+    {
+      "title": "Index of /gnu/wget (official GNU distribution archives)",
+      "url": "https://ftp.gnu.org/gnu/wget/",
+      "type": "official download index",
+      "publisher": "Free Software Foundation / GNU Project",
+      "accessed": "2026-11-22"
+    },
+    {
+      "title": "Wget / wget2 - GitLab repository (official Wget2 project)",
+      "url": "https://gitlab.com/gnuwget/wget2",
+      "type": "official source repository",
+      "publisher": "Tim Ruhsen / Wget2 contributors",
+      "accessed": "2026-11-22"
+    },
+    {
+      "title": "GNU Wget2 2.0.1 released (maintainer announcement, bug-wget list)",
+      "url": "https://lists.gnu.org/archive/html/bug-wget/2022-05/msg00016.html",
+      "type": "official release announcement",
+      "publisher": "Tim Ruhsen / GNU lists",
+      "accessed": "2026-11-22"
+    }
+  ]
+}
