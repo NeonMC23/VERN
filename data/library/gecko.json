@@ -1,0 +1,110 @@
+{
+  "id": "gecko",
+  "name": "Gecko",
+  "type": "technology",
+  "category": "Web Engine",
+  "summary": "Gecko is Mozilla's open-source web rendering engine: it parses and renders HTML, CSS and embedded content, and includes the networking stack, DOM, layout, graphics and the SpiderMonkey JavaScript engine used by Firefox and Thunderbird.",
+  "tags": [
+    "rendering engine",
+    "layout engine",
+    "mozilla",
+    "firefox",
+    "thunderbird",
+    "geckoview",
+    "spidermonkey",
+    "web standards",
+    "open source"
+  ],
+  "status": "active",
+  "platforms": ["Windows", "macOS", "Linux", "Android"],
+  "license": "MPL-2.0",
+  "content": {
+    "introduction": "Gecko is Mozilla's rendering engine for the web: a browser engine that parses and renders HTML, CSS and embedded content while providing networking, DOM, IPC, layout and graphics subsystems, plus shared UI components for applications built on top of it such as Firefox for Desktop, Firefox for Android and Thunderbird [SOURCE: firefox-source-docs.mozilla.org/overview/gecko.html, consulted 2026-11-26]. MDN describes it as the layout engine developed by the Mozilla Project, which interprets HTML, CSS, JavaScript and embedded content and draws everything to the screen, exposing suitable APIs on each supported operating system [SOURCE: developer.mozilla.org/en-US/docs/Glossary/Gecko, consulted 2026-11-26]. Gecko is the engine, not a browser: Firefox is the browser that uses it [SOURCE: firefox-source-docs.mozilla.org/browser/overview.html, consulted 2026-11-26].",
+    "what_is_it": "A cross-platform web rendering engine (layout engine) maintained as part of the Mozilla codebase. MDN: browsers need a layout engine to interpret HTML, CSS, JavaScript and embedded content and draw it to the screen; Gecko includes, among other things, a networking stack, a graphics stack, a layout engine, a JavaScript virtual machine and porting layers [SOURCE: developer.mozilla.org/en-US/docs/Glossary/Gecko, consulted 2026-11-26]. It is a software component, distributed under the Mozilla Public License 2.0 and embedded by applications; it is neither a user-facing product nor a service [SOURCE: mozilla.org/en-US/MPL/2.0/, consulted 2026-11-26].",
+    "origin_and_history": "Gecko began as Mozilla's NGLayout project, 'formerly known as Raptor'; before Netscape's marketing named it 'Gecko' the codename was 'NGT', and Mozilla's own page dated 10 December 1998 documents the naming while distinguishing Mozilla.Org from Netscape [SOURCE: www.mozilla.org/newlayout/gecko.html, page last modified 1998-12-10, consulted via web.archive.org snapshot 2000-08-15 on 2026-11-26]. MDN credits the engine to the Mozilla Project [SOURCE: MDN Glossary/Gecko, consulted 2026-11-26]. The precise 1997 Netscape-era genesis sometimes cited in tertiary accounts is [NON ÉTABLI] from the primary pages consulted in this document. XPCOM, still part of Gecko, is described by Mozilla as one of its oldest technologies dating from the late 1990s [SOURCE: firefox-source-docs.mozilla.org/overview/gecko.html, consulted 2026-11-26].",
+    "technical_architecture": "Mozilla's source documentation decomposes Gecko into documented subsystems: networking ('necko': DNS plus HTTP, HTTP/2 and HTTP/3 retrieval, using the NSS library for TLS), the SpiderMonkey JavaScript engine, system modules (a variant of standard ECMAScript modules for browser internals), XPCOM (Cross-Platform Component Object Model: components in C++, JavaScript or Rust described with XPIDL), process separation (Fission/IPDL/JSActors), DOM plus WebIDL bindings, the CSS style system, layout (DOM and styles to a frame tree), graphics (frame tree to screen), profiles (persistent settings and caches) and toolkit (components shared across Gecko applications) [SOURCE: firefox-source-docs.mozilla.org/overview/gecko.html, consulted 2026-11-26].",
+    "how_it_works": "The rendering pipeline follows documented stages: the style system parses the document's CSS and resolves a computed value for every CSS property on every element; layout takes the DOM and styles and generates and updates a frame tree ready for presentation; the graphics component takes that frame tree and presents it on screen [SOURCE: firefox-source-docs.mozilla.org/overview/gecko.html, consulted 2026-11-26]. Gecko runs in a multi-process application model: web content process separation (Project 'Electrolysis', e10s) shipped in 2016, and in 2021 the process model changed to enforce one site per content process (Project 'Fission') as a Spectre/Meltdown mitigation [SOURCE: firefox-source-docs.mozilla.org/overview/gecko.html, consulted 2026-11-26].",
+    "web_standards_and_technologies": "Gecko interprets and renders HTML, CSS, JavaScript and embedded content, and exposes DOM APIs whose interfaces are specified with WebIDL [SOURCE: MDN Glossary/Gecko + firefox-source-docs.mozilla.org/overview/gecko.html, consulted 2026-11-26]. Networking covers DNS and HTTP/1.1, HTTP/2 and HTTP/3 retrieval with TLS performed via the NSS library [SOURCE: firefox-source-docs.mozilla.org/overview/gecko.html, consulted 2026-11-26]. GeckoView is described as offering 'excellent support for modern Web standards', like Firefox [SOURCE: mozilla.github.io/geckoview/, consulted 2026-11-26; [ÉDITEUR]]. An exhaustive specification-support matrix is not reproduced here; per-feature support data lives in MDN's browser-compat ecosystem [NON ÉTABLI in this fiche].",
+    "relationship_with_firefox": "Firefox is the browser built on Gecko, and the relationship is unusually tight: Gecko renders both the web content and the browser's own UI, so a large part of Firefox's interface is made with web technologies (HTML, CSS, JavaScript; the window markup document chrome://browser/content/browser.xhtml is likened to a page's index.html). The UI was originally built with XUL when HTML was not expressive enough for desktop interfaces; Mozilla has since been migrating the UI toward standard HTML and CSS [SOURCE: firefox-source-docs.mozilla.org/browser/overview.html, consulted 2026-11-26]. Gecko also renders the application UI in some applications generally, and ships UI components shared by Firefox for Desktop, Firefox for Android and Thunderbird [SOURCE: firefox-source-docs.mozilla.org/overview/gecko.html, consulted 2026-11-26].",
+    "relationship_with_spidermonkey": "SpiderMonkey is Mozilla's JavaScript and WebAssembly engine, written in C++, Rust and JavaScript, used in Firefox and Servo and embeddable in C++ and Rust projects or as a stand-alone shell [SOURCE: spidermonkey.dev, consulted 2026-11-26]. Within Gecko it is the documented 'JavaScript (SpiderMonkey)' component, responsible for running JavaScript both in content processes for webpages and in the JavaScript that makes up much of the UI of applications like Firefox and Thunderbird [SOURCE: firefox-source-docs.mozilla.org/overview/gecko.html, consulted 2026-11-26]. The two must not be conflated: SpiderMonkey executes JavaScript; Gecko is the full rendering engine that includes SpiderMonkey as one subsystem among networking, layout, graphics and DOM.",
+    "differences_from_blink_and_webkit": "Gecko, Blink and WebKit are separate rendering-engine codebases with separate origins and stewardship. MDN: Blink is an open-source rendering engine developed by Google as part of Chromium (and thus Chrome); it began as a fork of the WebCore library in WebKit and now stands on its own [SOURCE: developer.mozilla.org/en-US/docs/Glossary/Blink, consulted 2026-11-26]. WebKit is the framework used by Apple Safari and many mobile browsers; it began as a fork of KDE's KHTML and KJS libraries, is an Apple trademark, and ships WebCore and JavaScriptCore under the LGPL [SOURCE: developer.mozilla.org/en-US/docs/Glossary/WebKit, consulted 2026-11-26]. Gecko is not derived from either: it is Mozilla's own engine, licensed MPL-2.0, and it additionally renders application UI (Firefox's chrome is Gecko-rendered) [SOURCE: firefox-source-docs.mozilla.org/browser/overview.html + mozilla.org/en-US/MPL/2.0/, consulted 2026-11-26]. Performance or feature superiority claims between engines are [NON ÉTABLI] here and are not made.",
+    "integration_in_software": "Gecko powers Firefox for Desktop and Firefox for Android and renders the UI of Thunderbird [SOURCE: firefox-source-docs.mozilla.org/overview/gecko.html, consulted 2026-11-26]. For Android embedding Mozilla provides GeckoView, a standalone library that bundles Gecko with a WebView-like API, aimed at mobile browsers but embeddable in any app; being self-contained, the tested code is the code that runs [SOURCE: mozilla.github.io/geckoview/, consulted 2026-11-26; feature framing [ÉDITEUR]]. Historically, Firefox OS used Gecko as its application runtime [SOURCE: MDN Glossary/Gecko, consulted 2026-11-26]. The corpus documents related entries separately: mozilla-firefox (Browser), thunderbird (Application) and spidermonkey (Web Engine).",
+    "licensing_and_development": "Gecko is distributed under the Mozilla Public License 2.0, whose text defines the Source Code Form/Executable Form grant model and compatibility with secondary licenses (GPL/LGPL/AGPL) [SOURCE: mozilla.org/en-US/MPL/2.0/, consulted 2026-11-26]. Development happens in Mozilla's Firefox source tree (mozilla-central), browsable on Searchfox and documented by Firefox Source Docs, whose pages carry per-file source links into the repository and Bugzilla entry points for issues [SOURCE: firefox-source-docs.mozilla.org/overview/gecko.html, consulted 2026-11-26]. The XPCOM module-owner era governance is visible in the historical Mozilla pages; a full governance map is [NON ÉTABLI] in this fiche.",
+    "documentation_and_resources": "Primary technical documentation: Firefox Source Docs (firefox-source-docs.mozilla.org) — the Gecko overview and the per-subsystem guides (networking, JS, XPCOM, IPC, DOM, layout, graphics) [SOURCE: firefox-source-docs.mozilla.org/overview/gecko.html, consulted 2026-11-26]; MDN Web Docs glossary and web-platform references [SOURCE: developer.mozilla.org/en-US/docs/Glossary/Gecko, consulted 2026-11-26]; GeckoView documentation and API javadoc at geckoview.dev [SOURCE: mozilla.github.io/geckoview/, consulted 2026-11-26]; SpiderMonkey's developer site spidermonkey.dev for the JavaScript engine [SOURCE: spidermonkey.dev, consulted 2026-11-26]; code search on searchfox.org/mozilla-central and the MPL-2.0 license text at mozilla.org [SOURCE: mozilla.org/en-US/MPL/2.0/, consulted 2026-11-26].",
+    "limitations_and_scope": "Gecko is an engine: end-user products (Firefox, Thunderbird) and embedding layers (GeckoView) are distinct artifacts with their own release cycles [SOURCE: firefox-source-docs.mozilla.org/overview/gecko.html + mozilla.github.io/geckoview/, consulted 2026-11-26]. Its application-UI rendering role (XUL heritage, chrome:// documents) is Mozilla-specific and is not a general web-platform capability [SOURCE: firefox-source-docs.mozilla.org/browser/overview.html, consulted 2026-11-26]. Historical names (Raptor, NGT, NGLayout) appear only in period sources [SOURCE: www.mozilla.org/newlayout/gecko.html (archived 1998), consulted 2026-11-26]. No version numbering scheme for 'Gecko' as a standalone product is asserted here [NON ÉTABLI]; versioning is observed through the applications that ship it.",
+    "verdict": "Gecko is the Web Engine entry for Mozilla's rendering engine, documented from Mozilla's own source documentation, MDN, geckoview.dev, spidermonkey.dev and the MPL 2.0 text: a full browser engine (networking, DOM, style, layout, graphics, SpiderMonkey) that renders both web content and Mozilla application UIs, embedded on Android via GeckoView. It is cleanly distinguished from Firefox (the browser) and SpiderMonkey (the JavaScript engine), and from Blink/WebKit (independent codebases, different origins and licenses). Limits: pre-1998 genesis details are [NON ÉTABLI] from primaries; standards-support and performance claims are kept out of scope."
+  },
+  "links": {
+    "documentation": "https://firefox-source-docs.mozilla.org/overview/gecko.html",
+    "mdn_glossary": "https://developer.mozilla.org/en-US/docs/Glossary/Gecko",
+    "geckoview": "https://mozilla.github.io/geckoview/",
+    "spidermonkey": "https://spidermonkey.dev/",
+    "license": "https://www.mozilla.org/en-US/MPL/2.0/"
+  },
+  "sources": [
+    {
+      "title": "Gecko — Firefox Source Docs: official Gecko overview — rendering engine definition, subsystems (necko networking with NSS/TLS, SpiderMonkey JavaScript, system modules, XPCOM, Fission/e10s process separation, DOM+WebIDL, CSS style system, layout frame tree, graphics, profiles, toolkit), UI components shared with Firefox Desktop/Android and Thunderbird",
+      "url": "https://firefox-source-docs.mozilla.org/overview/gecko.html",
+      "type": "official_documentation",
+      "publisher": "Mozilla",
+      "accessed": "2026-11-26"
+    },
+    {
+      "title": "Gecko — MDN Web Docs Glossary: layout engine developed by the Mozilla Project, interprets HTML/CSS/JavaScript/embedded content; includes networking stack, graphics stack, layout engine, JavaScript VM and porting layers; Firefox OS app runtime (historical)",
+      "url": "https://developer.mozilla.org/en-US/docs/Glossary/Gecko",
+      "type": "official_documentation",
+      "publisher": "Mozilla (MDN Web Docs)",
+      "accessed": "2026-11-26"
+    },
+    {
+      "title": "Firefox for Desktop — Firefox Source Docs: desktop architecture — Gecko renders web content and the browser UI (HTML/CSS/JavaScript, chrome://browser/content/browser.xhtml), historical XUL and migration to standard HTML/CSS",
+      "url": "https://firefox-source-docs.mozilla.org/browser/overview.html",
+      "type": "official_documentation",
+      "publisher": "Mozilla",
+      "accessed": "2026-11-26"
+    },
+    {
+      "title": "GeckoView — official site: standalone Android library bundling Gecko with a WebView-like API for mobile browsers and apps; self-contained; standards-compliant framing",
+      "url": "https://mozilla.github.io/geckoview/",
+      "type": "official_site",
+      "publisher": "Mozilla (GeckoView team)",
+      "accessed": "2026-11-26"
+    },
+    {
+      "title": "Blink — MDN Web Docs Glossary: open-source rendering engine developed by Google as part of Chromium/Chrome; began as a fork of WebKit's WebCore library, now a separate rendering engine",
+      "url": "https://developer.mozilla.org/en-US/docs/Glossary/Blink",
+      "type": "official_documentation",
+      "publisher": "Mozilla (MDN Web Docs)",
+      "accessed": "2026-11-26"
+    },
+    {
+      "title": "WebKit — MDN Web Docs Glossary: framework used by Apple Safari and many mobile browsers; began as a fork of KDE's KHTML/KJS; Apple trademark, BSD-form license with WebCore and JavaScriptCore under LGPL",
+      "url": "https://developer.mozilla.org/en-US/docs/Glossary/WebKit",
+      "type": "official_documentation",
+      "publisher": "Mozilla (MDN Web Docs)",
+      "accessed": "2026-11-26"
+    },
+    {
+      "title": "Mozilla Public License, version 2.0 — official license text (Source Code Form/Executable Form grants, secondary-license compatibility)",
+      "url": "https://www.mozilla.org/en-US/MPL/2.0/",
+      "type": "official_documentation",
+      "publisher": "Mozilla",
+      "accessed": "2026-11-26"
+    },
+    {
+      "title": "NGLayout project: identity crisis — Mozilla.org page (last modified 1998-12-10): NGLayout formerly 'Raptor', Netscape marketing naming to 'Gecko' (prior codename 'NGT'), Mozilla.Org distinguished from Netscape",
+      "url": "https://web.archive.org/web/20000815085648/http://www.mozilla.org/newlayout/gecko.html",
+      "type": "official_documentation (archived primary)",
+      "publisher": "The Mozilla Organization (1998), consulted via Internet Archive",
+      "accessed": "2026-11-26"
+    },
+    {
+      "title": "SpiderMonkey — official project site: Mozilla's JavaScript and WebAssembly engine (C++, Rust, JavaScript), used in Firefox and Servo, embeddable in C++/Rust or stand-alone shell",
+      "url": "https://spidermonkey.dev/",
+      "type": "official_site",
+      "publisher": "Mozilla SpiderMonkey team",
+      "accessed": "2026-11-26"
+    }
+  ],
+  "last_verified": "2026-11-26"
+}

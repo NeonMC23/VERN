@@ -451,7 +451,9 @@
   function renderHeader(data) {
     var header = el("header", { className: "resource__header" });
 
-    if (isStr(data.type)) {
+    if (isStr(data.category)) {
+      header.appendChild(el("p", { className: "resource__kicker", text: data.category }));
+    } else if (isStr(data.type)) {
       header.appendChild(el("p", { className: "resource__kicker", text: humanize(data.type) }));
     }
     header.appendChild(el("h1", {
@@ -463,7 +465,7 @@
     }
 
     var meta = el("ul", { className: "resource__meta", attrs: { "aria-label": "Metadata" } });
-    if (isStr(data.category)) meta.appendChild(metaBadge("category", data.category));
+    if (isStr(data.type)) meta.appendChild(metaBadge("type", data.type));
     if (isStr(data.status)) meta.appendChild(metaBadge("status", data.status, true));
     if (isStr(data.license)) meta.appendChild(metaBadge("license", data.license));
     if (isStrArray(data.platforms)) meta.appendChild(metaBadge("platforms", data.platforms.join(", ")));

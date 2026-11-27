@@ -178,6 +178,7 @@ var LIBRARY_RESOURCES = [
   "tampermonkey",
   "sponsorblock",
   "firefox-multi-account-containers",
+  "gecko",
   "v8",
   "spidermonkey",
   "javascriptcore",
@@ -389,7 +390,6 @@ var LIBRARY_RESOURCES = [
   var state = {
     query: "",
     category: [],
-    type: [],
     status: [],
     tags: [],
     platforms: [],
@@ -427,7 +427,6 @@ var LIBRARY_RESOURCES = [
     var out = ALL.filter(function (e) {
       return matchesQuery(e, state.query)
         && matchesCategory(state.category, e.category ? [e.category] : [])
-        && matchesCategory(state.type, e.type ? [e.type] : [])
         && matchesCategory(state.status, e.status ? [e.status] : [])
         && matchesCategory(state.tags, e.tags)
         && matchesCategory(state.platforms, e.platforms)
@@ -444,7 +443,7 @@ var LIBRARY_RESOURCES = [
   }
 
   function activeFilterCount() {
-    return state.category.length + state.type.length + state.status.length + state.tags.length
+    return state.category.length + state.status.length + state.tags.length
       + state.platforms.length + state.license.length;
   }
 
@@ -464,16 +463,11 @@ var LIBRARY_RESOURCES = [
       ]
     }));
 
-    // Compact identity row: category + type + status, directly under the title.
+    // Compact identity row: category (the value behind the Type filter) + status.
     var meta = el("ul", { className: "pill-row card__ident" });
     if (entry.category) {
       meta.appendChild(el("li", {
-        children: [el("span", { className: "badge", text: entry.category })]
-      }));
-    }
-    if (entry.type) {
-      meta.appendChild(el("li", {
-        children: [el("span", { className: "badge badge--type", text: humanize(entry.type) })]
+        children: [el("span", { className: "badge badge--type", text: entry.category })]
       }));
     }
     if (entry.status) {
@@ -609,7 +603,6 @@ var LIBRARY_RESOURCES = [
     }));
 
     // --- filter panel (collapsed by default) ------------------------------
-    var types = uniqueSorted(ALL.map(function (e) { return e.type; }));
     var statuses = uniqueSorted(ALL.map(function (e) { return e.status; }));
     var tags = uniqueSorted(ALL.reduce(function (acc, e) { return acc.concat(e.tags); }, []));
     var platforms = uniqueSorted(ALL.reduce(function (acc, e) { return acc.concat(e.platforms); }, []));
@@ -633,8 +626,7 @@ var LIBRARY_RESOURCES = [
 
     var grid = el("div", { className: "filters__grid" });
     [
-      filterGroup("Category", "category", CATEGORIES, false),
-      filterGroup("Type", "type", types, true),
+      filterGroup("Type", "category", CATEGORIES, false),
       filterGroup("Status", "status", statuses, true),
       filterGroup("Tags", "tags", tags, false),
       filterGroup("Platforms", "platforms", platforms, false),
@@ -670,7 +662,7 @@ var LIBRARY_RESOURCES = [
 
   function resetAll() {
     state.query = "";
-    state.type = []; state.status = []; state.tags = [];
+    state.category = []; state.status = []; state.tags = [];
     state.platforms = []; state.license = [];
     state.sort = "default";
     if (refs.input) refs.input.value = "";
