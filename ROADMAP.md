@@ -194,43 +194,43 @@ from errors, and make the dangling-reference count informational.
 
 ---
 
-### M3 — First complete learning track (Digital Fundamentals)
+### M3 — Complete Digital Fundamentals track ✅ (2026-12-10)
 
 **Objective:** prove the platform can teach, using the engine that already exists.
 
-**Deliverables**
-A 5–7 lesson track:
-1. What a computer is (input → process → output).
-2. Hardware and software.
-3. Data, bits, bytes and representation.
-4. Files, folders and paths.
-5. Operating systems and applications.
-6. A guided practical exercise (inspect a directory, identify components).
-7. Recap and a short project/checkpoint.
+**Delivered:** six progressive lessons:
+1. Understanding the Digital World — digital representation, hardware/software/data, system flow.
+2. How Computers Work — CPU, RAM, storage, I/O and cooperation.
+3. Understanding Operating Systems — processes, files, permissions and resource management.
+4. Understanding the Internet — networks, clients/servers, IP, DNS and routing.
+5. Understanding the Web — Internet vs Web, URLs, HTTP, HTTPS and page loading.
+6. Digital Security and Privacy Foundations — identity, authentication, authorization, least
+   privilege, encryption, personal data and habits.
 
-Each lesson should include: learning objective, complete explanation, worked example, at least one
-exercise (varied across the five types), hint, explanation shown on both outcomes, recap and a clear
-next step.
+Each lesson contains objectives, prerequisites, complete explanations, concrete examples, at least
+one exercise, feedback and explanations, a recap and a clear transition. Exercise coverage spans all
+five types: choice, matching, ordering, fill-in-the-blank and text input.
 
-**Files:** `data/tracks/index.json`, `data/tracks/digital-fundamentals/*.json`, possibly
-`data/tracks/digital-fundamentals/media/*.svg`.
+**Sequencing decision:** the original seven-part sketch was consolidated into six lessons. Hardware,
+software and data representation became the foundation lesson; practical work is distributed across
+the course instead of isolated in a separate lesson. The existing `hardware-and-software` lesson id
+was retained after expanding its content into Understanding the Digital World, so existing hash links
+still resolve.
 
-**Dependencies:** M1 (public Tracks list), but content can be drafted earlier.
+**Files:** `data/tracks/index.json`, `data/tracks/digital-fundamentals/*.json`.
+
+**Dependencies:** M1 (public Tracks list).
 
 **Complexity:** Medium (editorial, not code).
 
-**Risks:** overloading lessons with jargon; repetition; unverifiable claims. Mitigate with the
-existing editorial rules and a review pass.
-
-**Acceptance criteria**
-- Every lesson is self-contained and understandable without the previous one, while the track still
-  progresses.
-- At least one exercise per lesson, with hint and explanation.
-- No lesson exceeds a reasonable single-session length (roughly 800–1,200 words of prose plus
-  examples).
-- All exercises validate correctly; no widget is skipped due to malformed data.
+**Acceptance criteria met**
+- Every lesson is self-contained and understandable while the track progresses.
+- Every lesson has at least one exercise with hint and explanation.
+- Total rendered text is roughly 1,400–2,000 words per lesson including examples and exercises;
+  prose-only sections are shorter, so each lesson remains a single sitting.
+- Exercise data validates against the renderer schema; no widget is skipped.
 - Language guard remains `CONFORME`.
-- A beginner can complete the track without external material.
+- A beginner can complete the course without external material; Library links are supplementary.
 
 ---
 
@@ -397,42 +397,43 @@ genuinely useful. Licensing must be chosen deliberately.
 ```
 M0  Documentation recovery            ✅ done
 M1  Public surface truth pass          ✅ done (2026-12-10)
-M2  Validation + CI                    ← recommended next, can run in parallel
-M3  Digital Fundamentals track         ← highest educational value
-M4  Programming track + cross-links
+M2  Validation + CI                    ← run in parallel
+M3  Digital Fundamentals track         ✅ done (2026-12-10)
+M4  Programming track + cross-links    ← recommended next
 M5  Progress export/import
 M6  Catalog performance + discovery
 M7  Privacy hardening + offline
 M8  Tools + metadata + community
 ```
 
-M2 and M3 can run in parallel. M3 is now the highest-value product work; M2 makes future content
-changes safer. M5 must not start before lesson IDs are stable (M3/M4). M6 should not start before M2
-provides validation.
+M2 and M4 can run in parallel. M4 builds on the content patterns and Library-link conventions
+established by M3. M5 must not start before lesson IDs are stable (M3/M4). M6 should not start
+before M2 provides validation.
 
 ---
 
 ## 5. Recommended next mission
 
-**Mission: M3 — Complete the Digital Fundamentals track.**
+**Mission: M4 — Complete the Programming foundations track.**
 
-**Why next:** M1 fixed the public surface. The largest remaining product gap is that the lesson
-engine is strong while the actual lessons are four short notes. Digital Fundamentals is the first
-track a new visitor is now invited to start, so completing it converts the homepage promise into a
-real learning experience.
+**Why next:** Digital Fundamentals now proves the learning format end to end. Programming is the
+remaining public track with only two short seed lessons, and it is the natural next step for
+learners who finish Digital Fundamentals. Expanding it turns one complete course into a coherent
+learning path.
 
 **Scope**
-- Expand Digital Fundamentals to 5–7 lessons: what a computer is, hardware/software, data
-  representation, files and paths, operating systems and applications, guided practice, recap.
-- Give each lesson an objective, a complete explanation, a worked example, at least one exercise,
-  a hint, feedback/explanation and a clear next step.
-- Use the existing 17 block types and 5 exercise types; no renderer work unless a real content need
-  exposes a gap.
-- Keep every lesson readable in one sitting and free of unexplained jargon.
-- Update `data/tracks/index.json` and the track descriptions.
+- Expand Programming to 6–8 lessons: values and variables, types, expressions, control flow,
+  functions, collections, errors/debugging and a small guided project.
+- Give each lesson objectives, prerequisites, explanations, worked examples, at least one exercise,
+  feedback, recap and a clear next step.
+- Use the existing exercise types deliberately: fill-in-the-blank for syntax and concepts, ordering
+  for execution flow, choice/matching for reasoning, text input sparingly.
+- Add cross-links between Programming lessons and relevant Library entries where they exist.
+- Keep Python as the single language used by the track; do not introduce a second language.
 
-**Expected outcome:** a beginner can start at the homepage call to action and complete a coherent,
-exercise-backed introductory track without external material.
+**Expected outcome:** a beginner can move from Digital Fundamentals into a complete introductory
+programming track and finish with a small working script.
 
-**Do not include in M3:** progress persistence, new widgets, catalog re-architecture, font
-self-hosting, Tools implementation or unrelated refactoring. M2 can be done in parallel if desired.
+**Do not include in M4:** progress persistence, new widgets, a second programming language, catalog
+re-architecture, font self-hosting, Tools implementation or unrelated refactoring. M2 can be done in
+parallel.

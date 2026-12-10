@@ -1,11 +1,514 @@
 {
   "id": "how-computers-work",
   "title": "How Computers Work",
-  "description": "The basic loop every computer follows.",
+  "description": "The processor, memory, storage and input/output devices, and how they cooperate.",
   "content": [
-    { "type": "heading", "text": "Input, process, output" },
-    { "type": "text", "text": "Nearly every computer follows the same loop: it takes input, processes it, and produces output. Everything else is detail layered on top." },
-    { "type": "list", "items": ["Input: keyboard, network, sensors", "Process: the CPU applies instructions", "Output: screen, file, network"] },
-    { "type": "code", "language": "text", "code": "input -> process -> output" }
+    {
+      "type": "text",
+      "text": "A computer can look like a single object, but it is a system of specialised parts. This lesson explains the roles of the processor, memory, storage and input/output devices, and shows how they cooperate when you open a file, take a photo or run a program."
+    },
+    {
+      "type": "heading",
+      "text": "Learning objectives"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Identify the CPU, RAM, storage and input/output devices.",
+        "Explain the difference between temporary working memory and persistent storage.",
+        "Describe the basic fetch–decode–execute cycle in plain language.",
+        "Trace what happens when a program opens a file."
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "note",
+      "title": "Before you start",
+      "content": [
+        {
+          "type": "text",
+          "text": "This lesson assumes you have read Understanding the Digital World, or that you already understand hardware, software and data. No other background is required."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "A computer is a system of parts"
+    },
+    {
+      "type": "text",
+      "text": "Different components are good at different jobs. A processor is built to execute instructions quickly. Memory is built to hold working data for immediate access. Storage is built to keep data when the power is off. Input and output devices connect the machine to the outside world."
+    },
+    {
+      "type": "table",
+      "caption": "Core components of a computer",
+      "columns": [
+        "Component",
+        "Main role",
+        "Typical examples"
+      ],
+      "rows": [
+        [
+          "CPU",
+          "Executes instructions and coordinates much of the processing",
+          "Desktop processor, mobile system-on-chip"
+        ],
+        [
+          "RAM",
+          "Holds running programs and working data temporarily",
+          "Memory modules or memory built into a device"
+        ],
+        [
+          "Storage",
+          "Keeps data and programs persistently",
+          "Solid-state drive (SSD), hard drive, flash storage, memory card"
+        ],
+        [
+          "Input",
+          "Brings information into the system",
+          "Keyboard, mouse, touchscreen, microphone, camera"
+        ],
+        [
+          "Output",
+          "Presents or sends results",
+          "Display, speaker, printer, network interface"
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "text": "Some devices are both input and output. A touchscreen displays output and accepts input. A network adapter sends and receives data. The categories describe roles, not fixed hardware boxes."
+    },
+    {
+      "type": "heading",
+      "text": "The CPU: where instructions are executed"
+    },
+    {
+      "type": "text",
+      "text": "The central processing unit, or CPU, executes instructions. Those instructions come from software and are extremely simple individually: load a value, add two numbers, compare values, jump to another instruction, write a result. Complex behaviour emerges from enormous numbers of simple operations."
+    },
+    {
+      "type": "text",
+      "text": "A modern CPU repeats a cycle many times per second:"
+    },
+    {
+      "type": "steps",
+      "items": [
+        {
+          "title": "Fetch",
+          "content": [
+            {
+              "type": "text",
+              "text": "The CPU reads the next instruction from memory."
+            }
+          ]
+        },
+        {
+          "title": "Decode",
+          "content": [
+            {
+              "type": "text",
+              "text": "It works out what the instruction means and which values it needs."
+            }
+          ]
+        },
+        {
+          "title": "Execute",
+          "content": [
+            {
+              "type": "text",
+              "text": "It performs the operation, often using small internal storage locations called registers and the arithmetic logic unit."
+            }
+          ]
+        },
+        {
+          "title": "Write back",
+          "content": [
+            {
+              "type": "text",
+              "text": "It stores the result, updates flags or moves to the next instruction."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "note",
+      "title": "The CPU is not a brain",
+      "content": [
+        {
+          "type": "text",
+          "text": "A CPU does not understand meaning or decide what is important. It follows instructions. The appearance of intelligence comes from software, data and the way many operations are combined. The “brain” analogy is useful for intuition but misleading if taken too literally."
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "text": "A CPU may contain multiple cores, allowing several instruction streams to make progress at once, and it may use several levels of cache to keep frequently used data close. These details matter for performance, but the core idea is the same: fetch, decode and execute instructions."
+    },
+    {
+      "type": "heading",
+      "text": "RAM: the workspace"
+    },
+    {
+      "type": "text",
+      "text": "Random-access memory, or RAM, holds the programs and data that are currently in use. It is fast, directly accessible to the CPU, and volatile: its contents are normally lost when the power is removed. RAM is the workspace where the machine assembles what it needs right now."
+    },
+    {
+      "type": "text",
+      "text": "When you open a text editor, its instructions are loaded from storage into RAM. The document you open is also read into RAM. As you type, the editor updates data in memory. Until you save, those changes may exist only in RAM."
+    },
+    {
+      "type": "callout",
+      "variant": "tip",
+      "title": "A useful analogy",
+      "content": [
+        {
+          "type": "text",
+          "text": "Think of RAM as a desk and storage as a filing cabinet. The desk is quick to work from, but it is limited and is cleared when you leave. The cabinet is slower to access, but it keeps documents after the desk is cleared. The analogy has limits: RAM is electronic memory, not a physical surface, and the operating system manages it continuously."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Storage: the filing cabinet"
+    },
+    {
+      "type": "text",
+      "text": "Storage keeps data and programs when they are not being used and after the power is turned off. Solid-state drives, hard drives, flash memory and memory cards are common forms. Storage is usually much larger and slower than RAM, although the gap varies with the technology."
+    },
+    {
+      "type": "text",
+      "text": "Storage is organised by a file system, which gives names to files and directories and records where their data lives. The next lesson looks at file systems and operating systems in more detail."
+    },
+    {
+      "type": "table",
+      "caption": "Memory versus storage",
+      "columns": [
+        "Question",
+        "RAM",
+        "Storage"
+      ],
+      "rows": [
+        [
+          "What does it hold?",
+          "Running programs and working data",
+          "Files, applications and data at rest"
+        ],
+        [
+          "Is it volatile?",
+          "Usually yes; contents are lost without power",
+          "No; data remains without power"
+        ],
+        [
+          "Relative speed",
+          "Very fast",
+          "Slower than RAM, but still fast on modern SSDs"
+        ],
+        [
+          "Typical size",
+          "Gigabytes",
+          "Hundreds of gigabytes or terabytes"
+        ],
+        [
+          "Main risk",
+          "Running out of working space",
+          "Running out of capacity or losing the device"
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Input and output"
+    },
+    {
+      "type": "text",
+      "text": "Input devices convert information from the outside world into a form the computer can process. Output devices do the reverse. Many systems also communicate over a network, which can act as both input and output."
+    },
+    {
+      "type": "list",
+      "items": [
+        "A keyboard reports which keys are pressed.",
+        "A microphone converts sound waves into digital samples.",
+        "A display turns image data into visible light.",
+        "A speaker turns digital audio into sound.",
+        "A network adapter sends and receives packets of data."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "How the parts cooperate"
+    },
+    {
+      "type": "text",
+      "text": "When you launch an application, the operating system finds its files on storage, loads the necessary instructions and data into RAM, and lets the CPU execute them. The CPU does not read the application directly from storage for every instruction; it works from memory, with the operating system and hardware moving data as needed."
+    },
+    {
+      "type": "steps",
+      "items": [
+        {
+          "title": "Start the application",
+          "content": [
+            {
+              "type": "text",
+              "text": "You activate an icon or command. The operating system locates the program on storage."
+            }
+          ]
+        },
+        {
+          "title": "Load into memory",
+          "content": [
+            {
+              "type": "text",
+              "text": "The program's instructions and initial data are copied into RAM."
+            }
+          ]
+        },
+        {
+          "title": "Execute",
+          "content": [
+            {
+              "type": "text",
+              "text": "The CPU runs the program's instructions, reading and writing memory as it goes."
+            }
+          ]
+        },
+        {
+          "title": "Use input and output",
+          "content": [
+            {
+              "type": "text",
+              "text": "The program receives input from devices and sends output to the display, speaker or network."
+            }
+          ]
+        },
+        {
+          "title": "Save",
+          "content": [
+            {
+              "type": "text",
+              "text": "When you save, data is written from memory to storage so it survives after the application closes."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "text": "This is also why unsaved work can be lost. If an application crashes or the power fails before data is written to storage, the only copy may have been in RAM."
+    },
+    {
+      "type": "heading",
+      "text": "Common questions"
+    },
+    {
+      "type": "accordion",
+      "items": [
+        {
+          "title": "Does more RAM make storage bigger?",
+          "content": [
+            {
+              "type": "text",
+              "text": "No. RAM and storage are different resources. Adding RAM gives the system more working space for running programs. It does not increase the capacity of the drive where files are kept."
+            }
+          ]
+        },
+        {
+          "title": "Why does a computer slow down when memory is full?",
+          "content": [
+            {
+              "type": "text",
+              "text": "When RAM is exhausted, the operating system may move some data to storage and read it back later. Storage is slower, so the system spends more time waiting. The exact behaviour depends on the operating system and the storage device."
+            }
+          ]
+        },
+        {
+          "title": "Is the CPU always the bottleneck?",
+          "content": [
+            {
+              "type": "text",
+              "text": "No. A system can be limited by storage speed, memory capacity, network bandwidth, graphics hardware or the design of the software. Improving one component does not help if another is the actual constraint."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Check your understanding"
+    },
+    {
+      "type": "matching",
+      "prompt": "Match each component with its main role.",
+      "pairs": [
+        {
+          "left": "CPU",
+          "right": "Executes instructions"
+        },
+        {
+          "left": "RAM",
+          "right": "Holds running programs and working data temporarily"
+        },
+        {
+          "left": "Storage",
+          "right": "Keeps files and programs when the power is off"
+        },
+        {
+          "left": "Input device",
+          "right": "Brings information into the system"
+        }
+      ],
+      "hint": "Ask what each component is for, not what it looks like.",
+      "explanation": "The CPU executes, RAM holds current work, storage preserves data, and input devices bring information in. Output devices complete the loop by presenting or sending results.",
+      "feedback": {
+        "correct": "All four roles are correct.",
+        "incorrect": "Separate temporary work from persistent data, and separate processing from the devices at the edge."
+      }
+    },
+    {
+      "type": "choice",
+      "prompt": "You are editing a document and have not saved it yet. Where are the unsaved changes most likely to be?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "ram",
+          "text": "In RAM, as working data used by the running application.",
+          "feedback": "Correct. Unsaved changes usually live in memory until the application writes them to storage."
+        },
+        {
+          "id": "storage",
+          "text": "Only in storage, because all data is written immediately.",
+          "feedback": "Most applications keep changes in memory and write them when you save or when they choose to autosave."
+        },
+        {
+          "id": "cpu",
+          "text": "Inside the CPU, which stores the document permanently.",
+          "feedback": "The CPU processes data but is not the permanent store for a document."
+        },
+        {
+          "id": "screen",
+          "text": "On the display, which keeps the document after the application closes.",
+          "feedback": "The display shows output; it does not preserve the document."
+        }
+      ],
+      "answer": [
+        "ram"
+      ],
+      "hint": "Think about the difference between working data and a saved file.",
+      "explanation": "Unsaved edits are working data. They normally live in RAM and may be lost if the application closes unexpectedly. Saving copies the data to storage.",
+      "feedback": {
+        "correct": "Correct: unsaved work is temporary working data.",
+        "incorrect": "Identify which component is designed to hold current work rather than preserve files."
+      }
+    },
+    {
+      "type": "fill_blank",
+      "prompt": "Complete the description of the machine.",
+      "language": "text",
+      "content": [
+        "The ",
+        {
+          "blank": true,
+          "accept": [
+            "CPU",
+            "central processing unit"
+          ],
+          "size": 20,
+          "compare": "ci"
+        },
+        " executes instructions. ",
+        {
+          "blank": true,
+          "accept": [
+            "RAM",
+            "memory"
+          ],
+          "size": 8,
+          "compare": "ci"
+        },
+        " holds running programs and working data temporarily. ",
+        {
+          "blank": true,
+          "accept": [
+            "storage",
+            "a storage device"
+          ],
+          "size": 12,
+          "compare": "ci"
+        },
+        " keeps files and programs when the power is off."
+      ],
+      "hint": "The first blank is the processor. The second is fast, volatile working memory. The third is persistent.",
+      "explanation": "The CPU executes instructions, RAM holds current work temporarily, and storage preserves data without power. These are roles, not three interchangeable names for the same component.",
+      "feedback": {
+        "correct": "All three components are correctly identified.",
+        "incorrect": "One component processes, one is temporary workspace, and one keeps data persistently."
+      }
+    },
+    {
+      "type": "heading",
+      "text": "Recap"
+    },
+    {
+      "type": "list",
+      "items": [
+        "The CPU executes instructions in a fetch–decode–execute cycle.",
+        "RAM is fast, temporary working memory; storage keeps data without power.",
+        "Input devices bring information in; output devices present or send results.",
+        "Applications are loaded from storage into memory and executed by the CPU.",
+        "Unsaved work can be lost because it may exist only in memory."
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "key-points",
+      "title": "Key points",
+      "content": [
+        {
+          "type": "list",
+          "items": [
+            "Memory and storage solve different problems.",
+            "A faster component only helps if it is the actual bottleneck.",
+            "The operating system coordinates the components; the next lesson explains how."
+          ]
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Next: Understanding Operating Systems"
+    },
+    {
+      "type": "text",
+      "text": "The components in this lesson do not manage themselves. Something must decide which program runs, where data is stored, who may access a file and how resources are shared. That something is the operating system."
+    },
+    {
+      "type": "text",
+      "text": {
+        "type": "text",
+        "content": [
+          "Optional further reading: the Library has reference pages on operating systems such as ",
+          {
+            "type": "link",
+            "text": "Debian",
+            "href": "library/debian/"
+          },
+          ", ",
+          {
+            "type": "link",
+            "text": "Windows",
+            "href": "library/windows/"
+          },
+          " and ",
+          {
+            "type": "link",
+            "text": "macOS",
+            "href": "library/macos/"
+          },
+          "."
+        ]
+      }
+    }
   ]
 }

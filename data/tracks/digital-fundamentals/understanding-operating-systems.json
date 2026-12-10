@@ -1,0 +1,498 @@
+{
+  "id": "understanding-operating-systems",
+  "title": "Understanding Operating Systems",
+  "description": "How an operating system manages hardware, applications, files, users and resources.",
+  "content": [
+    {
+      "type": "text",
+      "text": "An operating system is the layer that turns a collection of hardware into a usable computer. It runs applications, organises files, shares resources and enforces permissions. This lesson explains what it does and why those jobs matter."
+    },
+    {
+      "type": "heading",
+      "text": "Learning objectives"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Explain the main responsibilities of an operating system.",
+        "Distinguish a program from a running process.",
+        "Describe how files, directories and paths organise storage.",
+        "Explain what users and permissions protect.",
+        "Understand why resource management affects performance and stability."
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "note",
+      "title": "Before you start",
+      "content": [
+        {
+          "type": "text",
+          "text": "This lesson assumes the hardware, memory and storage ideas from How Computers Work. No experience with a particular operating system is required."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "The operating system is a layer"
+    },
+    {
+      "type": "text",
+      "text": "Applications do not usually talk to hardware directly. They ask the operating system to open a file, send data over a network, draw a window or allocate memory. The operating system provides a stable interface and hides many hardware differences."
+    },
+    {
+      "type": "text",
+      "text": "That layer performs several jobs at once:"
+    },
+    {
+      "type": "list",
+      "items": [
+        "starting, pausing and stopping processes;",
+        "allocating memory and processor time;",
+        "organising files and directories;",
+        "managing users, permissions and access;",
+        "communicating with devices through drivers;",
+        "providing networking and security services;",
+        "offering a graphical interface, a command line or both."
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "note",
+      "title": "The kernel is not the whole operating system",
+      "content": [
+        {
+          "type": "text",
+          "text": "The kernel is the core privileged part that manages memory, processes, devices and system calls. A complete operating system also includes system services, libraries, utilities, configuration and often a desktop environment. When people say “the operating system”, they usually mean the whole usable platform, not only the kernel."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Applications and processes"
+    },
+    {
+      "type": "text",
+      "text": "A program is stored code and data, usually as files on storage. A process is a running instance of a program. The same program can produce several processes at once, each with its own memory and state."
+    },
+    {
+      "type": "table",
+      "caption": "Program and process",
+      "columns": [
+        "Concept",
+        "What it means"
+      ],
+      "rows": [
+        [
+          "Program",
+          "Stored instructions and resources on storage"
+        ],
+        [
+          "Process",
+          "A running instance with memory, processor state and an identity"
+        ],
+        [
+          "Thread",
+          "A sequence of execution inside a process, sharing that process's memory"
+        ],
+        [
+          "Scheduling",
+          "Deciding which runnable work gets processor time and when"
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "text": "Modern systems appear to run many things at once. The operating system switches between processes quickly, gives each a share of processor time, and uses multiple cores where available. It also isolates processes so that one failing application does not normally corrupt another's memory."
+    },
+    {
+      "type": "callout",
+      "variant": "tip",
+      "title": "Opening an application",
+      "content": [
+        {
+          "type": "text",
+          "text": "When you open an application, the operating system locates its files, creates a process, loads instructions into memory and begins execution. Closing the window may not immediately end the process; some applications keep background processes running."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Files and directories"
+    },
+    {
+      "type": "text",
+      "text": "A file is a named unit of stored data. A directory, or folder, groups files and other directories. A path describes where an item sits in that hierarchy."
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "/home/ada/notes/network.txt\n\nC:\\Users\\Ada\\notes\\network.txt\n\nnotes/network.txt"
+    },
+    {
+      "type": "text",
+      "text": "The first two examples are absolute paths: they start from the root of the file system. The third is a relative path: it is interpreted from the current working directory. Different operating systems use different path conventions, but the idea of a hierarchy is common."
+    },
+    {
+      "type": "table",
+      "caption": "Files, directories and paths",
+      "columns": [
+        "Term",
+        "Meaning"
+      ],
+      "rows": [
+        [
+          "File",
+          "A named collection of data, such as a document, image or program"
+        ],
+        [
+          "Directory",
+          "A container that groups files and other directories"
+        ],
+        [
+          "Path",
+          "The location of an item in the directory hierarchy"
+        ],
+        [
+          "File system",
+          "The rules and structures an operating system uses to store files on a device"
+        ]
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "tip",
+      "title": "Extensions are conventions",
+      "content": [
+        {
+          "type": "text",
+          "text": "A suffix such as .txt, .jpg or .exe often suggests a file type, but it is not proof of the contents. A file's actual format is determined by its data and by the application reading it, not by the name alone."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Users and permissions"
+    },
+    {
+      "type": "text",
+      "text": "Operating systems distinguish users so that different people, services and applications can have different rights. A user account has an identity, and files have an owner and permission rules. Typical permissions include reading, writing and executing."
+    },
+    {
+      "type": "list",
+      "items": [
+        "A normal user can usually change their own files but not system files.",
+        "An administrator or root account can change system-wide settings and files.",
+        "Applications may run with the rights of the user who launched them, or with a restricted sandbox.",
+        "Mobile systems often ask for permission before an app can use the camera, microphone or location."
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "warning",
+      "title": "Least privilege",
+      "content": [
+        {
+          "type": "text",
+          "text": "Give a person or program only the access it needs for its job. Running everything as an administrator makes mistakes and malicious software far more damaging. The principle of least privilege is one of the most practical security ideas in computing, and the final lesson returns to it."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Managing resources"
+    },
+    {
+      "type": "text",
+      "text": "The operating system decides how processor time, memory, storage and devices are shared. It must also protect processes from one another and keep the system responsive when demand exceeds capacity."
+    },
+    {
+      "type": "table",
+      "caption": "Resource management",
+      "columns": [
+        "Resource",
+        "What the operating system does"
+      ],
+      "rows": [
+        [
+          "CPU",
+          "Schedules runnable processes and threads across available cores"
+        ],
+        [
+          "Memory",
+          "Allocates memory, reclaims unused pages and may move data to storage under pressure"
+        ],
+        [
+          "Storage",
+          "Organises files, tracks free space and orders reads and writes"
+        ],
+        [
+          "Devices",
+          "Uses drivers to communicate with hardware and share access safely"
+        ],
+        [
+          "Network",
+          "Provides connections, addressing and access rules"
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "text": "When a system feels slow, the cause may be a process using too much CPU, too little free memory, a slow storage device or a network bottleneck. The operating system's tools and logs are how you tell those cases apart."
+    },
+    {
+      "type": "heading",
+      "text": "The same ideas on different devices"
+    },
+    {
+      "type": "tabs",
+      "items": [
+        {
+          "label": "Desktop",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "A desktop operating system usually offers a graphical desktop, a file manager, user accounts and a command line. Examples include Windows, macOS and Linux distributions."
+            },
+            {
+              "type": "text",
+              "text": {
+                "type": "text",
+                "content": [
+                  "The Library documents ",
+                  {
+                    "type": "link",
+                    "text": "Debian",
+                    "href": "library/debian/"
+                  },
+                  ", ",
+                  {
+                    "type": "link",
+                    "text": "Windows",
+                    "href": "library/windows/"
+                  },
+                  " and ",
+                  {
+                    "type": "link",
+                    "text": "macOS",
+                    "href": "library/macos/"
+                  },
+                  "."
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "label": "Phone",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "A phone operating system manages touch input, sensors, radios and app sandboxes. Apps usually receive only the permissions a person grants, and the system may suspend background apps to save power."
+            },
+            {
+              "type": "text",
+              "text": {
+                "type": "text",
+                "content": [
+                  "See ",
+                  {
+                    "type": "link",
+                    "text": "Android Open Source Project (AOSP)",
+                    "href": "library/android-aosp/"
+                  },
+                  " and ",
+                  {
+                    "type": "link",
+                    "text": "iOS",
+                    "href": "library/ios/"
+                  },
+                  " in the Library."
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "label": "Server",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "A server operating system often runs without a graphical desktop. It prioritises remote access, service management, logging and reliable operation under load. Linux distributions and Windows Server are common examples."
+            },
+            {
+              "type": "text",
+              "text": {
+                "type": "text",
+                "content": [
+                  "The Library includes ",
+                  {
+                    "type": "link",
+                    "text": "Debian",
+                    "href": "library/debian/"
+                  },
+                  ", ",
+                  {
+                    "type": "link",
+                    "text": "Rocky Linux",
+                    "href": "library/rocky-linux/"
+                  },
+                  " and ",
+                  {
+                    "type": "link",
+                    "text": "Windows",
+                    "href": "library/windows/"
+                  },
+                  "."
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Check your understanding"
+    },
+    {
+      "type": "choice",
+      "prompt": "Which task belongs most directly to the operating system?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "browser",
+          "text": "Rendering a web page for the user.",
+          "feedback": "Rendering is performed by a browser application, although it relies on operating-system services."
+        },
+        {
+          "id": "sched",
+          "text": "Deciding which process gets processor time.",
+          "feedback": "Correct. Scheduling is a core operating-system responsibility."
+        },
+        {
+          "id": "html",
+          "text": "Writing the markup of a website.",
+          "feedback": "Website content is produced by a person or tool, not a job of the operating system."
+        },
+        {
+          "id": "photo",
+          "text": "Choosing the subject of a photograph.",
+          "feedback": "That is a human or application decision, not resource management."
+        }
+      ],
+      "answer": [
+        "sched"
+      ],
+      "hint": "Look for the option that coordinates shared hardware rather than performing a user-level task.",
+      "explanation": "The operating system coordinates processes, memory, files, devices and permissions. Applications use those services to do their own work.",
+      "feedback": {
+        "correct": "Correct: scheduling is part of resource management.",
+        "incorrect": "Separate the platform's coordination job from the tasks performed by applications."
+      }
+    },
+    {
+      "type": "matching",
+      "prompt": "Match each operating-system concept with its meaning.",
+      "pairs": [
+        {
+          "left": "Process",
+          "right": "A running instance of a program"
+        },
+        {
+          "left": "File system",
+          "right": "The rules and structures used to store files"
+        },
+        {
+          "left": "Permission",
+          "right": "A rule about who may read, write or execute something"
+        },
+        {
+          "left": "Kernel",
+          "right": "The privileged core that manages system resources"
+        }
+      ],
+      "hint": "A process is running; a file system organises storage; a permission is a rule; the kernel is the core.",
+      "explanation": "These four concepts are closely related: the kernel manages resources, the file system organises stored data, permissions control access, and processes are the running work being managed.",
+      "feedback": {
+        "correct": "All four concepts are correctly matched.",
+        "incorrect": "Ask whether each term describes running work, storage structure, an access rule or a privileged core."
+      }
+    },
+    {
+      "type": "fill_blank",
+      "prompt": "Complete the sentence about access.",
+      "language": "text",
+      "content": [
+        "The principle of ",
+        {
+          "blank": true,
+          "accept": [
+            "least privilege"
+          ],
+          "size": 18,
+          "compare": "ci"
+        },
+        " says that a user or program should receive only the access needed for its task."
+      ],
+      "hint": "It is the opposite of giving every program administrator rights “just in case”.",
+      "explanation": "Least privilege limits the damage a mistake or compromised application can cause. It applies to user accounts, application permissions and service accounts.",
+      "feedback": {
+        "correct": "Correct: least privilege.",
+        "incorrect": "The phrase contrasts with giving broad administrative access."
+      }
+    },
+    {
+      "type": "heading",
+      "text": "Recap"
+    },
+    {
+      "type": "list",
+      "items": [
+        "The operating system provides a layer between applications and hardware.",
+        "A program is stored code; a process is a running instance.",
+        "Files and directories form a hierarchy, and paths locate items within it.",
+        "Users and permissions control access; least privilege limits unnecessary access.",
+        "The operating system schedules CPU time, manages memory and coordinates devices."
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "key-points",
+      "title": "Key points",
+      "content": [
+        {
+          "type": "list",
+          "items": [
+            "The kernel is the privileged core, not the whole usable platform.",
+            "Process isolation and permissions are both reliability and security features.",
+            "Resource limits explain many performance problems."
+          ]
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Next: Understanding the Internet"
+    },
+    {
+      "type": "text",
+      "text": "So far, the computer has been treated as a single machine. Most useful work now involves other machines. The next lesson explains networks, addressing and naming, and how data travels between devices."
+    },
+    {
+      "type": "text",
+      "text": {
+        "type": "text",
+        "content": [
+          "Optional further reading: browse the Library's ",
+          {
+            "type": "link",
+            "text": "operating-system entries",
+            "href": "library/"
+          },
+          " for specific platforms. They are reference material, not prerequisites."
+        ]
+      }
+    }
+  ]
+}

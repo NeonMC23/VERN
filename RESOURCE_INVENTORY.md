@@ -66,21 +66,35 @@ canonical `relation` key.
 
 | Item | File | Size | Blocks | Notes |
 | --- | --- | --- | --- | --- |
-| Track manifest | `data/tracks/index.json` | — | — | 3 entries, 5 lesson entries; 2 tracks and 4 lessons are public, the widget lab is development-only |
-| Digital Fundamentals / How Computers Work | `data/tracks/digital-fundamentals/how-computers-work.json` | 606 B | 4 | ~22 words of prose |
-| Digital Fundamentals / Hardware and Software | `data/tracks/digital-fundamentals/hardware-and-software.json` | 519 B | 3 | ~21 words |
-| Programming / What Is Programming? | `data/tracks/programming/what-is-programming.json` | 587 B | 4 | ~30 words |
-| Programming / Variables | `data/tracks/programming/variables.json` | 783 B | 6 | ~50 words |
+| Track manifest | `data/tracks/index.json` | — | — | 3 entries, 9 lesson entries; 2 tracks and 8 lessons are public, the widget lab is development-only |
+| Digital Fundamentals / Understanding the Digital World | `data/tracks/digital-fundamentals/hardware-and-software.json` | 13.8 KB | 34 | ~1,400 words; choice + matching |
+| Digital Fundamentals / How Computers Work | `data/tracks/digital-fundamentals/how-computers-work.json` | 18.2 KB | 41 | ~1,750 words; matching + choice + fill-in |
+| Digital Fundamentals / Understanding Operating Systems | `data/tracks/digital-fundamentals/understanding-operating-systems.json` | 17.7 KB | 40 | ~1,550 words; choice + matching + fill-in |
+| Digital Fundamentals / Understanding the Internet | `data/tracks/digital-fundamentals/understanding-the-internet.json` | 17.5 KB | 40 | ~1,750 words; ordering + matching + text input |
+| Digital Fundamentals / Understanding the Web | `data/tracks/digital-fundamentals/understanding-the-web.json` | 19.4 KB | 44 | ~1,830 words; ordering + choice + fill-in |
+| Digital Fundamentals / Digital Security and Privacy Foundations | `data/tracks/digital-fundamentals/digital-security-and-privacy.json` | 20.3 KB | 47 | ~1,990 words; choice + matching + text input |
+| Programming / What Is Programming? | `data/tracks/programming/what-is-programming.json` | 587 B | 4 | ~30 words; starter note |
+| Programming / Variables | `data/tracks/programming/variables.json` | 783 B | 6 | ~50 words; starter note |
 | Widget Laboratory (dev) | `data/tracks/lab/widget-laboratory.json` | 28,099 B | 63 | 25 sections, every widget, **not a lesson**; marked `development: true` and hidden from the public list |
 
-The four real lessons use only `heading`, `text`, `list` and `code`. No real lesson uses an
-exercise, callout, table, quote, image, tab, accordion or step sequence.
+Digital Fundamentals uses the full range of teaching components: headings, text, lists,
+definitions, tables, callouts, code, steps, accordions, tabs and exercises. All five exercise types
+appear across the course. Programming still uses only `heading`, `text`, `list` and `code`.
+
+**Course integration notes**
+
+- Library links used: `android-aosp`, `bind-9`, `cloudflare-1-1-1-1`, `curl`, `debian`,
+  `google-public-dns`, `ios`, `lets-encrypt`, `macos`, `mozilla-firefox`, `rocky-linux`,
+  `tor-browser`, `windows` and the Library catalog itself.
+- External sources used: RFC 1034, RFC 8200, RFC 8446, RFC 9110, MDN HTTP/TLS pages, the NIST
+  glossary and the OWASP Top 10.
+- Content limitations: no custom diagrams; some explanations are deliberately simplified and
+  flagged in callouts. Progress and completion are not stored. Programming remains a seed track.
 
 ### 1.3 Design and editorial material
 
 - `TRACKS-WIDGET-DESIGN.md` — ~50 KB, frozen widget specification, binding decisions D1–D6,
-  widget rationale, rejection list, implementation notes. The header banner is partly stale; the
-  documented widgets are implemented.
+  widget rationale, rejection list and implementation notes. The documented widgets are implemented.
 - `DEVELOPMENT.md` — Library contribution workflow, `SECTION_TITLES` procedure, component-role
   conventions, relation-key rules, local server guidance, language-guard procedure.
 - `README.md` — project introduction and detailed Library schema/editorial rules.

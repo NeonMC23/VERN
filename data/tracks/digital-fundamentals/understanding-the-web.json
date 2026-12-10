@@ -1,0 +1,581 @@
+{
+  "id": "understanding-the-web",
+  "title": "Understanding the Web",
+  "description": "The Web on top of the Internet, URLs, HTTP, HTTPS and how a browser loads a page.",
+  "content": [
+    {
+      "type": "text",
+      "text": "People often use “the Internet” and “the Web” as if they were the same thing. They are not. The Internet is the network; the Web is a service built on top of it. This lesson explains the difference, then follows a page from a URL in the address bar to pixels on the screen."
+    },
+    {
+      "type": "heading",
+      "text": "Learning objectives"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Distinguish the Internet from the Web.",
+        "Explain the roles of websites, web pages and browsers.",
+        "Break a URL into its main parts.",
+        "Describe an HTTP request and response.",
+        "Explain what HTTPS adds and what it does not guarantee.",
+        "Trace the main steps a browser follows to display a page."
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "note",
+      "title": "Before you start",
+      "content": [
+        {
+          "type": "text",
+          "text": "This lesson assumes the network and DNS ideas from Understanding the Internet. No web-development experience is required."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "The Internet is the road; the Web is one service on it"
+    },
+    {
+      "type": "text",
+      "text": "The Internet provides addressing, routing and transport between devices. The Web is an application-level system that uses those facilities to exchange documents and other resources. Email, DNS, file transfer, video calls and online games also use the Internet without being part of the Web."
+    },
+    {
+      "type": "table",
+      "caption": "Internet and Web",
+      "columns": [
+        "Question",
+        "Internet",
+        "Web"
+      ],
+      "rows": [
+        [
+          "What is it?",
+          "A global network of networks",
+          "A service that runs over the Internet"
+        ],
+        [
+          "Core examples",
+          "IP, TCP, UDP, DNS, routing",
+          "HTTP, HTTPS, URLs, web documents, browsers"
+        ],
+        [
+          "What does it move?",
+          "Packets between addresses",
+          "Resources such as pages, images and data"
+        ],
+        [
+          "Can it exist without the other?",
+          "Yes; the Internet carries many services",
+          "No; the Web depends on Internet transport"
+        ]
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "tip",
+      "title": "A useful comparison",
+      "content": [
+        {
+          "type": "text",
+          "text": "The Internet is like a road network. The Web is like one delivery service that uses those roads. The road network can carry other services, and the delivery service cannot operate without roads."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Websites, pages and browsers"
+    },
+    {
+      "type": "text",
+      "text": "A website is a collection of related resources, usually served under one domain name. A web page is a document within that site. A browser is a client application that requests resources, interprets them and displays the result."
+    },
+    {
+      "type": "definition",
+      "items": [
+        {
+          "term": "Website",
+          "definition": "A collection of related web resources, often organised under one domain."
+        },
+        {
+          "term": "Web page",
+          "definition": "A document that a browser can display."
+        },
+        {
+          "term": "HTML",
+          "definition": "Hypertext Markup Language, the standard language for structuring web documents."
+        },
+        {
+          "term": "CSS",
+          "definition": "Cascading Style Sheets, used to describe how a document should be presented."
+        },
+        {
+          "term": "Browser",
+          "definition": "A client application that requests, parses and renders web resources."
+        },
+        {
+          "term": "Web server",
+          "definition": "Software that receives HTTP requests and returns responses, often files or generated content."
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "text": "A page is rarely a single file. HTML describes structure and content; CSS describes presentation; JavaScript can add behaviour; images, fonts and data are additional resources. The browser combines them into the rendered page you see."
+    },
+    {
+      "type": "text",
+      "text": "A search engine is not the same thing as a browser. A browser retrieves and displays resources. A search engine is a website that helps you find pages, and you usually reach it through a browser."
+    },
+    {
+      "type": "heading",
+      "text": "Anatomy of a URL"
+    },
+    {
+      "type": "text",
+      "text": "A Uniform Resource Locator, or URL, identifies a resource and says how to retrieve it. Consider this example:"
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "https://example.com:443/library/index.html?topic=web#requests"
+    },
+    {
+      "type": "table",
+      "caption": "Parts of a URL",
+      "columns": [
+        "Part",
+        "Example",
+        "Meaning"
+      ],
+      "rows": [
+        [
+          "Scheme",
+          "https",
+          "The protocol used to access the resource"
+        ],
+        [
+          "Host",
+          "example.com",
+          "The domain name of the server"
+        ],
+        [
+          "Port",
+          "443",
+          "The service port; HTTPS defaults to 443"
+        ],
+        [
+          "Path",
+          "/library/index.html",
+          "The resource path on the server"
+        ],
+        [
+          "Query",
+          "?topic=web",
+          "Additional parameters sent to the server"
+        ],
+        [
+          "Fragment",
+          "#requests",
+          "A location within the resource, handled by the client"
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "text": "The fragment is not normally sent to the server as part of the HTTP request. It tells the browser where to move within the returned document. The query is sent to the server and may change the response."
+    },
+    {
+      "type": "heading",
+      "text": "HTTP: requests and responses"
+    },
+    {
+      "type": "text",
+      "text": "Hypertext Transfer Protocol, or HTTP, defines how a client asks for a resource and how a server answers. HTTP is text-oriented in its classic form and is based on requests and responses."
+    },
+    {
+      "type": "code",
+      "language": "http",
+      "code": "GET /library/index.html HTTP/1.1\nHost: example.com\nAccept: text/html\n\nHTTP/1.1 200 OK\nContent-Type: text/html; charset=utf-8\nContent-Length: 4821\n\n<!doctype html> ..."
+    },
+    {
+      "type": "text",
+      "text": "The request includes a method, a target, a protocol version and headers. The response includes a status code, headers and usually a body. Common methods include GET for retrieval and POST for submitting data. Common status codes include 200 for success, 301 and 302 for redirects, 404 for not found, and 500 for a server error."
+    },
+    {
+      "type": "table",
+      "caption": "Common HTTP methods",
+      "columns": [
+        "Method",
+        "Typical purpose"
+      ],
+      "rows": [
+        [
+          "GET",
+          "Retrieve a resource"
+        ],
+        [
+          "POST",
+          "Submit data that may create or change something"
+        ],
+        [
+          "PUT",
+          "Replace a resource"
+        ],
+        [
+          "PATCH",
+          "Partially update a resource"
+        ],
+        [
+          "DELETE",
+          "Remove a resource"
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "text": "HTTP is stateless at the protocol level: each request is interpreted without requiring the server to remember the previous one. Applications build state on top, for example with cookies or tokens. Cookies are a web mechanism, not a requirement of HTTP itself."
+    },
+    {
+      "type": "heading",
+      "text": "HTTPS and TLS"
+    },
+    {
+      "type": "text",
+      "text": "HTTPS is HTTP carried over Transport Layer Security, or TLS. TLS provides encryption so intermediaries cannot read the content, integrity checks so tampering is detected, and authentication of the server through a certificate. The certificate is usually issued by a certificate authority and is valid only for specific names."
+    },
+    {
+      "type": "text",
+      "text": "The padlock or lock icon means the connection to the named site is encrypted and the certificate passed the browser's checks. It does not mean the site is honest, safe or free of tracking. A phishing site can obtain a certificate too. HTTPS protects the channel; it does not certify the intentions of the publisher."
+    },
+    {
+      "type": "callout",
+      "variant": "warning",
+      "title": "HTTPS is necessary, not sufficient",
+      "content": [
+        {
+          "type": "text",
+          "text": "Always check the domain name as well as the lock icon. A secure connection to the wrong site is still the wrong site. HTTPS also does not hide metadata such as the destination address and timing, and it does not protect data after it reaches the server."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "How a browser loads a page"
+    },
+    {
+      "type": "steps",
+      "items": [
+        {
+          "title": "Parse the URL",
+          "content": [
+            {
+              "type": "text",
+              "text": "The browser identifies the scheme, host, path, query and fragment."
+            }
+          ]
+        },
+        {
+          "title": "Resolve the host",
+          "content": [
+            {
+              "type": "text",
+              "text": "DNS returns an IP address, unless a cached result is still valid."
+            }
+          ]
+        },
+        {
+          "title": "Connect",
+          "content": [
+            {
+              "type": "text",
+              "text": "The browser establishes a transport connection and, for HTTPS, negotiates TLS."
+            }
+          ]
+        },
+        {
+          "title": "Send the request",
+          "content": [
+            {
+              "type": "text",
+              "text": "It sends an HTTP request with the method, path and headers."
+            }
+          ]
+        },
+        {
+          "title": "Receive the response",
+          "content": [
+            {
+              "type": "text",
+              "text": "It reads the status, headers and body, following redirects if necessary."
+            }
+          ]
+        },
+        {
+          "title": "Parse and request subresources",
+          "content": [
+            {
+              "type": "text",
+              "text": "It parses HTML, requests CSS, images, scripts and fonts, and applies the page's rules."
+            }
+          ]
+        },
+        {
+          "title": "Render",
+          "content": [
+            {
+              "type": "text",
+              "text": "It lays out and paints the result, then runs scripts that affect the page."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "text": "Caching can skip parts of this sequence. A browser may reuse a DNS answer, an existing connection, a cached resource or a previously rendered page. Servers can also use caches and content delivery networks. The simplified sequence describes the first visit, not every request."
+    },
+    {
+      "type": "heading",
+      "text": "Common questions"
+    },
+    {
+      "type": "accordion",
+      "items": [
+        {
+          "title": "Is the Web the same as the Internet?",
+          "content": [
+            {
+              "type": "text",
+              "text": "No. The Web is one service that uses Internet transport. Email, DNS and video calls are other services, and they can work without a browser."
+            }
+          ]
+        },
+        {
+          "title": "Does HTTPS make a website trustworthy?",
+          "content": [
+            {
+              "type": "text",
+              "text": "No. HTTPS protects the connection and authenticates the server's certificate. It does not prove that the publisher is honest, that the content is accurate, or that the site respects privacy."
+            }
+          ]
+        },
+        {
+          "title": "Is a browser the same as a search engine?",
+          "content": [
+            {
+              "type": "text",
+              "text": "No. A browser is the client application. A search engine is a website you can visit to find pages. Some browsers include search features, but the roles are different."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Check your understanding"
+    },
+    {
+      "type": "ordering",
+      "prompt": "Put the main steps of loading a page for the first time in the usual order.",
+      "items": [
+        {
+          "id": "render",
+          "text": "The browser lays out and paints the page"
+        },
+        {
+          "id": "dns",
+          "text": "The browser resolves the host name"
+        },
+        {
+          "id": "parse",
+          "text": "The browser parses the HTML and requests subresources"
+        },
+        {
+          "id": "request",
+          "text": "The browser sends an HTTP request"
+        },
+        {
+          "id": "connect",
+          "text": "The browser establishes a connection and negotiates TLS for HTTPS"
+        },
+        {
+          "id": "response",
+          "text": "The server returns an HTTP response"
+        }
+      ],
+      "answer": [
+        "dns",
+        "connect",
+        "request",
+        "response",
+        "parse",
+        "render"
+      ],
+      "hint": "The host must be resolved and a connection established before the request can be sent. Parsing and rendering happen after the response arrives.",
+      "explanation": "The browser resolves the host, connects, sends the request, receives the response, parses the document and subresources, then renders the page. Caching can skip steps on later visits.",
+      "feedback": {
+        "correct": "The page-loading order is correct.",
+        "incorrect": "Start with the name lookup, then connection, request, response, parsing and rendering."
+      }
+    },
+    {
+      "type": "choice",
+      "prompt": "Which statement best distinguishes the Internet from the Web?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "same",
+          "text": "They are two names for the same system.",
+          "feedback": "The Web runs on the Internet, but the Internet carries many other services as well."
+        },
+        {
+          "id": "service",
+          "text": "The Internet is the network; the Web is a service built on it.",
+          "feedback": "Correct. The Web uses Internet transport and HTTP, but it is not the whole Internet."
+        },
+        {
+          "id": "browser",
+          "text": "The Web is the browser and the Internet is the screen.",
+          "feedback": "A browser is a Web client, and a screen is an output device. Neither defines the network."
+        },
+        {
+          "id": "dns",
+          "text": "The Internet is DNS and the Web is email.",
+          "feedback": "DNS is a naming service, and email is another Internet application. Neither statement defines the two systems correctly."
+        }
+      ],
+      "answer": [
+        "service"
+      ],
+      "hint": "Think about which system carries packets and which one serves documents.",
+      "explanation": "The Internet provides addressing, routing and transport. The Web is an application-level service that uses those facilities to exchange resources such as pages.",
+      "feedback": {
+        "correct": "Correct: network versus service.",
+        "incorrect": "One is infrastructure; the other is an application built on that infrastructure."
+      }
+    },
+    {
+      "type": "fill_blank",
+      "prompt": "Complete the sentence about HTTPS.",
+      "language": "text",
+      "content": [
+        "HTTPS is HTTP carried over ",
+        {
+          "blank": true,
+          "accept": [
+            "TLS",
+            "Transport Layer Security"
+          ],
+          "size": 24,
+          "compare": "ci"
+        },
+        ", which provides encryption, integrity checks and server authentication."
+      ],
+      "hint": "SSL is the older name; modern HTTPS uses TLS.",
+      "explanation": "TLS protects the connection between the client and the server. It does not guarantee that the site is honest or that the content is safe.",
+      "feedback": {
+        "correct": "Correct: TLS.",
+        "incorrect": "Name the modern security protocol that sits underneath HTTPS."
+      }
+    },
+    {
+      "type": "heading",
+      "text": "Recap"
+    },
+    {
+      "type": "list",
+      "items": [
+        "The Internet is the network; the Web is a service that runs on it.",
+        "A website is a collection of resources; a page is a document; a browser is the client.",
+        "A URL identifies a resource and its retrieval method.",
+        "HTTP defines requests and responses; HTTPS adds TLS protection.",
+        "The browser resolves, connects, requests, parses and renders, with caching shortcuts."
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "key-points",
+      "title": "Key points",
+      "content": [
+        {
+          "type": "list",
+          "items": [
+            "HTTPS protects the channel, not the publisher's intentions.",
+            "A page is usually composed of multiple resources, not one file.",
+            "The Web depends on the Internet, but the Internet is not limited to the Web."
+          ]
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Next: Digital Security and Privacy Foundations"
+    },
+    {
+      "type": "text",
+      "text": "Every layer you have met so far has a security and privacy dimension: accounts, permissions, network traffic, certificates and personal data. The final lesson brings those ideas together into practical foundations."
+    },
+    {
+      "type": "text",
+      "text": {
+        "type": "text",
+        "content": [
+          "Optional further reading: the Library documents browsers and web tools such as ",
+          {
+            "type": "link",
+            "text": "Firefox",
+            "href": "library/mozilla-firefox/"
+          },
+          ", ",
+          {
+            "type": "link",
+            "text": "Tor Browser",
+            "href": "library/tor-browser/"
+          },
+          ", ",
+          {
+            "type": "link",
+            "text": "curl",
+            "href": "library/curl/"
+          },
+          " and ",
+          {
+            "type": "link",
+            "text": "Let's Encrypt",
+            "href": "library/lets-encrypt/"
+          },
+          "."
+        ]
+      }
+    },
+    {
+      "type": "text",
+      "text": {
+        "type": "text",
+        "content": [
+          "Sources and further reading: ",
+          {
+            "type": "link",
+            "text": "MDN — HTTP overview",
+            "href": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Overview"
+          },
+          ", ",
+          {
+            "type": "link",
+            "text": "RFC 9110 — HTTP Semantics",
+            "href": "https://www.rfc-editor.org/rfc/rfc9110.html"
+          },
+          " and ",
+          {
+            "type": "link",
+            "text": "RFC 8446 — TLS 1.3",
+            "href": "https://www.rfc-editor.org/rfc/rfc8446.html"
+          },
+          "."
+        ]
+      }
+    }
+  ]
+}

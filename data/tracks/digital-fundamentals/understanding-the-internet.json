@@ -1,0 +1,485 @@
+{
+  "id": "understanding-the-internet",
+  "title": "Understanding the Internet",
+  "description": "Networks, clients and servers, IP addresses, DNS and how data travels between devices.",
+  "content": [
+    {
+      "type": "text",
+      "text": "A single computer can do useful work, but most modern computing depends on connecting machines together. This lesson explains what a network is, how the Internet differs from a local network, how devices find each other with IP addresses and DNS, and how data is carried across the world."
+    },
+    {
+      "type": "heading",
+      "text": "Learning objectives"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Define a network and distinguish a local network from the Internet.",
+        "Explain the roles of clients and servers.",
+        "Describe what an IP address is and why devices need one.",
+        "Explain how DNS turns a name into an address.",
+        "Trace the main steps of sending data between two devices."
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "note",
+      "title": "Before you start",
+      "content": [
+        {
+          "type": "text",
+          "text": "This lesson assumes the hardware, operating-system and file concepts from the previous lessons. No networking experience is required."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "What is a network?"
+    },
+    {
+      "type": "text",
+      "text": "A network is a set of devices that can exchange data over connections. The connections may be wired or wireless, and the devices may be metres or continents apart. A network needs addressing so that data reaches the right destination, and rules so that both sides interpret the data in the same way."
+    },
+    {
+      "type": "table",
+      "caption": "Scales of network",
+      "columns": [
+        "Term",
+        "Meaning",
+        "Typical example"
+      ],
+      "rows": [
+        [
+          "Local area network (LAN)",
+          "A network in a limited area, usually managed by one organisation or household",
+          "Home Wi-Fi, office network, school lab"
+        ],
+        [
+          "Wide area network (WAN)",
+          "A network that connects locations over a larger distance",
+          "A company network linking two offices"
+        ],
+        [
+          "Internet",
+          "A global network of networks that uses common addressing and routing rules",
+          "Web, email, video calls, online games"
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "text": "A router connects different networks and forwards data between them. A switch usually connects devices within a local network. A modem converts between the signals used on a local connection and the signals used by an Internet service provider. These roles can be combined in a single home device."
+    },
+    {
+      "type": "callout",
+      "variant": "warning",
+      "title": "Wi-Fi is not the Internet",
+      "content": [
+        {
+          "type": "text",
+          "text": "Wi-Fi is a way for a device to connect to a local network. The Internet is the larger network that the local network may reach through a router and an Internet service provider. Losing Wi-Fi can also mean losing access to a local printer or file server, not only the Internet."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Clients and servers"
+    },
+    {
+      "type": "text",
+      "text": "In many conversations, one device asks for something and another provides it. The device making the request is the client; the device responding is the server. These are roles for a particular exchange, not permanent descriptions of the hardware."
+    },
+    {
+      "type": "list",
+      "items": [
+        "A browser is usually a client when it requests a web page.",
+        "A web server stores pages and sends responses.",
+        "A mail application can act as a client to a mail server.",
+        "A laptop can run a server for files on a local network while also being a client of other services."
+      ]
+    },
+    {
+      "type": "text",
+      "text": "Some systems use peer-to-peer connections, where devices communicate without a central server. The client–server model is still the most common way to describe ordinary web and application traffic, but it is a model, not a law."
+    },
+    {
+      "type": "heading",
+      "text": "IP addresses"
+    },
+    {
+      "type": "text",
+      "text": "An Internet Protocol address, or IP address, identifies an interface on a network so that data can be delivered to it. IPv4 addresses are 32-bit values usually written as four decimal numbers, such as 192.0.2.10. IPv6 addresses are 128-bit values written in hexadecimal groups, such as 2001:db8::1."
+    },
+    {
+      "type": "text",
+      "text": "An IP address is not a person's identity. It identifies a network interface at a particular time. Addresses can be shared through network address translation, reassigned by a provider, or changed when a device moves. A public address may be shared by many people behind one router; a private address is used only inside a local network."
+    },
+    {
+      "type": "table",
+      "caption": "IP address concepts",
+      "columns": [
+        "Concept",
+        "Meaning"
+      ],
+      "rows": [
+        [
+          "IPv4",
+          "32-bit addressing, commonly written as four decimal octets"
+        ],
+        [
+          "IPv6",
+          "128-bit addressing, designed to provide a much larger address space"
+        ],
+        [
+          "Private address",
+          "An address used inside a local network and not routed directly on the public Internet"
+        ],
+        [
+          "Public address",
+          "An address reachable on the public Internet, often shared through translation"
+        ],
+        [
+          "Port",
+          "A number that identifies a service on a device, such as a web server or mail server"
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "text": "An IP address gets data to a device. A port number gets it to the right service on that device. The combination of address and port is often called a socket address."
+    },
+    {
+      "type": "heading",
+      "text": "DNS: names for humans, addresses for machines"
+    },
+    {
+      "type": "text",
+      "text": "People prefer names such as example.com; routers need addresses. The Domain Name System, or DNS, is a distributed system that maps names to records, including IP addresses. It is often compared to a phone book, but it is more like a hierarchy of delegated databases with caching."
+    },
+    {
+      "type": "steps",
+      "items": [
+        {
+          "title": "Ask a resolver",
+          "content": [
+            {
+              "type": "text",
+              "text": "Your device sends a query to a DNS resolver, often provided by your network or chosen by you."
+            }
+          ]
+        },
+        {
+          "title": "Follow the hierarchy",
+          "content": [
+            {
+              "type": "text",
+              "text": "If the answer is not cached, the resolver asks root, top-level-domain and authoritative name servers in turn."
+            }
+          ]
+        },
+        {
+          "title": "Return the record",
+          "content": [
+            {
+              "type": "text",
+              "text": "The authoritative server returns the requested record, such as an IPv4 or IPv6 address."
+            }
+          ]
+        },
+        {
+          "title": "Cache the answer",
+          "content": [
+            {
+              "type": "text",
+              "text": "The resolver and your device may keep the answer for a limited time so later requests are faster."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "warning",
+      "title": "DNS is not encryption",
+      "content": [
+        {
+          "type": "text",
+          "text": "DNS translates names to records; it does not by itself make a connection private. Traditional DNS queries can be observed by the network. DNS over HTTPS and DNS over TLS can protect the query in transit, but the destination service and the rest of the connection still need their own security."
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "text": {
+        "type": "text",
+        "content": [
+          "The Library documents DNS servers and tools such as ",
+          {
+            "type": "link",
+            "text": "BIND 9",
+            "href": "library/bind-9/"
+          },
+          ", ",
+          {
+            "type": "link",
+            "text": "Google Public DNS",
+            "href": "library/google-public-dns/"
+          },
+          " and ",
+          {
+            "type": "link",
+            "text": "Cloudflare 1.1.1.1",
+            "href": "library/cloudflare-1-1-1-1/"
+          },
+          ". These are examples, not requirements."
+        ]
+      }
+    },
+    {
+      "type": "heading",
+      "text": "Packets, routing and protocols"
+    },
+    {
+      "type": "text",
+      "text": "Data is usually split into packets. Each packet carries addressing information and a piece of the data. Routers forward packets toward their destination, possibly along different paths. The receiving system reassembles them into the original stream."
+    },
+    {
+      "type": "text",
+      "text": "Protocols define the rules. The Internet Protocol carries packets between addresses. The Transmission Control Protocol (TCP) adds reliable, ordered delivery and retransmits lost data. The User Datagram Protocol (UDP) provides a simpler datagram service without guaranteed delivery, which is useful when low latency matters more than perfect reliability. Applications choose a transport based on their needs."
+    },
+    {
+      "type": "table",
+      "caption": "Two common transport protocols",
+      "columns": [
+        "Protocol",
+        "Strengths",
+        "Trade-offs"
+      ],
+      "rows": [
+        [
+          "TCP",
+          "Reliable, ordered delivery; retransmits lost data",
+          "Extra overhead and waiting when packets are lost"
+        ],
+        [
+          "UDP",
+          "Low overhead and low latency",
+          "No guarantee of delivery or ordering; the application must handle loss"
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "text": "This is a simplified view. Real traffic involves many protocols layered together, and modern systems may use encrypted transports, proxies, content delivery networks and other intermediaries. The core idea remains: addresses identify destinations, protocols define behaviour, and routers move packets between networks."
+    },
+    {
+      "type": "heading",
+      "text": "A message crossing the Internet"
+    },
+    {
+      "type": "steps",
+      "items": [
+        {
+          "title": "The application prepares data",
+          "content": [
+            {
+              "type": "text",
+              "text": "A messaging app creates the content and decides which server or peer should receive it."
+            }
+          ]
+        },
+        {
+          "title": "The name is resolved",
+          "content": [
+            {
+              "type": "text",
+              "text": "If the application has a domain name, DNS returns an IP address."
+            }
+          ]
+        },
+        {
+          "title": "The connection is established",
+          "content": [
+            {
+              "type": "text",
+              "text": "The devices exchange packets and, where required, set up a reliable or encrypted connection."
+            }
+          ]
+        },
+        {
+          "title": "Packets are routed",
+          "content": [
+            {
+              "type": "text",
+              "text": "Routers forward packets across local networks, provider networks and the wider Internet."
+            }
+          ]
+        },
+        {
+          "title": "The server responds",
+          "content": [
+            {
+              "type": "text",
+              "text": "The destination processes the request and sends one or more response packets back."
+            }
+          ]
+        },
+        {
+          "title": "The client reassembles and uses the result",
+          "content": [
+            {
+              "type": "text",
+              "text": "The receiving application reconstructs the data and presents it to the user."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Check your understanding"
+    },
+    {
+      "type": "ordering",
+      "prompt": "Put the main steps of resolving a domain name in the usual order.",
+      "items": [
+        {
+          "id": "cache",
+          "text": "The resolver returns a cached answer if one is still valid"
+        },
+        {
+          "id": "root",
+          "text": "The resolver asks a root name server where to look next"
+        },
+        {
+          "id": "ask",
+          "text": "The device asks a DNS resolver for the address of a name"
+        },
+        {
+          "id": "auth",
+          "text": "An authoritative server returns the record"
+        },
+        {
+          "id": "use",
+          "text": "The device uses the returned address to contact the service"
+        }
+      ],
+      "answer": [
+        "ask",
+        "cache",
+        "root",
+        "auth",
+        "use"
+      ],
+      "hint": "A resolver checks its cache before walking the DNS hierarchy. The authoritative server is the source of the record.",
+      "explanation": "The device asks a resolver, which may answer from cache. On a cache miss it follows the DNS hierarchy to an authoritative server, then returns the address so the device can contact the service.",
+      "feedback": {
+        "correct": "The DNS lookup order is correct.",
+        "incorrect": "Start with the device's query, then consider cache before hierarchy."
+      }
+    },
+    {
+      "type": "matching",
+      "prompt": "Match each networking term with its role.",
+      "pairs": [
+        {
+          "left": "IP address",
+          "right": "Identifies an interface so packets can be delivered"
+        },
+        {
+          "left": "DNS",
+          "right": "Maps names to records such as IP addresses"
+        },
+        {
+          "left": "Router",
+          "right": "Forwards packets between networks"
+        },
+        {
+          "left": "Client",
+          "right": "The side that makes a request"
+        }
+      ],
+      "hint": "A router moves data between networks; a client asks; DNS resolves names.",
+      "explanation": "IP addresses identify destinations, DNS resolves names, routers forward traffic between networks, and clients initiate requests. Servers respond, but they can also initiate their own requests in other exchanges.",
+      "feedback": {
+        "correct": "All four networking roles are correct.",
+        "incorrect": "Check whether each term is an address, a naming system, a forwarding device or a request role."
+      }
+    },
+    {
+      "type": "text_input",
+      "prompt": "Which system translates a domain name such as example.com into an IP address?",
+      "accept": [
+        "DNS",
+        "Domain Name System",
+        "domain name system"
+      ],
+      "compare": "ci",
+      "placeholder": "Three-letter acronym",
+      "hint": "It is a distributed naming system, not a web browser or a router.",
+      "explanation": "DNS resolves names to records. A router forwards packets, and a browser displays web content, but neither performs the name-to-address lookup by itself.",
+      "feedback": {
+        "correct": "Correct: DNS.",
+        "incorrect": "Think of the system that acts as the Internet's naming service."
+      }
+    },
+    {
+      "type": "heading",
+      "text": "Recap"
+    },
+    {
+      "type": "list",
+      "items": [
+        "A network connects devices so they can exchange data; the Internet is a global network of networks.",
+        "Client and server describe roles in a request and response, not permanent hardware types.",
+        "IP addresses identify interfaces; port numbers identify services.",
+        "DNS maps human-readable names to records such as IP addresses.",
+        "Packets are routed between networks, and protocols define how data is delivered and interpreted."
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "key-points",
+      "title": "Key points",
+      "content": [
+        {
+          "type": "list",
+          "items": [
+            "Wi-Fi is a local connection technology, not the Internet itself.",
+            "An IP address identifies a network interface at a point in time, not a person.",
+            "TCP and UDP make different trade-offs; the right choice depends on the application."
+          ]
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Next: Understanding the Web"
+    },
+    {
+      "type": "text",
+      "text": "The Internet carries many services. The Web is one of them, built on HTTP and HTTPS. The next lesson explains how a browser turns a URL into a page and why HTTPS matters."
+    },
+    {
+      "type": "text",
+      "text": {
+        "type": "text",
+        "content": [
+          "Sources and further reading: ",
+          {
+            "type": "link",
+            "text": "RFC 1034 — Domain Names",
+            "href": "https://www.rfc-editor.org/rfc/rfc1034.html"
+          },
+          " and ",
+          {
+            "type": "link",
+            "text": "RFC 8200 — IPv6",
+            "href": "https://www.rfc-editor.org/rfc/rfc8200.html"
+          },
+          "."
+        ]
+      }
+    }
+  ]
+}

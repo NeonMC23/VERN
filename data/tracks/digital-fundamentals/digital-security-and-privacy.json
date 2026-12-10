@@ -1,0 +1,506 @@
+{
+  "id": "digital-security-and-privacy",
+  "title": "Digital Security and Privacy Foundations",
+  "description": "Identity, authentication, permissions, encryption, personal data and practical habits.",
+  "content": [
+    {
+      "type": "text",
+      "text": "Security and privacy are often used interchangeably, but they answer different questions. Security asks how systems and data are protected from harm; privacy asks what information about a person is collected, used and shared. This final lesson builds a practical foundation for both."
+    },
+    {
+      "type": "heading",
+      "text": "Learning objectives"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Distinguish security, privacy and anonymity.",
+        "Explain digital identity and the difference between authentication and authorization.",
+        "Apply the principle of least privilege to accounts and applications.",
+        "Explain the purpose of encryption and hashing at a foundational level.",
+        "Identify personal data and basic privacy risks.",
+        "Adopt practical habits that reduce common harm."
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "note",
+      "title": "Before you start",
+      "content": [
+        {
+          "type": "text",
+          "text": "This lesson assumes the previous five lessons. It introduces security and privacy concepts but is not a complete security course; it prepares you for more specialised study."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Security, privacy and anonymity are related but different"
+    },
+    {
+      "type": "definition",
+      "items": [
+        {
+          "term": "Security",
+          "definition": "Protection of systems, accounts and data from unauthorised access, alteration, loss or disruption."
+        },
+        {
+          "term": "Privacy",
+          "definition": "Control over what personal information is collected, who can use it, and for what purpose."
+        },
+        {
+          "term": "Anonymity",
+          "definition": "A property of not being identifiable from an action or communication, at least within a defined context."
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "text": "A system can be secure without being private: a service may protect your data from attackers while still collecting and using it itself. A service can be private in policy without being secure in practice. Anonymity is a separate goal and is difficult to guarantee; reducing identifying information helps, but it is not the same as being untraceable."
+    },
+    {
+      "type": "table",
+      "caption": "Three different questions",
+      "columns": [
+        "Concept",
+        "Main question",
+        "Example"
+      ],
+      "rows": [
+        [
+          "Security",
+          "Can someone access, change or destroy what they should not?",
+          "Are account credentials protected?"
+        ],
+        [
+          "Privacy",
+          "What information about me is collected and shared?",
+          "Does the service track browsing behaviour?"
+        ],
+        [
+          "Anonymity",
+          "Can this action be linked to me?",
+          "Can a message be associated with my identity?"
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Digital identity"
+    },
+    {
+      "type": "text",
+      "text": "A digital identity is the set of identifiers and attributes a system uses to represent you. It may include a username, an email address, an account number, a device identifier or a session token. It is not the same as your legal identity, although services may connect the two through verification."
+    },
+    {
+      "type": "text",
+      "text": "Many services create a session after you sign in. A session token lets the server recognise subsequent requests without asking for your password each time. If a session token is stolen, an attacker may be able to act as you until the session expires or is revoked."
+    },
+    {
+      "type": "callout",
+      "variant": "tip",
+      "title": "Pseudonymity",
+      "content": [
+        {
+          "type": "text",
+          "text": "A pseudonym is an identifier that is not your real name but may still be linked to you through behaviour, metadata or account details. Pseudonymity reduces direct identification; it does not automatically provide anonymity."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Authentication and authorization"
+    },
+    {
+      "type": "text",
+      "text": "Authentication answers “who are you?” Authorization answers “what are you allowed to do?” A system normally authenticates you first, then checks your permissions for each action."
+    },
+    {
+      "type": "table",
+      "caption": "Authentication and authorization",
+      "columns": [
+        "Question",
+        "Process",
+        "Example"
+      ],
+      "rows": [
+        [
+          "Who are you?",
+          "Authentication",
+          "Signing in with a password, passkey or security key"
+        ],
+        [
+          "What may you do?",
+          "Authorization",
+          "Reading a file, posting a comment or opening an admin panel"
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "text": "Authentication can combine factors: something you know (a password or personal identification number, or PIN), something you have (a phone, security key or passkey) and something you are (a fingerprint or face). Multi-factor authentication, or MFA, uses more than one category. It reduces the damage of a stolen password, but it is not a guarantee against every attack."
+    },
+    {
+      "type": "text",
+      "text": "A password manager can generate and store unique passwords, so one breached site does not automatically unlock others. Passkeys are designed to reduce password reuse and phishing risk by using cryptographic credentials bound to a service."
+    },
+    {
+      "type": "heading",
+      "text": "Permissions and least privilege"
+    },
+    {
+      "type": "text",
+      "text": "Permissions define what an identity or process may do. File permissions may allow reading, writing or executing. Application permissions may allow access to a camera, microphone, location or contacts. Administrative rights allow system-wide changes."
+    },
+    {
+      "type": "list",
+      "items": [
+        "Use a normal account for everyday work and reserve administrator access for tasks that need it.",
+        "Grant an application only the permissions its function requires.",
+        "Review and revoke permissions that are no longer needed.",
+        "Separate accounts when a service or device supports it.",
+        "Prefer a sandbox or restricted environment for untrusted software."
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "warning",
+      "title": "Least privilege limits blast radius",
+      "content": [
+        {
+          "type": "text",
+          "text": "If an account or application is compromised, the damage is limited by what it was allowed to access. Running everything with administrator rights turns a small mistake into a system-wide incident."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Encryption fundamentals"
+    },
+    {
+      "type": "text",
+      "text": "Encryption transforms readable data into a form that is unintelligible without the right key. It protects confidentiality. Symmetric encryption uses the same secret key to encrypt and decrypt. Asymmetric encryption uses a key pair: a public key that can be shared and a private key that must be protected."
+    },
+    {
+      "type": "text",
+      "text": "TLS, which protects HTTPS, uses a combination of asymmetric and symmetric cryptography. The asymmetric part helps establish trust and agree on a shared session key; the symmetric part encrypts the actual traffic efficiently. The details are complex, but the goal is straightforward: only the intended parties should be able to read or alter the data in transit."
+    },
+    {
+      "type": "text",
+      "text": "Hashing is not encryption. A cryptographic hash produces a fixed-length value that is designed to be one-way and sensitive to changes in the input. Password systems normally store salted hashes rather than plaintext passwords, so a database leak does not immediately reveal every password. Hashing does not make a weak password strong, and it does not provide confidentiality in the way encryption does."
+    },
+    {
+      "type": "table",
+      "caption": "Encryption and hashing",
+      "columns": [
+        "Property",
+        "Encryption",
+        "Hashing"
+      ],
+      "rows": [
+        [
+          "Purpose",
+          "Protect confidentiality",
+          "Detect change and verify data, or store password verifiers"
+        ],
+        [
+          "Reversible?",
+          "Yes, with the correct key",
+          "No, by design"
+        ],
+        [
+          "Typical use",
+          "Data in transit or at rest",
+          "Password storage, integrity checks, signatures"
+        ]
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "warning",
+      "title": "Encryption protects data, not every context",
+      "content": [
+        {
+          "type": "text",
+          "text": "Encryption at rest protects stored data if the storage medium is lost. Encryption in transit protects data while it moves. Neither protects against a compromised endpoint, a malicious server, a weak key, or metadata that reveals who communicated with whom and when."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Personal data and privacy"
+    },
+    {
+      "type": "text",
+      "text": "Personal data is information that relates to an identifiable person. It can include a name, email address, phone number, account identifier, location, device identifier, photograph or biometric data. Metadata such as timestamps and connection records can also be revealing even when the content is protected."
+    },
+    {
+      "type": "text",
+      "text": "Privacy is not only about secrecy. It also concerns purpose, consent, retention and control. A service that collects more data than it needs creates more risk. Data minimisation means collecting only what is necessary for a defined purpose; retention limits mean deleting data when it is no longer needed."
+    },
+    {
+      "type": "callout",
+      "variant": "note",
+      "title": "Open source is not automatically private or secure",
+      "content": [
+        {
+          "type": "text",
+          "text": "Open source allows inspection, which can improve trust and security, but it does not guarantee either. A project can be open source and still collect data, contain vulnerabilities or be poorly maintained. Evaluate the behaviour and the evidence, not the label alone."
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "text": "Security and privacy can also pull in different directions. A service may require more data to detect abuse, while a privacy-aware design may collect less. The right balance depends on the purpose, the risks and the alternatives. A useful default is to collect less, retain less and explain clearly what is collected."
+    },
+    {
+      "type": "heading",
+      "text": "Practical habits"
+    },
+    {
+      "type": "steps",
+      "items": [
+        {
+          "title": "Keep software updated",
+          "content": [
+            {
+              "type": "text",
+              "text": "Updates often fix security defects. Enable automatic updates where you can, and remove software you no longer use."
+            }
+          ]
+        },
+        {
+          "title": "Use unique credentials",
+          "content": [
+            {
+              "type": "text",
+              "text": "Use a password manager to generate and store long, unique passwords. Turn on multi-factor authentication where it is available."
+            }
+          ]
+        },
+        {
+          "title": "Check the destination",
+          "content": [
+            {
+              "type": "text",
+              "text": "Look at the domain name, not only the lock icon. Be cautious with links in unsolicited messages, especially when they ask for credentials or payment."
+            }
+          ]
+        },
+        {
+          "title": "Limit access",
+          "content": [
+            {
+              "type": "text",
+              "text": "Use standard accounts for daily work, review app permissions, and revoke access that is no longer needed."
+            }
+          ]
+        },
+        {
+          "title": "Back up important data",
+          "content": [
+            {
+              "type": "text",
+              "text": "Keep backups separate from the original data and test that they can be restored. Backups protect against loss, ransomware and mistakes."
+            }
+          ]
+        },
+        {
+          "title": "Think before sharing",
+          "content": [
+            {
+              "type": "text",
+              "text": "Share only the information a service or conversation needs. Remember that screenshots, metadata and public posts can persist after deletion."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "text": "No list of habits makes anyone perfectly secure. The goal is to reduce common risks, make mistakes less damaging and keep control over personal information."
+    },
+    {
+      "type": "heading",
+      "text": "Check your understanding"
+    },
+    {
+      "type": "choice",
+      "prompt": "A user signs in with a password, then tries to open an administrator-only settings page. Which statement is correct?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "authn",
+          "text": "Signing in is authentication; opening the page depends on authorization.",
+          "feedback": "Correct. Authentication establishes identity; authorization checks whether that identity may perform the action."
+        },
+        {
+          "id": "authz",
+          "text": "Signing in is authorization; opening the page is authentication.",
+          "feedback": "The order is reversed. Signing in establishes identity; the settings page requires a permission check."
+        },
+        {
+          "id": "both",
+          "text": "Both actions are authentication because they involve the account.",
+          "feedback": "Authorization is a separate decision about permitted actions, even though it uses the authenticated identity."
+        },
+        {
+          "id": "neither",
+          "text": "Neither action is security-related.",
+          "feedback": "Both are core access-control concepts."
+        }
+      ],
+      "answer": [
+        "authn"
+      ],
+      "hint": "Ask which step proves identity and which step checks permission.",
+      "explanation": "Authentication answers who you are; authorization answers what you may do. A successful sign-in does not automatically grant administrator rights.",
+      "feedback": {
+        "correct": "Correct: identity first, permission second.",
+        "incorrect": "Separate proving an identity from deciding what that identity may access."
+      }
+    },
+    {
+      "type": "matching",
+      "prompt": "Match each security concept with its meaning.",
+      "pairs": [
+        {
+          "left": "Authentication",
+          "right": "Proving an identity"
+        },
+        {
+          "left": "Authorization",
+          "right": "Deciding what an identity may do"
+        },
+        {
+          "left": "Encryption",
+          "right": "Protecting confidentiality with a key"
+        },
+        {
+          "left": "Hashing",
+          "right": "Producing a one-way value from data"
+        }
+      ],
+      "hint": "Authentication is identity; authorization is permission; encryption is reversible with a key; hashing is one-way.",
+      "explanation": "Authentication and authorization are different access-control steps. Encryption protects confidentiality and is reversible with the right key. Hashing is designed to be one-way and is used for integrity and password verification.",
+      "feedback": {
+        "correct": "All four concepts are correctly matched.",
+        "incorrect": "Ask whether each term is about identity, permission, confidentiality or a one-way value."
+      }
+    },
+    {
+      "type": "text_input",
+      "prompt": "What principle says that a user or program should receive only the access needed for its task?",
+      "accept": [
+        "least privilege",
+        "the principle of least privilege",
+        "principle of least privilege"
+      ],
+      "compare": "ci",
+      "placeholder": "Two words",
+      "hint": "It limits the damage that a compromised account or application can cause.",
+      "explanation": "Least privilege limits access to the minimum necessary. It applies to accounts, applications and services, and it is one of the most effective practical security habits.",
+      "feedback": {
+        "correct": "Correct: least privilege.",
+        "incorrect": "The phrase contrasts with granting broad administrator access by default."
+      }
+    },
+    {
+      "type": "heading",
+      "text": "Recap"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Security protects systems and data; privacy concerns personal information and control; anonymity is a separate goal.",
+        "Authentication proves identity; authorization decides what that identity may do.",
+        "Least privilege limits access and reduces the damage of a compromise.",
+        "Encryption protects confidentiality; hashing is one-way and is not encryption.",
+        "Personal data includes identifiers and metadata, not only obvious content.",
+        "Updates, unique credentials, MFA, access limits and backups reduce common risks."
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "key-points",
+      "title": "Key points",
+      "content": [
+        {
+          "type": "list",
+          "items": [
+            "HTTPS protects the connection, not the publisher's intentions.",
+            "Open source is not automatically private or secure.",
+            "Privacy and security overlap, but one does not guarantee the other."
+          ]
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "You completed Digital Fundamentals"
+    },
+    {
+      "type": "text",
+      "text": "You now have a foundation for understanding how digital systems represent information, how computers and operating systems work, how networks and the Web move data, and how security and privacy shape the use of all of it."
+    },
+    {
+      "type": "text",
+      "text": {
+        "type": "text",
+        "content": [
+          "A natural next step is the ",
+          {
+            "type": "link",
+            "text": "Programming track",
+            "href": "tracks/#programming"
+          },
+          ", which turns these ideas into instructions a computer can execute. You can also use the ",
+          {
+            "type": "link",
+            "text": "Library",
+            "href": "library/"
+          },
+          " to explore specific operating systems, browsers, DNS servers and security tools in more depth."
+        ]
+      }
+    },
+    {
+      "type": "callout",
+      "variant": "note",
+      "title": "No progress is stored",
+      "content": [
+        {
+          "type": "text",
+          "text": "VΞRN does not track completion, scores or reading history. You can revisit any lesson at any time. A future progress feature, if added, will use an explicit file you export and import yourself."
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "text": {
+        "type": "text",
+        "content": [
+          "Sources and further reading: ",
+          {
+            "type": "link",
+            "text": "NIST Computer Security Resource Center glossary",
+            "href": "https://csrc.nist.gov/glossary"
+          },
+          ", ",
+          {
+            "type": "link",
+            "text": "OWASP Top 10",
+            "href": "https://owasp.org/www-project-top-ten/"
+          },
+          " and ",
+          {
+            "type": "link",
+            "text": "MDN — Transport Layer Security",
+            "href": "https://developer.mozilla.org/en-US/docs/Web/Security/Transport_Layer_Security"
+          },
+          "."
+        ]
+      }
+    }
+  ]
+}

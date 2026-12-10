@@ -199,7 +199,7 @@ HOME = '''<main id="main">
       <ul class="cards">
         <li><a class="card card--link" href="tracks/">
           <h3 class="card__title"><span class="marker" aria-hidden="true">&gt;</span>Tracks</h3>
-          <p class="card__text">Guided lessons with worked examples. The lesson format supports interactive exercises, and the starter tracks are being expanded.</p>
+          <p class="card__text">Digital Fundamentals is a complete six-lesson introduction with interactive exercises. Programming is being expanded next.</p>
           <span class="card__go" aria-hidden="true">View tracks &rarr;</span>
         </a></li>
         <li><a class="card card--link" href="library/">
@@ -266,7 +266,7 @@ ABOUT = '''<main id="main">
     </section>
     <section class="stack">
       <h2 class="section-title">Current scope</h2>
-      <p>The Library holds 210 documented resources. Tracks offers two starter tracks, Digital Fundamentals and Programming. The lesson engine supports structured explanations, code, tables, callouts and five exercise types; the tracks themselves are still being expanded. Tools is planned but contains no utility yet.</p>
+      <p>The Library holds 210 documented resources. Digital Fundamentals is a complete six-lesson introduction with interactive exercises; Programming currently has two starter lessons and is being expanded. The lesson engine supports structured explanations, code, tables, callouts and five exercise types. Tools is planned but contains no utility yet.</p>
       <p>Source code and the issue tracker are on <a href="https://github.com/neonmc23/VERN" rel="noopener noreferrer">GitHub</a>. There is also a project <a href="https://discord.gg/dcFYVAqVs" rel="noopener noreferrer">Discord server</a>.</p>
     </section>
   </div>

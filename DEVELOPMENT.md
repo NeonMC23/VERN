@@ -316,8 +316,8 @@ library only: `fs`, `path`, `vm`, `crypto`), then examines the rendered text, th
 produced by `SECTION_TITLES` and `humanize()`, the Tracks data, the fixed text of the seven HTML pages, and the
 display strings (`text`, `label`, `title`, `placeholder`, `aria-label`, `emptyMessage`, `error`,
 `heading`) of the six interface scripts. The dev tools under `scripts/` and the Markdown files are
-not part of what a visitor sees, so they are not scanned. Nothing is written: the tool hashes the
-237 files it reads before and after, and reports a mismatch instead of staying quiet.
+not part of what a visitor sees, so they are not scanned. Nothing is written: the tool hashes every
+input file it reads before and after, and reports a mismatch instead of staying quiet.
 
 ```bash
 node scripts/check-language.js                    # 210 catalogued resources, no options needed

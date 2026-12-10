@@ -70,8 +70,15 @@ rest remain valid.
 | A11Y-04 Error title | **Resolved** | Error states set “Page not found”, “Resource not found” or “Resource unavailable” titles. |
 | TEC-06 Dev fixtures publicly routable/present | **Partially resolved** | Public track list fixed; six `test-*` Library fixtures remain routable. |
 
-Everything else in this audit — content depth, reference debt, catalog performance, fonts, tests,
-metadata, license — remains open and is carried into `ROADMAP.md`.
+### M3 content update (2026-12-10)
+
+Digital Fundamentals was expanded from two short notes to a six-lesson course with objectives,
+examples, exercises, recaps and transitions. The audit finding “four fragment-length lessons; no
+exercises in real lessons” now applies only to the Programming track, which still has two short
+starter lessons. The engine itself did not need modification.
+
+Everything else in this audit — remaining content depth, reference debt, catalog performance, fonts,
+tests, metadata, license — remains open and is carried into `ROADMAP.md`.
 
 ---
 
@@ -215,7 +222,7 @@ Results:
 
 | Principle | Assessment |
 | --- | --- |
-| Beginner-readable | The four lessons are readable but too compressed to teach. |
+| Beginner-readable | The pre-M3 four lessons were readable but too compressed to teach; Digital Fundamentals has since been rebuilt. |
 | Complete explanations | Weak: concepts are asserted, not developed. |
 | Progressive difficulty | Weak: two lessons per track, no practice ladder. |
 | No unnecessary repetition | Good: there is almost no repetition because there is almost no content. |

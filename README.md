@@ -12,11 +12,11 @@ Three pillars carry it:
 
 | Pillar | Purpose | Status (2026-12-10) |
 | --- | --- | --- |
-| **TRACKS** | Guided learning paths through a subject. | Engine implemented (hash router, data layer, 17 widget types, 5 exercise types). Four seed lessons exist but are very short; no exercise is used in a real lesson yet. |
+| **TRACKS** | Guided learning paths through a subject. | Engine implemented (hash router, data layer, 17 widget types, 5 exercise types). Digital Fundamentals is a complete six-lesson course with interactive exercises; Programming still has two short starter lessons. |
 | **LIBRARY** | Reference documentation, one entry per technology. | Implemented and JSON-driven: 210 catalogued resources in `data/library/`. |
 | **TOOLS** | Practical utilities and resources. | Honest planned-tools page. No tool implemented yet. |
 
-The site is therefore **Library-complete, Tracks-capable and Tools-planned**. Do not read the Tracks engine as finished educational content: the renderer is far ahead of the lessons.
+The site is therefore **Library-complete, with a complete first learning course and a capable Tracks engine**. Tools remains planned.
 
 ### Documentation map
 
@@ -199,7 +199,9 @@ tracks-renderer.js            build DOM from lesson.content[] blocks
 - The renderer dispatches on `block.type` only. Unknown blocks are skipped, so data authored for a newer renderer does not break an older one.
 - Every interactive widget is keyboard-operable; matching and ordering deliberately avoid drag-and-drop.
 
-Current content is the weak point, not the engine: four lessons exist, each 3–6 blocks and roughly 20–50 words of prose. The 28 KB `data/tracks/lab/widget-laboratory.json` is a development fixture and must not be read as a lesson. It is marked `"development": true` in the manifest and is filtered out of the public track list. On a local server only, it can be opened explicitly at `/tracks/?dev=1#widget-lab`.
+Digital Fundamentals is a complete six-lesson course: digital information, computer components, operating systems, the Internet, the Web, and security/privacy foundations. It uses headings, text, lists, definitions, tables, callouts, code, steps, accordions, tabs and exercises, and every lesson ends with a recap and a transition.
+
+Programming still has two short starter lessons. The 28 KB `data/tracks/lab/widget-laboratory.json` is a development fixture and must not be read as a lesson. It is marked `"development": true` in the manifest and is filtered out of the public track list. On a local server only, it can be opened explicitly at `/tracks/?dev=1#widget-lab`.
 
 ## 4. Adding a Library resource
 
