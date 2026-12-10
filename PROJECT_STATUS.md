@@ -1,9 +1,9 @@
 # VΞRN — Project Status
 
-**Snapshot:** 2026-12-10  
-**Branch / HEAD:** `main` at `e7b6a4e` — *Phase 204 End of Web documentation*  
-**Synchronised with:** `origin/main` (fast-forward, 62 commits pulled)  
-**Working tree:** clean  
+**Snapshot:** 2026-12-10 (after M1)
+**Branch / HEAD:** `main` — M1 implementation on top of the documentation commit `947f4ff`
+**Synchronised with:** `origin/main` at `e7b6a4e` (fast-forward, 62 commits pulled)
+**Working tree:** clean after the M1 commit
 **Primary deployment target:** GitHub Pages project page (`https://neonmc23.github.io/VERN/`)
 
 This document describes what exists in the repository, not what is planned. It is intentionally
@@ -16,11 +16,12 @@ blunt: the purpose is to make the next decision obvious.
 VΞRN is a vanilla, static, JSON-driven technology knowledge base. Its **Library is mature**:
 210 catalogued resources, a generic renderer, a searchable/filterable catalog, 216 valid JSON files
 and a passing language guard. Its **Tracks engine is technically complete** but its **learning
-content is a stub**: four real lessons, roughly 20–50 words each, with no exercises. **Tools and
-About are empty placeholders**, the home page still says Tracks has no content, and the public
-Tracks list exposes a 28 KB development widget laboratory. The main risk is no longer broken
-software; it is **documentation and public copy that misdescribe the project**, plus a large
-educational gap between the engine and the lessons.
+content is a stub**: four real lessons, roughly 20–50 words each, with no exercises. After M1 the
+home page describes the project accurately, About explains the project and its privacy model, Tools
+is an honest planned-tools page, the development laboratory is hidden from the public track list,
+and 404/resource errors are understandable. The main remaining risk is the **educational gap**
+between the capable engine and the very short lessons, followed by discovery, validation and
+reference debt.
 
 ---
 
@@ -78,9 +79,9 @@ educational gap between the engine and the lessons.
 | Tracks content | 2 tracks with 4 lessons | Lessons are single-screen notes, not progressive teaching; no exercise in any real lesson; no recap or practice. |
 | Tracks discovery | Track list, track page, lesson page | No progress indicator, no completion state, no recommended next lesson, no cross-links from Library. |
 | Library discovery | Strong catalog | No topic landing pages, no curated entry points, no relation graph, no "start here" guidance. |
-| About | Empty shell | Purpose, principles, privacy model, contribution information. |
-| Tools | Empty shell | No tool, no definition of what a tool would be. |
-| Documentation | README, DEVELOPMENT, design doc | README/DEVELOPMENT were stale until this audit; no status/architecture/audit/roadmap documents existed. |
+| About | Implemented introduction: purpose, philosophy, accessibility, privacy, current scope | No formal contribution guide or team/history page (deliberately not invented). |
+| Tools | Honest planned-tools page with purpose and status | No tool implemented yet. |
+| Documentation | README, DEVELOPMENT, design doc, status/architecture/inventory/audit/roadmap/test plan | No formal contribution guide; documentation must be kept in sync as content grows. |
 | Validation | Language guard, syntax checks | No unit tests, no JSON schema validator, no link checker, no HTML validation, no CI. |
 
 ---
@@ -103,17 +104,21 @@ educational gap between the engine and the lessons.
 
 ## 5. Known limitations and defects
 
-### Public surface
+### Resolved in M1 (2026-12-10)
 
-1. **Home page is inaccurate.** It says Tracks has “No content yet.” Tracks has an engine and four lessons.
-2. **Tracks list exposes a development fixture.** `widget-lab` is ordered 99 but still appears publicly
-   as “Widget Laboratory (dev)” with a full 28 KB lesson.
-3. **About and Tools are empty.** Both say “This section has no content yet.”
-4. **Real 404 message is wrong.** For an arbitrary unknown path the Library builder reports
-   “Resource not specified”, not “Page not found”. The page title is always “Library — VΞRN”.
-5. **Unknown Library ID exposes implementation detail.** The error prints the source and data paths
-   and the HTTP error.
-6. **Heading hierarchy skips levels.** Home and Library catalog go from `h1` to `h3` cards without an `h2`.
+1. **Home page inaccuracy.** The homepage now describes 210 Library resources, the Tracks learning
+   environment and the Tools plan, with a primary start action and a secondary Library action.
+2. **Public development fixture.** `widget-lab` is marked `"development": true` and filtered from the
+   public track list. It remains available on localhost with `/tracks/?dev=1#widget-lab`.
+3. **Empty About and Tools.** About now contains a truthful project introduction, philosophy,
+   accessibility, privacy and current-scope sections. Tools is a planned-tools page, not a dead end.
+4. **404 and resource errors.** The builder now distinguishes “Page not found”, “Resource not found”
+   and “Resource unavailable”, sets a matching document title, and keeps filesystem/HTTP details in
+   the developer console.
+5. **Incorrect current navigation on 404.** The generated 404 shell carries no `aria-current`;
+   the builder marks Library only for real Library routes.
+6. **Heading hierarchy.** Home cards are `h3` under `h2` sections; catalog cards are `h2`; the sort
+   label is no longer a stray `h3`.
 
 ### Data
 
@@ -142,9 +147,12 @@ educational gap between the engine and the lessons.
 
 16. **No automated tests or CI.** Regressions in routing, renderer shape handling or data integrity are
     caught only by manual checks and the language guard.
-17. **`DEVELOPMENT.md` referenced a `research/verify/` directory that is not in this checkout.**
-18. **`TRACKS-WIDGET-DESIGN.md` opened with “no widget is implemented yet”** while revision 4 records
-    the widgets as shipped.
+17. **Manual browser coverage is documented but not automated.** See `TEST_PLAN.md`.
+
+### Fixed documentation defects
+
+18. `DEVELOPMENT.md` no longer relies on the absent `research/verify/` tree.
+19. `TRACKS-WIDGET-DESIGN.md` now states that the frozen widget set is implemented.
 
 ---
 
@@ -156,12 +164,13 @@ educational gap between the engine and the lessons.
 | Required fields, all 216 files | Pass |
 | ID ↔ filename consistency, all 216 files | Pass |
 | Catalog list ↔ files | 210 listed, 210 present, no duplicates |
-| Track manifest ↔ lesson files | 3 tracks, 5 lessons, all files present |
+| Track manifest ↔ lesson files | 2 public tracks / 4 lessons; 1 development fixture hidden |
 | `node --check`, all JS | Pass |
 | `python3 -m py_compile`, all scripts | Pass |
 | `node scripts/check-language.js --titles` | `CONFORME` — 210/210 rendered, 0 detections |
+| Generated shells reproducible | `build-pages.py` reproduces all six shells byte-for-byte |
 | Automated unit/integration tests | None |
-| Working tree | Clean |
+| Working tree | Clean after the M1 commit |
 
 The codebase is small and readable: roughly 6,300 lines across HTML shells, JS, CSS and scripts.
 There is no runtime dependency graph to manage and no build artifact to drift.
@@ -170,14 +179,13 @@ There is no runtime dependency graph to manage and no build artifact to drift.
 
 ## 7. Current technical debt, ranked
 
-1. **Truth debt** — public pages and docs that describe an older project. (Highest user impact, lowest fix cost.)
-2. **Content debt** — four tiny lessons behind a sophisticated engine.
-3. **Reference debt** — 631 dangling component/relation targets.
-4. **Discovery debt** — no onboarding, no progress, no curated paths, weak cross-linking.
-5. **Validation debt** — no tests or CI.
-6. **Performance debt** — full-corpus catalog fetch.
-7. **Privacy polish** — external fonts, no offline story.
-8. **Housekeeping** — unused preview file, dev fixtures in production paths, legacy relation keys.
+1. **Content debt** — four tiny lessons behind a sophisticated engine. (Highest remaining product impact.)
+2. **Reference debt** — 631 dangling component/relation targets.
+3. **Discovery debt** — no progress, no curated paths, weak cross-linking between Tracks and Library.
+4. **Validation debt** — no tests or CI.
+5. **Performance debt** — full-corpus catalog fetch.
+6. **Privacy polish** — external fonts, no offline story.
+7. **Housekeeping** — unused preview file, test fixtures still routable, legacy relation keys.
 
 ---
 
@@ -185,3 +193,5 @@ There is no runtime dependency graph to manage and no build artifact to drift.
 
 - **2026-12-10** — Repository synchronised from `517ecd2` to `e7b6a4e`; full audit and documentation
   recovery performed. This file created.
+- **2026-12-10** — M1 completed: homepage, About, Tools, Tracks fixture isolation, 404/resource
+  errors, heading hierarchy and navigation state corrected; shells regenerated; `TEST_PLAN.md` added.

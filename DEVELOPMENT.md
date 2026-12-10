@@ -289,6 +289,20 @@ limitation of those servers — never a reason to create per-resource HTML.
 
 The dev server is a convenience only: the published site does not need it.
 
+## Tracks development fixture
+
+`data/tracks/lab/widget-laboratory.json` exercises every supported lesson widget. It is marked
+`"development": true` in `data/tracks/index.json`, and `tracks-data.js` removes development tracks
+from the normal public list. It remains available for manual validation only on a local server with
+an explicit opt-in:
+
+```text
+http://127.0.0.1:5500/tracks/?dev=1#widget-lab
+```
+
+The opt-in is deliberately restricted to `localhost`, `127.0.0.1` and `[::1]`. A production host
+never exposes the fixture, even if the query string is added by hand.
+
 ## Regenerating the static shells
 
 `scripts/build-pages.py` regenerates the HTML pages so navbar and footer stay

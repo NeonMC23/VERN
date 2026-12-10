@@ -66,12 +66,12 @@ canonical `relation` key.
 
 | Item | File | Size | Blocks | Notes |
 | --- | --- | --- | --- | --- |
-| Track manifest | `data/tracks/index.json` | — | — | 3 tracks, 5 lesson entries |
+| Track manifest | `data/tracks/index.json` | — | — | 3 entries, 5 lesson entries; 2 tracks and 4 lessons are public, the widget lab is development-only |
 | Digital Fundamentals / How Computers Work | `data/tracks/digital-fundamentals/how-computers-work.json` | 606 B | 4 | ~22 words of prose |
 | Digital Fundamentals / Hardware and Software | `data/tracks/digital-fundamentals/hardware-and-software.json` | 519 B | 3 | ~21 words |
 | Programming / What Is Programming? | `data/tracks/programming/what-is-programming.json` | 587 B | 4 | ~30 words |
 | Programming / Variables | `data/tracks/programming/variables.json` | 783 B | 6 | ~50 words |
-| Widget Laboratory (dev) | `data/tracks/lab/widget-laboratory.json` | 28,099 B | 63 | 25 sections, every widget, **not a lesson** |
+| Widget Laboratory (dev) | `data/tracks/lab/widget-laboratory.json` | 28,099 B | 63 | 25 sections, every widget, **not a lesson**; marked `development: true` and hidden from the public list |
 
 The four real lessons use only `heading`, `text`, `list` and `code`. No real lesson uses an
 exercise, callout, table, quote, image, tab, accordion or step sequence.
@@ -213,7 +213,7 @@ These are citations, not runtime dependencies. No link-rot check is currently au
 1. **Learning content**, not rendering capability, is the largest gap: four very short lessons.
 2. **Foundational concepts** are underrepresented: no primary resources for kernels, package
    managers, init systems, filesystems, display protocols or generic protocols.
-3. **Exercises** exist only in the development laboratory.
+3. **Exercises** exist only in the development laboratory, which is no longer publicly listed.
 4. **Media** is one SVG diagram; no diagrams for the Library or for most lesson concepts.
 5. **No progress model** or exported state format exists.
 6. **No compact catalog index** exists; the catalog relies on fetching all resource documents.

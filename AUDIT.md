@@ -6,6 +6,10 @@
 accessibility implementation, documentation and developer tooling  
 **Method:** source inspection + local server + headless rendering + data analysis + existing checks
 
+> **Historical note:** this audit records the repository **before M1**. The public-surface findings
+> were resolved by M1 on 2026-12-10; see *M1 resolution status* below. The content, reference,
+> performance, privacy-polish and testing findings remain current unless marked otherwise.
+
 ---
 
 ## 1. Executive assessment
@@ -27,7 +31,7 @@ The problem is that the site does not yet present that reality:
 This is a **recoverable mismatch**, not a failed architecture. The highest-value work is content and
 truthful presentation, not a rewrite.
 
-### Scorecard
+### Scorecard (pre-M1 baseline)
 
 | Dimension | Rating | Comment |
 | --- | --- | --- |
@@ -44,6 +48,30 @@ truthful presentation, not a rewrite.
 | Maintainability | Good | Vanilla and readable; duplicated helpers; no tests. |
 | Documentation accuracy before audit | Poor | README/DEVELOPMENT/design doc had drifted from reality. |
 | Documentation accuracy after audit | Good | New status/architecture/inventory/audit/roadmap documents. |
+
+### M1 resolution status (2026-12-10)
+
+The findings below describe the repository **before M1**. M1 resolved the public-surface items; the
+rest remain valid.
+
+| Finding | Status | Resolution |
+| --- | --- | --- |
+| UX-01 Home misstates Tracks | **Resolved** | Home rewritten around the actual Library, Tracks and Tools status. |
+| UX-02 About and Tools are dead ends | **Resolved** | About is a full introduction; Tools is an honest planned-tools page. |
+| UX-03 No onboarding | **Resolved** | Primary “Start with Digital Fundamentals” and secondary “Browse the Library” actions added. |
+| UX-04 Library/Tracks disconnected | Open | Deferred to a later discovery/content milestone. |
+| UX-05 Dev fixture publicly listed | **Resolved** | `development: true` tracks are filtered; local `?dev=1` opt-in retained. |
+| UX-06 Heading hierarchy | **Resolved** | Home uses `h2` sections + `h3` cards; catalog cards are `h2`; sort label is no longer a heading. |
+| UX-07 Wrong 404 copy | **Resolved** | Arbitrary missing page now says “Page not found”. |
+| UX-08 Resource error leaks paths | **Resolved** | Visitor sees plain copy; diagnostics go to `console.error`. |
+| UX-09 Developer-facing home copy | **Resolved** | Public copy now describes purpose and next action. |
+| A11Y-01/02 Heading levels | **Resolved** | See UX-06. |
+| A11Y-03 404 marks Library current | **Resolved** | 404 shell emits no `aria-current`; builder marks Library only for Library routes. |
+| A11Y-04 Error title | **Resolved** | Error states set “Page not found”, “Resource not found” or “Resource unavailable” titles. |
+| TEC-06 Dev fixtures publicly routable/present | **Partially resolved** | Public track list fixed; six `test-*` Library fixtures remain routable. |
+
+Everything else in this audit — content depth, reference debt, catalog performance, fonts, tests,
+metadata, license — remains open and is carried into `ROADMAP.md`.
 
 ---
 

@@ -455,7 +455,7 @@ var LIBRARY_RESOURCES = [
       attrs: { href: LIBRARY_BASE + entry.id + "/", "data-type-accent": accentFor(entry.type) }
     });
 
-    a.appendChild(el("h3", {
+    a.appendChild(el("h2", {
       className: "card__title",
       children: [
         el("span", { className: "marker", text: "\u003e", attrs: { "aria-hidden": "true" } }),
@@ -634,7 +634,7 @@ var LIBRARY_RESOURCES = [
       el("div", {
         className: "filters__group",
         children: [
-          el("h3", { children: [el("label", { text: "Sort", attrs: { "for": "library-sort" } })] }),
+          el("p", { className: "filters__group-title", children: [el("label", { text: "Sort", attrs: { "for": "library-sort" } })] }),
           sort
         ]
       })

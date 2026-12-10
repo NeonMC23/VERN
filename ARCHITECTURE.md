@@ -220,6 +220,11 @@ ID is absent from `LIBRARY_RESOURCES`.
   keys are humanised.
 - For every component/relation target, fetches the target JSON. Missing targets are replaced with an
   inert card labelled “Not documented yet”; rendering never fails because of a dangling reference.
+- Distinguishes a real missing page from an invalid or missing Library resource. The visitor gets a
+  plain “Page not found” or “Resource not found” message with navigation; internal paths and HTTP
+  details go to the developer console only.
+- Marks Library as the current navigation section only when the URL is actually a Library route. The
+  generated 404 shell carries no `aria-current` of its own because it serves both cases.
 
 ### 4.4 Security properties
 
@@ -240,6 +245,9 @@ ID is absent from `LIBRARY_RESOURCES`.
 
 - Fetches `data/tracks/index.json` once per page session.
 - Normalises tracks, lessons and `order`, filtering malformed entries.
+- Filters tracks marked `"development": true` out of the public list. They are re-enabled only on
+  `localhost` / `127.0.0.1` / `[::1]` with the explicit `?dev=1` query, which keeps the widget
+  laboratory usable without presenting it as a lesson.
 - Caches resolved lessons in memory.
 - Deletes a failed lesson promise so “Try again” can retry.
 - Has no DOM and no routing knowledge.

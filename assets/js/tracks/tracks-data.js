@@ -25,6 +25,23 @@ window.VernTracksData = (function () {
   var indexCache = null;     // normalised index once loaded
   var lessonCache = {};      // lessonKey -> resolved lesson promise
 
+  // Development-only tracks (currently the widget laboratory) are filtered out
+  // of the public experience. They stay usable for manual validation on a local
+  // server with an explicit opt-in: /tracks/?dev=1#widget-lab.
+  function developmentMode() {
+    if (typeof location === "undefined") return false;
+    var host = String(location.hostname || "");
+    var local = host === "localhost" || host === "127.0.0.1" || host === "[::1]";
+    if (!local) return false;
+    try {
+      return new URLSearchParams(location.search).get("dev") === "1";
+    } catch (e) {
+      return false;
+    }
+  }
+
+  var DEV_MODE = developmentMode();
+
   function getJSON(url) {
     return fetch(url, { cache: "no-cache" }).then(function (r) {
       if (!r.ok) throw new Error("HTTP " + r.status);
@@ -48,13 +65,16 @@ window.VernTracksData = (function () {
   function normalise(raw) {
     var tracks = (raw && Array.isArray(raw.tracks)) ? raw.tracks : [];
     return tracks
-      .filter(function (t) { return t && typeof t.id === "string"; })
+      .filter(function (t) {
+        return t && typeof t.id === "string" && (t.development !== true || DEV_MODE);
+      })
       .map(function (t) {
         var lessons = Array.isArray(t.lessons) ? t.lessons : [];
         return {
           id: t.id,
           name: typeof t.name === "string" ? t.name : t.id,
           description: typeof t.description === "string" ? t.description : "",
+          development: t.development === true,
           order: t.order,
           lessons: lessons
             .filter(function (l) { return l && typeof l.id === "string"; })

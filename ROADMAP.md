@@ -122,9 +122,13 @@ Priority labels: **Essential**, **High value**, **Optional**, **Ambitious**.
 
 ---
 
-### M1 — Public surface correction and dev-fixture isolation
+### M1 — Public surface correction and dev-fixture isolation ✅ (complete 2026-12-10)
 
 **Objective:** make every public page truthful and remove development artifacts from the learner's view.
+
+**Implemented:** homepage onboarding and accurate copy, full About page, honest planned Tools page,
+`development: true` fixture filtering with local `?dev=1` opt-in, friendly 404/resource errors with
+correct titles and navigation state, heading hierarchy fixes, regenerated shells and `TEST_PLAN.md`.
 
 **Deliverables**
 1. Home page: Tracks described accurately; add primary “Start with Digital Fundamentals” and
@@ -392,8 +396,8 @@ genuinely useful. Licensing must be chosen deliberately.
 
 ```
 M0  Documentation recovery            ✅ done
-M1  Public surface truth pass          ← best first implementation
-M2  Validation + CI
+M1  Public surface truth pass          ✅ done (2026-12-10)
+M2  Validation + CI                    ← recommended next, can run in parallel
 M3  Digital Fundamentals track         ← highest educational value
 M4  Programming track + cross-links
 M5  Progress export/import
@@ -402,32 +406,33 @@ M7  Privacy hardening + offline
 M8  Tools + metadata + community
 ```
 
-M1 and M2 can run in parallel. M3 can start drafting as soon as M1 defines the public Tracks list.
-M5 must not start before lesson IDs are stable (M3/M4). M6 should not start before M2 provides
-validation.
+M2 and M3 can run in parallel. M3 is now the highest-value product work; M2 makes future content
+changes safer. M5 must not start before lesson IDs are stable (M3/M4). M6 should not start before M2
+provides validation.
 
 ---
 
 ## 5. Recommended next mission
 
-**Mission: M1 — Public surface correction and dev-fixture isolation.**
+**Mission: M3 — Complete the Digital Fundamentals track.**
 
-**Why this first:** it is the cheapest change with the largest credibility gain. Right now a visitor
-is told that a working section is empty, sees a development laboratory in the lesson list, and can
-reach two dead navigation items. Fixing that requires no new architecture and no new content
-invention; it requires editing the page generator, the Tracks manifest and a few error strings, then
-regenerating and checking the six shells.
+**Why next:** M1 fixed the public surface. The largest remaining product gap is that the lesson
+engine is strong while the actual lessons are four short notes. Digital Fundamentals is the first
+track a new visitor is now invited to start, so completing it converts the homepage promise into a
+real learning experience.
 
 **Scope**
-- Home, About and Tools copy.
-- Home primary/secondary calls to action.
-- Remove `widget-lab` from the public Tracks manifest (keep the file for development).
-- Friendly 404 and unknown-resource messages.
-- Heading/`aria-current` corrections.
-- Regenerate the shells and run the existing checks.
+- Expand Digital Fundamentals to 5–7 lessons: what a computer is, hardware/software, data
+  representation, files and paths, operating systems and applications, guided practice, recap.
+- Give each lesson an objective, a complete explanation, a worked example, at least one exercise,
+  a hint, feedback/explanation and a clear next step.
+- Use the existing 17 block types and 5 exercise types; no renderer work unless a real content need
+  exposes a gap.
+- Keep every lesson readable in one sitting and free of unexplained jargon.
+- Update `data/tracks/index.json` and the track descriptions.
 
-**Expected outcome:** every public page tells the truth, the first action is obvious, and the site no
-longer exposes its test fixture. After that, M3 can focus entirely on writing the first real track.
+**Expected outcome:** a beginner can start at the homepage call to action and complete a coherent,
+exercise-backed introductory track without external material.
 
-**Do not include in M1:** progress storage, catalog re-architecture, new widgets, font self-hosting or
-a Tools implementation.
+**Do not include in M3:** progress persistence, new widgets, catalog re-architecture, font
+self-hosting, Tools implementation or unrelated refactoring. M2 can be done in parallel if desired.

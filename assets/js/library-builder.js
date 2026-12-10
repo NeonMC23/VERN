@@ -22,22 +22,48 @@
 
   /* ------------------------------------------------------------------ URL */
 
-  function resourceIdFromLocation(loc) {
-    var q = new URLSearchParams(loc.search).get("id");
-    if (q) return normalizeId(q);
+  // Distinguishes a real missing page from a Library resource address. The
+  // same 404.html shell serves both, so the builder has to decide which message
+  // the visitor should see.
+  function routeInfo(loc) {
+    var queryId = null;
+    try { queryId = new URLSearchParams(loc.search).get("id"); } catch (e) { queryId = null; }
+    if (queryId) return { kind: "library", id: normalizeId(queryId) };
+
     var parts = loc.pathname.split("/").filter(Boolean); // e.g. ["library","{id}"]
     var i = parts.lastIndexOf("library");
-    if (i !== -1 && parts.length > i + 1) {
-      return normalizeId(parts[i + 1].replace(/\.html$/, ""));
-    }
-    return null;
+    if (i === -1) return { kind: "page" };
+
+    var raw = parts.length > i + 1 ? parts[i + 1].replace(/\.html$/, "") : "";
+    return { kind: "library", id: normalizeId(raw) };
   }
 
   function normalizeId(raw) {
     if (!isStr(raw)) return null;
-    var id = decodeURIComponent(raw).trim().toLowerCase();
-    return ID_PATTERN.test(id) ? id : null;
+    try {
+      var id = decodeURIComponent(raw).trim().toLowerCase();
+      return ID_PATTERN.test(id) ? id : null;
+    } catch (e) {
+      return null; // malformed percent-encoding is simply an invalid id
+    }
   }
+
+  // The 404 shell is generated without an aria-current marker because it serves
+  // multiple kinds of page. Mark Library only when the URL really is a Library
+  // route, and leave navigation unmarked on an arbitrary missing page.
+  function setCurrentSection(isLibrary) {
+    if (typeof document.querySelectorAll !== "function") return; // renderer test DOMs
+    var links = document.querySelectorAll(".site-nav__list a");
+    Array.prototype.forEach.call(links, function (a) {
+      a.removeAttribute("aria-current");
+      var href = a.getAttribute("href") || "";
+      if (isLibrary && /(^|\/)library\/$/.test(href)) {
+        a.setAttribute("aria-current", "page");
+      }
+    });
+  }
+
+  function setTitle(text) { document.title = text + " \u2014 V\u039eRN"; }
 
   /* -------------------------------------------------------------- helpers */
 
@@ -552,32 +578,57 @@
 
   /* ----------------------------------------------------------------- mount */
 
-  function showMessage(mount, title, detail) {
+  function showMessage(mount, title, detail, links) {
     clear(mount);
+    var actions = el("p", { className: "error__actions" });
+    (links || [{ label: "\u2190 Back to Library", href: LIBRARY_BASE }]).forEach(function (link) {
+      actions.appendChild(el("a", { text: link.label, attrs: { href: link.href } }));
+    });
     mount.appendChild(el("div", {
       className: "error",
       children: [
         el("h1", { text: title }),
         detail ? el("p", { text: detail }) : null,
-        el("p", { children: [el("a", { text: "\u2190 Back to Library", attrs: { href: LIBRARY_BASE } })] })
+        actions
       ].filter(Boolean)
     }));
   }
 
   function build(mount) {
-    var id = resourceIdFromLocation(window.location);
-    if (!id) {
-      showMessage(mount, "Resource not specified", "No valid library resource id in the URL.");
+    var info = routeInfo(window.location);
+    setCurrentSection(info.kind === "library");
+
+    if (info.kind === "page") {
+      setTitle("Page not found");
+      showMessage(mount, "Page not found",
+        "The page you requested does not exist. It may have been moved, or the address may be incomplete.",
+        [
+          { label: "\u2190 Back to home", href: BASE },
+          { label: "Browse the Library", href: LIBRARY_BASE }
+        ]);
       return;
     }
 
+    if (!info.id) {
+      setTitle("Resource not found");
+      showMessage(mount, "Resource not found",
+        "This address does not point to a valid Library resource.",
+        [{ label: "\u2190 Back to Library", href: LIBRARY_BASE }]);
+      return;
+    }
+
+    var id = info.id;
     mount.setAttribute("aria-busy", "true");
     clear(mount);
     mount.appendChild(el("p", { className: "status", text: "Loading " + id + "\u2026" }));
 
     fetch(DATA_BASE + id + ".json", { cache: "no-cache" })
       .then(function (r) {
-        if (!r.ok) throw new Error("HTTP " + r.status);
+        if (!r.ok) {
+          var error = new Error("HTTP " + r.status);
+          error.status = r.status;
+          throw error;
+        }
         return r.text();
       })
       .then(function (text) {
@@ -593,8 +644,21 @@
         resolveReferences(article);
       })
       .catch(function (err) {
-        showMessage(mount, "Resource unavailable",
-          "Could not build " + LIBRARY_BASE + id + "/ from " + DATA_BASE + id + ".json (" + err.message + ").");
+        // Keep diagnostics for developers, but show the visitor a plain message.
+        if (typeof console !== "undefined" && console.error) {
+          console.error("VERN library: could not build /library/" + id + "/", err);
+        }
+        if (err && err.status === 404) {
+          setTitle("Resource not found");
+          showMessage(mount, "Resource not found",
+            "There is no Library entry for \u201c" + id + "\u201d.",
+            [{ label: "\u2190 Back to Library", href: LIBRARY_BASE }]);
+        } else {
+          setTitle("Resource unavailable");
+          showMessage(mount, "Resource unavailable",
+            "This resource could not be loaded. Please try again, or return to the Library.",
+            [{ label: "\u2190 Back to Library", href: LIBRARY_BASE }]);
+        }
       })
       .finally(function () { mount.removeAttribute("aria-busy"); });
   }

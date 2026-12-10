@@ -14,9 +14,9 @@ Three pillars carry it:
 | --- | --- | --- |
 | **TRACKS** | Guided learning paths through a subject. | Engine implemented (hash router, data layer, 17 widget types, 5 exercise types). Four seed lessons exist but are very short; no exercise is used in a real lesson yet. |
 | **LIBRARY** | Reference documentation, one entry per technology. | Implemented and JSON-driven: 210 catalogued resources in `data/library/`. |
-| **TOOLS** | Practical utilities and resources. | Placeholder page. No tool implemented. |
+| **TOOLS** | Practical utilities and resources. | Honest planned-tools page. No tool implemented yet. |
 
-The site is therefore **Library-complete, Tracks-capable and Tools-empty**. Do not read the Tracks engine as finished educational content: the renderer is far ahead of the lessons.
+The site is therefore **Library-complete, Tracks-capable and Tools-planned**. Do not read the Tracks engine as finished educational content: the renderer is far ahead of the lessons.
 
 ### Documentation map
 
@@ -27,6 +27,7 @@ The site is therefore **Library-complete, Tracks-capable and Tools-empty**. Do n
 | [RESOURCE_INVENTORY.md](RESOURCE_INVENTORY.md) | Content, assets, components and tools already available. |
 | [AUDIT.md](AUDIT.md) | Full UX, educational, privacy and technical audit with evidence. |
 | [ROADMAP.md](ROADMAP.md) | Prioritised milestones and the recommended next mission. |
+| [TEST_PLAN.md](TEST_PLAN.md) | Commands run for every change and the browser checks still to perform. |
 | [DEVELOPMENT.md](DEVELOPMENT.md) | Contributor workflow and editorial conventions. |
 | [TRACKS-WIDGET-DESIGN.md](TRACKS-WIDGET-DESIGN.md) | Frozen lesson-widget specification. |
 
@@ -39,8 +40,8 @@ The site is therefore **Library-complete, Tracks-capable and Tools-empty**. Do n
 ├── index.html              # Home (generated)
 ├── tracks/index.html       # Tracks shell + mount point (generated)
 ├── library/index.html      # Library catalog — the ONLY file in library/ (generated)
-├── tools/index.html        # Tools placeholder (generated)
-├── about/index.html        # About placeholder (generated)
+├── tools/index.html        # Planned-tools page (generated)
+├── about/index.html        # About VΞRN (generated)
 ├── assets/
 │   ├── css/vern.css        # Entire design system, single stylesheet
 │   ├── icon/icon.png       # Favicon
@@ -76,6 +77,7 @@ The site is therefore **Library-complete, Tracks-capable and Tools-empty**. Do n
 ├── RESOURCE_INVENTORY.md
 ├── AUDIT.md
 ├── ROADMAP.md
+├── TEST_PLAN.md
 └── TRACKS-WIDGET-DESIGN.md
 ```
 
@@ -197,7 +199,7 @@ tracks-renderer.js            build DOM from lesson.content[] blocks
 - The renderer dispatches on `block.type` only. Unknown blocks are skipped, so data authored for a newer renderer does not break an older one.
 - Every interactive widget is keyboard-operable; matching and ordering deliberately avoid drag-and-drop.
 
-Current content is the weak point, not the engine: four lessons exist, each 3–6 blocks and roughly 20–50 words of prose. The 28 KB `data/tracks/lab/widget-laboratory.json` is a development fixture and must not be read as a lesson.
+Current content is the weak point, not the engine: four lessons exist, each 3–6 blocks and roughly 20–50 words of prose. The 28 KB `data/tracks/lab/widget-laboratory.json` is a development fixture and must not be read as a lesson. It is marked `"development": true` in the manifest and is filtered out of the public track list. On a local server only, it can be opened explicitly at `/tracks/?dev=1#widget-lab`.
 
 ## 4. Adding a Library resource
 
@@ -432,6 +434,12 @@ Then open:
 
 ```
 http://127.0.0.1:5500/
+```
+
+The development widget laboratory is hidden from the normal Tracks list. To open it locally:
+
+```
+http://127.0.0.1:5500/tracks/?dev=1#widget-lab
 ```
 
 Diagnostics and checks:
