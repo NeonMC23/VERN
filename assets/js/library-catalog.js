@@ -523,8 +523,7 @@ var LIBRARY_RESOURCES = [
       attrs: {
         type: "search", id: "library-search", autocomplete: "off",
         placeholder: "Search name, tag, platform or content\u2026",
-        "aria-describedby": "library-count",
-        "aria-keyshortcuts": "/"
+        "aria-describedby": "library-count"
       }
     });
     var label = el("label", {
@@ -544,16 +543,6 @@ var LIBRARY_RESOURCES = [
         input
       ]
     }));
-
-    // A quick focus shortcut, announced through aria-keyshortcuts on the field.
-    document.addEventListener("keydown", function (e) {
-      if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return;
-      var target = e.target;
-      var tag = target && target.tagName ? target.tagName : "";
-      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (target && target.isContentEditable)) return;
-      e.preventDefault();
-      input.focus();
-    });
 
     // --- count, sort and filter toggle -----------------------------------
     refs.badge = el("span", { className: "catalog-filter-count", attrs: { "aria-hidden": "true" } });
@@ -629,7 +618,7 @@ var LIBRARY_RESOURCES = [
 
     refs.panel = el("div", {
       className: "filters",
-      attrs: { id: "library-filters", "aria-label": "Advanced filters" },
+      attrs: { id: "library-filters", role: "group", "aria-label": "Advanced filters" },
       children: [grid, el("div", { className: "filters__footer", children: [refs.reset] })]
     });
     refs.panel.hidden = true;

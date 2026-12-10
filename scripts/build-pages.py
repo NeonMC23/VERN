@@ -48,7 +48,7 @@ DISCORD_ICON = ('<svg class="site-tools__icon" viewBox="-0.6 -0.8 25.2 19.6" ari
                 's.952-2.383 2.157-2.383 2.174 1.078 2.153 2.382c0 1.312-.95 2.381-2.153 2.381"/>'
                 '</svg>')
 
-DISCORD_LINK = (f'<a class="site-tools__link" href="{DISCORD}" rel="noopener noreferrer">'
+DISCORD_LINK = (f'<a class="site-tools__link" href="{DISCORD}" rel="noopener noreferrer" aria-label="Discord">'
                 f'{DISCORD_ICON}'
                 f'<span class="site-tools__label">Discord</span></a>')
 
@@ -192,7 +192,7 @@ HOME = '''<main id="main">
       </div>
       <div class="home-hero__status" aria-label="Platform status">
         <span><strong>210</strong> library entries</span>
-        <span><strong>6</strong> core lessons</span>
+        <span><strong>6</strong> foundation lessons</span>
         <span><strong>2</strong> learning tracks</span>
         <span><strong>0</strong> accounts or trackers</span>
       </div>
