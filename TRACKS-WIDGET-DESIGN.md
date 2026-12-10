@@ -6,9 +6,12 @@
 > and binding on the MTrack2-B implementation. Every question in the register
 > (§12) is resolved.
 >
-> **Frozen means specified, not built.** No widget described here is implemented
-> yet; MTrack2-B writes the code *against* this document. Changing a frozen
-> decision requires an explicit new milestone, not an edit in passing.
+> **Status (2026-12-10): implemented.** The widget set described here, including
+> the revision 4 additions (`tabs`, `matching`, `ordering`, `quote`) and decisions
+> D1–D6, is implemented in `assets/js/tracks/tracks-renderer.js` and exercised by
+> `data/tracks/lab/widget-laboratory.json`. This document remains the frozen
+> specification: changing a frozen decision requires an explicit new milestone,
+> not an edit in passing.
 
 This document defines the *pedagogical vocabulary* of VΞRN TRACKS.
 

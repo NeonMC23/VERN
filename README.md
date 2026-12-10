@@ -10,13 +10,25 @@ Learn → Explore → Build
 
 Three pillars carry it:
 
-| Pillar | Purpose | Status |
+| Pillar | Purpose | Status (2026-12-10) |
 | --- | --- | --- |
-| **TRACKS** | Guided learning paths through a subject. | Page exists, content not written yet. |
-| **LIBRARY** | Reference documentation, one entry per technology. | Implemented and JSON-driven. |
-| **TOOLS** | Practical utilities and resources. | Page exists, content not written yet. |
+| **TRACKS** | Guided learning paths through a subject. | Engine implemented (hash router, data layer, 17 widget types, 5 exercise types). Four seed lessons exist but are very short; no exercise is used in a real lesson yet. |
+| **LIBRARY** | Reference documentation, one entry per technology. | Implemented and JSON-driven: 210 catalogued resources in `data/library/`. |
+| **TOOLS** | Practical utilities and resources. | Placeholder page. No tool implemented. |
 
-Only the Library is functionally implemented. Tracks and Tools are placeholder pages.
+The site is therefore **Library-complete, Tracks-capable and Tools-empty**. Do not read the Tracks engine as finished educational content: the renderer is far ahead of the lessons.
+
+### Documentation map
+
+| Document | Purpose |
+| --- | --- |
+| [PROJECT_STATUS.md](PROJECT_STATUS.md) | What is implemented, partial, missing and broken right now. |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | How the static site, Library and Tracks are built. |
+| [RESOURCE_INVENTORY.md](RESOURCE_INVENTORY.md) | Content, assets, components and tools already available. |
+| [AUDIT.md](AUDIT.md) | Full UX, educational, privacy and technical audit with evidence. |
+| [ROADMAP.md](ROADMAP.md) | Prioritised milestones and the recommended next mission. |
+| [DEVELOPMENT.md](DEVELOPMENT.md) | Contributor workflow and editorial conventions. |
+| [TRACKS-WIDGET-DESIGN.md](TRACKS-WIDGET-DESIGN.md) | Frozen lesson-widget specification. |
 
 ---
 
@@ -24,19 +36,30 @@ Only the Library is functionally implemented. Tracks and Tools are placeholder p
 
 ```
 /
-├── index.html              # Home
-├── tracks/index.html       # Tracks (placeholder)
-├── library/index.html      # Library catalog — the ONLY file in library/
-├── tools/index.html        # Tools (placeholder)
-├── about/index.html        # About (placeholder)
+├── index.html              # Home (generated)
+├── tracks/index.html       # Tracks shell + mount point (generated)
+├── library/index.html      # Library catalog — the ONLY file in library/ (generated)
+├── tools/index.html        # Tools placeholder (generated)
+├── about/index.html        # About placeholder (generated)
 ├── assets/
 │   ├── css/vern.css        # Entire design system, single stylesheet
+│   ├── icon/icon.png       # Favicon
 │   └── js/
 │       ├── vern-ui.js          # Nav toggle, theme toggle, header scroll state
 │       ├── library-catalog.js  # Renders /library/ from LIBRARY_RESOURCES
-│       └── library-builder.js  # Generic renderer for /library/{id}/
+│       ├── library-builder.js  # Generic renderer for /library/{id}/
+│       └── tracks/
+│           ├── tracks-router.js    # URL hash -> view state
+│           ├── tracks-data.js      # Fetches and caches track/lesson JSON
+│           ├── tracks-renderer.js  # Generic lesson/widget renderer
+│           └── tracks-app.js       # Wires router, data and renderer
 ├── data/
-│   └── library/*.json      # Library source of truth, one file per resource
+│   ├── library/*.json      # Library source of truth, one file per resource
+│   └── tracks/
+│       ├── index.json      # Track/lesson manifest
+│       ├── programming/    # Lesson JSON
+│       ├── digital-fundamentals/
+│       └── lab/            # Widget laboratory fixture (development only)
 ├── scripts/
 │   ├── dev-server.py       # Official local dev server (dynamic routing)
 │   ├── start-dev.sh        # Convenience wrapper
@@ -46,7 +69,14 @@ Only the Library is functionally implemented. Tracks and Tools are placeholder p
 ├── 404.html                # Real 404 + fallback shell for /library/{id}/
 ├── _redirects              # Cloudflare Pages routing rule
 ├── .nojekyll               # Disables Jekyll processing on GitHub Pages
-└── README.md
+├── README.md
+├── DEVELOPMENT.md
+├── PROJECT_STATUS.md
+├── ARCHITECTURE.md
+├── RESOURCE_INVENTORY.md
+├── AUDIT.md
+├── ROADMAP.md
+└── TRACKS-WIDGET-DESIGN.md
 ```
 
 Important: **the six HTML pages are generated.** Edit `scripts/build-pages.py` and re-run it; do not hand-edit `index.html`, `tracks/index.html`, `library/index.html`, `tools/index.html`, `about/index.html` or `404.html`.
@@ -58,13 +88,13 @@ python3 scripts/build-pages.py
 The site is:
 
 - **static** — plain files, no server-side execution
-- **vanilla** — HTML, CSS and ES5-compatible JavaScript, no framework, no build step, no npm
+- **vanilla** — HTML, CSS and ES5-compatible JavaScript, no framework, no runtime npm dependency, no mandatory build step
 - **JSON-driven** — Library content lives in JSON, never in markup
 - **no backend, no database, no accounts, no authentication**
 - **no telemetry, no analytics**
 - **no localStorage, no sessionStorage** — nothing is persisted client-side
 - **no icon library and no CDN-hosted JavaScript** — icons are inline SVG
-- typography is limited to **Inter and JetBrains Mono**, loaded from Google Fonts (the only external request the site makes); the CSS declares system fallbacks, so the layout holds if it is blocked
+- typography is limited to **Inter and JetBrains Mono**, loaded from Google Fonts (the only external service the site depends on at runtime); the CSS declares system fallbacks, so the layout holds if it is blocked
 
 ---
 
@@ -143,6 +173,32 @@ Data is inserted with `createElement` and `textContent` only — never `innerHTM
 
 Each card derives a subtle secondary colour from its `type` through a small `TYPE_ACCENTS` map in `library-catalog.js`, applied only to the type badge and a 2px card edge. Unknown or newly added schema types fall back to a neutral grey with no code change required. This is a **presentation mapping only** — it never affects how content is rendered, and VΞRN pink remains the sole brand/interaction colour.
 
+## 3c. Tracks architecture
+
+Tracks is a second data-driven renderer, independent of the Library builder.
+
+```
+data/tracks/index.json        track + lesson manifest (titles, order, file)
+        ↓
+tracks-data.js                fetch once, cache in memory for the page session
+        ↓
+tracks-router.js              #track-id/lesson-id -> view state
+        ↓
+tracks-renderer.js            build DOM from lesson.content[] blocks
+        ↓
+/tracks/#{track-id}/{lesson-id}
+```
+
+- Routes live in the **hash**, not in files: `/tracks/#programming/variables`. The `tracks/` page is the only HTML file; Back/Forward work natively.
+- `data/tracks/index.json` controls track and lesson order. A lesson's `file` is relative to `data/tracks/`.
+- Lessons are arrays of typed blocks. Supported blocks: `heading`, `text`, `code`, `list`, `definition`, `table`, `quote`, `image`, `callout`, `accordion`, `tabs`, `steps`, `choice`, `text_input`, `fill_blank`, `matching`, `ordering`.
+- Inline content supports `inline_code`, `strong`, `emphasis` and `link`; URLs are scheme-checked and reject anything except HTTPS (HTTP only on localhost).
+- Exercises are graded **in the browser only**. State is transient DOM state: no score, no completion flag, no storage.
+- The renderer dispatches on `block.type` only. Unknown blocks are skipped, so data authored for a newer renderer does not break an older one.
+- Every interactive widget is keyboard-operable; matching and ordering deliberately avoid drag-and-drop.
+
+Current content is the weak point, not the engine: four lessons exist, each 3–6 blocks and roughly 20–50 words of prose. The 28 KB `data/tracks/lab/widget-laboratory.json` is a development fixture and must not be read as a lesson.
+
 ## 4. Adding a Library resource
 
 ### Step 1 — create the JSON
@@ -197,7 +253,8 @@ That is the whole workflow.
 | --- | --- | --- |
 | `id` | string | Must match the filename and `^[a-z0-9]+(?:-[a-z0-9]+)*$` |
 | `name` | string | Display name |
-| `type` | string | One of the allowed types in section 7 |
+| `type` | string | Technical type, one of the allowed values in section 7 |
+| `category` | string | Catalog classification, one of the eight official categories (`Browser`, `Extension`, `Website`, `Web Engine`, `Web Technology`, `Web Tool`, `Web Service`, `Application`). Not rejected by the builder when absent, but every current resource carries it and the catalog warns when it is missing. |
 | `summary` | string | One or two sentences |
 | `tags` | string[] | Short keywords |
 | `status` | string | e.g. `active`, `maintained`, `experimental`, `discontinued` |
@@ -377,12 +434,16 @@ Then open:
 http://127.0.0.1:5500/
 ```
 
-Diagnostics:
+Diagnostics and checks:
 
 ```bash
 python3 scripts/diagnose.py 5500
-node scripts/check-language.js --titles     # language guard: 0 = CONFORME, 1 = DETECTION, 2 = NON_CONCLUANT
+node scripts/check-language.js --titles     # language guard: 0 = CONFORME, 1 = DETECTION, 2 = NON-CONCLUANT
+node --check assets/js/library-builder.js   # JS syntax (repeat for every .js file)
+python3 -m py_compile scripts/*.py          # Python syntax
 ```
+
+As of 2026-12-10 the language guard reports `CONFORME` over **210 catalogued resources**, and integrity checks confirm 216 valid Library JSON files (210 catalogued + 6 test fixtures). There is **no automated unit-test suite**; the language guard is the main executable regression check. See `AUDIT.md` for the exact commands and results.
 
 ### Do not use VS Code Live Server / Live Preview for Library routes
 
@@ -430,12 +491,14 @@ Note the trade-off: the response carries **HTTP status 404**, so resource routes
 - no framework (no React, Vue, Svelte, Next, Astro, Tailwind, Bootstrap)
 - no backend, no database, no account system, no authentication
 - no telemetry, no analytics
-- no localStorage, no sessionStorage
-- no Node/npm dependency, no mandatory build step, no GitHub Actions
-- JSON-first Library: content never lives in markup
-- one generic renderer, never per-resource code
+- no localStorage, no sessionStorage, no cookies, no client-side progress persistence
+- no runtime Node/npm dependency, no mandatory build step, no GitHub Actions
+  (Node is used only by the optional `scripts/check-language.js` development check)
+- JSON-first Library and Tracks: content never lives in markup
+- one generic renderer per section, never per-resource or per-lesson code
 - minimal dependencies and minimal files — reuse before adding
-- no icon library, no CDN-hosted script; the webfonts are the single external request
+- no icon library, no CDN-hosted script; Google Fonts is the only external service the site depends on at runtime
+- progress, if ever persisted, must be an explicit user-controlled export/import file — never silent browser storage
 - preserve accessibility: semantic HTML, keyboard navigation, visible focus, `prefers-reduced-motion`
 - preserve responsive design across desktop, tablet and mobile
 
@@ -454,4 +517,4 @@ Note the trade-off: the response carries **HTTP status 404**, so resource routes
 | `test-desktop` | Optional fields: `platforms`, `license`, `variants`, `links`, `articles` |
 | `test-network` | Missing references that must remain inert |
 
-These are **development fixtures, not real technologies**, and are tagged `test-fixture`. They exist to verify the renderer against varied document shapes. Removing them requires deleting the files and their IDs from `LIBRARY_RESOURCES` — nothing else.
+These are **development fixtures, not real technologies**, and are tagged `test-fixture`. They exist to verify the renderer against varied document shapes. They are **not** listed in `LIBRARY_RESOURCES`, and `library-catalog.js` additionally filters any ID starting with `test-`. They remain directly routable at `/library/test-*` because routing does not consult the catalog. Removing them means deleting the files; no catalog edit is required.

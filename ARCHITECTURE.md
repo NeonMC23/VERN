@@ -1,0 +1,366 @@
+# VΞRN — Architecture
+
+**Scope:** the repository as of `e7b6a4e` (2026-11-27), audited 2026-12-10.  
+**Status:** describes implemented code only. Planned work is in `ROADMAP.md`.
+
+---
+
+## 1. System overview
+
+VΞRN is a static site with no server-side application, no database, no account system and no
+runtime framework. Everything is HTML, CSS, vanilla JavaScript and JSON. A small Python script
+generates the HTML shells; a small Python server reproduces production routing during local
+development.
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│ Browser                                                         │
+│                                                                 │
+│  HTML shell (index / library / tracks / tools / about / 404)    │
+│      │                                                          │
+│      ├── assets/css/vern.css        design system               │
+│      ├── assets/js/vern-ui.js       nav, theme, header          │
+│      │                                                          │
+│      ├── Library page ──► library-catalog.js ──► 210 JSON files │
+│      ├── Library route ─► library-builder.js ──► one JSON file  │
+│      └── Tracks page ───► tracks-*.js ─────────► tracks JSON    │
+│                                                                 │
+└─────────────────────────────────────────────────────────────────┘
+             │
+             ├── GitHub Pages: static files + 404.html fallback
+             ├── Cloudflare Pages: _redirects rewrite (status 200)
+             └── Local: scripts/dev-server.py rewrite
+```
+
+### Invariants
+
+- **No backend.** Every page is served as a file.
+- **No runtime package manager.** No npm, bundler, transpiler or framework.
+- **No client-side persistence.** No `localStorage`, `sessionStorage`, IndexedDB or cookies.
+- **No analytics or telemetry.** No tracking script, pixel or beacon.
+- **Content lives in JSON**, never in per-resource or per-lesson HTML.
+- **One generic renderer per section**, dispatching on data shape or `block.type`.
+- **Data is text, never markup.** DOM is built with `createElement` and `textContent`.
+- **Relative URLs + runtime `<base>`**, so the same tree works at `/` and `/VERN/`.
+
+---
+
+## 2. Repository layout
+
+```
+.
+├── index.html                  Home shell
+├── library/index.html          Catalog shell
+├── tracks/index.html           Tracks shell + mount point
+├── tools/index.html            Placeholder
+├── about/index.html            Placeholder
+├── 404.html                    Real 404 + Library resource shell
+│
+├── assets/
+│   ├── css/vern.css            Design system (single stylesheet)
+│   ├── icon/icon.png           Favicon
+│   └── js/
+│       ├── vern-ui.js          Global chrome
+│       ├── library-catalog.js  Catalog view + search/filter/sort
+│       ├── library-builder.js  Resource view + schema renderer
+│       └── tracks/
+│           ├── tracks-router.js
+│           ├── tracks-data.js
+│           ├── tracks-renderer.js
+│           └── tracks-app.js
+│
+├── data/
+│   ├── library/*.json          Library source of truth (216 files)
+│   └── tracks/
+│       ├── index.json          Track/lesson manifest
+│       ├── digital-fundamentals/*.json
+│       ├── programming/*.json
+│       └── lab/widget-laboratory.json
+│
+├── scripts/
+│   ├── build-pages.py          Generates the six HTML shells
+│   ├── dev-server.py           Local static server + Library rewrite
+│   ├── start-dev.sh            Convenience launcher
+│   ├── diagnose.py             Routing/environment diagnostic
+│   └── check-language.js       Read-only language guard
+│
+├── _redirects                  Cloudflare Pages routing
+├── .nojekyll                   Disable Jekyll on GitHub Pages
+├── _library-preview.html       Standalone legacy preview (unused)
+└── *.md                        Documentation
+```
+
+The six generated shells are `index.html`, `tracks/index.html`, `library/index.html`,
+`tools/index.html`, `about/index.html` and `404.html`. Do not hand-edit them for structural changes;
+edit `scripts/build-pages.py` and regenerate. Content is not stored in them.
+
+---
+
+## 3. URL and base-path model
+
+### 3.1 Runtime `<base>`
+
+Every shell starts with an inline script that scans `location.pathname` for a known section
+(`library`, `tracks`, `tools`, `about`) and injects `<base href="...">` before any relative URL is
+resolved.
+
+| Served at | Injected base |
+| --- | --- |
+| `https://host/` | `/` |
+| `https://host/VERN/` | `/VERN/` |
+| `https://host/VERN/library/fedora/` | `/VERN/` |
+| `http://127.0.0.1:5500/tracks/` | `/` |
+
+The favicon is created by the same script because the browser's preload scanner resolves
+`<link rel="icon">` against the document URL, not an injected `<base>`.
+
+All JavaScript derives its data root from the `<base>` element. No `/VERN/` string is hardcoded.
+
+### 3.2 Routes
+
+| Route | Mechanism |
+| --- | --- |
+| `/` | `index.html` |
+| `/library/` | `library/index.html` |
+| `/library/{id}/` | No physical directory. Generic shell + `library-builder.js`. |
+| `/tracks/` | `tracks/index.html`; views selected by hash. |
+| `/tracks/#{track}/{lesson}` | Hash router inside the Tracks app. |
+| `/tools/` | `tools/index.html` (placeholder). |
+| `/about/` | `about/index.html` (placeholder). |
+| Anything else | `404.html` (Library builder tries to interpret the path). |
+
+### 3.3 Library route resolution
+
+```
+/library/fedora/
+      │
+      ├─ GitHub Pages: no file → root 404.html (HTTP 404, URL preserved)
+      ├─ Cloudflare:   _redirects → /404.html (HTTP 200, URL preserved)
+      └─ Local:        dev-server.py → 404.html (HTTP 200)
+                          │
+                          ▼
+                 library-builder.js
+                 reads "fedora" from location.pathname
+                          │
+                          ▼
+                 data/library/fedora.json
+                          │
+                          ▼
+                 DOM built client-side
+```
+
+The response status difference matters: on GitHub Pages Library pages are functional but not
+indexable. On Cloudflare they are true 200 responses.
+
+### 3.4 Tracks routing
+
+Tracks avoids file routes entirely:
+
+```
+/tracks/#programming/variables
+        │
+        ▼
+tracks-router.js   parse hash → { view:"lesson", trackId, lessonId }
+        │
+        ▼
+tracks-app.js      load index once, then lazy-load the lesson
+        │
+        ▼
+tracks-renderer.js render blocks into #tracks-app
+```
+
+`hashchange` is the only navigation event. Back/Forward work without history manipulation. Invalid
+hashes produce an in-app error view rather than a 404.
+
+---
+
+## 4. Library architecture
+
+### 4.1 Source of truth
+
+`data/library/{id}.json`, one document per resource. The filename must equal the `id` field.
+
+Required fields:
+
+```
+id, name, type, summary, tags, status, content, sources, last_verified
+```
+
+`category` is a catalog classification (one of eight fixed values) and is present in all 210
+catalogued resources, although the builder does not reject a document without it.
+
+Optional fields: `platforms`, `license`, `components`, `relations`, `variants`, `links`, `articles`.
+Unknown top-level fields are still rendered generically.
+
+### 4.2 Catalog
+
+`library/index.html` loads `library-catalog.js`. That file contains `LIBRARY_RESOURCES`, a list of
+IDs only. On load it fetches every listed JSON once, builds an in-memory entry array, then renders:
+
+- search over name, summary, type, category, status, license, tags, platforms and content prose;
+- filter groups Type/Category, Status, Tags, Platforms, License;
+- sort by default order, name, or verification date;
+- live result count and an empty state with “Clear filters”.
+
+The list controls **catalog membership only**. A route works whenever the JSON exists, even if the
+ID is absent from `LIBRARY_RESOURCES`.
+
+### 4.3 Builder
+
+`library-builder.js` is generic:
+
+- Reads the resource ID from `?id=` or from the path segment after `library`.
+- Validates the ID grammar and the required fields.
+- Fetches the JSON and checks that its `id` matches the URL.
+- Renders header metadata, `content`, `components`, `relations`, `variants`, `links`, `articles`,
+  `sources`, then any unknown top-level field.
+- Resolves `content` recursively by shape: strings → paragraphs, short string arrays → pills,
+  sentence arrays → bullets, objects → nested sections.
+- Uses `SECTION_TITLES` to map structural French-derived keys to approved English headings; unknown
+  keys are humanised.
+- For every component/relation target, fetches the target JSON. Missing targets are replaced with an
+  inert card labelled “Not documented yet”; rendering never fails because of a dangling reference.
+
+### 4.4 Security properties
+
+- No `innerHTML`, `outerHTML`, `insertAdjacentHTML` or `eval`.
+- Links are restricted to `https:`, `http:`/`mailto:` as appropriate, and root-relative paths.
+- The builder's `safeHref` accepts `http`, `https`, `mailto` and root-relative URLs only.
+- Tracks has a stricter URL policy: HTTPS, plus HTTP on localhost only; protocol-relative, `data:`,
+  `blob:` and `javascript:` URLs are rejected.
+- JSON content can never become executable markup.
+
+---
+
+## 5. Tracks architecture
+
+### 5.1 Data layer
+
+`tracks-data.js`:
+
+- Fetches `data/tracks/index.json` once per page session.
+- Normalises tracks, lessons and `order`, filtering malformed entries.
+- Caches resolved lessons in memory.
+- Deletes a failed lesson promise so “Try again” can retry.
+- Has no DOM and no routing knowledge.
+
+### 5.2 Router
+
+`tracks-router.js` accepts exactly:
+
+```
+""                        → tracks view
+"track-id"                → track view
+"track-id/lesson-id"      → lesson view
+anything else             → invalid view
+```
+
+IDs use the same lowercase, hyphen-separated grammar as Library IDs.
+
+### 5.3 Renderer
+
+`tracks-renderer.js` is the largest module. It owns:
+
+- **Inline content:** `string`, `inline_code`, `strong`, `emphasis`, `link`.
+- **Leaf blocks:** `heading`, `text`, `code`, `list`, `definition`, `table`, `quote`, `image`.
+- **Containers:** `callout`, `accordion`, `tabs`, `steps`. Containers accept leaf blocks only.
+- **Exercises:** `choice`, `text_input`, `fill_blank`, `matching`, `ordering`. Exercises are
+  top-level only and may carry a leaf-only `stem`.
+- **Answer engine:** normalisation (`trim`, collapse whitespace) then comparison
+  (`exact`, `ci`, `numeric`, `contains`), with optional tolerance and OR-lists.
+- **DOM safety:** all authored values become text nodes or attributes, never HTML.
+
+Widgets validate their own data and return `null` instead of rendering a broken control. Examples:
+duplicate option IDs, an answer that references an unknown option, fewer than two tabs, a malformed
+table row.
+
+Exercise state is transient. Nothing is recorded, scored persistently or transmitted.
+
+### 5.4 App orchestration
+
+`tracks-app.js` wires router → data → renderer. It:
+
+- starts the router;
+- shows a loading state;
+- guards against stale async renders with a token;
+- moves focus to the new `h1` after navigation (not on first paint);
+- renders explicit error views with retry and “Back to Tracks”.
+
+---
+
+## 6. Styling system
+
+`assets/css/vern.css` is the single stylesheet (about 1,530 lines).
+
+- CSS custom properties for colour, spacing, radius, typography and shadows.
+- Dark theme by default, light theme via `[data-theme="light"]`.
+- VΞRN pink is the only brand/interaction accent; type accents are secondary and desaturated.
+- Fluid spacing and typography with `clamp()`.
+- Responsive layouts at roughly 800 px, 720 px, 640 px and 40 rem.
+- Reduced-motion support: animation and transition are removed and hover transforms disabled.
+- Visible focus styles throughout; skip link; visually-hidden utility.
+- No CSS framework, no icon font, no external stylesheet except Google Fonts.
+
+---
+
+## 7. Deployment
+
+### GitHub Pages (current primary)
+
+- Repository root is published as a project page under `/VERN/`.
+- `.nojekyll` disables Jekyll.
+- The runtime `<base>` handles the subpath.
+- `404.html` is the only fallback mechanism. Library routes return HTTP 404 while rendering.
+
+### Cloudflare Pages (supported alternative)
+
+- `_redirects` rewrites `/library/:id/` and `/library/:id` to `/404.html` with status 200.
+- This fixes the soft-404 and makes Library routes indexable.
+
+### Local
+
+`scripts/dev-server.py` serves the repository and applies the Library rewrite. `start-dev.sh` wraps
+it. `diagnose.py` identifies whether the server on a port can serve the dynamic route.
+
+---
+
+## 8. Validation and tooling
+
+| Tool | Purpose | Runtime |
+| --- | --- | --- |
+| `scripts/check-language.js` | Renders every Library resource in a minimal DOM and scans visible text for French markers; also scans Tracks data, page text and interface strings. Read-only and hash-verified. | Node standard library |
+| `scripts/build-pages.py` | Regenerates the six HTML shells. | Python 3 |
+| `scripts/dev-server.py` | Local server + Library rewrite. | Python 3 |
+| `scripts/diagnose.py` | Port/server/route diagnosis. | Python 3 |
+| `node --check` | JavaScript syntax. | Node |
+| `python3 -m py_compile` | Python syntax. | Python 3 |
+
+There is no unit-test framework, no JSON Schema file, no HTML validator and no CI workflow.
+
+---
+
+## 9. Architectural constraints for future work
+
+1. **Never create `library/{id}/index.html`.** It forks the source of truth and breaks the model.
+2. **Never add per-resource or per-lesson branches** to the renderers.
+3. **Never introduce silent persistence.** Progress must be explicit and user-controlled.
+4. **Never require a backend for learning content.**
+5. **Prefer data and existing widgets over new code.** The Tracks renderer already covers most
+   pedagogical shapes.
+6. **Keep URLs relative** and derive paths from `<base>`.
+7. **Keep the site usable with JavaScript disabled where possible** — currently the shells render,
+   but Library/Tracks content does not exist without JS. This is a known trade-off.
+8. **Treat `data/tracks/lab/` as development-only.** It must not be presented as a lesson.
+
+---
+
+## 10. Known architectural trade-offs
+
+| Trade-off | Consequence |
+| --- | --- |
+| Dynamic Library route via 404 fallback | Works without a build step; GitHub Pages returns HTTP 404 and crawlers skip it. |
+| Catalog fetches all JSON | Zero index duplication and instant local search; 210 requests and ~4.2 MB on first load. |
+| No build step | Simple contribution model; no place to generate a compact index, sitemap or hashed assets. |
+| Google Fonts | Consistent typography with no font files in the repo; external request and CDN dependency. |
+| No persistence | Strong privacy default; no resume/progress experience yet. |
+| JSON prose with free-form `content` keys | Flexible and schema-tolerant; weak validation of section vocabulary and reference integrity. |

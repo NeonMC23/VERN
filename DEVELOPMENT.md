@@ -297,20 +297,23 @@ identical everywhere. Optional — the generated files are committed.
 ## Language guard (`scripts/check-language.js`)
 
 A read-only check that looks for French text in what a visitor would see. It runs the real
-`assets/js/library-builder.js` over every Library resource in a minimal DOM (Node's standard
+`assets/js/library-builder.js` over every catalogued Library resource in a minimal DOM (Node's standard
 library only: `fs`, `path`, `vm`, `crypto`), then examines the rendered text, the section labels
 produced by `SECTION_TITLES` and `humanize()`, the Tracks data, the fixed text of the seven HTML pages, and the
 display strings (`text`, `label`, `title`, `placeholder`, `aria-label`, `emptyMessage`, `error`,
 `heading`) of the six interface scripts. The dev tools under `scripts/` and the Markdown files are
 not part of what a visitor sees, so they are not scanned. Nothing is written: the tool hashes the
-137 files it reads before and after, and reports a mismatch instead of staying quiet.
+237 files it reads before and after, and reports a mismatch instead of staying quiet.
 
 ```bash
-node scripts/check-language.js                    # 110 resources, no options needed
+node scripts/check-language.js                    # 210 catalogued resources, no options needed
 node scripts/check-language.js --titles           # also the section-label register
 node scripts/check-language.js --only debian      # one resource
 node scripts/check-language.js --help             # options and documented limits
 ```
+
+The current expected result is `CONFORME` with 210/210 resources rendered. The count grows when a
+resource is added to `LIBRARY_RESOURCES`.
 
 | State | Exit code | Meaning |
 | --- | --- | --- |
@@ -340,7 +343,8 @@ one write the tool can perform, and it is refused with `NON_CONCLUANT` if the pa
 repository), `--root DIR` (check another tree, used by the test campaigns).
 
 Periodic complement, not a replacement: a browser sweep of the running site reads what
-`library-catalog.js` and the Tracks widget produce at execution time. The hardened sweep used in
-phases 110-112 lives at `research/verify/phase111/p111_sweep_dom.sh`; feed its output to
-`node scripts/check-language.js --dom <dir>`. It needs the local server and a browser, so it is run
-occasionally, while the check above is the one for every review.
+`library-catalog.js` and the Tracks widget produce at execution time. `--dom <dir>` consumes such a
+sweep. Earlier phases referred to `research/verify/phase111/p111_sweep_dom.sh`, but that `research/`
+tree is **not present in this checkout**; the sweep must be recreated if it is needed. It requires
+the local server and a browser, so it is run occasionally, while the check above is the one for
+every review.
