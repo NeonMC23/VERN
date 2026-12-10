@@ -123,12 +123,14 @@ should be treated as a historical artifact.
 
 ### CSS
 
-- One design system in `assets/css/vern.css`: tokens, dark/light themes, layout, header, footer,
-  cards, catalog controls, filters, resource page, lesson blocks, callouts, tables, accordions, tabs,
-  steps, exercises, matching, ordering, focus and reduced-motion rules.
-- Reusable classes include `.wrap`, `.page`, `.stack`, `.cards`, `.card`, `.badge`, `.pill-row`,
-  `.btn`, `.icon-btn`, `.prose`, `.block`, `.field`, `.ref`, `.codeblock`, `.table-wrap`, `.callout`,
-  `.accordion`, `.tabs`, `.steps`, `.exercise`, `.choice`, `.fill-blank`, `.matching`, `.ordering`.
+- One design system in `assets/css/vern.css`: tokens, complete dark/light themes, layout, shared
+  shell, actions, home routes/method, compact catalog rows and filters, resource reading layout,
+  About/Tools/error components, and the preserved Tracks lesson/widget styles.
+- Reusable classes include `.wrap`, `.page`, `.stack`, `.action`, `.kicker`, `.section-label`,
+  `.page-heading`, `.home-*`, `.catalog-*`, `.catalog-row`, `.resource__*`, `.resource-toc`,
+  `.error-panel`, `.cards`, `.card`, `.badge`, `.pill-row`, `.btn`, `.icon-btn`, `.prose`, `.block`,
+  `.field`, `.ref`, `.codeblock`, `.table-wrap`, `.callout`, `.accordion`, `.tabs`, `.steps`,
+  `.exercise`, `.choice`, `.fill-blank`, `.matching`, `.ordering`.
 
 ### JavaScript
 

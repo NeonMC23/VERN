@@ -234,7 +234,42 @@ still resolve.
 
 ---
 
-### M4 — Programming foundations track and cross-links
+### M4 — Complete website interface and visual redesign ✅ (2026-12-11)
+
+**Objective:** make VΞRN a coherent, polished and usable product without changing Tracks content.
+
+**Delivered**
+- New design tokens, dark/light themes and shared shell.
+- Reworked header, navigation, focus states, mobile menu and footer.
+- Redesigned homepage with a clear entry point, platform status and three routes.
+- Compact, full-width Library index with toolbar sorting, collapsible filters and controlled row
+  geometry.
+- Reading-oriented Library resource pages with metadata, tags, a bounded measure and generated
+  on-page navigation.
+- Redesigned About, honest planned Tools page and consistent error panels.
+- Responsive checks at desktop, tablet and narrow mobile widths.
+
+**Deferred:** Tracks content, exercise, track-list and widget styling remain pre-M4. The shared shell
+is the only part applied to Tracks.
+
+**Files:** `assets/css/vern.css`, `assets/js/library-catalog.js`, `assets/js/library-builder.js`,
+`scripts/build-pages.py`, generated HTML shells.
+
+**Dependencies:** M1.
+
+**Complexity:** Medium–High (design system and cross-page consistency).
+
+**Acceptance criteria met**
+- No framework, runtime dependency or browser storage introduced.
+- Catalog search/sort/filter logic preserved; resource content preserved.
+- Tracks JavaScript and content unchanged.
+- Language guard, syntax checks and generated-shell reproducibility pass.
+- Desktop/mobile/light/dark visual checks performed; remaining manual checks recorded in
+  `TEST_PLAN.md`.
+
+---
+
+### M5 — Programming foundations track and cross-links
 
 **Objective:** extend the learning path and connect it to the Library.
 
@@ -263,7 +298,7 @@ project.
 
 ---
 
-### M5 — User-controlled progress export/import
+### M6 — User-controlled progress export/import
 
 **Objective:** allow continuity without surveillance.
 
@@ -286,7 +321,7 @@ project.
 
 **Files:** `assets/js/tracks/*`, `tracks-renderer.js`, CSS, docs.
 
-**Dependencies:** M3/M4 lessons; stable lesson IDs.
+**Dependencies:** M3/M5 lessons; stable lesson IDs.
 
 **Complexity:** Medium.
 
@@ -302,7 +337,7 @@ trade-off explicit. Validate imported files to avoid DOM/ID abuse.
 
 ---
 
-### M6 — Catalog performance and discovery
+### M7 — Catalog performance and discovery
 
 **Objective:** make 210+ resources fast to browse and easier to enter.
 
@@ -316,7 +351,7 @@ trade-off explicit. Validate imported files to avoid DOM/ID abuse.
 
 **Files:** `scripts/` (generator), `assets/js/library-catalog.js`, `library/index.html`, data files.
 
-**Dependencies:** M2 validation; M3/M4 for cross-links.
+**Dependencies:** M2 validation; M3/M5 for cross-links.
 
 **Complexity:** Medium.
 
@@ -331,7 +366,7 @@ check it in CI. Do not create a second editable source of truth.
 
 ---
 
-### M7 — Privacy hardening and resilience
+### M8 — Privacy hardening and resilience
 
 **Objective:** remove the last third-party runtime dependency and improve offline behaviour.
 
@@ -360,7 +395,7 @@ cache version and an update strategy.
 
 ---
 
-### M8 — Tools, metadata and community
+### M9 — Tools, metadata and community
 
 **Objective:** complete the third pillar and the project’s public identity.
 
@@ -376,7 +411,7 @@ cache version and an update strategy.
 **Files:** `tools/index.html`, new tool JS/CSS, `LICENSE`, `.github/`, `build-pages.py`, deployment
 config.
 
-**Dependencies:** M1, M2, M7.
+**Dependencies:** M1, M2, M8.
 
 **Complexity:** Medium.
 
@@ -399,22 +434,23 @@ M0  Documentation recovery            ✅ done
 M1  Public surface truth pass          ✅ done (2026-12-10)
 M2  Validation + CI                    ← run in parallel
 M3  Digital Fundamentals track         ✅ done (2026-12-10)
-M4  Programming track + cross-links    ← recommended next
-M5  Progress export/import
-M6  Catalog performance + discovery
-M7  Privacy hardening + offline
-M8  Tools + metadata + community
+M4  Interface and visual redesign      ✅ done (2026-12-11)
+M5  Programming track + cross-links    ← recommended next
+M6  Progress export/import
+M7  Catalog performance + discovery
+M8  Privacy hardening + offline
+M9  Tools + metadata + community
 ```
 
-M2 and M4 can run in parallel. M4 builds on the content patterns and Library-link conventions
-established by M3. M5 must not start before lesson IDs are stable (M3/M4). M6 should not start
+M2 and M5 can run in parallel. M5 builds on the content patterns and Library-link conventions
+established by M3. M6 must not start before lesson IDs are stable (M3/M5). M7 should not start
 before M2 provides validation.
 
 ---
 
 ## 5. Recommended next mission
 
-**Mission: M4 — Complete the Programming foundations track.**
+**Mission: M5 — Complete the Programming foundations track.**
 
 **Why next:** Digital Fundamentals now proves the learning format end to end. Programming is the
 remaining public track with only two short seed lessons, and it is the natural next step for
@@ -434,6 +470,6 @@ learning path.
 **Expected outcome:** a beginner can move from Digital Fundamentals into a complete introductory
 programming track and finish with a small working script.
 
-**Do not include in M4:** progress persistence, new widgets, a second programming language, catalog
+**Do not include in M5:** progress persistence, new widgets, a second programming language, catalog
 re-architecture, font self-hosting, Tools implementation or unrelated refactoring. M2 can be done in
 parallel.

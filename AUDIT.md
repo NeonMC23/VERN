@@ -77,6 +77,16 @@ examples, exercises, recaps and transitions. The audit finding “four fragment-
 exercises in real lessons” now applies only to the Programming track, which still has two short
 starter lessons. The engine itself did not need modification.
 
+### M4 interface update (2026-12-11)
+
+The public interface findings were addressed by M4: the Library catalog is now a compact row index
+rather than a dense card grid; resource pages use a reading column with metadata and generated
+on-page navigation; the shell, navigation and footer are rebuilt; both themes are complete token
+sets; About and Tools are scannable; and error states use a consistent panel.
+
+Tracks content styling remains deliberately unchanged; only the shared header/footer apply there.
+This is recorded as remaining interface-parity debt, not as a completed Tracks redesign.
+
 Everything else in this audit — remaining content depth, reference debt, catalog performance, fonts,
 tests, metadata, license — remains open and is carried into `ROADMAP.md`.
 

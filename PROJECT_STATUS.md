@@ -1,9 +1,9 @@
 # VΞRN — Project Status
 
-**Snapshot:** 2026-12-10 (after M3)
-**Branch / HEAD:** `main` — M3 content commit on top of the M1 commit
+**Snapshot:** 2026-12-11 (after M4)
+**Branch / HEAD:** `main` — M4 interface redesign commits on top of M3
 **Upstream:** `origin/main` at `https://github.com/NeonMC23/VERN.git`
-**Working tree:** clean after the M3 commit
+**Working tree:** clean after the final M4 commit
 **Primary deployment target:** GitHub Pages project page (`https://neonmc23.github.io/VERN/`)
 
 This document describes what exists in the repository, not what is planned. It is intentionally
@@ -15,12 +15,15 @@ blunt: the purpose is to make the next decision obvious.
 
 VΞRN is a vanilla, static, JSON-driven technology knowledge base. Its **Library is mature**:
 210 catalogued resources, a generic renderer, a searchable/filterable catalog, 216 valid JSON files
-and a passing language guard. **Digital Fundamentals is now a complete six-lesson course** with
-learning objectives, explanations, examples, multiple exercise types, recaps and transitions. The
-Tracks engine remains general-purpose and dependency-free. Programming still has two short starter
-lessons. After M1 the public surface is truthful, including About, the planned Tools page, hidden
-development fixture and understandable error states. The main remaining product gap is the rest of
-the learning content, followed by discovery, validation and reference debt.
+and a passing language guard. **Digital Fundamentals is a complete six-lesson course** with learning
+objectives, explanations, examples, multiple exercise types, recaps and transitions. The Tracks
+engine remains general-purpose and dependency-free. Programming still has two short starter lessons.
+
+M4 redesigned the public interface: a new shared shell and navigation, a complete dark/light token
+system, a compact Library index, reading-oriented resource pages with an on-page navigation, a
+reworked About page, an honest planned Tools page and consistent error panels. Tracks content styling
+is deliberately unchanged; only the shared header/footer apply there. The main remaining product gap
+is still learning content and discovery, followed by validation and reference debt.
 
 ---
 
@@ -85,6 +88,22 @@ course. Library links are supplementary and point only at existing resource IDs.
   Tracks data, pages and interface strings.
 - Reduced-motion support, visible focus styles, skip links, semantic landmarks.
 
+### Public interface (M4)
+
+- Shared shell: brand, primary navigation, quiet Discord link, theme toggle, mobile menu and footer.
+- Complete dark and light theme token sets; theme remains session-only, with no storage.
+- Home page: purpose, platform status, primary/secondary actions, route index and Learn → Explore →
+  Build explanation.
+- Library catalog: compact full-width rows, toolbar sorting, collapsible filters, live count, empty
+  state and type accents.
+- Library resource pages: bounded reading column, metadata row, tags, generated “On this page”
+  navigation on wide screens, document-style sections and clear back navigation.
+- About: scannable at-a-glance facts, purpose, philosophy, privacy and current-state sections.
+- Tools: honest planned-status panel; no invented tool.
+- Error states: consistent terminal-influenced panels with codes, plain messages and navigation.
+- Responsive layouts checked at desktop, tablet and narrow mobile widths; mobile navigation is
+  keyboard-operable and closes on Escape.
+
 ---
 
 ## 3. Partially implemented
@@ -132,8 +151,23 @@ course. Library links are supplementary and point only at existing resource IDs.
    the developer console.
 5. **Incorrect current navigation on 404.** The generated 404 shell carries no `aria-current`;
    the builder marks Library only for real Library routes.
-6. **Heading hierarchy.** Home cards are `h3` under `h2` sections; catalog cards are `h2`; the sort
+6. **Heading hierarchy.** Home uses `h1` with `h2` sections; catalog entries are `h2`; the sort
    label is no longer a stray `h3`.
+
+### Resolved in M4 (2026-12-11)
+
+- **Catalog density.** The card grid was replaced by a compact full-width row index with toolbar
+  sorting, collapsible filters and controlled summary geometry.
+- **Resource reading experience.** Resource pages now use a bounded reading column, metadata row,
+  generated on-page navigation and document-style sections instead of stacked cards.
+- **Shared shell and navigation.** Header, footer, mobile menu and active states were rebuilt as one
+  system; the Discord link is quiet rather than a competing primary action.
+- **Theme completeness.** Dark and light token sets are both defined and the home page was visually
+  checked in both themes.
+- **Error presentation.** Library and 404 errors use a consistent panel with a code, plain message
+  and useful navigation, while retaining developer console diagnostics.
+- **Visual noise.** Gradients, heavy shadows, excessive rounding and card-on-card layering were not
+  introduced; pink is now concentrated on links, focus, active navigation and the primary action.
 
 ### Data
 
@@ -157,6 +191,17 @@ course. Library links are supplementary and point only at existing resource IDs.
     a CDN dependency that a privacy-first project may prefer to remove.
 15. **`_library-preview.html` is a 61 KB unused standalone preview** that duplicates CSS and is scanned
     by the language guard. It is not linked from the site.
+
+### Interface
+
+- **Tracks interface is deliberately pre-M4.** The shared header/footer apply there, but lesson,
+  exercise, track-list and widget styles are unchanged. A scoped Tracks redesign remains future work.
+- **The full 210-row catalog was not visually inspected in a browser.** The row layout was validated
+  with a representative static preview and the catalog logic with a Node DOM harness; filters, sort
+  and the full load still need a manual browser pass.
+- **Light theme was visually checked on the home page**, not every page and interactive state.
+- **Google Fonts remains the only third-party runtime service.**
+- **The catalog still fetches all 210 JSON documents** on load.
 
 ### Process
 
@@ -184,10 +229,13 @@ course. Library links are supplementary and point only at existing resource IDs.
 | `python3 -m py_compile`, all scripts | Pass |
 | `node scripts/check-language.js --titles` | `CONFORME` — 210/210 rendered, 0 detections |
 | Generated shells reproducible | `build-pages.py` reproduces all six shells byte-for-byte |
+| Catalog DOM harness | 210 rows render; search filters to 66; clearing restores 210; Browser filter returns 21; name sort reorders |
+| Resource builder harness | Debian renders with layout, 12 sections and generated TOC; error panel and titles correct |
+| Tracks renderer harness | All six lessons still render with no exceptions after shared CSS changes |
 | Automated unit/integration tests | None |
-| Working tree | Clean after the M1 commit |
+| Working tree | Clean after the final M4 commit |
 
-The codebase is small and readable: roughly 6,300 lines across HTML shells, JS, CSS and scripts.
+The codebase is small and readable: roughly 6,900 lines across HTML shells, JS, CSS and scripts.
 There is no runtime dependency graph to manage and no build artifact to drift.
 
 ---
@@ -195,12 +243,15 @@ There is no runtime dependency graph to manage and no build artifact to drift.
 ## 7. Current technical debt, ranked
 
 1. **Remaining content debt** — Programming still has two short lessons; Digital Fundamentals is complete.
-2. **Reference debt** — 631 dangling component/relation targets.
-3. **Discovery debt** — no progress, no curated paths, weak cross-linking between Tracks and Library.
-4. **Validation debt** — no tests or CI.
-5. **Performance debt** — full-corpus catalog fetch.
-6. **Privacy polish** — external fonts, no offline story.
-7. **Housekeeping** — unused preview file, test fixtures still routable, legacy relation keys.
+2. **Interface parity debt** — Tracks content/exercise styling has not been integrated with the new
+   design; only the shared shell applies there.
+3. **Reference debt** — 631 dangling component/relation targets.
+4. **Discovery debt** — no progress, no curated paths, weak cross-linking between Tracks and Library.
+5. **Validation debt** — no tests or CI; dynamic catalog and Tracks interaction still need manual
+   browser passes.
+6. **Performance debt** — full-corpus catalog fetch.
+7. **Privacy polish** — external fonts, no offline story.
+8. **Housekeeping** — unused preview file, test fixtures still routable, legacy relation keys.
 
 ---
 
@@ -212,3 +263,6 @@ There is no runtime dependency graph to manage and no build artifact to drift.
   errors, heading hierarchy and navigation state corrected; shells regenerated; `TEST_PLAN.md` added.
 - **2026-12-10** — M3 completed: Digital Fundamentals expanded from two notes to a six-lesson
   course with objectives, examples, exercises, recaps, transitions and supplementary Library links.
+- **2026-12-11** — M4 completed: shared shell and navigation, complete dark/light design tokens,
+  compact Library index, reading-oriented resource pages with on-page navigation, redesigned About,
+  Tools and error panels. Tracks content styling deliberately preserved for a later mission.

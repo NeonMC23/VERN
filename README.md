@@ -167,13 +167,28 @@ Data is inserted with `createElement` and `textContent` only — never `innerHTM
 `/library/` loads the JSON of every ID declared in `LIBRARY_RESOURCES` **once**, keeps the parsed documents in an in-memory array for the page session, and runs search, filtering and sorting entirely against that array. No network request is made while typing, and **no index file is generated** — `data/library/*.json` remains the only source of truth.
 
 - **Search** matches `name`, `summary`, `tags`, `type`, `status`, `license`, `platforms` and the `content` body. Matching is case- and diacritic-insensitive, and each token must match the **start of a word**, so `secur` finds "security" while `test` does not match "lightest". Multiple words are combined with AND.
-- **Filters** (Type, Status, Tags, Platforms, License) are generated from the loaded dataset, so an option only appears when some resource actually uses it. Logic is **OR within a category, AND between categories**.
-- **Sorting**: default (the `LIBRARY_RESOURCES` order), name A→Z / Z→A, and recently / oldest verified using the real `last_verified` field.
+- **Filters** (Category, Status, Tags, Platforms, License) are generated from the loaded dataset, so an option only appears when some resource actually uses it. Logic is **OR within a category, AND between categories**.
+- **Sorting** is available directly in the catalog toolbar: default (`LIBRARY_RESOURCES` order), name A→Z / Z→A, and recently / oldest verified using the real `last_verified` field.
 - The filter panel is **collapsed by default**, toggled by a `Filters` button that carries `aria-expanded` and `aria-controls`. State is in-memory only: no localStorage, sessionStorage or cookies.
+
+### Compact index and reading layout
+
+The catalog is a compact, full-width row index rather than a card grid. Each row shows the category
+with its type accent, the resource name, a two-line summary, status, verification date and an
+explicit arrow. This keeps large result sets scannable while preserving search, filters and sorting.
+
+Resource pages use a different layout: a bounded reading column with a generated “On this page”
+navigation on wide screens, plain document-style sections instead of stacked cards, consistent
+metadata in the header, and a clear link back to the Library. Tracks content styles are intentionally
+unchanged by this redesign; only the shared site shell is updated there.
 
 ### Type accents
 
-Each card derives a subtle secondary colour from its `type` through a small `TYPE_ACCENTS` map in `library-catalog.js`, applied only to the type badge and a 2px card edge. Unknown or newly added schema types fall back to a neutral grey with no code change required. This is a **presentation mapping only** — it never affects how content is rendered, and VΞRN pink remains the sole brand/interaction colour.
+Each catalog row derives a subtle secondary colour from its `type` through the existing `TYPE_ACCENTS`
+map in `library-catalog.js`, applied to the category label and the hover edge. Unknown or newly added
+schema types fall back to a neutral grey with no code change required. This is a **presentation
+mapping only** — it never affects how content is rendered, and VΞRN pink remains the sole
+brand/interaction colour.
 
 ## 3c. Tracks architecture
 

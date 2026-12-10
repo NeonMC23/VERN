@@ -198,9 +198,13 @@ Unknown top-level fields are still rendered generically.
 IDs only. On load it fetches every listed JSON once, builds an in-memory entry array, then renders:
 
 - search over name, summary, type, category, status, license, tags, platforms and content prose;
-- filter groups Type/Category, Status, Tags, Platforms, License;
-- sort by default order, name, or verification date;
+- filter groups Category, Status, Tags, Platforms and License;
+- sort by default order, name, or verification date from a toolbar outside the filter panel;
 - live result count and an empty state with “Clear filters”.
+
+The interface is a compact, full-width resource index rather than a card grid. Each row carries a
+type accent, resource title, two-line summary, status, verification date and an explicit affordance.
+This keeps many resources scannable without changing the underlying JSON or search behaviour.
 
 The list controls **catalog membership only**. A route works whenever the JSON exists, even if the
 ID is absent from `LIBRARY_RESOURCES`.
@@ -214,6 +218,9 @@ ID is absent from `LIBRARY_RESOURCES`.
 - Fetches the JSON and checks that its `id` matches the URL.
 - Renders header metadata, `content`, `components`, `relations`, `variants`, `links`, `articles`,
   `sources`, then any unknown top-level field.
+- Builds a reading layout: a bounded main column plus a desktop-only “On this page” table of contents
+  generated from the rendered sections. TOC links use the current pathname + fragment so they keep
+  working under `/VERN/`.
 - Resolves `content` recursively by shape: strings → paragraphs, short string arrays → pills,
   sentence arrays → bullets, objects → nested sections.
 - Uses `SECTION_TITLES` to map structural French-derived keys to approved English headings; unknown
@@ -298,16 +305,38 @@ Exercise state is transient. Nothing is recorded, scored persistently or transmi
 
 ## 6. Styling system
 
-`assets/css/vern.css` is the single stylesheet (about 1,530 lines).
+`assets/css/vern.css` is the single stylesheet (about 2,100 lines).
 
-- CSS custom properties for colour, spacing, radius, typography and shadows.
-- Dark theme by default, light theme via `[data-theme="light"]`.
-- VΞRN pink is the only brand/interaction accent; type accents are secondary and desaturated.
+The file is organised as one system:
+
+1. design tokens and reset;
+2. shared layout utilities;
+3. shared shell (header, navigation, footer);
+4. actions, static-page headings and home;
+5. compact Library catalog;
+6. reading-oriented resource detail pages;
+7. About, Tools and error panels;
+8. the preserved Tracks content/widget styles.
+
+Key properties:
+
+- CSS custom properties define colour, spacing, radius, typography, widths and the focus ring.
+- Dark theme is the default; light theme via `[data-theme="light"]` is a complete token set, not an
+  afterthought.
+- VΞRN pink is the only brand/interaction accent; Library type accents are secondary and desaturated.
+- No gradients, glassmorphism, large shadows or decorative animation.
 - Fluid spacing and typography with `clamp()`.
-- Responsive layouts at roughly 800 px, 720 px, 640 px and 40 rem.
-- Reduced-motion support: animation and transition are removed and hover transforms disabled.
+- Responsive breakpoints at 1000 px, 860 px, 800 px, 760 px, 720 px, 640 px, 430 px and 40 rem.
+- Reduced-motion support removes animation and transitions.
 - Visible focus styles throughout; skip link; visually-hidden utility.
-- No CSS framework, no icon font, no external stylesheet except Google Fonts.
+- No CSS framework, icon font or external UI library; Google Fonts remains the only third-party
+  runtime service.
+
+### 6.1 Tracks styling is deliberately deferred
+
+The shared header and footer use the new shell everywhere, but the Tracks-specific content styles,
+renderer markup, router and exercises are unchanged. A future Tracks redesign should introduce a
+scoped page layer rather than restyling the dynamic lesson interface incidentally.
 
 ---
 
