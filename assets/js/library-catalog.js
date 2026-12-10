@@ -451,62 +451,33 @@ var LIBRARY_RESOURCES = [
 
   function card(entry) {
     var a = el("a", {
-      className: "card card--link",
+      className: "catalog-row",
       attrs: { href: LIBRARY_BASE + entry.id + "/", "data-type-accent": accentFor(entry.type) }
     });
 
-    a.appendChild(el("h2", {
-      className: "card__title",
-      children: [
-        el("span", { className: "marker", text: "\u003e", attrs: { "aria-hidden": "true" } }),
-        document.createTextNode(entry.name)
-      ]
+    // The category is the user-facing classification behind the filter.
+    a.appendChild(el("span", {
+      className: "catalog-row__type",
+      text: entry.category || humanize(entry.type)
     }));
 
-    // Compact identity row: category (the value behind the Type filter) + status.
-    var meta = el("ul", { className: "pill-row card__ident" });
-    if (entry.category) {
-      meta.appendChild(el("li", {
-        children: [el("span", { className: "badge badge--type", text: entry.category })]
-      }));
+    var body = el("span", { className: "catalog-row__body" });
+    body.appendChild(el("h2", { className: "catalog-row__title", text: entry.name }));
+    if (isStr(entry.data.summary)) {
+      body.appendChild(el("span", { className: "catalog-row__summary", text: entry.data.summary }));
     }
-    if (entry.status) {
-      meta.appendChild(el("li", { children: [el("span", { className: "badge", text: entry.status })] }));
-    }
+    a.appendChild(body);
+
+    // A compact metadata column keeps the row scannable without a card.
+    var meta = el("span", { className: "catalog-row__meta" });
+    if (entry.status) meta.appendChild(el("span", { className: "catalog-row__status", text: entry.status }));
+    if (entry.verified) meta.appendChild(el("span", { text: "verified " + entry.verified }));
     if (meta.childNodes.length) a.appendChild(meta);
 
-    // Summary is line-clamped in CSS so every card keeps the same geometry.
-    // The full text stays available, unmodified, on the resource page.
-    if (isStr(entry.data.summary)) {
-      a.appendChild(el("p", { className: "card__text", text: entry.data.summary }));
-    }
-
-    // Tags: a bounded number of chips, with a count for the remainder.
-    // Resources carry 8-13 tags; rendering them all destroys the card rhythm.
-    var tags = Array.isArray(entry.data.tags) ? entry.data.tags.filter(isStr) : [];
-    if (tags.length) {
-      var TAG_LIMIT = 3;
-      var row = el("ul", { className: "pill-row card__tags" });
-      tags.slice(0, TAG_LIMIT).forEach(function (t) {
-        row.appendChild(el("li", { children: [el("span", { className: "tag", text: t })] }));
-      });
-      if (tags.length > TAG_LIMIT) {
-        row.appendChild(el("li", {
-          children: [el("span", {
-            className: "tag tag--more",
-            text: "+" + (tags.length - TAG_LIMIT),
-            attrs: { title: tags.slice(TAG_LIMIT).join(", ") }
-          })]
-        }));
-      }
-      a.appendChild(row);
-    }
-
-    // Explicit, consistent interaction affordance pinned to the card foot.
     a.appendChild(el("span", {
-      className: "card__go",
+      className: "catalog-row__go",
       attrs: { "aria-hidden": "true" },
-      text: "Read documentation \u2192"
+      text: "\u2192"
     }));
 
     return el("li", { children: [a] });
@@ -548,11 +519,12 @@ var LIBRARY_RESOURCES = [
 
     // --- search -----------------------------------------------------------
     var input = el("input", {
-      className: "input",
+      className: "catalog-search__input",
       attrs: {
         type: "search", id: "library-search", autocomplete: "off",
-        placeholder: "Search the library\u2026",
-        "aria-describedby": "library-count"
+        placeholder: "Search name, tag, platform or content\u2026",
+        "aria-describedby": "library-count",
+        "aria-keyshortcuts": "/"
       }
     });
     var label = el("label", {
@@ -566,28 +538,38 @@ var LIBRARY_RESOURCES = [
 
     controls.appendChild(label);
     controls.appendChild(el("div", {
-      className: "catalog__search",
+      className: "catalog-search",
       children: [
-        el("span", { className: "field-icon", text: "\u003e", attrs: { "aria-hidden": "true" } }),
+        el("span", { className: "catalog-search__prompt", text: "\u003e", attrs: { "aria-hidden": "true" } }),
         input
       ]
     }));
 
-    // --- filters toggle + count ------------------------------------------
-    refs.badge = el("span", { className: "filter-count", attrs: { "aria-hidden": "true" } });
+    // A quick focus shortcut, announced through aria-keyshortcuts on the field.
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return;
+      var target = e.target;
+      var tag = target && target.tagName ? target.tagName : "";
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (target && target.isContentEditable)) return;
+      e.preventDefault();
+      input.focus();
+    });
+
+    // --- count, sort and filter toggle -----------------------------------
+    refs.badge = el("span", { className: "catalog-filter-count", attrs: { "aria-hidden": "true" } });
     refs.toggle = el("button", {
-      className: "btn btn--ghost",
+      className: "catalog-filter-btn",
       attrs: {
         type: "button", "aria-expanded": "false", "aria-controls": "library-filters"
       },
       children: [
         el("span", { text: "Filters" }),
         refs.badge,
-        el("span", { className: "btn__caret", text: "\u25be", attrs: { "aria-hidden": "true" } })
+        el("span", { className: "catalog-filter-btn__caret", text: "\u25be", attrs: { "aria-hidden": "true" } })
       ]
     });
     refs.count = el("p", {
-      className: "catalog__count",
+      className: "catalog-count",
       attrs: { id: "library-count", role: "status", "aria-live": "polite" }
     });
 
@@ -597,11 +579,6 @@ var LIBRARY_RESOURCES = [
       refs.panel.hidden = open;
     });
 
-    controls.appendChild(el("div", {
-      className: "catalog__bar",
-      children: [refs.toggle, refs.count]
-    }));
-
     // --- filter panel (collapsed by default) ------------------------------
     var statuses = uniqueSorted(ALL.map(function (e) { return e.status; }));
     var tags = uniqueSorted(ALL.reduce(function (acc, e) { return acc.concat(e.tags); }, []));
@@ -609,8 +586,8 @@ var LIBRARY_RESOURCES = [
     var licenses = uniqueSorted(ALL.map(function (e) { return e.license; }));
 
     var sort = el("select", {
-      className: "select",
-      attrs: { id: "library-sort" }
+      className: "catalog-sort",
+      attrs: { id: "library-sort", "aria-label": "Sort resources" }
     });
     [
       ["default", "Default order"],
@@ -623,25 +600,30 @@ var LIBRARY_RESOURCES = [
     });
     sort.value = state.sort;
     sort.addEventListener("change", function () { state.sort = sort.value; render(); });
+    refs.sort = sort;
+
+    controls.appendChild(el("div", {
+      className: "catalog-toolbar",
+      children: [
+        refs.count,
+        el("div", {
+          className: "catalog-actions",
+          children: [sort, refs.toggle]
+        })
+      ]
+    }));
 
     var grid = el("div", { className: "filters__grid" });
     [
-      filterGroup("Type", "category", CATEGORIES, false),
+      filterGroup("Category", "category", CATEGORIES, false),
       filterGroup("Status", "status", statuses, true),
       filterGroup("Tags", "tags", tags, false),
       filterGroup("Platforms", "platforms", platforms, false),
-      filterGroup("License", "license", licenses, false),
-      el("div", {
-        className: "filters__group",
-        children: [
-          el("p", { className: "filters__group-title", children: [el("label", { text: "Sort", attrs: { "for": "library-sort" } })] }),
-          sort
-        ]
-      })
+      filterGroup("License", "license", licenses, false)
     ].forEach(function (g) { if (g) grid.appendChild(g); });
 
     refs.reset = el("button", {
-      className: "btn btn--ghost", attrs: { type: "button" }, text: "Clear filters"
+      className: "action action--quiet action--small", attrs: { type: "button" }, text: "Clear filters"
     });
     refs.reset.addEventListener("click", function () { resetAll(); });
 
@@ -666,10 +648,9 @@ var LIBRARY_RESOURCES = [
     state.platforms = []; state.license = [];
     state.sort = "default";
     if (refs.input) refs.input.value = "";
+    if (refs.sort) refs.sort.value = "default";
     if (refs.panel) {
       Array.prototype.forEach.call(refs.panel.querySelectorAll("input[type=checkbox]"), function (c) { c.checked = false; });
-      var sel = refs.panel.querySelector("select");
-      if (sel) sel.value = "default";
     }
     render();
   }
@@ -682,29 +663,33 @@ var LIBRARY_RESOURCES = [
     var n = activeFilterCount();
 
     refs.badge.textContent = n ? String(n) : "";
-    refs.badge.style.display = n ? "" : "none";
+    refs.badge.hidden = !n;
 
     var filtering = !!state.query || n > 0;
     refs.count.textContent = "";
     if (filtering) {
       refs.count.appendChild(el("b", { text: String(list.length) }));
-      refs.count.appendChild(document.createTextNode(" of " + total + " resources"));
+      refs.count.appendChild(document.createTextNode(" of " + total + " entries"));
     } else {
       refs.count.appendChild(el("b", { text: String(total) }));
-      refs.count.appendChild(document.createTextNode(total === 1 ? " resource" : " resources"));
+      refs.count.appendChild(document.createTextNode(total === 1 ? " entry" : " entries"));
     }
 
     clear(refs.results);
     if (!list.length) {
-      var again = el("button", { className: "btn btn--ghost", attrs: { type: "button" }, text: "Clear filters" });
+      var again = el("button", {
+        className: "action action--quiet action--small",
+        attrs: { type: "button" },
+        text: "Clear filters"
+      });
       again.addEventListener("click", resetAll);
       refs.results.appendChild(el("div", {
-        className: "catalog__empty",
-        children: [el("p", { text: "No resources match your search." }), again]
+        className: "catalog-empty",
+        children: [el("p", { text: "No entries match this query." }), again]
       }));
       return;
     }
-    var ul = el("ul", { className: "cards" });
+    var ul = el("ul", { className: "catalog-list" });
     list.forEach(function (e) { ul.appendChild(card(e)); });
     refs.results.appendChild(ul);
   }
@@ -719,11 +704,11 @@ var LIBRARY_RESOURCES = [
       .filter(function (id) { return typeof id === "string" && ID_PATTERN.test(id) && !id.startsWith("test-"); });
 
     if (!ids.length) {
-      mount.appendChild(el("p", { className: "status", text: "No resources yet." }));
+      mount.appendChild(el("div", { className: "catalog-empty", children: [el("p", { text: "No resources yet." })] }));
       return;
     }
 
-    mount.appendChild(el("p", { className: "status", text: "Loading catalog\u2026" }));
+    mount.appendChild(el("p", { className: "catalog-loading", text: "Loading catalog\u2026" }));
 
     // Each resource's JSON is fetched exactly once and kept in memory for the
     // page session; search/filter/sort then operate purely on that array.
@@ -739,7 +724,7 @@ var LIBRARY_RESOURCES = [
         .map(function (e) { return buildEntry(e.id, e.data); });
 
       if (!ALL.length) {
-        mount.appendChild(el("p", { className: "status", text: "No resources available." }));
+        mount.appendChild(el("div", { className: "catalog-empty", children: [el("p", { text: "No resources available." })] }));
         return;
       }
       buildControls(mount);
