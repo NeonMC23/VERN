@@ -273,6 +273,11 @@ is the only part applied to Tracks.
 
 **Objective:** extend the learning path and connect it to the Library.
 
+**Prerequisite recommendation:** before expanding Programming content, complete the deferred Tracks
+interface integration in a scoped change. The shared shell is already new, but track cards, lesson
+lists, prose, callouts, tables, tabs and exercises still use the pre-M4 visual layer. That integration
+should not change routing, data or exercise behaviour.
+
 **Deliverables**
 1. Expand Programming to 6–8 lessons: what programming is, values and variables, types, control flow,
    functions, collections, errors/debugging, a small project.
@@ -450,7 +455,14 @@ before M2 provides validation.
 
 ## 5. Recommended next mission
 
-**Mission: M5 — Complete the Programming foundations track.**
+**Immediate next step: integrate Tracks with the M4 design system.**
+
+The shared shell is already applied everywhere, but Tracks-specific views still use the pre-M4 visual
+layer. A scoped integration should restyle track cards, lesson lists, prose, callouts, tables, tabs
+and exercises using the new tokens without changing the renderer's DOM contract, routing, data or
+exercise behaviour. This is the remaining visible interface inconsistency from M4.
+
+**Then: M5 — Complete the Programming foundations track.**
 
 **Why next:** Digital Fundamentals now proves the learning format end to end. Programming is the
 remaining public track with only two short seed lessons, and it is the natural next step for
