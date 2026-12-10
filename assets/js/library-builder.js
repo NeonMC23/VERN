@@ -462,20 +462,24 @@
   var HEADER_KEYS = ["id", "name", "type", "category", "summary", "tags", "status",
                      "platforms", "license", "last_verified"];
 
-  function metaBadge(key, value, accent) {
+  function metaBadge(key, value) {
     return el("li", {
-      children: [el("span", {
-        className: "badge" + (accent ? " badge--accent" : ""),
-        children: [
-          key ? el("span", { className: "badge__key", text: key }) : null,
-          document.createTextNode(String(value))
-        ].filter(Boolean)
-      })]
+      className: "resource-meta__item",
+      children: [
+        el("span", { className: "resource-meta__key", text: key }),
+        el("span", { className: "resource-meta__value", text: String(value) })
+      ]
     });
   }
 
   function renderHeader(data) {
     var header = el("header", { className: "resource__header" });
+
+    header.appendChild(el("a", {
+      className: "resource__back",
+      attrs: { href: LIBRARY_BASE },
+      text: "\u2190 Library"
+    }));
 
     if (isStr(data.category)) {
       header.appendChild(el("p", { className: "resource__kicker", text: data.category }));
@@ -491,8 +495,8 @@
     }
 
     var meta = el("ul", { className: "resource__meta", attrs: { "aria-label": "Metadata" } });
-    if (isStr(data.type)) meta.appendChild(metaBadge("type", data.type));
-    if (isStr(data.status)) meta.appendChild(metaBadge("status", data.status, true));
+    if (isStr(data.type)) meta.appendChild(metaBadge("type", humanize(data.type)));
+    if (isStr(data.status)) meta.appendChild(metaBadge("status", data.status));
     if (isStr(data.license)) meta.appendChild(metaBadge("license", data.license));
     if (isStrArray(data.platforms)) meta.appendChild(metaBadge("platforms", data.platforms.join(", ")));
     if (isStr(data.id)) meta.appendChild(metaBadge("id", data.id));
@@ -500,9 +504,9 @@
     if (meta.childNodes.length) header.appendChild(meta);
 
     if (isStrArray(data.tags)) {
-      var tags = el("ul", { className: "pill-row resource__tags", attrs: { "aria-label": "Tags" } });
+      var tags = el("ul", { className: "resource__tags", attrs: { "aria-label": "Tags" } });
       data.tags.forEach(function (t) {
-        tags.appendChild(el("li", { children: [el("span", { className: "badge", text: t })] }));
+        tags.appendChild(el("li", { children: [el("span", { className: "resource-tag", text: t })] }));
       });
       header.appendChild(tags);
     }
@@ -511,12 +515,32 @@
   }
 
   function section(label, body, id) {
-    var sec = el("section", { className: "resource__section" });
-    var titleId = "sec-" + id;
-    sec.setAttribute("aria-labelledby", titleId);
+    var secId = "section-" + id;
+    var titleId = secId + "-title";
+    var sec = el("section", {
+      className: "resource__section",
+      attrs: { id: secId, "aria-labelledby": titleId }
+    });
     sec.appendChild(el("h2", { className: "section-title", text: label, attrs: { id: titleId } }));
     sec.appendChild(body);
     return sec;
+  }
+
+  function renderToc(items) {
+    if (items.length < 2) return null;
+    var nav = el("nav", { className: "resource-toc", attrs: { "aria-label": "On this page" } });
+    nav.appendChild(el("p", { className: "resource-toc__title", text: "On this page" }));
+    var list = el("ol");
+    items.forEach(function (item) {
+      list.appendChild(el("li", {
+        children: [el("a", {
+          text: item.label,
+          attrs: { href: window.location.pathname + "#" + item.id }
+        })]
+      }));
+    });
+    nav.appendChild(list);
+    return nav;
   }
 
   function renderResource(data) {
@@ -526,11 +550,16 @@
     });
     article.appendChild(renderHeader(data));
 
+    var main = el("div", { className: "resource__main" });
+    var toc = [];
+
     SECTIONS.forEach(function (s) {
       var value = data[s.key];
       if (value == null || (Array.isArray(value) && !value.length)) return;
       var body = s.render(value);
-      if (body) article.appendChild(section(s.label, body, s.key));
+      if (!body) return;
+      main.appendChild(section(s.label, body, s.key));
+      toc.push({ id: "section-" + s.key, label: s.label });
     });
 
     // Any further schema-conformant field is still rendered, generically.
@@ -538,8 +567,16 @@
     Object.keys(data).forEach(function (k) {
       if (known.indexOf(k) !== -1) return;
       var body = renderNode(null, data[k], 0);
-      if (body) article.appendChild(section(humanize(k), body, k));
+      if (!body) return;
+      main.appendChild(section(humanize(k), body, k));
+      toc.push({ id: "section-" + k, label: humanize(k) });
     });
+
+    var layout = el("div", { className: "resource__layout", children: [main] });
+    var tocNav = renderToc(toc);
+    if (tocNav) layout.appendChild(tocNav);
+    else layout.className += " resource__layout--single";
+    article.appendChild(layout);
 
     return article;
   }
@@ -578,15 +615,16 @@
 
   /* ----------------------------------------------------------------- mount */
 
-  function showMessage(mount, title, detail, links) {
+  function showMessage(mount, title, detail, links, code) {
     clear(mount);
-    var actions = el("p", { className: "error__actions" });
+    var actions = el("p", { className: "error-panel__actions" });
     (links || [{ label: "\u2190 Back to Library", href: LIBRARY_BASE }]).forEach(function (link) {
       actions.appendChild(el("a", { text: link.label, attrs: { href: link.href } }));
     });
     mount.appendChild(el("div", {
-      className: "error",
+      className: "error-panel",
       children: [
+        el("p", { className: "error-panel__code", text: code || "error" }),
         el("h1", { text: title }),
         detail ? el("p", { text: detail }) : null,
         actions
@@ -605,7 +643,7 @@
         [
           { label: "\u2190 Back to home", href: BASE },
           { label: "Browse the Library", href: LIBRARY_BASE }
-        ]);
+        ], "404");
       return;
     }
 
@@ -613,7 +651,7 @@
       setTitle("Resource not found");
       showMessage(mount, "Resource not found",
         "This address does not point to a valid Library resource.",
-        [{ label: "\u2190 Back to Library", href: LIBRARY_BASE }]);
+        [{ label: "\u2190 Back to Library", href: LIBRARY_BASE }], "404");
       return;
     }
 
@@ -652,12 +690,12 @@
           setTitle("Resource not found");
           showMessage(mount, "Resource not found",
             "There is no Library entry for \u201c" + id + "\u201d.",
-            [{ label: "\u2190 Back to Library", href: LIBRARY_BASE }]);
+            [{ label: "\u2190 Back to Library", href: LIBRARY_BASE }], "404");
         } else {
           setTitle("Resource unavailable");
           showMessage(mount, "Resource unavailable",
             "This resource could not be loaded. Please try again, or return to the Library.",
-            [{ label: "\u2190 Back to Library", href: LIBRARY_BASE }]);
+            [{ label: "\u2190 Back to Library", href: LIBRARY_BASE }], "error");
         }
       })
       .finally(function () { mount.removeAttribute("aria-busy"); });
