@@ -38,7 +38,7 @@ def brand(href="", extra=""):
 
 # Discord wordmark glyph, inlined (no CDN, no icon library, no image request).
 # aria-hidden: the adjacent "Discord" label already names the link.
-DISCORD_ICON = ('<svg class="btn__icon" viewBox="-0.6 -0.8 25.2 19.6" aria-hidden="true" focusable="false">'
+DISCORD_ICON = ('<svg class="site-tools__icon" viewBox="-0.6 -0.8 25.2 19.6" aria-hidden="true" focusable="false">'
                 '<path fill="currentColor" d="M20.317 1.492A19.79 19.79 0 0 0 15.432 0a13.9 13.9 0 0 0-.63 1.28'
                 'a18.3 18.3 0 0 0-5.606 0A13 13 0 0 0 8.56 0a19.7 19.7 0 0 0-4.886 1.496C.567 6.093-.32 10.575.124 14.994'
                 'a19.9 19.9 0 0 0 6.002 3.03 14.4 14.4 0 0 0 1.285-2.077 13 13 0 0 1-2.023-.966c.17-.123.335-.25.495-.374'
@@ -48,35 +48,31 @@ DISCORD_ICON = ('<svg class="btn__icon" viewBox="-0.6 -0.8 25.2 19.6" aria-hidde
                 's.952-2.383 2.157-2.383 2.174 1.078 2.153 2.382c0 1.312-.95 2.381-2.153 2.381"/>'
                 '</svg>')
 
-DISCORD_BTN = (f'<a class="btn btn--accent has-marker" href="{DISCORD}" rel="noopener noreferrer">'
-               f'<span class="marker" aria-hidden="true">&gt;</span>'
-               f'{DISCORD_ICON}'
-               f'<span>Discord</span></a>')
+DISCORD_LINK = (f'<a class="site-tools__link" href="{DISCORD}" rel="noopener noreferrer">'
+                f'{DISCORD_ICON}'
+                f'<span class="site-tools__label">Discord</span></a>')
 
 
 def header(current):
     items = "\n".join(
-        f'            <li><a class="has-marker" href="{href}"'
+        f'            <li><a href="{href}"'
         + (' aria-current="page"' if href == current else "")
-        + f'><span class="marker" aria-hidden="true">&gt;</span>'
-        + f'<span>{label}</span></a></li>'
+        + f'>{label}</a></li>'
         for label, href in NAV)
     return f'''<header class="site-header">
   <div class="wrap site-header__inner">
     {brand()}
     <div class="nav-cluster">
-      <div class="site-nav" id="site-nav">
-        <nav aria-label="Main">
-          <ul class="site-nav__list">
+      <nav class="site-nav" id="site-nav" aria-label="Main">
+        <ul class="site-nav__list">
 {items}
-          </ul>
-        </nav>
-        <div class="site-nav__actions">
-          {DISCORD_BTN}
-        </div>
+        </ul>
+      </nav>
+      <div class="site-tools">
+        {DISCORD_LINK}
+        <button class="icon-btn" type="button" data-theme-toggle aria-pressed="false" aria-label="Switch to light theme">&#9728;</button>
+        <button class="icon-btn nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="site-nav" aria-label="Open navigation">&#9776;</button>
       </div>
-      <button class="icon-btn" type="button" data-theme-toggle aria-pressed="false" aria-label="Switch to light theme">&#9728;</button>
-      <button class="icon-btn nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="site-nav" aria-label="Open navigation">&#9776;</button>
     </div>
   </div>
 </header>'''
@@ -112,6 +108,7 @@ FOOTER = f'''<footer class="site-footer">
     </div>
     <div class="site-footer__base">
       <p>&copy; 2026 V\u039eRN</p>
+      <p class="site-footer__status">static / no accounts / no tracking</p>
       <p class="site-footer__note">Independent open-source project</p>
     </div>
   </div>
@@ -155,7 +152,7 @@ __BASE_BOOTSTRAP__
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="assets/css/vern.css">
 </head>
-<body>
+<body data-page="{page_id}">
 <a class="skip-link" href="#{mount}">Skip to content</a>
 '''
 
@@ -166,11 +163,11 @@ TAIL = '''
 '''
 
 
-def page(path, title, current, body, mount="main", scripts="", skip=None):
+def page(path, title, current, body, mount="main", scripts="", skip=None, page_id=""):
     # `skip` overrides the skip-link target. The Tracks page uses the hash for
     # routing, so it must not emit href="#tracks-app" (the router would read
     # that as a track id and show "Track not found").
-    html = (HEAD.format(title=title, mount=(skip if skip is not None else mount))
+    html = (HEAD.format(title=title, mount=(skip if skip is not None else mount), page_id=page_id)
             .replace("__BASE_BOOTSTRAP__", BASE_BOOTSTRAP)
             + header(current) + "\n"
             + body + "\n"
@@ -184,122 +181,188 @@ def page(path, title, current, body, mount="main", scripts="", skip=None):
 
 
 HOME = '''<main id="main">
-  <div class="wrap page stack">
-    <div class="stack">
-      <p class="eyebrow">Learn &rarr; Explore &rarr; Build</p>
-      <h1 class="page-title">Understand the technology you use.</h1>
-      <p class="lede">V\u039eRN is a free, privacy-first learning platform. Follow short guided tracks, explore 210 documented technologies, and build understanding at your own pace.</p>
-      <div class="page-actions">
-        <a class="btn btn--accent" href="tracks/#digital-fundamentals"><span class="marker" aria-hidden="true">&gt;</span><span>Start with Digital Fundamentals</span></a>
-        <a class="btn btn--ghost" href="library/"><span class="marker" aria-hidden="true">&gt;</span><span>Browse the Library</span></a>
+  <div class="wrap home">
+    <section class="home-hero">
+      <p class="kicker"><span aria-hidden="true">&gt;</span> Learn &rarr; Explore &rarr; Build</p>
+      <h1>Understand the technology you use.</h1>
+      <p class="home-hero__lede">V\u039eRN is a free, privacy-first learning platform. Follow short guided tracks, look things up in a structured reference Library, and build understanding at your own pace.</p>
+      <div class="home-hero__actions">
+        <a class="action action--primary" href="tracks/#digital-fundamentals">Start Digital Fundamentals <span aria-hidden="true">&rarr;</span></a>
+        <a class="action action--quiet" href="library/">Browse the Library</a>
       </div>
-    </div>
-    <section class="stack">
-      <h2 class="section-title">Where to begin</h2>
-      <ul class="cards">
-        <li><a class="card card--link" href="tracks/">
-          <h3 class="card__title"><span class="marker" aria-hidden="true">&gt;</span>Tracks</h3>
-          <p class="card__text">Digital Fundamentals is a complete six-lesson introduction with interactive exercises. Programming is being expanded next.</p>
-          <span class="card__go" aria-hidden="true">View tracks &rarr;</span>
+      <div class="home-hero__status" aria-label="Platform status">
+        <span><strong>210</strong> library entries</span>
+        <span><strong>6</strong> core lessons</span>
+        <span><strong>2</strong> learning tracks</span>
+        <span><strong>0</strong> accounts or trackers</span>
+      </div>
+    </section>
+
+    <section class="home-section" aria-labelledby="home-routes-title">
+      <div class="home-section__head">
+        <h2 id="home-routes-title">Choose a route</h2>
+        <span class="section-label">Index</span>
+      </div>
+      <ul class="home-routes">
+        <li><a class="home-route" href="tracks/">
+          <span class="home-route__num">01</span>
+          <span class="home-route__body">
+            <span class="home-route__title">Learn</span>
+            <span class="home-route__desc">Digital Fundamentals is a complete six-lesson introduction with objectives, worked examples and interactive exercises. Programming is the next track being expanded.</span>
+          </span>
+          <span class="home-route__action">Tracks &rarr;</span>
         </a></li>
-        <li><a class="card card--link" href="library/">
-          <h3 class="card__title"><span class="marker" aria-hidden="true">&gt;</span>Library</h3>
-          <p class="card__text">210 structured reference pages covering operating systems, applications, protocols and web technology.</p>
-          <span class="card__go" aria-hidden="true">Explore resources &rarr;</span>
+        <li><a class="home-route" href="library/">
+          <span class="home-route__num">02</span>
+          <span class="home-route__body">
+            <span class="home-route__title">Explore</span>
+            <span class="home-route__desc">Search 210 structured reference entries covering operating systems, applications, browsers, services, protocols and web technology.</span>
+          </span>
+          <span class="home-route__action">Library &rarr;</span>
         </a></li>
-        <li><a class="card card--link" href="tools/">
-          <h3 class="card__title"><span class="marker" aria-hidden="true">&gt;</span>Tools</h3>
-          <p class="card__text">Small browser-based utilities are planned. Nothing is available yet.</p>
-          <span class="card__go" aria-hidden="true">See what is planned &rarr;</span>
+        <li><a class="home-route" href="tools/">
+          <span class="home-route__num">03</span>
+          <span class="home-route__body">
+            <span class="home-route__title">Build</span>
+            <span class="home-route__desc">Small local utilities are planned. Nothing is available yet; the Tools page explains the intended direction without pretending otherwise.</span>
+          </span>
+          <span class="home-route__action">Tools &rarr;</span>
         </a></li>
       </ul>
     </section>
-    <section class="stack">
-      <h2 class="section-title">How V\u039eRN works</h2>
-      <p><strong>Learn</strong> through short guided tracks. <strong>Explore</strong> the Library when a term or technology needs context. <strong>Build</strong> with exercises and practical tasks that turn reading into understanding.</p>
-      <ul class="pill-row" aria-label="Privacy commitments">
-        <li><span class="badge">No accounts</span></li>
-        <li><span class="badge">No tracking</span></li>
-        <li><span class="badge">No backend</span></li>
-      </ul>
+
+    <section class="home-section" aria-labelledby="home-method-title">
+      <div class="home-section__head">
+        <h2 id="home-method-title">How V\u039eRN works</h2>
+        <span class="section-label">Method</span>
+      </div>
+      <ol class="home-method">
+        <li>
+          <span class="home-method__index">01</span>
+          <strong>Learn</strong>
+          <p>Follow a short track. Each lesson introduces one idea, explains it with an example and gives you a way to check your understanding.</p>
+        </li>
+        <li>
+          <span class="home-method__index">02</span>
+          <strong>Explore</strong>
+          <p>Use the Library when a term or technology needs more context. Reference pages are supplementary, not prerequisites.</p>
+        </li>
+        <li>
+          <span class="home-method__index">03</span>
+          <strong>Build</strong>
+          <p>Apply what you read through exercises and practical tasks. The goal is usable understanding, not a score or a streak.</p>
+        </li>
+      </ol>
     </section>
   </div>
 </main>'''
 
 ABOUT = '''<main id="main">
-  <div class="wrap page stack">
-    <div>
-      <p class="eyebrow">About</p>
-      <h1 class="page-title">About V\u039eRN</h1>
-      <p class="lede">An independent, privacy-first learning platform for understanding the technology we use every day.</p>
+  <div class="wrap page about-page">
+    <header class="about-hero">
+      <p class="kicker">About / V\u039eRN</p>
+      <h1 class="page-heading">A knowledge base that explains, not advertises.</h1>
+      <p class="page-intro">V\u039eRN is an independent, privacy-first learning platform for understanding the technology we use every day. It pairs guided lessons with a reference Library and keeps both readable, source-aware and free of noise.</p>
+    </header>
+
+    <div class="about-layout">
+      <aside class="about-facts" aria-label="V\u039eRN at a glance">
+        <p class="about-facts__title">At a glance</p>
+        <dl>
+          <div><dt>Library</dt><dd>210 reference entries</dd></div>
+          <div><dt>Tracks</dt><dd>2 tracks; Digital Fundamentals has 6 lessons</dd></div>
+          <div><dt>Architecture</dt><dd>Static files, no backend</dd></div>
+          <div><dt>Tracking</dt><dd>None; no accounts or analytics</dd></div>
+          <div><dt>Tools</dt><dd>Planned; no utility available yet</dd></div>
+        </dl>
+      </aside>
+
+      <div class="about-sections">
+        <section class="about-section">
+          <h2>What V\u039eRN is</h2>
+          <p>V\u039eRN is a free, static website about operating systems, applications, protocols and the concepts around them. Lessons explain a subject from the beginning; the Library provides deeper reference material on specific technologies.</p>
+          <p>It documents technology rather than advertising it. Pages aim to explain what something is, how it works, who it is for and where its limits are.</p>
+        </section>
+
+        <section class="about-section">
+          <h2>Why it exists</h2>
+          <p>Technical explanations are often either too shallow to be useful or written for people who already understand the subject. V\u039eRN aims for the middle: plain-language explanations that define their terms, build progressively and remain accurate enough for readers who already know the basics.</p>
+          <p>The project is independent and developed in the open. It has no accounts, no advertising and no reason to collect information about its readers.</p>
+        </section>
+
+        <section class="about-section">
+          <h2>Learn &rarr; Explore &rarr; Build</h2>
+          <ol class="about-method">
+            <li><strong>Learn</strong><span>Follow a short track. Each lesson introduces one idea, explains it with an example and checks understanding where appropriate.</span></li>
+            <li><strong>Explore</strong><span>Use the Library when a lesson mentions a technology you want to understand more deeply, or browse it directly.</span></li>
+            <li><strong>Build</strong><span>Practise with exercises and guided tasks. The goal is usable understanding, not a certificate or a score.</span></li>
+          </ol>
+        </section>
+
+        <section class="about-section">
+          <h2>Accessible, progressive learning</h2>
+          <p>Tracks are designed to be read in a single sitting. Jargon is defined when it first appears, examples stay concrete, and difficulty increases gradually. Interactive widgets are keyboard-operable, feedback is text as well as colour, and motion respects the reader's system preference.</p>
+          <p>There is no time pressure, no streak to maintain and no account to create. Learning progress is not stored today. If progress is added, it will be an explicit file you export and import yourself, never silent browser storage.</p>
+        </section>
+
+        <section class="about-section">
+          <h2>Privacy by design</h2>
+          <p>V\u039eRN is built as static files. There is no backend, database, account system, analytics or tracking pixel, and the site does not use cookies or browser storage. It does not remember what you read or which answers you tried.</p>
+          <p>The only third-party runtime service is Google Fonts, used for the typefaces. All other assets are served from this site.</p>
+        </section>
+
+        <section class="about-section">
+          <h2>Current state</h2>
+          <p>The Library holds 210 documented resources. Digital Fundamentals is a complete six-lesson introduction with interactive exercises; Programming currently has two starter lessons and is being expanded. Tools is planned but contains no utility yet.</p>
+          <div class="about-links">
+            <a href="https://github.com/neonmc23/VERN" rel="noopener noreferrer">GitHub</a>
+            <a href="https://discord.gg/dcFYVAqVs" rel="noopener noreferrer">Discord</a>
+          </div>
+        </section>
+      </div>
     </div>
-    <section class="stack">
-      <h2 class="section-title">What V\u039eRN is</h2>
-      <p>V\u039eRN is a free, static website about operating systems, applications, protocols and the concepts around them. It combines guided lessons with a reference Library, so a term can be explored in depth without leaving the site.</p>
-      <p>It documents technology rather than advertising it. Pages aim to explain what something is, how it works, who it is for and where its limits are.</p>
-    </section>
-    <section class="stack">
-      <h2 class="section-title">Why it exists</h2>
-      <p>Technical explanations are often either too shallow to be useful or written for people who already understand the subject. V\u039eRN aims for the middle: plain-language explanations that define their terms, build progressively and remain accurate enough for readers who already know the basics.</p>
-      <p>The project is independent and developed in the open. It has no accounts, no advertising and no reason to collect information about its readers.</p>
-    </section>
-    <section class="stack">
-      <h2 class="section-title">Learn &rarr; Explore &rarr; Build</h2>
-      <dl class="deflist">
-        <dt>Learn</dt>
-        <dd>Follow a short track. Each lesson introduces one idea and explains it with an example. The lesson format supports exercises for checking understanding.</dd>
-        <dt>Explore</dt>
-        <dd>Use the Library when a lesson mentions a technology you want to understand more deeply, or browse it directly.</dd>
-        <dt>Build</dt>
-        <dd>Practise with exercises and guided tasks. The goal is usable understanding, not a certificate or a score.</dd>
-      </dl>
-    </section>
-    <section class="stack">
-      <h2 class="section-title">Accessible, progressive learning</h2>
-      <p>Tracks are designed to be read in a single sitting. Jargon is defined when it first appears, examples stay concrete, and difficulty increases gradually. Interactive widgets are keyboard-operable, feedback is given as text as well as colour, and motion respects the reader's system preference.</p>
-      <p>There is no time pressure, no streak to maintain and no account to create. Learning progress is not stored today. If progress is added, it will be an explicit file you export and import yourself, never silent browser storage.</p>
-    </section>
-    <section class="stack">
-      <h2 class="section-title">Privacy by design</h2>
-      <p>V\u039eRN is built as static files. There is no backend, database, account system, analytics or tracking pixel, and the site does not use cookies or browser storage. It does not remember what you read or which answers you tried.</p>
-      <p>The only third-party runtime service is Google Fonts, used for the typefaces. All other assets are served from this site.</p>
-    </section>
-    <section class="stack">
-      <h2 class="section-title">Current scope</h2>
-      <p>The Library holds 210 documented resources. Digital Fundamentals is a complete six-lesson introduction with interactive exercises; Programming currently has two starter lessons and is being expanded. The lesson engine supports structured explanations, code, tables, callouts and five exercise types. Tools is planned but contains no utility yet.</p>
-      <p>Source code and the issue tracker are on <a href="https://github.com/neonmc23/VERN" rel="noopener noreferrer">GitHub</a>. There is also a project <a href="https://discord.gg/dcFYVAqVs" rel="noopener noreferrer">Discord server</a>.</p>
-    </section>
   </div>
 </main>'''
 
 TOOLS = '''<main id="main">
-  <div class="wrap page stack">
-    <div>
-      <p class="eyebrow">Tools</p>
-      <h1 class="page-title">Tools</h1>
-      <p class="lede">Small, local utilities for working with technology, designed to run entirely in your browser.</p>
-    </div>
-    <section class="stack">
-      <h2 class="section-title">Status</h2>
-      <aside class="callout callout--note">
-        <p class="callout__title">Planned, not available yet</p>
-        <div class="callout__body">
-          <p>No tool is implemented at this time. This page exists so the intended direction is clear rather than leaving an empty navigation item.</p>
-        </div>
-      </aside>
-      <p>Tools will be small utilities that run on your own device: no uploads, no account and no external processing.</p>
-      <p>If you have a suggestion for a tool that would support the learning tracks or the Library, open an issue on <a href="https://github.com/neonmc23/VERN" rel="noopener noreferrer">GitHub</a> or discuss it on <a href="https://discord.gg/dcFYVAqVs" rel="noopener noreferrer">Discord</a>.</p>
+  <div class="wrap page tools-page">
+    <header class="tools-hero">
+      <p class="kicker">Tools / planned</p>
+      <h1 class="page-heading">Small tools, local by default.</h1>
+      <p class="page-intro">Practical utilities for working with technology, designed to run entirely in your browser. The section is planned; no tool is available today.</p>
+    </header>
+
+    <section class="tools-status" aria-labelledby="tools-status-title">
+      <div class="tools-status__head">
+        <span class="tools-status__label">Planned</span>
+      </div>
+      <h2 id="tools-status-title">No tool is available yet.</h2>
+      <p>This page exists so the direction is explicit rather than leaving a dead navigation item. Tools will be small utilities that run on your own device: no uploads, no account and no external processing.</p>
+      <dl class="tools-facts">
+        <div><dt>Status</dt><dd>Planned</dd></div>
+        <div><dt>Availability</dt><dd>None yet</dd></div>
+        <div><dt>Model</dt><dd>Local browser execution</dd></div>
+      </dl>
+    </section>
+
+    <section class="tools-notes">
+      <h2>What to expect</h2>
+      <p>Any tool added here will have a clear, narrow purpose and will not require sending data to a server. The first implementations will stay small and tested before the section grows.</p>
+      <p>If you have a suggestion that would support the learning tracks or the Library, open an issue on <a class="text-link" href="https://github.com/neonmc23/VERN" rel="noopener noreferrer">GitHub</a> or discuss it on <a class="text-link" href="https://discord.gg/dcFYVAqVs" rel="noopener noreferrer">Discord</a>.</p>
     </section>
   </div>
 </main>'''
 
 LIBRARY_INDEX = '''<main id="main">
-  <div class="wrap page stack">
-    <div>
-      <p class="eyebrow">Library</p>
-      <h1 class="page-title">Library</h1>
-      <p class="lede">Reference pages for 210 operating systems, applications, protocols and web technologies. Search, filter and compare.</p>
-    </div>
+  <div class="wrap page">
+    <header class="catalog-header">
+      <div>
+        <p class="kicker">Library / index</p>
+        <h1 class="page-heading">Library</h1>
+        <p class="page-intro">A structured reference to operating systems, applications, browsers, services and web technology. Search by name, tag, platform or content, then narrow the index with filters.</p>
+      </div>
+      <p class="catalog-header__count"><strong>210</strong> entries</p>
+    </header>
     <div id="library-catalog"></div>
   </div>
 </main>'''
@@ -318,16 +381,17 @@ RESOURCE_SHELL = '''<!-- Generic mount point. All content is built by the Librar
 
 
 def main():
-    page("index.html", "V\u039eRN", "", HOME)
+    page("index.html", "V\u039eRN", "", HOME, page_id="home")
     page("tracks/index.html", "Tracks \u2014 V\u039eRN", "tracks/", TRACKS_INDEX,
-         mount="tracks-app", skip="tracks-top",
+         mount="tracks-app", skip="tracks-top", page_id="tracks",
          scripts='<script src="assets/js/tracks/tracks-router.js"></script>\n'
                  '<script src="assets/js/tracks/tracks-data.js"></script>\n'
                  '<script src="assets/js/tracks/tracks-renderer.js"></script>\n'
                  '<script src="assets/js/tracks/tracks-app.js"></script>\n')
-    page("tools/index.html", "Tools \u2014 V\u039eRN", "tools/", TOOLS)
-    page("about/index.html", "About \u2014 V\u039eRN", "about/", ABOUT)
+    page("tools/index.html", "Tools \u2014 V\u039eRN", "tools/", TOOLS, page_id="tools")
+    page("about/index.html", "About \u2014 V\u039eRN", "about/", ABOUT, page_id="about")
     page("library/index.html", "Library \u2014 V\u039eRN", "library/", LIBRARY_INDEX,
+         page_id="library",
          scripts='<script src="assets/js/library-catalog.js"></script>\n')
     # 404.html is the single generic shell: real 404 page, GitHub Pages
     # fallback for /library/{id}/, and Cloudflare rewrite target.
@@ -335,7 +399,7 @@ def main():
     # serves both Library resources and arbitrary missing pages. The builder
     # marks Library as current only when the URL really is a Library route.
     page("404.html", "V\u039eRN", "", RESOURCE_SHELL,
-         mount="library-resource",
+         mount="library-resource", page_id="library",
          scripts='<script src="assets/js/library-builder.js"></script>\n')
 
 
