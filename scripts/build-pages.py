@@ -13,7 +13,7 @@ the same files work at a domain root and under a project subpath such as
 import os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DISCORD = "https://discord.gg/dcFYVAqVs"
+DISCORD = "https://discord.gg/VAK8RP43a9"
 GITHUB = "https://github.com/neonmc23/VERN"
 
 # Top-level sections of the site. Used by the runtime base detection: whatever
@@ -316,7 +316,7 @@ ABOUT = '''<main id="main">
           <p>The Library holds 210 documented resources. Digital Fundamentals is a complete six-lesson introduction with interactive exercises; Programming currently has two starter lessons and is being expanded. Tools is planned but contains no utility yet.</p>
           <div class="about-links">
             <a href="https://github.com/neonmc23/VERN" rel="noopener noreferrer">GitHub</a>
-            <a href="https://discord.gg/dcFYVAqVs" rel="noopener noreferrer">Discord</a>
+            <a href="https://discord.gg/VAK8RP43a9" rel="noopener noreferrer">Discord</a>
           </div>
         </section>
       </div>
@@ -348,7 +348,7 @@ TOOLS = '''<main id="main">
     <section class="tools-notes">
       <h2>What to expect</h2>
       <p>Any tool added here will have a clear, narrow purpose and will not require sending data to a server. The first implementations will stay small and tested before the section grows.</p>
-      <p>If you have a suggestion that would support the learning tracks or the Library, open an issue on <a class="text-link" href="https://github.com/neonmc23/VERN" rel="noopener noreferrer">GitHub</a> or discuss it on <a class="text-link" href="https://discord.gg/dcFYVAqVs" rel="noopener noreferrer">Discord</a>.</p>
+      <p>If you have a suggestion that would support the learning tracks or the Library, open an issue on <a class="text-link" href="https://github.com/neonmc23/VERN" rel="noopener noreferrer">GitHub</a> or discuss it on <a class="text-link" href="https://discord.gg/VAK8RP43a9" rel="noopener noreferrer">Discord</a>.</p>
     </section>
   </div>
 </main>'''
