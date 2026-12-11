@@ -3,7 +3,7 @@
 **Purpose:** record the checks that matter for the public surface and the checks that still need a
 real browser session. This is not an automated test suite.
 
-**Last updated:** 2026-12-11 (M4)
+**Last updated:** 2026-12-11 (M5)
 
 ---
 
@@ -112,12 +112,40 @@ exit 0**.
 | Generated shells reproduce byte-for-byte | Pass |
 | No new dependency, storage, analytics or external request | Pass |
 
+### M5 interface completion validation
+
+| Check | Result |
+| --- | --- |
+| Catalog DOM harness: 210 rows render | Pass |
+| Search filters to 66; clear restores 210 | Pass |
+| Browser category filter returns 21 | Pass |
+| Active filter chip appears; removing it restores 210 | Pass |
+| Name sort reorders the filtered rows | Pass |
+| Filter panel opens with option counts and category/status dots | Pass (serialized production markup, dark and light screenshots) |
+| Filter option overflow no longer clips chips | Pass (11.75rem option viewport with subtle scrollbars) |
+| Empty-state and active-filter text/actions present | Pass (DOM inspection) |
+| Category/status colour attributes present on catalog rows | Pass |
+| Resource header carries category/status presentation attributes | Pass (builder harness) |
+| Tracks track index and track overview render with new styles | Pass (actual renderer, serialized previews) |
+| All 6 Digital Fundamentals lessons render | Pass |
+| All 5 exercise types render | Pass (widget laboratory through the real renderer) |
+| Lesson 2 shows “Lesson 2 of 6”, previous and next links | Pass |
+| Tracks mobile index and lesson layouts | Pass (390 px screenshots) |
+| Discord scan | Pass: all public occurrences use `VAK8RP43a9`; no old invitation remains |
+| JS syntax, Python compile, language guard | Pass |
+| CSS brace balance | Pass: 530 / 530 |
+| No storage, analytics or new dependency | Pass |
+
 ### Known visual-check limits
 
 The full 210-row catalog was **not** rendered in a browser screenshot: the asynchronous catalog
-shows its loading state at first paint. Its row markup and CSS were inspected through a representative
-static preview, and its search/render logic through a Node DOM harness. A real-browser pass over the
-full dataset, filters, sorting and theme toggling remains in the manual list below.
+shows its loading state at first paint. Its complete row markup and filter states were serialized
+from the real renderer into static previews, and its search/filter/sort logic was exercised against
+all 210 documents in a Node DOM harness. A real-browser pass over the full dataset, filter panel,
+tag scrolling, theme toggling and exercise feedback states remains in the manual list below.
+
+The 818-value tag filter deliberately uses a scrollable chip area; an in-filter text search is not
+implemented yet.
 
 ## 3. Still to verify in a full browser session
 
@@ -126,43 +154,49 @@ These were not automated. They should be checked manually after deployment or be
 1. **Home call to action:** clicking “Start with Digital Fundamentals” opens the Digital Fundamentals
    track and the first lesson can be opened.
 2. **Library catalog:** all 210 rows render after loading; search, every filter group, every sort mode,
-   Clear filters, the filter panel open/close state and the empty state behave correctly.
-3. **Library heading outline:** catalog rows are `h2` and the filter controls do not introduce a
+   active-filter removal, Clear filters, Clear all filters, the filter panel open/close state and the
+   empty state behave correctly.
+3. **Tag filter:** scroll the 818-value list, select/remove a tag, and confirm the long licence chips’
+   tooltips reveal their full value.
+4. **Library heading outline:** catalog rows are `h2` and the filter controls do not introduce a
    skipped heading.
-4. **Tracks list:** exactly two public tracks appear; Digital Fundamentals shows six lessons and
+5. **Tracks list:** exactly two public tracks appear; Digital Fundamentals shows six lessons and
    Programming shows two; the widget laboratory is absent.
-5. **Lesson navigation:** opening each of the six lessons, using Back/Forward, returning to the track,
-   and moving between lessons work.
-6. **Exercise interaction:** every exercise type renders, accepts input, reports correct and incorrect
-   answers, shows hints and displays explanations on both outcomes.
-7. **Keyboard-only pass:** skip link, desktop and mobile navigation, theme toggle, mobile menu (Escape
+6. **Lesson navigation:** opening each of the six lessons, using Back/Forward, returning to the track,
+   moving between lessons, and following previous/next pager links work; “Lesson X of Y” is correct.
+7. **Exercise interaction:** every exercise type renders, accepts input, reports correct and incorrect
+   answers, shows hints and displays explanations on both outcomes; feedback states are backed by
+   text and remain distinguishable in both themes.
+8. **Keyboard-only pass:** skip link, desktop and mobile navigation, theme toggle, mobile menu (Escape
    closes and restores focus), catalog search/filters, lesson tabs/accordion/steps and exercise controls.
-8. **Header and footer:** active navigation states are correct; the Discord link keeps an accessible
+9. **Header and footer:** active navigation states are correct; the Discord link keeps an accessible
    name when its visible label is hidden on mobile; the footer status line remains readable.
-9. **Resource detail page with real data:** a known resource renders with its metadata, tags, sections,
-   generated TOC and back link; TOC links scroll to the correct section under `/VERN/`.
-10. **Error states:** unknown Library resource, arbitrary missing page and real 404 fallback show the
+10. **Resource detail page with real data:** a known resource renders with its metadata, tags, sections,
+    generated TOC and back link; TOC links scroll to the correct section under `/VERN/`.
+11. **Error states:** unknown Library resource, arbitrary missing page and real 404 fallback show the
     correct title, panel, actions and `aria-current` state.
-11. **Light theme:** check home, Library catalog, a resource page, About, Tools, error states and the
-    mobile menu, not just the homepage.
-12. **Tracks visual check:** content, exercises and track list remain usable and visually stable; only
-    the shared header/footer should differ from the pre-M4 Tracks page.
-13. **Screen-reader pass:** page titles for home, About, Tools, a Library resource, an unknown
-    resource and a missing page; main landmark and heading outline.
-14. **Screen-reader title announcement:** confirm the corrected error titles are announced as expected
+12. **Light theme:** check home, Library catalog, filter panel, a resource page, About, Tools, error
+    states, Tracks index, lesson blocks, exercises and the mobile menu.
+13. **Tracks visual check:** content, exercises and track list remain usable and visually stable;
+    check the track index, overview, real lesson, pager and widget laboratory at desktop and mobile.
+14. **Screen-reader pass:** page titles for home, About, Tools, a Library resource, an unknown
+    resource and a missing page; filters, active-filter chips, track/lesson navigation and exercise
+    controls; main landmark and heading outline.
+15. **Screen-reader title announcement:** confirm the corrected error titles are announced as expected
     in a real screen-reader session.
-15. **Arbitrary 404 on the deployment host:** GitHub Pages serves `404.html` for a missing path; verify
+16. **Arbitrary 404 on the deployment host:** GitHub Pages serves `404.html` for a missing path; verify
     the page and title in production, because the local Python server does not apply that fallback for
     non-Library paths.
-16. **Reduced motion:** confirm animations and transitions are removed where requested.
-17. **Mobile 390 px:** home, About, Tools, catalog and a long resource page should have no horizontal
-    overflow; code blocks and tables should scroll inside their containers.
-18. **Course completion:** the final lesson shows the completion message and the Programming/Library
+17. **Reduced motion:** confirm animations and transitions are removed where requested.
+18. **Mobile 390 px:** home, About, Tools, catalog, filters, resource page, Tracks index and a long
+    lesson should have no horizontal overflow; code blocks and tables should scroll inside their
+    containers.
+19. **Course completion:** the final lesson shows the completion message and the Programming/Library
     next-step links work.
 
 ---
 
-## 4. Not in scope for M1/M3/M4
+## 4. Not in scope for M1/M3/M4/M5
 
 - Automated unit or integration tests.
 - External citation link checking.

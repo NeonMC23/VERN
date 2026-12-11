@@ -124,24 +124,26 @@ should be treated as a historical artifact.
 ### CSS
 
 - One design system in `assets/css/vern.css`: tokens, complete dark/light themes, layout, shared
-  shell, actions, home routes/method, compact catalog rows and filters, resource reading layout,
-  About/Tools/error components, and the preserved Tracks lesson/widget styles.
+  shell, actions, home routes/method, compact catalog rows and filters, semantic category/status
+  mappings, resource reading layout, About/Tools/error components, and integrated Tracks
+  lesson/widget/exercise styles.
 - Reusable classes include `.wrap`, `.page`, `.stack`, `.action`, `.kicker`, `.section-label`,
-  `.page-heading`, `.home-*`, `.catalog-*`, `.catalog-row`, `.resource__*`, `.resource-toc`,
-  `.error-panel`, `.cards`, `.card`, `.badge`, `.pill-row`, `.btn`, `.icon-btn`, `.prose`, `.block`,
-  `.field`, `.ref`, `.codeblock`, `.table-wrap`, `.callout`, `.accordion`, `.tabs`, `.steps`,
-  `.exercise`, `.choice`, `.fill-blank`, `.matching`, `.ordering`.
+  `.page-heading`, `.home-*`, `.catalog-*`, `.catalog-row`, `.catalog-active`, `.active-filter`,
+  `.chip--category`, `.chip--status`, `.resource__*`, `.resource-toc`, `.error-panel`, `.cards`,
+  `.card`, `.badge`, `.pill-row`, `.btn`, `.icon-btn`, `.prose`, `.block`, `.field`, `.ref`,
+  `.codeblock`, `.table-wrap`, `.callout`, `.accordion`, `.tabs`, `.steps`, `.exercise`, `.choice`,
+  `.fill-blank`, `.matching`, `.ordering`, `.lesson-nav`, `.lesson__position`.
 
 ### JavaScript
 
 | Module | Reusable capability |
 | --- | --- |
 | `vern-ui.js` | Mobile nav toggle, theme toggle, sticky-header scroll state. |
-| `library-catalog.js` | Data loading, in-memory search/filter/sort, chip filters, empty state. |
+| `library-catalog.js` | Data loading, in-memory search/filter/sort, chip filters, removable active filters, empty state. |
 | `library-builder.js` | Generic JSON-to-DOM renderer, schema validation, safe URL handling, reference resolution. |
 | `tracks-router.js` | Hash parsing and validation. |
 | `tracks-data.js` | Index/lesson loading, normalisation, promise cache, retry. |
-| `tracks-renderer.js` | 17 block types, 5 exercise widgets, answer normalisation/comparison, accessible interactions. |
+| `tracks-renderer.js` | 17 block types, 5 exercise widgets, answer normalisation/comparison, accessible interactions, presentation-only lesson position/pager. |
 | `tracks-app.js` | Async render orchestration, stale-render guard, focus management, error views. |
 
 All are plain ES5-compatible scripts attached to `window`; no module loader or bundler.

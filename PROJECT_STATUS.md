@@ -1,9 +1,9 @@
 # VΞRN — Project Status
 
-**Snapshot:** 2026-12-11 (after M4)
-**Branch / HEAD:** `main` — M4 interface redesign commits on top of M3
+**Snapshot:** 2026-12-11 (after M5)
+**Branch / HEAD:** `main` — M5 frontend polish commits on top of M4
 **Upstream:** `origin/main` at `https://github.com/NeonMC23/VERN.git`
-**Working tree:** clean after the final M4 commit
+**Working tree:** clean after the final M5 commit
 **Primary deployment target:** GitHub Pages project page (`https://neonmc23.github.io/VERN/`)
 
 This document describes what exists in the repository, not what is planned. It is intentionally
@@ -19,11 +19,14 @@ and a passing language guard. **Digital Fundamentals is a complete six-lesson co
 objectives, explanations, examples, multiple exercise types, recaps and transitions. The Tracks
 engine remains general-purpose and dependency-free. Programming still has two short starter lessons.
 
-M4 redesigned the public interface: a new shared shell and navigation, a complete dark/light token
-system, a compact Library index, reading-oriented resource pages with an on-page navigation, a
-reworked About page, an honest planned Tools page and consistent error panels. Tracks content styling
-is deliberately unchanged; only the shared header/footer apply there. The main remaining product gap
-is still learning content and discovery, followed by validation and reference debt.
+M4 redesigned the public interface: shared shell and navigation, complete dark/light tokens, compact
+Library index, reading-oriented resource pages, redesigned About/Tools and consistent error panels.
+M5 completed the interface: the Library now has removable active filters, clear empty-state recovery,
+toolbar sorting and a stable category/status colour system; tags remain deliberately neutral. Tracks
+content, lesson reading and all five exercise types now use the same visual system, with lesson
+position and previous/next navigation added at the presentation layer only. The Discord invitation was
+updated repository-wide. The main remaining product gap is learning content and discovery, followed by
+validation and reference debt.
 
 ---
 
@@ -39,9 +42,11 @@ is still learning content and discovery, followed by validation and reference de
 - ID/filename consistency enforced at render time; invalid IDs rejected.
 - Generic builder with no per-resource branches.
 - Nested content rendering, cross-references, variants, links, articles and sources.
-- Catalog search, five filter groups, five sort modes, result count, empty state and clear-filters action.
+- Catalog search, five filter groups, five sort modes, result count, active-filter chips with per-chip
+  removal, group counts, empty state and separate “clear filters” / “clear all” recovery.
 - Diacritic-insensitive, word-prefix search; OR within a filter, AND between filters.
-- Type accent mapping with neutral fallback.
+- Stable semantic colour system: category colours across rows, filter chips and resource headers;
+  semantic status colours; neutral tags; explicit fallbacks for unknown values.
 - Reference cards degrade to inert "Not documented yet" text when the target JSON is missing.
 - All inserts use `createElement` / `textContent`; no `innerHTML`.
 - Hash-free direct routes resolved by the generic shell.
@@ -59,6 +64,10 @@ is still learning content and discovery, followed by validation and reference de
 - Keyboard-accessible tabs, exercises, matching and ordering; no drag-and-drop.
 - Focus moved to the new `h1` after navigation; loading and error states with retry.
 - Lesson media resolved relative to the lesson file.
+- Presentation-only lesson position (“Lesson X of Y”) and previous/next lesson pager derived from
+  existing track metadata; routing and data loading are unchanged.
+- Track index, lesson list, reading surface, technical blocks and all five exercise types use the
+  same visual system as the rest of the website.
 
 #### Digital Fundamentals course
 
@@ -95,7 +104,7 @@ course. Library links are supplementary and point only at existing resource IDs.
 - Home page: purpose, platform status, primary/secondary actions, route index and Learn → Explore →
   Build explanation.
 - Library catalog: compact full-width rows, toolbar sorting, collapsible filters, live count, empty
-  state and type accents.
+  state and semantic category/status colours.
 - Library resource pages: bounded reading column, metadata row, tags, generated “On this page”
   navigation on wide screens, document-style sections and clear back navigation.
 - About: scannable at-a-glance facts, purpose, philosophy, privacy and current-state sections.
@@ -103,6 +112,22 @@ course. Library links are supplementary and point only at existing resource IDs.
 - Error states: consistent terminal-influenced panels with codes, plain messages and navigation.
 - Responsive layouts checked at desktop, tablet and narrow mobile widths; mobile navigation is
   keyboard-operable and closes on Escape.
+
+### Frontend completion (M5)
+
+- Library filter panel now shows option counts, category/status dots, neutral tags/platforms/licences
+  and a subtle scrollbar for large groups.
+- Active filters appear as removable chips with a clear-all action; clearing filters preserves search
+  and sort, while the empty state clears both search and filters.
+- The empty result state explains the combination and offers one recovery action.
+- Category colour is stable across catalog rows, filter chips and resource headers; status colour is
+  semantic; tags remain neutral. Unknown values fall back safely.
+- Tracks track index, lesson overview, reading surface, tables, callouts, tabs, steps, quotes,
+  matching, ordering, fill-in-the-blank, text input and choice exercises are integrated with the M4
+  design system.
+- Lesson pages show their position and previous/next navigation without adding progress persistence.
+- The Discord invitation is now `https://discord.gg/VAK8RP43a9` in the header, footer, About, Tools and
+  all generated shells.
 
 ---
 
@@ -194,12 +219,16 @@ course. Library links are supplementary and point only at existing resource IDs.
 
 ### Interface
 
-- **Tracks interface is deliberately pre-M4.** The shared header/footer apply there, but lesson,
-  exercise, track-list and widget styles are unchanged. A scoped Tracks redesign remains future work.
-- **The full 210-row catalog was not visually inspected in a browser.** The row layout was validated
-  with a representative static preview and the catalog logic with a Node DOM harness; filters, sort
-  and the full load still need a manual browser pass.
-- **Light theme was visually checked on the home page**, not every page and interactive state.
+- **The full 210-row catalog still needs a real-browser interaction pass.** Logic was exercised with a
+  full-dataset Node DOM harness, and the visual states with serialized previews using production CSS.
+- **The tag filter has 818 values.** It is scrollable and has styled scrollbars, but has no in-filter
+  search yet; finding a rare tag still takes scrolling.
+- **Tags are intentionally neutral.** Category and status carry semantic colour; tags do not, to avoid
+  a rainbow interface with competing meanings.
+- **Tracks pager is presentation-only.** It derives position from loaded track metadata; it does not
+  record completion or persist progress.
+- **Light theme now needs a full-page pass**, including Tracks exercises and filter panels, not only
+  the homepage.
 - **Google Fonts remains the only third-party runtime service.**
 - **The catalog still fetches all 210 JSON documents** on load.
 
@@ -229,29 +258,31 @@ course. Library links are supplementary and point only at existing resource IDs.
 | `python3 -m py_compile`, all scripts | Pass |
 | `node scripts/check-language.js --titles` | `CONFORME` — 210/210 rendered, 0 detections |
 | Generated shells reproducible | `build-pages.py` reproduces all six shells byte-for-byte |
-| Catalog DOM harness | 210 rows render; search filters to 66; clearing restores 210; Browser filter returns 21; name sort reorders |
-| Resource builder harness | Debian renders with layout, 12 sections and generated TOC; error panel and titles correct |
-| Tracks renderer harness | All six lessons still render with no exceptions after shared CSS changes |
+| Catalog DOM harness | 210 rows render; search filters to 66; clearing restores 210; Browser filter returns 21; active chip removal restores 210; name sort reorders |
+| Resource builder harness | Debian renders with layout, 12 sections, generated TOC and category/status presentation attributes |
+| Tracks renderer harness | All six lessons render; position and previous/next pager present; all five exercise types render |
+| Discord scan | All public occurrences use `VAK8RP43a9`; no obsolete invitation remains |
+| CSS syntax balance | 530 opening / 530 closing braces |
 | Automated unit/integration tests | None |
-| Working tree | Clean after the final M4 commit |
+| Working tree | Clean after the final M5 commit |
 
-The codebase is small and readable: roughly 6,900 lines across HTML shells, JS, CSS and scripts.
-There is no runtime dependency graph to manage and no build artifact to drift.
+The codebase remains small and readable: a single stylesheet, a handful of vanilla JavaScript
+modules, generated HTML shells and Python authoring tools. There is no runtime dependency graph to
+manage and no build artifact to drift.
 
 ---
 
 ## 7. Current technical debt, ranked
 
 1. **Remaining content debt** — Programming still has two short lessons; Digital Fundamentals is complete.
-2. **Interface parity debt** — Tracks content/exercise styling has not been integrated with the new
-   design; only the shared shell applies there.
-3. **Reference debt** — 631 dangling component/relation targets.
-4. **Discovery debt** — no progress, no curated paths, weak cross-linking between Tracks and Library.
-5. **Validation debt** — no tests or CI; dynamic catalog and Tracks interaction still need manual
+2. **Reference debt** — 631 dangling component/relation targets.
+3. **Discovery debt** — no progress, no curated paths, weak cross-linking between Tracks and Library;
+   the 818-value tag filter still needs scrolling rather than search.
+4. **Validation debt** — no tests or CI; dynamic catalog and Tracks interaction still need manual
    browser passes.
-6. **Performance debt** — full-corpus catalog fetch.
-7. **Privacy polish** — external fonts, no offline story.
-8. **Housekeeping** — unused preview file, test fixtures still routable, legacy relation keys.
+5. **Performance debt** — full-corpus catalog fetch.
+6. **Privacy polish** — external fonts, no offline story.
+7. **Housekeeping** — unused preview file, test fixtures still routable, legacy relation keys.
 
 ---
 
@@ -266,3 +297,6 @@ There is no runtime dependency graph to manage and no build artifact to drift.
 - **2026-12-11** — M4 completed: shared shell and navigation, complete dark/light design tokens,
   compact Library index, reading-oriented resource pages with on-page navigation, redesigned About,
   Tools and error panels. Tracks content styling deliberately preserved for a later mission.
+- **2026-12-11** — M5 completed: active filter chips and recovery states, category/status semantic
+  colour system, neutral tags, Discord invitation update, full Tracks visual integration with lesson
+  position/pager, and all five exercise types restyled.

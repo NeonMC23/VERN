@@ -198,13 +198,18 @@ Unknown top-level fields are still rendered generically.
 IDs only. On load it fetches every listed JSON once, builds an in-memory entry array, then renders:
 
 - search over name, summary, type, category, status, license, tags, platforms and content prose;
-- filter groups Category, Status, Tags, Platforms and License;
+- filter groups Category, Status, Tags, Platforms and License, each with an option count;
+- removable active-filter chips plus a clear-all action;
 - sort by default order, name, or verification date from a toolbar outside the filter panel;
-- live result count and an empty state with “Clear filters”.
+- live result count and a recovery-oriented empty state.
 
 The interface is a compact, full-width resource index rather than a card grid. Each row carries a
-type accent, resource title, two-line summary, status, verification date and an explicit affordance.
-This keeps many resources scannable without changing the underlying JSON or search behaviour.
+category colour, resource title, two-line summary, semantic status, verification date and an explicit
+affordance. Clearing filters preserves the current search and sort; the empty state clears both.
+
+Colour is driven by data attributes rather than generated classes: `data-category` for the broad
+resource family and `data-status` for lifecycle state. Category and status are separate axes; tags
+stay neutral. Unknown values fall back to neutral tokens.
 
 The list controls **catalog membership only**. A route works whenever the JSON exists, even if the
 ID is absent from `LIBRARY_RESOURCES`.
@@ -218,6 +223,8 @@ ID is absent from `LIBRARY_RESOURCES`.
 - Fetches the JSON and checks that its `id` matches the URL.
 - Renders header metadata, `content`, `components`, `relations`, `variants`, `links`, `articles`,
   `sources`, then any unknown top-level field.
+- Adds `data-category` to the resource header and `data-status` to the status value, reusing the same
+  semantic colour tokens as the catalog. Tags remain neutral.
 - Builds a reading layout: a bounded main column plus a desktop-only “On this page” table of contents
   generated from the rendered sections. TOC links use the current pathname + fragment so they keep
   working under `/VERN/`.
@@ -291,6 +298,10 @@ table row.
 
 Exercise state is transient. Nothing is recorded, scored persistently or transmitted.
 
+The lesson view also adds two presentation-only elements: a “Lesson X of Y” position and a
+previous/next pager. Both are derived from the already-loaded track metadata. They do not alter the
+router, data loading, exercise evaluation or the renderer's block contract.
+
 ### 5.4 App orchestration
 
 `tracks-app.js` wires router → data → renderer. It:
@@ -305,7 +316,7 @@ Exercise state is transient. Nothing is recorded, scored persistently or transmi
 
 ## 6. Styling system
 
-`assets/css/vern.css` is the single stylesheet (about 2,100 lines).
+`assets/css/vern.css` is the single stylesheet (about 2,450 lines).
 
 The file is organised as one system:
 
@@ -313,17 +324,19 @@ The file is organised as one system:
 2. shared layout utilities;
 3. shared shell (header, navigation, footer);
 4. actions, static-page headings and home;
-5. compact Library catalog;
+5. compact Library catalog, active filters and semantic colour mappings;
 6. reading-oriented resource detail pages;
 7. About, Tools and error panels;
-8. the preserved Tracks content/widget styles.
+8. the integrated Tracks track, lesson, block and exercise styles.
 
 Key properties:
 
 - CSS custom properties define colour, spacing, radius, typography, widths and the focus ring.
 - Dark theme is the default; light theme via `[data-theme="light"]` is a complete token set, not an
   afterthought.
-- VΞRN pink is the only brand/interaction accent; Library type accents are secondary and desaturated.
+- VΞRN pink is the only brand/interaction accent; category/status colours are secondary and semantic.
+- Category colours are fixed for the eight catalog categories; status colours are semantic; tags and
+  other metadata stay neutral.
 - No gradients, glassmorphism, large shadows or decorative animation.
 - Fluid spacing and typography with `clamp()`.
 - Responsive breakpoints at 1000 px, 860 px, 800 px, 760 px, 720 px, 640 px, 430 px and 40 rem.
@@ -332,11 +345,25 @@ Key properties:
 - No CSS framework, icon font or external UI library; Google Fonts remains the only third-party
   runtime service.
 
-### 6.1 Tracks styling is deliberately deferred
+### 6.1 Tracks integration
 
-The shared header and footer use the new shell everywhere, but the Tracks-specific content styles,
-renderer markup, router and exercises are unchanged. A future Tracks redesign should introduce a
-scoped page layer rather than restyling the dynamic lesson interface incidentally.
+Tracks content styles now use the same tokens and reading rhythm as the rest of the site. The renderer
+DOM contract is unchanged, and the added position/pager markup is presentation-only. Track index
+cards, lesson rows, prose, callouts, definitions, tables, code, figures, accordions, steps, tabs,
+quotes, matching, ordering, fill-in-the-blank, text input and choice exercises are all covered by the
+integrated style layer.
+
+### 6.2 Colour responsibilities
+
+| Axis | Attribute | Treatment |
+| --- | --- | --- |
+| Category | `data-category` | Fixed colour per broad resource family across catalog, filters and resource headers. |
+| Status | `data-status` | Green for active/maintained/stable, amber for experimental/preview, red for discontinued/deprecated. |
+| Tags / platforms / licences | none | Neutral metadata, never decorative colour. |
+| Interaction | none | Pink for links, focus, active filters and the primary action. |
+
+Unknown categories and statuses fall back to neutral. No colour is derived from hash values or
+dynamically generated class names.
 
 ---
 

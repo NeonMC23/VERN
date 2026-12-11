@@ -168,27 +168,50 @@ Data is inserted with `createElement` and `textContent` only — never `innerHTM
 
 - **Search** matches `name`, `summary`, `tags`, `type`, `status`, `license`, `platforms` and the `content` body. Matching is case- and diacritic-insensitive, and each token must match the **start of a word**, so `secur` finds "security" while `test` does not match "lightest". Multiple words are combined with AND.
 - **Filters** (Category, Status, Tags, Platforms, License) are generated from the loaded dataset, so an option only appears when some resource actually uses it. Logic is **OR within a category, AND between categories**.
+- **Active filters** appear as removable chips below the panel, with a clear-all action and per-group
+  counts. Clearing filters keeps the current search and sort; the empty state clears both search and
+  filters and offers one recovery action.
 - **Sorting** is available directly in the catalog toolbar: default (`LIBRARY_RESOURCES` order), name A→Z / Z→A, and recently / oldest verified using the real `last_verified` field.
 - The filter panel is **collapsed by default**, toggled by a `Filters` button that carries `aria-expanded` and `aria-controls`. State is in-memory only: no localStorage, sessionStorage or cookies.
 
 ### Compact index and reading layout
 
 The catalog is a compact, full-width row index rather than a card grid. Each row shows the category
-with its type accent, the resource name, a two-line summary, status, verification date and an
+with its semantic colour, the resource name, a two-line summary, status, verification date and an
 explicit arrow. This keeps large result sets scannable while preserving search, filters and sorting.
 
 Resource pages use a different layout: a bounded reading column with a generated “On this page”
 navigation on wide screens, plain document-style sections instead of stacked cards, consistent
-metadata in the header, and a clear link back to the Library. Tracks content styles are intentionally
-unchanged by this redesign; only the shared site shell is updated there.
+metadata in the header, and a clear link back to the Library.
 
-### Type accents
+### Semantic colour system
 
-Each catalog row derives a subtle secondary colour from its `type` through the existing `TYPE_ACCENTS`
-map in `library-catalog.js`, applied to the category label and the hover edge. Unknown or newly added
-schema types fall back to a neutral grey with no code change required. This is a **presentation
-mapping only** — it never affects how content is rendered, and VΞRN pink remains the sole
-brand/interaction colour.
+Colour has three separate jobs:
+
+| Axis | Treatment |
+| --- | --- |
+| **Category** | Stable colour per broad resource family, used on catalog rows, category filter chips and resource headers. |
+| **Status** | Semantic colour and a dot for `active` / `maintained` / `stable`, `experimental` / `beta`, and `discontinued` / `deprecated`. Text always carries the meaning too. |
+| **Tags, platforms, licences** | Neutral metadata. They do not receive decorative colours. |
+| **Interaction** | VΞRN pink for links, focus, active filter chips and the primary action. |
+
+The mapping is CSS-driven through fixed `data-category` and `data-status` values and fixed tokens.
+Unknown categories or statuses fall back to neutral. No colour is derived from a hash or a generated
+class name.
+
+| Category | Colour token |
+| --- | --- |
+| Application | blue |
+| Browser | violet |
+| Extension | amber |
+| Website | teal |
+| Web Engine | cyan |
+| Web Technology | green |
+| Web Tool | orange |
+| Web Service | slate |
+
+This is a **presentation mapping only** — it never affects how content is rendered, and VΞRN pink
+remains the sole brand/interaction colour.
 
 ## 3c. Tracks architecture
 
@@ -213,6 +236,10 @@ tracks-renderer.js            build DOM from lesson.content[] blocks
 - Exercises are graded **in the browser only**. State is transient DOM state: no score, no completion flag, no storage.
 - The renderer dispatches on `block.type` only. Unknown blocks are skipped, so data authored for a newer renderer does not break an older one.
 - Every interactive widget is keyboard-operable; matching and ordering deliberately avoid drag-and-drop.
+- The track index, lesson overview, reading surface and all five exercise types use the same design
+  system as the rest of the site.
+- Lesson pages show “Lesson X of Y” and previous/next navigation. This is presentation-only: it is
+  derived from loaded metadata and does not record completion or persist progress.
 
 Digital Fundamentals is a complete six-lesson course: digital information, computer components, operating systems, the Internet, the Web, and security/privacy foundations. It uses headings, text, lists, definitions, tables, callouts, code, steps, accordions, tabs and exercises, and every lesson ends with a recap and a transition.
 

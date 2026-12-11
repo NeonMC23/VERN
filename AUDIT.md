@@ -84,8 +84,23 @@ rather than a dense card grid; resource pages use a reading column with metadata
 on-page navigation; the shell, navigation and footer are rebuilt; both themes are complete token
 sets; About and Tools are scannable; and error states use a consistent panel.
 
-Tracks content styling remains deliberately unchanged; only the shared header/footer apply there.
-This is recorded as remaining interface-parity debt, not as a completed Tracks redesign.
+Tracks content styling remained deferred at M4.
+
+### M5 frontend completion (2026-12-11)
+
+M5 closed the remaining interface gap:
+
+- Library filters now expose removable active chips, option counts, clear-all and a recovery-oriented
+  empty state; clearing filters preserves search and sort.
+- Category and status colours are explicit semantic axes across catalog rows, filter chips and
+  resource headers. Tags, platforms and licences stay neutral; unknown values fall back safely.
+- The Discord invitation was updated repository-wide.
+- Tracks track index, lesson overview, reading surface, technical blocks and all five exercise types
+  now use the M4 visual system. Lesson position and previous/next navigation were added as
+  presentation-only markup; data, routing and scoring are unchanged.
+
+Remaining interface limitations are the 818-value tag filter’s scroll-only discovery and the manual
+browser pass over the full dynamic catalog and exercise feedback states.
 
 Everything else in this audit — remaining content depth, reference debt, catalog performance, fonts,
 tests, metadata, license — remains open and is carried into `ROADMAP.md`.

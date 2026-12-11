@@ -249,8 +249,8 @@ still resolve.
 - Redesigned About, honest planned Tools page and consistent error panels.
 - Responsive checks at desktop, tablet and narrow mobile widths.
 
-**Deferred:** Tracks content, exercise, track-list and widget styling remain pre-M4. The shared shell
-is the only part applied to Tracks.
+**Deferred at M4:** Tracks content, exercise, track-list and widget styling remained pre-M4. This was
+completed in M5; the shared shell was the only part applied at M4.
 
 **Files:** `assets/css/vern.css`, `assets/js/library-catalog.js`, `assets/js/library-builder.js`,
 `scripts/build-pages.py`, generated HTML shells.
@@ -269,14 +269,45 @@ is the only part applied to Tracks.
 
 ---
 
-### M5 — Programming foundations track and cross-links
+### M5 — Frontend polish and interface completion ✅ (2026-12-11)
+
+**Objective:** finish the interface after M4 without expanding curriculum or changing learning logic.
+
+**Delivered**
+- Library filter panel with option counts, category/status dots, styled overflow, removable active
+  filter chips, clear-all behaviour and a recovery-oriented empty state.
+- Stable semantic colour system: category colours across rows, filter chips and resource headers;
+  semantic status colours; neutral tags/platforms/licences; safe fallbacks for unknown values.
+- Discord invitation updated repository-wide to `https://discord.gg/VAK8RP43a9`.
+- Tracks track index, lesson overview, reading surface, content blocks and all five exercise types
+  integrated with the M4 design system.
+- Presentation-only lesson position and previous/next pager derived from existing metadata.
+- Responsive and accessibility refinements across filters, track pages, tables and exercises.
+
+**Preserved:** track JSON, lesson IDs, exercise IDs, router, data loading, evaluation logic,
+development fixture behaviour and all block schemas.
+
+**Files:** `assets/css/vern.css`, `assets/js/library-catalog.js`, `assets/js/library-builder.js`,
+`assets/js/tracks/tracks-renderer.js`, `scripts/build-pages.py`, generated HTML shells.
+
+**Dependencies:** M1, M4.
+
+**Complexity:** Medium–High (cross-page visual consistency and interaction polish).
+
+**Acceptance criteria met**
+- Full 210-resource catalog logic exercised in a Node DOM harness, including combined filter/sort and
+  active-chip removal.
+- All six lessons render; all five exercise types render.
+- No storage, analytics, backend or new dependency introduced.
+- Language guard, syntax checks, build reproducibility and diff checks pass.
+- Dark/light visual states and desktop/mobile layouts inspected; remaining manual checks recorded in
+  `TEST_PLAN.md`.
+
+---
+
+### M6 — Programming foundations track and cross-links
 
 **Objective:** extend the learning path and connect it to the Library.
-
-**Prerequisite recommendation:** before expanding Programming content, complete the deferred Tracks
-interface integration in a scoped change. The shared shell is already new, but track cards, lesson
-lists, prose, callouts, tables, tabs and exercises still use the pre-M4 visual layer. That integration
-should not change routing, data or exercise behaviour.
 
 **Deliverables**
 1. Expand Programming to 6–8 lessons: what programming is, values and variables, types, control flow,
@@ -303,7 +334,7 @@ project.
 
 ---
 
-### M6 — User-controlled progress export/import
+### M7 — User-controlled progress export/import
 
 **Objective:** allow continuity without surveillance.
 
@@ -326,7 +357,7 @@ project.
 
 **Files:** `assets/js/tracks/*`, `tracks-renderer.js`, CSS, docs.
 
-**Dependencies:** M3/M5 lessons; stable lesson IDs.
+**Dependencies:** M3/M6 lessons; stable lesson IDs.
 
 **Complexity:** Medium.
 
@@ -342,7 +373,7 @@ trade-off explicit. Validate imported files to avoid DOM/ID abuse.
 
 ---
 
-### M7 — Catalog performance and discovery
+### M8 — Catalog performance and discovery
 
 **Objective:** make 210+ resources fast to browse and easier to enter.
 
@@ -356,7 +387,7 @@ trade-off explicit. Validate imported files to avoid DOM/ID abuse.
 
 **Files:** `scripts/` (generator), `assets/js/library-catalog.js`, `library/index.html`, data files.
 
-**Dependencies:** M2 validation; M3/M5 for cross-links.
+**Dependencies:** M2 validation; M3/M6 for cross-links.
 
 **Complexity:** Medium.
 
@@ -371,7 +402,7 @@ check it in CI. Do not create a second editable source of truth.
 
 ---
 
-### M8 — Privacy hardening and resilience
+### M9 — Privacy hardening and resilience
 
 **Objective:** remove the last third-party runtime dependency and improve offline behaviour.
 
@@ -400,7 +431,7 @@ cache version and an update strategy.
 
 ---
 
-### M9 — Tools, metadata and community
+### M10 — Tools, metadata and community
 
 **Objective:** complete the third pillar and the project’s public identity.
 
@@ -416,7 +447,7 @@ cache version and an update strategy.
 **Files:** `tools/index.html`, new tool JS/CSS, `LICENSE`, `.github/`, `build-pages.py`, deployment
 config.
 
-**Dependencies:** M1, M2, M8.
+**Dependencies:** M1, M2, M9.
 
 **Complexity:** Medium.
 
@@ -440,34 +471,27 @@ M1  Public surface truth pass          ✅ done (2026-12-10)
 M2  Validation + CI                    ← run in parallel
 M3  Digital Fundamentals track         ✅ done (2026-12-10)
 M4  Interface and visual redesign      ✅ done (2026-12-11)
-M5  Programming track + cross-links    ← recommended next
-M6  Progress export/import
-M7  Catalog performance + discovery
-M8  Privacy hardening + offline
-M9  Tools + metadata + community
+M5  Frontend polish and completion     ✅ done (2026-12-11)
+M6  Programming track + cross-links    ← recommended next
+M7  Progress export/import
+M8  Catalog performance + discovery
+M9  Privacy hardening + offline
+M10 Tools + metadata + community
 ```
 
-M2 and M5 can run in parallel. M5 builds on the content patterns and Library-link conventions
-established by M3. M6 must not start before lesson IDs are stable (M3/M5). M7 should not start
+M2 and M6 can run in parallel. M6 builds on the content patterns and Library-link conventions
+established by M3. M7 must not start before lesson IDs are stable (M3/M6). M8 should not start
 before M2 provides validation.
 
 ---
 
 ## 5. Recommended next mission
 
-**Immediate next step: integrate Tracks with the M4 design system.**
+**Mission: M6 — Complete the Programming foundations track.**
 
-The shared shell is already applied everywhere, but Tracks-specific views still use the pre-M4 visual
-layer. A scoped integration should restyle track cards, lesson lists, prose, callouts, tables, tabs
-and exercises using the new tokens without changing the renderer's DOM contract, routing, data or
-exercise behaviour. This is the remaining visible interface inconsistency from M4.
-
-**Then: M5 — Complete the Programming foundations track.**
-
-**Why next:** Digital Fundamentals now proves the learning format end to end. Programming is the
-remaining public track with only two short seed lessons, and it is the natural next step for
-learners who finish Digital Fundamentals. Expanding it turns one complete course into a coherent
-learning path.
+**Why next:** Digital Fundamentals and the interface are now complete enough to support a second
+course. Programming remains a two-lesson seed track, and it is the natural next step for learners who
+finish Digital Fundamentals.
 
 **Scope**
 - Expand Programming to 6–8 lessons: values and variables, types, expressions, control flow,
@@ -482,6 +506,6 @@ learning path.
 **Expected outcome:** a beginner can move from Digital Fundamentals into a complete introductory
 programming track and finish with a small working script.
 
-**Do not include in M5:** progress persistence, new widgets, a second programming language, catalog
+**Do not include in M6:** progress persistence, new widgets, a second programming language, catalog
 re-architecture, font self-hosting, Tools implementation or unrelated refactoring. M2 can be done in
 parallel.
