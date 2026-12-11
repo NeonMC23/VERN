@@ -264,40 +264,15 @@ var LIBRARY_RESOURCES = [
   var LIBRARY_BASE = BASE + "library/";
   var ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-  /* ------------------------------------------------------------ type accents
-   * Generic presentation mapping: resource.type → a visual token, resolved to
-   * a colour by CSS custom properties. Purely cosmetic — it never affects how
-   * content is rendered, and an unknown/new type simply falls back to
-   * "neutral", so schema types can appear without any UI code change.
+  /* ---------------------------------------------------------- colour system
+   * Category is the one user-facing classification that carries colour. The
+   * fixed values below are mapped by CSS through data-category attributes, so
+   * the same category is always the same colour in rows, filters and detail
+   * pages. Unknown categories fall back to neutral.
+   *
+   * Status is a separate semantic axis and is mapped by data-status. Tags stay
+   * neutral so they do not compete with category and status.
    */
-  var TYPE_ACCENTS = {
-    operating_system: "blue",
-    distribution: "blue",
-    kernel: "slate",
-    init_system: "slate",
-    filesystem: "slate",
-    desktop_environment: "violet",
-    window_manager: "violet",
-    display_protocol: "cyan",
-    protocol: "cyan",
-    package_manager: "amber",
-    package_format: "amber",
-    security_technology: "amber",
-    privacy_technology: "green",
-    application: "cyan",
-    service: "teal",
-    technology: "teal",
-    library: "violet",
-    framework: "violet",
-    hardware: "orange",
-    concept: "neutral",
-    project: "green",
-    repository: "slate"
-  };
-
-  function accentFor(type) {
-    return (typeof type === "string" && TYPE_ACCENTS[type]) || "neutral";
-  }
 
   /* ----------------------------------------------------------------- utils */
 
@@ -452,7 +427,10 @@ var LIBRARY_RESOURCES = [
   function card(entry) {
     var a = el("a", {
       className: "catalog-row",
-      attrs: { href: LIBRARY_BASE + entry.id + "/", "data-type-accent": accentFor(entry.type) }
+      attrs: {
+        href: LIBRARY_BASE + entry.id + "/",
+        "data-category": entry.category || ""
+      }
     });
 
     // The category is the user-facing classification behind the filter.
@@ -470,7 +448,11 @@ var LIBRARY_RESOURCES = [
 
     // A compact metadata column keeps the row scannable without a card.
     var meta = el("span", { className: "catalog-row__meta" });
-    if (entry.status) meta.appendChild(el("span", { className: "catalog-row__status", text: entry.status }));
+    if (entry.status) meta.appendChild(el("span", {
+      className: "catalog-row__status",
+      text: entry.status,
+      attrs: { "data-status": entry.status }
+    }));
     if (entry.verified) meta.appendChild(el("span", { text: "verified " + entry.verified }));
     if (meta.childNodes.length) a.appendChild(meta);
 
@@ -485,7 +467,7 @@ var LIBRARY_RESOURCES = [
 
   /* ------------------------------------------------------------------- UI */
 
-  var refs = {};
+  var refs = { checkboxes: {} };
 
   function chip(group, value, label) {
     var input = el("input", {
@@ -499,7 +481,18 @@ var LIBRARY_RESOURCES = [
       else if (!input.checked && i !== -1) list.splice(i, 1);
       render();
     });
-    return el("label", { className: "chip", children: [input, el("span", { text: label })] });
+    refs.checkboxes[group + "\u0000" + value] = input;
+
+    var labelNode = el("span", { text: label, attrs: { title: label } });
+    if (group === "category") {
+      labelNode.setAttribute("data-category", value);
+      return el("label", { className: "chip chip--category", children: [input, labelNode] });
+    }
+    if (group === "status") {
+      labelNode.setAttribute("data-status", value);
+      return el("label", { className: "chip chip--status", children: [input, labelNode] });
+    }
+    return el("label", { className: "chip", children: [input, labelNode] });
   }
 
   function filterGroup(legend, group, values, humanizeLabel) {
@@ -510,8 +503,73 @@ var LIBRARY_RESOURCES = [
     });
     return el("fieldset", {
       className: "filters__group",
-      children: [el("legend", { text: legend }), box]
+      children: [el("legend", { text: legend + " \u00b7 " + values.length }), box]
     });
+  }
+
+  var FILTER_GROUPS = [
+    ["category", "Category"],
+    ["status", "Status"],
+    ["tags", "Tag"],
+    ["platforms", "Platform"],
+    ["license", "License"]
+  ];
+
+  function removeFilter(group, value) {
+    var list = state[group];
+    var i = list.indexOf(value);
+    if (i !== -1) list.splice(i, 1);
+    var box = refs.checkboxes[group + "\u0000" + value];
+    if (box) box.checked = false;
+    render();
+  }
+
+  function renderActiveFilters() {
+    if (!refs.active) return;
+    clear(refs.active);
+
+    var total = activeFilterCount();
+    refs.active.hidden = !total;
+    if (!total) return;
+
+    refs.active.appendChild(el("span", {
+      className: "catalog-active__label",
+      text: "Active filters"
+    }));
+
+    FILTER_GROUPS.forEach(function (group) {
+      var name = group[1];
+      state[group[0]].forEach(function (value) {
+        var attrs = {
+          type: "button",
+          "aria-label": "Remove " + name + " filter: " + value
+        };
+        if (group[0] === "category") attrs["data-category"] = value;
+        if (group[0] === "status") attrs["data-status"] = value;
+
+        var button = el("button", {
+          className: "active-filter" + (group[0] === "category" ? " active-filter--category" : ""),
+          attrs: attrs,
+          children: [
+            el("span", { className: "active-filter__key", text: name }),
+            el("span", { className: "active-filter__value", text: value }),
+            el("span", { className: "active-filter__x", text: "\u00d7", attrs: { "aria-hidden": "true" } })
+          ]
+        });
+        button.addEventListener("click", function () {
+          removeFilter(group[0], value);
+        });
+        refs.active.appendChild(button);
+      });
+    });
+
+    var clearAll = el("button", {
+      className: "active-filter active-filter--clear",
+      attrs: { type: "button" },
+      text: "Clear all filters"
+    });
+    clearAll.addEventListener("click", clearFilters);
+    refs.active.appendChild(clearAll);
   }
 
   function buildControls(mount) {
@@ -614,7 +672,7 @@ var LIBRARY_RESOURCES = [
     refs.reset = el("button", {
       className: "action action--quiet action--small", attrs: { type: "button" }, text: "Clear filters"
     });
-    refs.reset.addEventListener("click", function () { resetAll(); });
+    refs.reset.addEventListener("click", function () { clearFilters(); });
 
     refs.panel = el("div", {
       className: "filters",
@@ -624,6 +682,13 @@ var LIBRARY_RESOURCES = [
     refs.panel.hidden = true;
 
     controls.appendChild(refs.panel);
+
+    refs.active = el("div", {
+      className: "catalog-active",
+      attrs: { role: "group", "aria-label": "Active filters", "aria-live": "polite" }
+    });
+    controls.appendChild(refs.active);
+
     mount.appendChild(controls);
 
     refs.input = input;
@@ -631,17 +696,21 @@ var LIBRARY_RESOURCES = [
     mount.appendChild(refs.results);
   }
 
-  function resetAll() {
-    state.query = "";
+  function clearFilters() {
     state.category = []; state.status = []; state.tags = [];
     state.platforms = []; state.license = [];
+    Object.keys(refs.checkboxes).forEach(function (key) {
+      refs.checkboxes[key].checked = false;
+    });
+    render();
+  }
+
+  function resetAll() {
+    state.query = "";
     state.sort = "default";
     if (refs.input) refs.input.value = "";
     if (refs.sort) refs.sort.value = "default";
-    if (refs.panel) {
-      Array.prototype.forEach.call(refs.panel.querySelectorAll("input[type=checkbox]"), function (c) { c.checked = false; });
-    }
-    render();
+    clearFilters();
   }
 
   /* --------------------------------------------------------------- render */
@@ -653,6 +722,7 @@ var LIBRARY_RESOURCES = [
 
     refs.badge.textContent = n ? String(n) : "";
     refs.badge.hidden = !n;
+    renderActiveFilters();
 
     var filtering = !!state.query || n > 0;
     refs.count.textContent = "";
@@ -669,12 +739,16 @@ var LIBRARY_RESOURCES = [
       var again = el("button", {
         className: "action action--quiet action--small",
         attrs: { type: "button" },
-        text: "Clear filters"
+        text: "Clear search and filters"
       });
       again.addEventListener("click", resetAll);
       refs.results.appendChild(el("div", {
         className: "catalog-empty",
-        children: [el("p", { text: "No entries match this query." }), again]
+        children: [
+          el("p", { text: "No entries match this search and filter combination." }),
+          el("p", { className: "catalog-empty__hint", text: "Try a broader term or remove a filter." }),
+          again
+        ]
       }));
       return;
     }

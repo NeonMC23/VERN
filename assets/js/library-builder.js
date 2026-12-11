@@ -462,18 +462,26 @@
   var HEADER_KEYS = ["id", "name", "type", "category", "summary", "tags", "status",
                      "platforms", "license", "last_verified"];
 
-  function metaBadge(key, value) {
+  function metaBadge(key, value, status) {
+    var valueNode = el("span", {
+      className: "resource-meta__value",
+      text: String(value),
+      attrs: status ? { "data-status": status } : null
+    });
     return el("li", {
       className: "resource-meta__item",
       children: [
         el("span", { className: "resource-meta__key", text: key }),
-        el("span", { className: "resource-meta__value", text: String(value) })
+        valueNode
       ]
     });
   }
 
   function renderHeader(data) {
-    var header = el("header", { className: "resource__header" });
+    var header = el("header", {
+      className: "resource__header",
+      attrs: isStr(data.category) ? { "data-category": data.category } : null
+    });
 
     header.appendChild(el("a", {
       className: "resource__back",
@@ -496,7 +504,7 @@
 
     var meta = el("ul", { className: "resource__meta", attrs: { "aria-label": "Metadata" } });
     if (isStr(data.type)) meta.appendChild(metaBadge("type", humanize(data.type)));
-    if (isStr(data.status)) meta.appendChild(metaBadge("status", data.status));
+    if (isStr(data.status)) meta.appendChild(metaBadge("status", data.status, data.status));
     if (isStr(data.license)) meta.appendChild(metaBadge("license", data.license));
     if (isStrArray(data.platforms)) meta.appendChild(metaBadge("platforms", data.platforms.join(", ")));
     if (isStr(data.id)) meta.appendChild(metaBadge("id", data.id));
