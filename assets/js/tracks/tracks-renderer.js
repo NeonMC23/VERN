@@ -1204,17 +1204,62 @@ window.VernTracksRenderer = (function () {
     return fn ? fn(block) : null;
   }
 
+  function lessonNavLink(track, lesson, direction) {
+    var next = direction === "next";
+    return el("a", {
+      className: "lesson-nav__link lesson-nav__link--" + direction,
+      attrs: { href: trackHref(track.id + "/" + lesson.id) },
+      children: [
+        el("span", {
+          className: "lesson-nav__label",
+          text: next ? "Next lesson \u2192" : "\u2190 Previous lesson"
+        }),
+        el("span", { className: "lesson-nav__title", text: lesson.title })
+      ]
+    });
+  }
+
+  // Presentation-only pager. It derives position from the already-loaded track
+  // metadata and never changes routing, data loading or exercise behaviour.
+  function lessonPager(track, meta) {
+    var lessons = Array.isArray(track.lessons) ? track.lessons : [];
+    var index = -1;
+    for (var i = 0; i < lessons.length; i++) {
+      if (lessons[i].id === meta.id) { index = i; break; }
+    }
+    if (index === -1 || lessons.length < 2) return null;
+
+    var prev = index > 0 ? lessons[index - 1] : null;
+    var next = index < lessons.length - 1 ? lessons[index + 1] : null;
+    var nav = el("nav", { className: "lesson-nav", attrs: { "aria-label": "Lesson navigation" } });
+
+    if (prev) nav.appendChild(lessonNavLink(track, prev, "prev"));
+    else nav.appendChild(el("span", { className: "lesson-nav__spacer", attrs: { "aria-hidden": "true" } }));
+
+    if (next) nav.appendChild(lessonNavLink(track, next, "next"));
+    else nav.appendChild(el("span", { className: "lesson-nav__spacer", attrs: { "aria-hidden": "true" } }));
+
+    return nav;
+  }
+
   function lessonView(mount, track, meta, lesson) {
     clear(mount);
     mount.removeAttribute("aria-busy");
 
     var title = isStr(lesson && lesson.title) ? lesson.title : meta.title;
     var desc = isStr(lesson && lesson.description) ? lesson.description : meta.description;
+    var lessons = Array.isArray(track.lessons) ? track.lessons : [];
+    var lessonIndex = -1;
+    for (var li = 0; li < lessons.length; li++) {
+      if (lessons[li].id === meta.id) { lessonIndex = li; break; }
+    }
+    var position = lessonIndex === -1 ? null : "Lesson " + (lessonIndex + 1) + " of " + lessons.length;
 
     var head = el("div", {
       children: [
         backLink(track.id, "Back to " + track.name),
         el("p", { className: "eyebrow", text: track.name }),
+        position ? el("p", { className: "lesson__position", text: position }) : null,
         pageTitle(title),
         isStr(desc) ? el("p", { className: "lede", text: desc }) : null
       ].filter(Boolean)
@@ -1238,8 +1283,12 @@ window.VernTracksRenderer = (function () {
     var nav = el("p", {
       children: [el("a", { className: "tracks-back", attrs: { href: trackHref(track.id) }, text: "\u2190 Back to " + track.name })]
     });
+    var pager = lessonPager(track, meta);
 
-    mount.appendChild(el("div", { className: "wrap page stack", children: [head, article, nav] }));
+    var children = [head, article];
+    if (pager) children.push(pager);
+    children.push(nav);
+    mount.appendChild(el("div", { className: "wrap page stack", children: children }));
     return head.querySelector("h1");
   }
 
