@@ -459,8 +459,8 @@
     { key: "sources",    label: "Sources",             render: renderLinks }
   ];
 
-  var HEADER_KEYS = ["id", "name", "type", "category", "summary", "tags", "status",
-                     "platforms", "license", "last_verified"];
+  var HEADER_KEYS = ["id", "name", "type", "component_type", "category", "summary", "tags",
+                     "status", "platforms", "license", "last_verified"];
 
   function metaBadge(key, value, status) {
     var valueNode = el("span", {
@@ -503,7 +503,9 @@
     }
 
     var meta = el("ul", { className: "resource__meta", attrs: { "aria-label": "Metadata" } });
+    if (isStr(data.category)) meta.appendChild(metaBadge("category", data.category));
     if (isStr(data.type)) meta.appendChild(metaBadge("type", humanize(data.type)));
+    if (isStr(data.component_type)) meta.appendChild(metaBadge("component type", humanize(data.component_type)));
     if (isStr(data.status)) meta.appendChild(metaBadge("status", data.status, data.status));
     if (isStr(data.license)) meta.appendChild(metaBadge("license", data.license));
     if (isStrArray(data.platforms)) meta.appendChild(metaBadge("platforms", data.platforms.join(", ")));
@@ -605,6 +607,56 @@
     });
   }
 
+  // Component pages read the generated reverse index and list the resources
+  // that reference them. Canonical relationship data stays in resource JSON.
+  function renderBacklinks(article, id) {
+    fetch(DATA_BASE + "_relations.json", { cache: "no-cache" })
+      .then(function (r) {
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return r.text();
+      })
+      .then(function (text) {
+        var index = JSON.parse(text);
+        var ids = index && index.targets && Array.isArray(index.targets[id])
+          ? index.targets[id] : [];
+        var host = (typeof article.querySelector === "function" && article.querySelector(".resource__main")) || article;
+
+        if (!ids.length) {
+          host.appendChild(section("Referenced by", el("p", {
+            className: "note",
+            text: "No Library resources currently reference this component."
+          }), "referenced-by"));
+          return;
+        }
+
+        return Promise.all(ids.map(function (rid) {
+          return fetch(DATA_BASE + rid + ".json", { cache: "no-cache" })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .catch(function () { return null; })
+            .then(function (data) { return data && isStr(data.name) ? data : null; });
+        })).then(function (items) {
+          var resources = items.filter(Boolean).sort(function (a, b) {
+            return a.name.toLowerCase().localeCompare(b.name.toLowerCase());
+          });
+          if (!resources.length) return;
+          var list = el("ul", { className: "linklist" });
+          resources.forEach(function (resource) {
+            var li = el("li");
+            li.appendChild(el("a", {
+              text: resource.name,
+              attrs: { href: LIBRARY_BASE + resource.id + "/" }
+            }));
+            if (isStr(resource.type)) {
+              li.appendChild(el("span", { className: "muted", text: humanize(resource.type) }));
+            }
+            list.appendChild(li);
+          });
+          host.appendChild(section("Referenced by", list, "referenced-by"));
+        });
+      })
+      .catch(function () { /* backlinks are supplementary; never break the page */ });
+  }
+
   /* ------------------------------------------------------------ validation */
 
   var REQUIRED = ["id", "name", "type", "summary", "tags", "status",
@@ -688,6 +740,7 @@
         mount.appendChild(article);
         document.title = (isStr(data.name) ? data.name : id) + " \u2014 V\u039eRN Library";
         resolveReferences(article);
+        if (data.type === "component") renderBacklinks(article, id);
       })
       .catch(function (err) {
         // Keep diagnostics for developers, but show the visitor a plain message.
