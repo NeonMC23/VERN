@@ -10,6 +10,7 @@ in <head> computes the site root at runtime and installs <base href="...">, so
 the same files work at a domain root and under a project subpath such as
 /VERN/. Nothing is hardcoded.
 """
+import json
 import os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -171,11 +172,21 @@ def library_count():
     )
 
 
+def track_counts():
+    with open(os.path.join(ROOT, "data", "tracks", "index.json"), encoding="utf-8") as handle:
+        data = json.load(handle)
+    tracks = [t for t in data.get("tracks", []) if not t.get("development")]
+    return len(tracks), sum(len(t.get("lessons", [])) for t in tracks)
+
+
 def page(path, title, current, body, mount="main", scripts="", skip=None, page_id=""):
     # `skip` overrides the skip-link target. The Tracks page uses the hash for
     # routing, so it must not emit href="#tracks-app" (the router would read
     # that as a track id and show "Track not found").
     body = body.replace("__LIBRARY_COUNT__", str(library_count()))
+    track_count, lesson_count = track_counts()
+    body = (body.replace("__TRACK_COUNT__", str(track_count))
+                .replace("__LESSON_COUNT__", str(lesson_count)))
     html = (HEAD.format(title=title, mount=(skip if skip is not None else mount), page_id=page_id)
             .replace("__BASE_BOOTSTRAP__", BASE_BOOTSTRAP)
             + header(current) + "\n"
@@ -201,8 +212,8 @@ HOME = '''<main id="main">
       </div>
       <div class="home-hero__status" aria-label="Platform status">
         <span><strong>__LIBRARY_COUNT__</strong> library entries</span>
-        <span><strong>6</strong> foundation lessons</span>
-        <span><strong>2</strong> learning tracks</span>
+        <span><strong>__LESSON_COUNT__</strong> lessons</span>
+        <span><strong>__TRACK_COUNT__</strong> learning tracks</span>
         <span><strong>0</strong> accounts or trackers</span>
       </div>
     </section>
@@ -217,7 +228,7 @@ HOME = '''<main id="main">
           <span class="home-route__num">01</span>
           <span class="home-route__body">
             <span class="home-route__title">Learn</span>
-            <span class="home-route__desc">Digital Fundamentals is a complete six-lesson introduction with objectives, worked examples and interactive exercises. Programming is the next track being expanded.</span>
+            <span class="home-route__desc">Digital Fundamentals is a complete six-lesson introduction with objectives, worked examples and interactive exercises. Programming Foundations is a twelve-lesson Python path ending in a small project.</span>
           </span>
           <span class="home-route__action">Tracks &rarr;</span>
         </a></li>
@@ -279,7 +290,7 @@ ABOUT = '''<main id="main">
         <p class="about-facts__title">At a glance</p>
         <dl>
           <div><dt>Library</dt><dd>__LIBRARY_COUNT__ reference entries and components</dd></div>
-          <div><dt>Tracks</dt><dd>2 tracks; Digital Fundamentals has 6 lessons</dd></div>
+          <div><dt>Tracks</dt><dd>__TRACK_COUNT__ tracks; __LESSON_COUNT__ lessons</dd></div>
           <div><dt>Architecture</dt><dd>Static files, no backend</dd></div>
           <div><dt>Tracking</dt><dd>None; no accounts or analytics</dd></div>
           <div><dt>Tools</dt><dd>Planned; no utility available yet</dd></div>
@@ -322,7 +333,7 @@ ABOUT = '''<main id="main">
 
         <section class="about-section">
           <h2>Current state</h2>
-          <p>The Library holds __LIBRARY_COUNT__ documented entries, including resources and technical components. Digital Fundamentals is a complete six-lesson introduction with interactive exercises; Programming currently has two starter lessons and is being expanded. Tools is planned but contains no utility yet.</p>
+          <p>The Library holds __LIBRARY_COUNT__ documented entries, including resources and technical components. Digital Fundamentals is a complete six-lesson introduction with interactive exercises, and Programming Foundations is a complete twelve-lesson Python course ending in a small program. Tools is planned but contains no utility yet.</p>
           <div class="about-links">
             <a href="https://github.com/neonmc23/VERN" rel="noopener noreferrer">GitHub</a>
             <a href="https://discord.gg/VAK8RP43a9" rel="noopener noreferrer">Discord</a>
