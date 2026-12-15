@@ -236,21 +236,22 @@ var LIBRARY_RESOURCES = [
   // bootstrap in <head>. Works at a domain root and under a project subpath
   // such as /VERN/ — nothing is hardcoded.
   /* ------------------------------------------------------- official categories
-   * Functional classification of resources, independent from the schema's
-   * technical `type` field. Fixed list — exact spelling and casing — so the
-   * filter always offers the eight official categories even when a category
-   * currently holds no resource. Each resource carries exactly one primary
-   * category in data/library/<id>.json ("category").
+   * Broad functional classification, independent from the schema's technical
+   * `type` field. Fixed list — exact spelling and casing — so the filter always
+   * offers every official category even when a category currently holds no
+   * resource. Each resource carries exactly one primary category in
+   * data/library/<id>.json ("category").
    */
   var CATEGORIES = [
+    "Operating System",
+    "Application",
     "Browser",
     "Extension",
     "Website",
-    "Web Engine",
-    "Web Technology",
-    "Web Tool",
     "Web Service",
-    "Application"
+    "Web Tool",
+    "Web Technology",
+    "Component"
   ];
 
   function siteBase() {
@@ -330,7 +331,7 @@ var LIBRARY_RESOURCES = [
   }
 
   function buildEntry(id, data) {
-    var parts = [id, data.name, data.summary, data.type, data.category, data.status, data.license];
+    var parts = [id, data.name, data.summary, data.type, data.category, data.component_type, data.status, data.license];
     if (Array.isArray(data.tags)) parts = parts.concat(data.tags);
     if (Array.isArray(data.platforms)) parts = parts.concat(data.platforms);
     collectText(data.content, 0, parts);
@@ -347,6 +348,7 @@ var LIBRARY_RESOURCES = [
       data: data,
       name: isStr(data.name) ? data.name : id,
       type: isStr(data.type) ? data.type : "",
+      componentType: isStr(data.component_type) ? data.component_type : "",
       category: isStr(data.category) ? data.category : "",
       status: isStr(data.status) ? data.status : "",
       license: isStr(data.license) ? data.license : "",
@@ -365,6 +367,7 @@ var LIBRARY_RESOURCES = [
   var state = {
     query: "",
     category: [],
+    type: [],
     status: [],
     tags: [],
     platforms: [],
@@ -402,6 +405,7 @@ var LIBRARY_RESOURCES = [
     var out = ALL.filter(function (e) {
       return matchesQuery(e, state.query)
         && matchesCategory(state.category, e.category ? [e.category] : [])
+        && matchesCategory(state.type, e.type ? [e.type] : [])
         && matchesCategory(state.status, e.status ? [e.status] : [])
         && matchesCategory(state.tags, e.tags)
         && matchesCategory(state.platforms, e.platforms)
@@ -418,8 +422,8 @@ var LIBRARY_RESOURCES = [
   }
 
   function activeFilterCount() {
-    return state.category.length + state.status.length + state.tags.length
-      + state.platforms.length + state.license.length;
+    return state.category.length + state.type.length + state.status.length
+      + state.tags.length + state.platforms.length + state.license.length;
   }
 
   /* ------------------------------------------------------------------ cards */
@@ -433,11 +437,20 @@ var LIBRARY_RESOURCES = [
       }
     });
 
-    // The category is the user-facing classification behind the filter.
-    a.appendChild(el("span", {
+    // Category is the broad coloured family; kind is the technical type.
+    var classCol = el("span", { className: "catalog-row__class" });
+    classCol.appendChild(el("span", {
       className: "catalog-row__type",
       text: entry.category || humanize(entry.type)
     }));
+    var typeLabel = humanize(entry.type);
+    if (entry.type === "component" && entry.componentType) {
+      typeLabel = "Component \u00b7 " + humanize(entry.componentType);
+    }
+    if (typeLabel) {
+      classCol.appendChild(el("span", { className: "catalog-row__kind", text: typeLabel }));
+    }
+    a.appendChild(classCol);
 
     var body = el("span", { className: "catalog-row__body" });
     body.appendChild(el("h2", { className: "catalog-row__title", text: entry.name }));
@@ -509,6 +522,7 @@ var LIBRARY_RESOURCES = [
 
   var FILTER_GROUPS = [
     ["category", "Category"],
+    ["type", "Type"],
     ["status", "Status"],
     ["tags", "Tag"],
     ["platforms", "Platform"],
@@ -627,6 +641,7 @@ var LIBRARY_RESOURCES = [
     });
 
     // --- filter panel (collapsed by default) ------------------------------
+    var types = uniqueSorted(ALL.map(function (e) { return e.type; }));
     var statuses = uniqueSorted(ALL.map(function (e) { return e.status; }));
     var tags = uniqueSorted(ALL.reduce(function (acc, e) { return acc.concat(e.tags); }, []));
     var platforms = uniqueSorted(ALL.reduce(function (acc, e) { return acc.concat(e.platforms); }, []));
@@ -663,6 +678,7 @@ var LIBRARY_RESOURCES = [
     var grid = el("div", { className: "filters__grid" });
     [
       filterGroup("Category", "category", CATEGORIES, false),
+      filterGroup("Type", "type", types, true),
       filterGroup("Status", "status", statuses, true),
       filterGroup("Tags", "tags", tags, false),
       filterGroup("Platforms", "platforms", platforms, false),
@@ -697,7 +713,7 @@ var LIBRARY_RESOURCES = [
   }
 
   function clearFilters() {
-    state.category = []; state.status = []; state.tags = [];
+    state.category = []; state.type = []; state.status = []; state.tags = [];
     state.platforms = []; state.license = [];
     Object.keys(refs.checkboxes).forEach(function (key) {
       refs.checkboxes[key].checked = false;

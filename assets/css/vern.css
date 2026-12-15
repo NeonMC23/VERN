@@ -866,8 +866,8 @@ a:focus-visible .marker {
 .filters[hidden] { display: none; }
 .filters__grid {
   display: grid;
-  gap: 1.5rem;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1.25rem 1.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
 }
 .filters__group { border: 0; margin: 0; min-width: 0; }
 .filters__group > legend,
@@ -944,7 +944,7 @@ a:focus-visible .marker {
 .catalog-list { list-style: none; border-top: 1px solid var(--border); }
 .catalog-row {
   display: grid;
-  grid-template-columns: 7.5rem minmax(0, 1fr) 10rem 1.2rem;
+  grid-template-columns: 8.75rem minmax(0, 1fr) 10rem 1.2rem;
   gap: 1.25rem;
   align-items: start;
   padding: 1rem .5rem;
@@ -956,6 +956,7 @@ a:focus-visible .marker {
   background: var(--surface);
   border-left-color: var(--category-accent, var(--border-strong));
 }
+.catalog-row__class { display: block; min-width: 0; }
 .catalog-row__type {
   display: inline-flex;
   align-items: center;
@@ -975,6 +976,14 @@ a:focus-visible .marker {
   flex: 0 0 auto;
   border-radius: 50%;
   background: currentColor;
+}
+.catalog-row__kind {
+  display: block;
+  margin-top: .2rem;
+  color: var(--text-faint);
+  font-family: var(--font-mono);
+  font-size: .6rem;
+  line-height: 1.45;
 }
 .catalog-row__body { display: block; min-width: 0; }
 .catalog-row__title {
@@ -1048,14 +1057,15 @@ a:focus-visible .marker {
 
 /* Category colour is a stable classification axis. Unknown categories fall
    back to the neutral text colour. */
-[data-category="Application"]    { --category-accent: var(--t-blue); }
-[data-category="Browser"]        { --category-accent: var(--t-violet); }
-[data-category="Extension"]      { --category-accent: var(--t-amber); }
-[data-category="Website"]        { --category-accent: var(--t-teal); }
-[data-category="Web Engine"]     { --category-accent: var(--t-cyan); }
-[data-category="Web Technology"] { --category-accent: var(--t-green); }
-[data-category="Web Tool"]       { --category-accent: var(--t-orange); }
-[data-category="Web Service"]    { --category-accent: var(--t-slate); }
+[data-category="Operating System"] { --category-accent: var(--t-blue); }
+[data-category="Application"]      { --category-accent: var(--t-orange); }
+[data-category="Browser"]          { --category-accent: var(--t-violet); }
+[data-category="Extension"]        { --category-accent: var(--t-amber); }
+[data-category="Website"]          { --category-accent: var(--t-teal); }
+[data-category="Web Service"]      { --category-accent: var(--t-slate); }
+[data-category="Web Tool"]         { --category-accent: var(--t-cyan); }
+[data-category="Web Technology"]   { --category-accent: var(--t-green); }
+[data-category="Component"]        { --category-accent: var(--t-neutral); }
 
 /* Status is a separate semantic axis. Text and a dot carry the meaning; colour
    alone is never the only signal. */
@@ -1155,7 +1165,8 @@ a:focus-visible .marker {
     gap: .35rem .75rem;
     padding: 1rem .25rem;
   }
-  .catalog-row__type { grid-column: 1 / -1; padding-top: 0; }
+  .catalog-row__class { grid-column: 1 / -1; }
+  .catalog-row__type { padding-top: 0; }
   .catalog-row__meta {
     grid-column: 1;
     flex-direction: row;
