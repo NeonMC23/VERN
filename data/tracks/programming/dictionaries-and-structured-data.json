@@ -1,0 +1,425 @@
+{
+  "schema_version": 1,
+  "id": "dictionaries-and-structured-data",
+  "title": "Dictionaries and Structured Data",
+  "description": "Key/value records, nested data, iteration and JSON interchange.",
+  "content": [
+    {
+      "type": "text",
+      "text": "A list is ideal when the position of an item is what matters. Often, however, data has named fields: a student has a name and scores, an inventory maps product codes to counts, a response maps field names to values. Dictionaries associate keys with values, making records and lookups clear. This lesson also introduces JSON as a common text format for structured data."
+    },
+    {
+      "type": "heading",
+      "text": "Learning objectives"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Create dictionaries and look up values by key.",
+        "Use get, membership tests and safe update/delete patterns.",
+        "Iterate over keys, values and items to process records.",
+        "Model nested structured data with dictionaries inside lists and vice versa.",
+        "Convert simple Python dictionaries to and from JSON text and explain why JSON is used for data exchange."
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "note",
+      "title": "Before you start",
+      "content": [
+        {
+          "type": "text",
+          "text": "You should understand lists, loops and functions. A quick reminder: list positions are accessed with integer indices starting at 0; dictionary keys can be descriptive values such as strings."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Keys map to values"
+    },
+    {
+      "type": "text",
+      "text": "A dictionary stores key/value pairs. Unlike a list, it is looked up by key rather than position. Keys must be unique within a dictionary and must be hashable (strings, numbers and tuples of hashable values are common keys; lists are not). Values may be any type, including lists or other dictionaries.",
+      "source_ref": "python-data"
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "student = {\"name\": \"Ada\", \"age\": 36, \"passed\": True}\nprint(student[\"name\"])\nprint(student[\"age\"])\nprint(len(student))"
+    },
+    {
+      "type": "text",
+      "text": "student[\"name\"] retrieves the value \"Ada\". The keys \"name\", \"age\" and \"passed\" are strings, and the values include a string, an integer and a boolean. len(student) counts key/value pairs, so it returns 3. Dictionaries are mutable; assignment adds a new key or updates an existing one."
+    },
+    {
+      "type": "definition",
+      "items": [
+        {
+          "term": "Dictionary",
+          "definition": "A mutable mapping from unique keys to values."
+        },
+        {
+          "term": "Key",
+          "definition": "An immutable, hashable identifier used to look up a value."
+        },
+        {
+          "term": "Value",
+          "definition": "The data associated with a key."
+        },
+        {
+          "term": "Mapping",
+          "definition": "A structure that associates keys with values."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Safe lookups and updates"
+    },
+    {
+      "type": "text",
+      "text": "Indexing with square brackets requires the key to exist; a missing key raises KeyError. The get method returns a default instead: student.get(\"email\") returns None when no email is present, or you can provide your own default such as \"not provided\" or an empty list."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "student = {\"name\": \"Ada\"}\nprint(student.get(\"email\"))\nprint(student.get(\"email\", \"not provided\"))\nstudent[\"email\"] = \"ada@example.org\"\nstudent[\"name\"] = \"Ada Lovelace\"\nprint(student)\nif \"passed\" in student:\n    print(student[\"passed\"])"
+    },
+    {
+      "type": "text",
+      "text": "The first get returns None because the key is missing; the second returns \"not provided\". Assignment adds the email key, then updates name to a new value. The in operator checks key membership without raising an error. To delete a key that might not exist, consideration matters: del student[\"email\"] raises KeyError if absent; pop(\"email\", None) removes it when present and returns a default otherwise."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "student = {\"name\": \"Ada\", \"email\": \"ada@example.org\"}\nremoved = student.pop(\"email\", None)\nprint(removed, student)\nprint(\"email\" in student)"
+    },
+    {
+      "type": "callout",
+      "variant": "tip",
+      "title": "Use get when absence is normal",
+      "content": [
+        {
+          "type": "text",
+          "text": "If a missing key means “use the default”, get keeps the intent clear and avoids an exception. Use square brackets when the key truly must exist and a missing key indicates a bug; both choices communicate assumptions."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Iterating over dictionaries"
+    },
+    {
+      "type": "text",
+      "text": "A for loop over a dictionary visits its keys by default. The methods keys(), values() and items() make intent explicit; items() gives a pair you can unpack into key and value variables. Current Python preserves insertion order, but sort keys explicitly when sorted output matters."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "scores = {\"Ada\": 90, \"Lin\": 85, \"Maya\": 78}\nfor name in scores:\n    print(name, scores[name])\nfor name, score in scores.items():\n    print(f\"{name}: {score}\")\nprint(sorted(scores))"
+    },
+    {
+      "type": "text",
+      "text": "The first loop gets each key and looks up the value; the second unpacks each item pair directly. sorted(scores) returns a new list of names in alphabetical order without mutating the dictionary. This combination—iterate over items and decide whether to update an accumulator—is a common data-processing pattern."
+    },
+    {
+      "type": "heading",
+      "text": "Structured records and nesting"
+    },
+    {
+      "type": "text",
+      "text": "Real data often nests lists and dictionaries. A single student record can be a dictionary whose scores value is a list. A class can be a list of such dictionaries. Access then combines operations: a_list[index][\"key\"] or a_dict[\"key\"][index]."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "student = {\n    \"name\": \"Ada\",\n    \"scores\": [72, 85, 90]\n}\nstudent[\"scores\"].append(95)\nstudent[\"average\"] = sum(student[\"scores\"]) / len(student[\"scores\"])\nprint(student[\"name\"], student[\"average\"])\nprint(student[\"scores\"][-1])"
+    },
+    {
+      "type": "text",
+      "text": "student[\"scores\"] returns the list inside the dictionary; append mutates that list. The next line adds a computed average key. To avoid mistakes, read the access from left to right: dictionary first, then key, then list position if needed. Validate assumptions about structure before relying on nested keys, especially when data comes from outside your program."
+    },
+    {
+      "type": "heading",
+      "text": "Choosing a list or a dictionary"
+    },
+    {
+      "type": "table",
+      "caption": "List versus dictionary",
+      "columns": [
+        "Need",
+        "Better choice",
+        "Why"
+      ],
+      "rows": [
+        [
+          "Ordered sequence of tasks or scores",
+          "list",
+          "Position matters and duplicates are allowed"
+        ],
+        [
+          "Look up a value by a meaningful name",
+          "dictionary",
+          "Key access is direct and self-describing"
+        ],
+        [
+          "Preserve duplicate occurrences",
+          "list",
+          "Dictionary keys are unique"
+        ],
+        [
+          "Count occurrences of words",
+          "dictionary",
+          "Use each word as a key and increment its count"
+        ],
+        [
+          "Store one record with named fields",
+          "dictionary",
+          "Field names make access readable"
+        ],
+        [
+          "Represent a collection of records",
+          "list of dictionaries",
+          "Order plus named fields fit naturally"
+        ]
+      ]
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "words = \"red green red blue red\".split()\ncounts = {}\nfor word in words:\n    counts[word] = counts.get(word, 0) + 1\nprint(counts)"
+    },
+    {
+      "type": "text",
+      "text": "This count pattern uses get with default 0. If the word is not present, 0 + 1 is stored; if it is present, its current count increases. The result is {'red': 3, 'green': 1, 'blue': 1}. Lists and dictionaries complement each other: use a list when order and repetition matter, a dictionary when names or unique keys identify data."
+    },
+    {
+      "type": "heading",
+      "text": "JSON: structured data as text"
+    },
+    {
+      "type": "text",
+      "text": "JSON (JavaScript Object Notation) is a text format for structured data used by web APIs, configuration files and many tools. JSON objects correspond to Python dictionaries, JSON arrays to Python lists, strings to str, numbers to int or float, booleans to bool and null to None. JSON uses double quotes around keys and strings and does not allow comments or trailing commas.",
+      "source_ref": "python-json"
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "import json\n\nrecord = {\"name\": \"Ada\", \"scores\": [72, 85], \"active\": True}\ntext = json.dumps(record)\nprint(text)\nloaded = json.loads(text)\nprint(loaded[\"name\"], loaded[\"scores\"][1])"
+    },
+    {
+      "type": "text",
+      "text": "json.dumps converts a Python object into JSON text; json.loads parses JSON text back into Python values. The module is part of the standard library. This round trip is useful for saving data to files, which you will do in the files lesson. JSON is data only; parsing it never executes code, and unknown or unexpected fields should be validated before use."
+    },
+    {
+      "type": "callout",
+      "variant": "warning",
+      "title": "JSON is not Python source",
+      "content": [
+        {
+          "type": "text",
+          "text": "JSON requires double quotes for strings and does not support Python syntax such as single-quoted keys, True/False capitalisation in JSON text (JSON uses true/false/null), comments, tuples or sets. Convert deliberately and handle parsing errors when reading external text."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Common dictionary pitfalls"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Using a missing key with square brackets raises KeyError; use get or check membership when absence is expected.",
+        "A list cannot be a dictionary key because it is mutable/unhashable; use a tuple or string key instead.",
+        "Assigning one dictionary to another name creates an alias; copy explicitly if you need an independent shallow copy.",
+        "Adding a key with the same name overwrites its previous value.",
+        "When updating while iterating over items, iterate over a copy or build a new dictionary to avoid skipped or unexpected entries."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Check your understanding"
+    },
+    {
+      "type": "choice",
+      "prompt": "What does this program print?\n\nrecord = {\"name\": \"Ada\"}\nprint(record.get(\"city\", \"unknown\"))",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "unknown",
+          "feedback": "Correct: get returns the provided default when the key is absent."
+        },
+        {
+          "id": "b",
+          "text": "None",
+          "feedback": "get returns None only when no default is supplied."
+        },
+        {
+          "id": "c",
+          "text": "KeyError",
+          "feedback": "get avoids KeyError for a missing key; square-bracket lookup would raise it."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "record.get(\"city\", \"unknown\") sees that city is absent and returns the supplied default \"unknown\".",
+      "hint": "The second argument to get is the fallback value."
+    },
+    {
+      "type": "text_input",
+      "prompt": "What number is printed?\n\ncounts = {\"a\": 2}\ncounts[\"a\"] = counts.get(\"a\", 0) + 3\ncounts[\"b\"] = counts.get(\"b\", 0) + 1\nprint(counts[\"a\"] + counts[\"b\"])",
+      "accept": [
+        "6"
+      ],
+      "explanation": "counts.get(\"a\", 0) returns 2, so a becomes 5. b is absent, so get returns 0 and b becomes 1. The sum printed is 6.",
+      "compare": "numeric",
+      "hint": "a becomes 5 and b becomes 1.",
+      "placeholder": "number",
+      "input": "number"
+    },
+    {
+      "type": "fill_blank",
+      "prompt": "Complete the dictionary lookup so a missing key returns 0.",
+      "content": [
+        "score = record.",
+        {
+          "blank": true,
+          "accept": [
+            "get"
+          ],
+          "size": 4
+        },
+        "(\"score\", 0)"
+      ],
+      "explanation": "get(\"score\", 0) returns the stored value when present or 0 when absent, without raising KeyError.",
+      "language": "python",
+      "hint": "Which method returns a default when a key is missing?"
+    },
+    {
+      "type": "matching",
+      "prompt": "Match each data need with the more suitable structure.",
+      "pairs": [
+        {
+          "left": "Ordered list of tasks",
+          "right": "list (position matters)"
+        },
+        {
+          "left": "Count occurrences by word",
+          "right": "dictionary (word to count)"
+        },
+        {
+          "left": "One record with named fields",
+          "right": "dictionary (field names)"
+        },
+        {
+          "left": "Collection of student records",
+          "right": "list of dictionaries"
+        }
+      ],
+      "explanation": "Lists suit ordered sequences and duplicates; dictionaries suit named lookup and counts; a list of dictionaries represents many named records.",
+      "hint": "Ask whether lookup is by position or by a meaningful name."
+    },
+    {
+      "type": "ordering",
+      "prompt": "Put the steps of reading stored JSON data in order.",
+      "items": [
+        {
+          "id": "use",
+          "text": "Use the parsed dictionary or list safely"
+        },
+        {
+          "id": "read",
+          "text": "Read JSON text from a file or response"
+        },
+        {
+          "id": "parse",
+          "text": "Call json.loads to parse the text"
+        },
+        {
+          "id": "validate",
+          "text": "Check required keys and value types"
+        }
+      ],
+      "answer": [
+        "read",
+        "parse",
+        "validate",
+        "use"
+      ],
+      "explanation": "JSON text is read, parsed into Python values, validated for expected structure, then used by the program.",
+      "hint": "Text must be parsed into Python values before you inspect its fields."
+    },
+    {
+      "type": "heading",
+      "text": "Recap"
+    },
+    {
+      "type": "callout",
+      "variant": "key-points",
+      "title": "Remember these ideas",
+      "content": [
+        {
+          "type": "text",
+          "text": "Dictionaries map unique hashable keys to values and are mutable."
+        },
+        {
+          "type": "text",
+          "text": "Square-bracket lookup requires the key; get returns a default when it may be absent."
+        },
+        {
+          "type": "text",
+          "text": "Iterate with keys(), values() or items(); never assume missing keys are safe."
+        },
+        {
+          "type": "text",
+          "text": "Lists and dictionaries combine naturally into structured records."
+        },
+        {
+          "type": "text",
+          "text": "json.dumps and json.loads convert between Python values and JSON text, a data-only interchange format."
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "content": [
+        "The ",
+        {
+          "type": "link",
+          "text": "Python reference",
+          "href": "library/python/"
+        },
+        " and the official Data Structures and json documentation in the sources provide further detail. Next, you will learn how to anticipate errors and validate input so programs fail clearly instead of crashing unpredictably."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Next: Errors and Validation"
+    }
+  ],
+  "sources": [
+    {
+      "id": "python-data",
+      "title": "Data Structures",
+      "url": "https://docs.python.org/3/tutorial/datastructures.html",
+      "publisher": "Python Software Foundation",
+      "accessed": "2026-12-15"
+    },
+    {
+      "id": "python-json",
+      "title": "json — JSON encoder and decoder",
+      "url": "https://docs.python.org/3/library/json.html",
+      "publisher": "Python Software Foundation",
+      "accessed": "2026-12-15"
+    },
+    {
+      "id": "python-tutorial",
+      "title": "The Python Tutorial",
+      "url": "https://docs.python.org/3/tutorial/index.html",
+      "publisher": "Python Software Foundation",
+      "accessed": "2026-12-15"
+    }
+  ]
+}

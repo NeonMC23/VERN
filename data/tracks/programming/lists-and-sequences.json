@@ -1,0 +1,431 @@
+{
+  "schema_version": 1,
+  "id": "lists-and-sequences",
+  "title": "Lists and Sequences",
+  "description": "Indexing, mutating, iterating, slicing and comparing Python sequences.",
+  "content": [
+    {
+      "type": "text",
+      "text": "Programs rarely work with just one value. A class has many scores, a playlist has many songs, and a document has many characters. A list is an ordered collection that stores multiple values under one name. Lists let loops and functions work over data instead of separate variables such as score1, score2 and score3."
+    },
+    {
+      "type": "heading",
+      "text": "Learning objectives"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Create lists, access elements by index and use len to find their size.",
+        "Modify lists safely with append, insert, removal and index assignment.",
+        "Iterate over lists and test membership with in.",
+        "Slice lists and explain the difference between copying a list and aliasing it.",
+        "Compare lists, strings and tuples as sequence types and choose an appropriate one."
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "note",
+      "title": "Before you start",
+      "content": [
+        {
+          "type": "text",
+          "text": "You should understand variables, loops and functions. A quick reminder: an index in Python starts at 0, and a function such as len returns a value you can store or print."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Creating a list and reading items"
+    },
+    {
+      "type": "text",
+      "text": "A list is written with square brackets and commas between values. Its elements keep their order, may have different types (although related values are usually clearer together) and can be changed after creation. Python numbers positions starting at 0.",
+      "source_ref": "python-data"
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "scores = [72, 85, 90]\nprint(scores)\nprint(scores[0])\nprint(scores[2])\nprint(len(scores))"
+    },
+    {
+      "type": "text",
+      "text": "The list has three elements at indices 0, 1 and 2. scores[0] is 72, scores[2] is 90, and len(scores) is 3. Asking for scores[3] raises IndexError because the largest valid index is len(scores) - 1. A negative index counts from the end: scores[-1] is the final element, 90."
+    },
+    {
+      "type": "table",
+      "caption": "List indexing examples for scores = [72, 85, 90]",
+      "columns": [
+        "Expression",
+        "Result",
+        "Explanation"
+      ],
+      "rows": [
+        [
+          "scores[0]",
+          "72",
+          "First element"
+        ],
+        [
+          "scores[1]",
+          "85",
+          "Second element"
+        ],
+        [
+          "scores[-1]",
+          "90",
+          "Last element"
+        ],
+        [
+          "scores[-2]",
+          "85",
+          "Second from the end"
+        ],
+        [
+          "len(scores)",
+          "3",
+          "Number of elements"
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Modifying a list"
+    },
+    {
+      "type": "text",
+      "text": "Lists are mutable: you can change their contents after creation. append adds one item to the end; insert places an item at an index; assignment by index replaces an item; remove deletes the first matching value. Methods are functions attached to an object, called with dot notation such as scores.append(95).",
+      "source_ref": "python-data"
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "scores = [72, 85]\nscores.append(90)\nscores.insert(1, 80)\nscores[0] = 75\nscores.remove(85)\nprint(scores)"
+    },
+    {
+      "type": "text",
+      "text": "Trace the list after each line: [72, 85] → [72, 85, 90] → [72, 80, 85, 90] → [75, 80, 85, 90] → [75, 80, 90]. Notice that methods such as append change the list in place and return None; they do not produce a new list. remove(85) removes the first occurrence. If the value is absent, remove raises ValueError, which you will learn to validate later."
+    },
+    {
+      "type": "callout",
+      "variant": "tip",
+      "title": "Methods mutate in place",
+      "content": [
+        {
+          "type": "text",
+          "text": "Write scores.append(90), not scores = scores.append(90). append returns None, so assigning its result would replace your list with None."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Iterating and membership"
+    },
+    {
+      "type": "text",
+      "text": "A for loop visits list elements in order without needing an index. When you do need an index, enumerate can provide both the position and the item. The in operator checks whether a value appears in a list."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "scores = [72, 85, 90]\ntotal = 0\nfor score in scores:\n    total += score\nprint(total, len(scores))\nprint(85 in scores)\nprint(100 in scores)\nfor position, score in enumerate(scores, start=1):\n    print(position, score)"
+    },
+    {
+      "type": "text",
+      "text": "The first loop accumulates the sum 247. Membership tests produce True for 85 and False for 100. enumerate starts counting at 1 in this example, giving readable positions for reports. Calculate an average only after checking len(scores) > 0; dividing by zero would raise ZeroDivisionError."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "scores = [72, 85, 90]\nif scores:\n    average = sum(scores) / len(scores)\n    print(f\"Average: {average:.1f}\")\nelse:\n    print(\"No scores to average\")"
+    },
+    {
+      "type": "text",
+      "text": "An empty list is falsy in a boolean context, so if scores: runs only when the list has at least one element. sum and len are built-in helpers; you could also calculate the total with a loop. Both approaches are valid—the loop makes the accumulation visible, and sum is concise for built-in numbers."
+    },
+    {
+      "type": "heading",
+      "text": "Slicing"
+    },
+    {
+      "type": "text",
+      "text": "A slice selects a subsection of a sequence using start:stop. The start index is included and the stop index is excluded. Omitting start means the beginning; omitting stop means the end. Slicing creates a new list rather than changing the original."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "numbers = [10, 20, 30, 40, 50]\nprint(numbers[1:4])\nprint(numbers[:2])\nprint(numbers[3:])\nprint(numbers[-2:])\nprint(numbers[::2])"
+    },
+    {
+      "type": "text",
+      "text": "numbers[1:4] selects indices 1, 2 and 3, producing [20, 30, 40]; index 4 is excluded. numbers[:2] gives [10, 20], numbers[3:] gives [40, 50], numbers[-2:] gives the last two values, and the step slice numbers[::2] selects every second element: [10, 30, 50]. If stop is beyond the end, Python clamps it; asking for a single index that does not exist is an error, but slices are forgiving."
+    },
+    {
+      "type": "heading",
+      "text": "Aliasing and copying"
+    },
+    {
+      "type": "text",
+      "text": "Assignment binds a name to an object; it does not copy the object. If two names refer to the same list, a mutation through one name is visible through the other. This is called aliasing."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "original = [1, 2, 3]\nalias = original\nalias.append(4)\nprint(original)\n\ncopy = original[:]\ncopy.append(5)\nprint(original)\nprint(copy)"
+    },
+    {
+      "type": "text",
+      "text": "After alias.append(4), original is [1, 2, 3, 4] because alias and original refer to the same list. A slice with no bounds, original[:], creates a shallow copy; appending to copy does not change original. Remember this when passing lists into functions or storing them in another structure; functions can mutate a list argument unless you avoid mutation or copy it deliberately."
+    },
+    {
+      "type": "heading",
+      "text": "Strings and tuples as sequences"
+    },
+    {
+      "type": "text",
+      "text": "Lists are not the only sequence type. Strings are ordered sequences of characters and support indexing, slicing, len and iteration, but they are immutable: you cannot assign to a character position. Tuples are immutable sequences written with parentheses; they are useful for fixed groups such as coordinates or an option pair."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "word = \"Python\"\nprint(word[0], word[-1], len(word))\nprint(word[1:4])\n# word[0] = \"J\" would raise TypeError\npoint = (3, 5)\nprint(point[0], len(point))"
+    },
+    {
+      "type": "text",
+      "text": "If you need to change text, build a new string or a list of characters and convert back with join. Lists are mutable and flexible; tuples signal that values belong together and should not change. Choosing the appropriate type makes assumptions explicit."
+    },
+    {
+      "type": "table",
+      "caption": "Comparing sequence types",
+      "columns": [
+        "Type",
+        "Ordered",
+        "Mutable",
+        "Typical use"
+      ],
+      "rows": [
+        [
+          "list",
+          "Yes",
+          "Yes",
+          "Collection that grows or changes, such as scores or tasks"
+        ],
+        [
+          "tuple",
+          "Yes",
+          "No",
+          "Fixed record or group of values"
+        ],
+        [
+          "str",
+          "Yes",
+          "No",
+          "Text characters"
+        ],
+        [
+          "range",
+          "Yes",
+          "No (conceptual sequence)",
+          "Efficient integer sequences for loops"
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Sorting and common pitfalls"
+    },
+    {
+      "type": "text",
+      "text": "Python can sort comparable values. sorted(scores) returns a new sorted list, while scores.sort() changes the existing list in place and returns None. Avoid mixing the two patterns."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "scores = [90, 72, 85]\nordered = sorted(scores)\nprint(ordered)\nprint(scores)\nscores.sort()\nprint(scores)"
+    },
+    {
+      "type": "text",
+      "text": "Common list bugs include using an index equal to len, confusing slices with inclusive stop indices, expecting append to return a list, and modifying a list while another name aliases it. Before running code, trace the list contents after each mutation."
+    },
+    {
+      "type": "heading",
+      "text": "Check your understanding"
+    },
+    {
+      "type": "choice",
+      "prompt": "What does this program print?\n\nvalues = [4, 8, 12, 16]\nprint(values[1:3])",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "[8, 12]",
+          "feedback": "Correct. Indices 1 and 2 are included; index 3 is excluded."
+        },
+        {
+          "id": "b",
+          "text": "[4, 8, 12]",
+          "feedback": "That would start at index 0, not index 1."
+        },
+        {
+          "id": "c",
+          "text": "[8, 12, 16]",
+          "feedback": "The stop index 3 is excluded from the slice."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "values[1:3] includes positions 1 and 2, giving [8, 12]. The stop index is exclusive.",
+      "hint": "The slice starts at index 1 and stops before index 3."
+    },
+    {
+      "type": "text_input",
+      "prompt": "What value is printed?\n\nnumbers = [2, 4, 6]\nnumbers.append(8)\nprint(len(numbers) + numbers[-1])",
+      "accept": [
+        "12"
+      ],
+      "explanation": "After append, numbers is [2, 4, 6, 8]. len is 4 and numbers[-1] is 8, so 4 + 8 = 12.",
+      "compare": "numeric",
+      "hint": "append adds one element; the last element is 8; len is 4.",
+      "placeholder": "number",
+      "input": "number"
+    },
+    {
+      "type": "ordering",
+      "prompt": "Trace the list mutations by putting the resulting states in order.",
+      "items": [
+        {
+          "id": "start",
+          "text": "[1, 2]"
+        },
+        {
+          "id": "append",
+          "text": "[1, 2, 3]"
+        },
+        {
+          "id": "insert",
+          "text": "[1, 9, 2, 3]"
+        },
+        {
+          "id": "assign",
+          "text": "[1, 9, 5, 3]"
+        }
+      ],
+      "answer": [
+        "start",
+        "append",
+        "insert",
+        "assign"
+      ],
+      "explanation": "Start with [1, 2]; append 3 gives [1, 2, 3]; insert 9 at index 1 gives [1, 9, 2, 3]; assigning 5 to index 2 gives [1, 9, 5, 3].",
+      "hint": "Apply operations from top to bottom: append 3, insert 9 at index 1, replace index 2 with 5."
+    },
+    {
+      "type": "fill_blank",
+      "prompt": "Complete the code to add 100 to the end of the list.",
+      "content": [
+        "scores.",
+        {
+          "blank": true,
+          "accept": [
+            "append"
+          ],
+          "size": 8
+        },
+        "(100)"
+      ],
+      "explanation": "append adds its argument to the end of the list in place.",
+      "language": "python",
+      "hint": "Which list method adds one item to the end?"
+    },
+    {
+      "type": "choice",
+      "prompt": "What is the value of original after this code runs?\n\noriginal = [1, 2]\nalias = original\nalias.append(3)",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "[1, 2]",
+          "feedback": "Avoid this choice: alias refers to the same list, so changes through alias also appear in original."
+        },
+        {
+          "id": "b",
+          "text": "[1, 2, 3]",
+          "feedback": "Correct. Both names refer to one mutable list object."
+        },
+        {
+          "id": "c",
+          "text": "[3]",
+          "feedback": "append adds an item to the end; it does not replace the list contents."
+        }
+      ],
+      "answer": [
+        "b"
+      ],
+      "explanation": "alias and original refer to the same list. Mutating through alias therefore changes the list seen through original as well.",
+      "hint": "Assignment does not copy a list."
+    },
+    {
+      "type": "heading",
+      "text": "Recap"
+    },
+    {
+      "type": "callout",
+      "variant": "key-points",
+      "title": "Remember these ideas",
+      "content": [
+        {
+          "type": "text",
+          "text": "Lists are ordered, mutable collections; indexing starts at 0 and len gives the item count."
+        },
+        {
+          "type": "text",
+          "text": "append, insert, remove and index assignment change a list in place."
+        },
+        {
+          "type": "text",
+          "text": "Iterate with for, check membership with in and slice with start:stop where stop is excluded."
+        },
+        {
+          "type": "text",
+          "text": "Slicing copies a list; plain assignment creates an alias to the same list."
+        },
+        {
+          "type": "text",
+          "text": "Strings and tuples are sequences too, but immutable."
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "content": [
+        "Use the ",
+        {
+          "type": "link",
+          "text": "Python reference",
+          "href": "library/python/"
+        },
+        " and the official data-structures tutorial in the sources for more examples. Next, you will associate keys with values using dictionaries and represent structured data such as JSON."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Next: Dictionaries and Structured Data"
+    }
+  ],
+  "sources": [
+    {
+      "id": "python-data",
+      "title": "Data Structures",
+      "url": "https://docs.python.org/3/tutorial/datastructures.html",
+      "publisher": "Python Software Foundation",
+      "accessed": "2026-12-15"
+    },
+    {
+      "id": "python-tutorial",
+      "title": "The Python Tutorial",
+      "url": "https://docs.python.org/3/tutorial/index.html",
+      "publisher": "Python Software Foundation",
+      "accessed": "2026-12-15"
+    }
+  ]
+}

@@ -1,0 +1,424 @@
+{
+  "schema_version": 1,
+  "id": "functions-and-reuse",
+  "title": "Functions and Reuse",
+  "description": "Defining functions, parameters, return values, scope and decomposition.",
+  "content": [
+    {
+      "type": "text",
+      "text": "As programs grow, writing the same few lines in several places creates opportunities for mistakes and makes changes expensive. A function packages a named piece of logic with inputs and an optional result. You have already used built-in functions such as print, len and int; now you will define your own."
+    },
+    {
+      "type": "heading",
+      "text": "Learning objectives"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Define and call functions with parameters, arguments and return values.",
+        "Explain the difference between printing a value and returning it.",
+        "Understand local scope and avoid relying on variables outside a function.",
+        "Break a small problem into focused, reusable functions.",
+        "Write clear function names and short docstrings that describe a function's contract."
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "note",
+      "title": "Before you start",
+      "content": [
+        {
+          "type": "text",
+          "text": "You should understand variables, types, conditionals and loops. If needed, review this rule: a function call evaluates to a value that can be stored, printed, compared or used in an expression."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Why functions exist"
+    },
+    {
+      "type": "text",
+      "text": "Suppose a program calculates the price of several products with tax. Copying the calculation into every section risks one copy using the wrong rate or forgetting a step. A function gives the calculation one home and one name. Calling the function reuses the same tested logic everywhere."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "def total_with_tax(price, rate):\n    return price * (1 + rate)\n\nprint(total_with_tax(20, 0.10))\nprint(total_with_tax(45, 0.10))"
+    },
+    {
+      "type": "text",
+      "text": "The function is defined once with the keyword def, then called twice with different arguments. The result of each call is passed directly to print. If the tax rule changes, you edit the function body once and every call benefits."
+    },
+    {
+      "type": "heading",
+      "text": "Definition, call, parameters and arguments"
+    },
+    {
+      "type": "definition",
+      "items": [
+        {
+          "term": "Function",
+          "definition": "A named reusable block of code that performs a task and may return a value."
+        },
+        {
+          "term": "Call",
+          "definition": "Using a function name followed by parentheses and arguments to execute its body."
+        },
+        {
+          "term": "Parameter",
+          "definition": "A name in the function definition that receives an argument, such as price."
+        },
+        {
+          "term": "Argument",
+          "definition": "A value supplied in a function call, such as 20."
+        },
+        {
+          "term": "Return value",
+          "definition": "The value a function sends back to the caller when it executes return."
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "text": "In def total_with_tax(price, rate):, price and rate are parameters. In total_with_tax(20, 0.10), the arguments 20 and 0.10 are bound to those parameters in order. Positional arguments must appear in the right order unless you use keyword arguments such as total_with_tax(rate=0.10, price=20)."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "def greet(name, greeting=\"Hello\"):\n    return f\"{greeting}, {name}!\"\n\nprint(greet(\"Ada\"))\nprint(greet(\"Ada\", \"Welcome\"))\nprint(greet(name=\"Lin\", greeting=\"Good morning\"))"
+    },
+    {
+      "type": "text",
+      "text": "A default parameter value applies when the caller omits that argument. Defaults make common cases shorter while still allowing customisation. Notice that keyword arguments name the parameter explicitly, which can make a call easier to read when a function takes several similar arguments."
+    },
+    {
+      "type": "heading",
+      "text": "print is not return"
+    },
+    {
+      "type": "text",
+      "text": "This distinction causes many beginner bugs. print displays a value on screen and returns None; return sends a value back to the code that called the function so it can be stored or used. A function that returns a value is usually easier to test and combine."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "def double_print(number):\n    print(number * 2)\n\ndef double_return(number):\n    return number * 2\n\nresult = double_return(7)\nprint(result + 1)\n\ndouble_print(7)"
+    },
+    {
+      "type": "text",
+      "text": "double_return(7) evaluates to 14, which is stored in result; result + 1 then prints 15. double_print(7) displays 14 but returns None, so you cannot add 1 to its result. Use print at the top level of a program or inside a display function; use return for values that another part of the program needs."
+    },
+    {
+      "type": "callout",
+      "variant": "warning",
+      "title": "A missing return gives None",
+      "content": [
+        {
+          "type": "text",
+          "text": "If a function has no return statement, or a branch reaches the end without returning, the call evaluates to None. If you see None unexpectedly, trace every branch to check whether it returns the value you expect."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Local scope"
+    },
+    {
+      "type": "text",
+      "text": "Parameters and variables assigned inside a function are local to that function. They exist while the function is running and cannot be used directly by name outside it. This isolation keeps functions independent and reduces accidental interference."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "def make_total(price, quantity):\n    subtotal = price * quantity\n    return subtotal\n\nprint(make_total(4, 3))\n# print(subtotal) would fail here: NameError"
+    },
+    {
+      "type": "text",
+      "text": "subtotal is created inside make_total and does not exist at the top level. If this program tried to print subtotal outside the function, Python would raise NameError. Prefer passing values as parameters and receiving results through return over reading and changing variables from outside the function."
+    },
+    {
+      "type": "text",
+      "text": "Two calls to the same function get separate local variables. Calling make_total twice does not mix their subtotals. Functions can also call other functions; the call stack keeps track of which call is active and returns to the right place afterwards."
+    },
+    {
+      "type": "heading",
+      "text": "Pure functions and side effects"
+    },
+    {
+      "type": "table",
+      "caption": "Function behaviour",
+      "columns": [
+        "Kind",
+        "What it does",
+        "Example",
+        "Advantage"
+      ],
+      "rows": [
+        [
+          "Pure/result-returning",
+          "Computes from arguments and returns a value without changing outside state",
+          "area(width, height) returns width * height",
+          "Easy to test and reuse"
+        ],
+        [
+          "Side-effecting",
+          "Changes something outside its local state, such as printing or writing a file",
+          "print_report(data) displays output",
+          "Useful at program boundaries"
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "text": "A pure function is not necessarily better in every situation—programs eventually need to display, save or receive data—but keeping core calculations pure makes them easier to verify. You can test that area(3, 4) returns 12 without worrying about a screen or file. Keep input/output at the edges and put decision logic in functions that return results."
+    },
+    {
+      "type": "heading",
+      "text": "Decomposition and readable contracts"
+    },
+    {
+      "type": "text",
+      "text": "A good function does one focused job at a level its reader can understand. Naming a function with a verb phrase such as is_valid_score, calculate_discount or format_receipt states its purpose. Parameters and a docstring describe the contract: what the function expects and what it returns.",
+      "source_ref": "python-flow"
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "def is_valid_score(score):\n    \"\"\"Return True when score is an integer between 0 and 100.\"\"\"\n    return isinstance(score, int) and 0 <= score <= 100\n\ndef grade_for(score):\n    \"\"\"Return a letter grade for a valid score.\"\"\"\n    if not is_valid_score(score):\n        raise ValueError(\"score must be an integer from 0 to 100\")\n    if score >= 90:\n        return \"A\"\n    if score >= 80:\n        return \"B\"\n    if score >= 70:\n        return \"C\"\n    return \"Needs review\""
+    },
+    {
+      "type": "text",
+      "text": "isinstance(score, int) checks the value's type; raising ValueError reports invalid input to the caller. You will study exceptions in detail later, but notice the decomposition: validation lives in one clearly named function and grading logic uses it. The docstrings briefly state the contract without restating every line."
+    },
+    {
+      "type": "heading",
+      "text": "Refactoring repeated logic"
+    },
+    {
+      "type": "text",
+      "text": "When you notice the same calculation repeated, extract a function. Refactoring changes structure without changing behaviour, and a function gives you one place to test and maintain the logic."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "def final_price(price, discount):\n    return price * (1 - discount)\n\ncart = [final_price(20, 0.10), final_price(35, 0.10)]\nprint(cart)"
+    },
+    {
+      "type": "text",
+      "text": "The function name explains the result. If the formula changes, both calculations stay consistent because both call final_price. This is the same decomposition habit you will use for larger programs in the final project."
+    },
+    {
+      "type": "heading",
+      "text": "Check your understanding"
+    },
+    {
+      "type": "matching",
+      "prompt": "Match each function term with its meaning.",
+      "pairs": [
+        {
+          "left": "Parameter",
+          "right": "Name in the function definition that receives a value"
+        },
+        {
+          "left": "Argument",
+          "right": "Value supplied by the caller"
+        },
+        {
+          "left": "Return value",
+          "right": "Value sent back to the caller"
+        },
+        {
+          "left": "Local variable",
+          "right": "Name created inside a function and unavailable outside"
+        }
+      ],
+      "explanation": "Parameters receive arguments when a function is called, return sends a value back, and local variables live within the function call.",
+      "hint": "Parameters are part of the definition; arguments are part of the call."
+    },
+    {
+      "type": "ordering",
+      "prompt": "Put the steps of calling a function in order.",
+      "items": [
+        {
+          "id": "return",
+          "text": "The function returns a value to the caller"
+        },
+        {
+          "id": "define",
+          "text": "Python defines the function body (no execution yet)"
+        },
+        {
+          "id": "call",
+          "text": "The call expression supplies arguments"
+        },
+        {
+          "id": "execute",
+          "text": "The body runs with parameters bound to those arguments"
+        }
+      ],
+      "answer": [
+        "define",
+        "call",
+        "execute",
+        "return"
+      ],
+      "explanation": "Defining a function creates the function object. Calling it binds arguments to parameters and runs the body until a return (or the end), then gives the result back to the caller.",
+      "hint": "Defining a function does not run it; a call starts execution."
+    },
+    {
+      "type": "choice",
+      "prompt": "What does the following program print?\n\ndef double(n):\n    return n * 2\n\nvalue = double(4)\nprint(value + 1)",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "8",
+          "feedback": "That is double(4), before adding 1."
+        },
+        {
+          "id": "b",
+          "text": "9",
+          "feedback": "Correct: return sends 8 to value, then 8 + 1 is printed."
+        },
+        {
+          "id": "c",
+          "text": "None",
+          "feedback": "double returns a value; it would only print None if it used print without return and you used the result."
+        }
+      ],
+      "answer": [
+        "b"
+      ],
+      "explanation": "double(4) returns 8; value becomes 8; print(value + 1) displays 9.",
+      "hint": "Store the returned value, then add 1."
+    },
+    {
+      "type": "fill_blank",
+      "prompt": "Complete the function so it returns the square of number.",
+      "content": [
+        "def square(number):\n    ",
+        {
+          "blank": true,
+          "accept": [
+            "return"
+          ],
+          "size": 6
+        },
+        " number * number"
+      ],
+      "explanation": "return number * number sends the computed value to the caller. Without return, the call would evaluate to None.",
+      "language": "python",
+      "hint": "A function sends its result back with a keyword."
+    },
+    {
+      "type": "text_input",
+      "prompt": "What number is printed by this program?\n\ndef add(a, b=2):\n    return a + b\n\nprint(add(5))",
+      "accept": [
+        "7"
+      ],
+      "explanation": "add(5) binds a to 5 and uses the default b=2, returning 7.",
+      "compare": "numeric",
+      "hint": "The default b=2 is used when the second argument is omitted.",
+      "placeholder": "number",
+      "input": "number"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why is return usually better than print for a function such as calculate_total?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "return sends the value back so the caller can store, compare or combine it",
+          "feedback": "Correct. A returned value can be reused in many contexts; printing only displays text."
+        },
+        {
+          "id": "b",
+          "text": "print cannot work inside a function",
+          "feedback": "print works inside a function, but it returns None and does not provide a reusable result."
+        },
+        {
+          "id": "c",
+          "text": "return automatically converts the result to a string",
+          "feedback": "return preserves the value's type; it does not convert to str."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "Returning a result makes the function composable and testable. Printing is a side effect useful for displaying output, not for handing a value back to program logic.",
+      "hint": "Think about whether the caller needs the value or just wants to look at it."
+    },
+    {
+      "type": "heading",
+      "text": "Recap"
+    },
+    {
+      "type": "callout",
+      "variant": "key-points",
+      "title": "Remember these ideas",
+      "content": [
+        {
+          "type": "text",
+          "text": "Define functions with def; call them with parentheses and arguments."
+        },
+        {
+          "type": "text",
+          "text": "Parameters receive arguments; return sends a value back to the caller."
+        },
+        {
+          "type": "text",
+          "text": "print displays a value and returns None; return makes a value available."
+        },
+        {
+          "type": "text",
+          "text": "Variables inside a function are local; pass inputs in and return results out."
+        },
+        {
+          "type": "text",
+          "text": "Keep functions focused, use clear verb-phrase names and short docstrings."
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "content": [
+        "See the ",
+        {
+          "type": "link",
+          "text": "Python reference",
+          "href": "library/python/"
+        },
+        " and the official tutorial in the sources. Next, you will store multiple values in lists and sequences."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Next: Lists and Sequences"
+    }
+  ],
+  "sources": [
+    {
+      "id": "python-flow",
+      "title": "More Control Flow Tools",
+      "url": "https://docs.python.org/3/tutorial/controlflow.html",
+      "publisher": "Python Software Foundation",
+      "accessed": "2026-12-15"
+    },
+    {
+      "id": "python-tutorial",
+      "title": "The Python Tutorial",
+      "url": "https://docs.python.org/3/tutorial/index.html",
+      "publisher": "Python Software Foundation",
+      "accessed": "2026-12-15"
+    },
+    {
+      "id": "pep8",
+      "title": "PEP 8 — Style Guide for Python Code",
+      "url": "https://peps.python.org/pep-0008/",
+      "publisher": "Python Software Foundation",
+      "accessed": "2026-12-15"
+    }
+  ]
+}
