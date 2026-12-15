@@ -1,9 +1,9 @@
 # VΞRN — Project Status
 
-**Snapshot:** 2026-12-15 (after Library overhaul)
-**Branch / HEAD:** `main` — Library overhaul commits on top of M5
+**Snapshot:** 2026-12-15 (after Library overhaul and Tracks curriculum architecture)
+**Branch / HEAD:** `main` — Library overhaul and curriculum documentation commits on top of M5
 **Upstream:** `origin/main` at `https://github.com/NeonMC23/VERN.git`
-**Working tree:** clean after the final M5 commit
+**Working tree:** clean after the curriculum documentation commit
 **Primary deployment target:** GitHub Pages project page (`https://neonmc23.github.io/VERN/`)
 
 This document describes what exists in the repository, not what is planned. It is intentionally
@@ -19,6 +19,9 @@ searchable/filterable catalog with separate category/type axes, component pages 
 reusable validation tooling and a passing language guard. **Digital Fundamentals is a complete six-lesson course** with learning
 objectives, explanations, examples, multiple exercise types, recaps and transitions. The Tracks
 engine remains general-purpose and dependency-free. Programming still has two short starter lessons.
+The definitive Tracks curriculum (four families, thirteen Tracks, 144 lesson specifications) is
+documented in `TRACKS-CURRICULUM.md`: Digital Fundamentals is implemented, Programming is a seed and
+eleven Tracks are planned; no planned Track is published in the manifest yet.
 
 M4 redesigned the public interface: shared shell and navigation, complete dark/light tokens, compact
 Library index, reading-oriented resource pages, redesigned About/Tools and consistent error panels.
@@ -85,6 +88,13 @@ validation and reference debt.
 
 ### Tracks
 
+- Curriculum architecture (2026-12-15): `TRACKS-CURRICULUM.md` defines 13 Tracks across
+  Foundations, Systems & Infrastructure, Software & Data, and Specialized Domains (144 lessons
+  total, 6 implemented in Digital Fundamentals, 2 existing seed lessons in Programming, 136 planned
+  lesson specifications). It includes explicit prerequisites, cross-Track relationships, shared
+  concept ownership, exercise standards compatible with the five frozen exercise types, final
+  projects, and verified Library reference anchors. This is documentation only; no planned Track or
+  lesson file was added to the public manifest.
 - Hash router with validated `track/lesson` grammar.
 - In-memory data layer with per-session promise caching and retry after failure.
 - Generic renderer dispatching on `block.type`.
@@ -167,7 +177,7 @@ course. Library links are supplementary and point only at existing resource IDs.
 
 | Area | What exists | What is missing |
 | --- | --- | --- |
-| Tracks content | Digital Fundamentals complete: 6 lessons with exercises; Programming has 2 starter lessons | Programming remains a short seed track. No progress or completion state is stored. |
+| Tracks content | Digital Fundamentals complete: 6 lessons with exercises; Programming has 2 starter lessons; definitive 13-Track curriculum documented | Programming remains a short seed track; 11 Tracks are specified but not yet authored or published. No progress or completion state is stored. |
 | Tracks discovery | Track list, track page, lesson page | No progress indicator, no completion state, no recommended next lesson, no cross-links from Library. |
 | Library discovery | Strong catalog | No topic landing pages, no curated entry points, no relation graph, no "start here" guidance. |
 | About | Implemented introduction: purpose, philosophy, accessibility, privacy, current scope | No formal contribution guide or team/history page (deliberately not invented). |
@@ -294,6 +304,7 @@ course. Library links are supplementary and point only at existing resource IDs.
 | `node --check`, all JS | Pass |
 | `python3 -m py_compile`, all scripts | Pass |
 | `node scripts/check-language.js --titles` | `CONFORME` — 261/261 rendered, 0 detections |
+| Curriculum documentation validation | Pass — 13 Tracks, 144 unique lesson IDs, required lesson fields, required prerequisite graph acyclic, all Library anchors resolve |
 | Generated shells reproducible | `build-pages.py` reproduces all six shells byte-for-byte |
 | Catalog DOM harness | 261 rows render; 54 Component rows; Type filter works (browser 21, browser OR protocol 24); search, active chips, clear-all and empty state pass |
 | Resource builder harness | Component (systemd/gecko) and resource pages render metadata, related links and backlinks; category/status presentation attributes present |
@@ -311,7 +322,7 @@ manage and no build artifact to drift.
 
 ## 7. Current technical debt, ranked
 
-1. **Remaining content debt** — Programming still has two short lessons; Digital Fundamentals is complete.
+1. **Remaining content debt** — Programming still has two seed lessons; Digital Fundamentals is complete. The 13-Track/144-lesson curriculum and phased delivery plan are documented in `TRACKS-CURRICULUM.md` and `ROADMAP.md` §1.1; eleven Tracks remain planned.
 2. **Reference debt** — 393 undocumented component/relation targets remain inert (core components documented).
 3. **Discovery debt** — no progress, no curated paths, weak cross-linking between Tracks and Library;
    the 818-value tag filter still needs scrolling rather than search.
@@ -324,6 +335,8 @@ manage and no build artifact to drift.
 ---
 
 ## 8. Document history
+
+- **2026-12-15** — Tracks curriculum architecture documented (`TRACKS-CURRICULUM.md`): 13 Tracks, 144 lesson specifications, prerequisite/relationship model, final projects and Library mapping; `ROADMAP.md` gained the phased delivery plan. Existing Tracks data/renderer unchanged.
 
 - **2026-12-10** — Repository synchronised from `517ecd2` to `e7b6a4e`; full audit and documentation
   recovery performed. This file created.

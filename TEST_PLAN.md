@@ -3,7 +3,7 @@
 **Purpose:** record the checks that matter for the public surface and the checks that still need a
 real browser session. This is not an automated test suite.
 
-**Last updated:** 2026-12-15 (Library overhaul)
+**Last updated:** 2026-12-15 (Library overhaul and Tracks curriculum architecture)
 
 ---
 
@@ -160,6 +160,29 @@ fails while any target remains undocumented.
 | Generated shell counts | Pass — `build-pages.py` writes dynamic counts (261) into home/about/library shells |
 | No storage, analytics, backend, dependency or Tracks behavior change | Pass |
 
+### Tracks curriculum architecture validation (2026-12-15)
+
+This was a documentation/curriculum-architecture mission: no Tracks manifest, lesson JSON, renderer,
+router, CSS or runtime behavior was changed.
+
+| Check | Result |
+| --- | --- |
+| Portfolio coverage | Pass — exactly 13 Tracks across four families (Foundations; Systems & Infrastructure; Software & Data; Specialized Domains) |
+| Lesson inventory | Pass — 144 unique stable lesson ID proposals; 6 existing Digital Fundamentals IDs preserved verbatim; 2 existing Programming IDs preserved |
+| Lesson order | Pass — contiguous numbering 1..N within every Track (counts: 6, 12, 11, 12, 12, 12, 10, 12, 11, 11, 12, 11, 12) |
+| Lesson specification completeness | Pass — every lesson has ID, position, objective, core concepts/vocabulary, prior-knowledge assumptions, examples, practice aligned with supported exercise types, outcome/next transition and Library line |
+| Track specification completeness | Pass — every Track has identity/purpose, explicit required/recommended/optional prerequisites, audience, level/effort, scope boundaries, lesson sequence, exercise progression, final project/assessment and Library integration |
+| Required prerequisite graph | Pass — acyclic; required edges only Programming → Algorithms, Software Engineering, AI, Embedded; OS + Networking → Cloud. Digital Fundamentals recommended, not required |
+| Shared concepts and duplication | Pass — canonical owner table and duplication watch-list included; knowledge gaps documented |
+| Library references | Pass — every backticked Library ID in lesson/anchor lines and the summary table exists in `data/library/` (261 entries); missing subjects are recommendations only |
+| Documentation links | Pass — root-relative Markdown links resolve to existing repository files |
+| Existing implementation preserved | Pass — `data/tracks/index.json` and all existing lesson JSON files unchanged; public list still two Tracks / eight lessons plus hidden dev fixture |
+| Generated pages/JS/Python/language guard/Library validation | Pass — unchanged repository checks remain green |
+| Git diff hygiene | Pass — `git diff --check` |
+
+Future manual review for each Track implementation is listed in §3 below; no real-browser Tracks
+change was required for this documentation mission.
+
 ### Known visual-check limits
 
 The full 261-row catalog was **not** rendered in a browser screenshot: the asynchronous catalog
@@ -219,6 +242,11 @@ These were not automated. They should be checked manually after deployment or be
     containers.
 19. **Course completion:** the final lesson shows the completion message and the Programming/Library
     next-step links work.
+20. **Future Track implementation (when authored):** verify the public manifest lists only Tracks
+    with complete lessons, every lesson renders without skipped unknown blocks/exercises, exercise
+    feedback is correct, project checklists remain usable, all Library links resolve, and the
+    prerequisite/relationship model in `TRACKS-CURRICULUM.md` is accurately reflected without
+    introducing hidden prerequisites.
 
 ---
 

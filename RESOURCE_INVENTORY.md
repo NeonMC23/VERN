@@ -96,6 +96,17 @@ Digital Fundamentals uses the full range of teaching components: headings, text,
 definitions, tables, callouts, code, steps, accordions, tabs and exercises. All five exercise types
 appear across the course. Programming still uses only `heading`, `text`, `list` and `code`.
 
+**Tracks curriculum architecture (2026-12-15):** `TRACKS-CURRICULUM.md` defines the definitive
+13-Track, 144-lesson curriculum. Current public implementation is unchanged: Digital Fundamentals
+(6 complete lessons) and Programming (2 seed lessons), plus the hidden widget laboratory. Eleven
+Tracks are planned: Algorithms & Data Structures, Computer Architecture & Digital Systems,
+Operating Systems & Linux, Computer Networking, Cloud & Infrastructure, Web Development, Software
+Engineering, Data & Databases, Cybersecurity & Privacy, Artificial Intelligence Foundations and
+Electronics & Embedded Systems. The curriculum maps each Track to existing Library anchors and
+documents genuine Library gaps (Python, SQL/databases, HTML/CSS/JavaScript/accessibility, AI/ML and
+electronics/microcontrollers) as future recommendations only; no new Track or Library entry is
+created by the curriculum mission.
+
 **Course integration notes**
 
 - Library links used: `android-aosp`, `bind-9`, `cloudflare-1-1-1-1`, `curl`, `debian`,
@@ -110,6 +121,8 @@ appear across the course. Programming still uses only `heading`, `text`, `list` 
 
 - `TRACKS-WIDGET-DESIGN.md` — ~50 KB, frozen widget specification, binding decisions D1–D6,
   widget rationale, rejection list and implementation notes. The documented widgets are implemented.
+- `TRACKS-CURRICULUM.md` — definitive curriculum architecture: 13 Tracks, 144 lesson outlines,
+  prerequisites/relationships, shared concept map, final projects and Library integration.
 - `DEVELOPMENT.md` — Library contribution workflow, `SECTION_TITLES` procedure, component-role
   conventions, relation-key rules, local server guidance, language-guard procedure.
 - `README.md` — project introduction and detailed Library schema/editorial rules.

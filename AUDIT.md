@@ -10,6 +10,14 @@ accessibility implementation, documentation and developer tooling
 > were resolved by M1 on 2026-12-10; see *M1 resolution status* below. The content, reference,
 > performance, privacy-polish and testing findings remain current unless marked otherwise.
 
+> **Tracks curriculum addendum (2026-12-15):** the Tracks portfolio is now specified in
+> `TRACKS-CURRICULUM.md`: four families, thirteen Tracks and 144 lesson specifications (6
+> implemented in Digital Fundamentals, 2 existing Programming seed lessons, 136 planned). The
+> curriculum defines explicit prerequisite relationships, canonical concept ownership, exercise
+> standards compatible with the five frozen exercise types, final projects and verified Library
+> anchors. No Tracks renderer, manifest entry or existing lesson was changed by that documentation
+> mission; all planned Tracks remain unimplemented.
+
 > **Library overhaul addendum (2026-12-15):** all 210 pre-existing entries were reclassified so
 > category and technical type are distinct controlled axes; 46 curated component entries were added
 > (54 components total including 8 converted pre-existing entries), 5 foundational resources

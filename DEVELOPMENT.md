@@ -303,6 +303,18 @@ limitation of those servers — never a reason to create per-resource HTML.
 
 The dev server is a convenience only: the published site does not need it.
 
+## Tracks and curriculum development
+
+The definitive Track portfolio, lesson outlines, prerequisites, shared-concept ownership, exercise
+standards, final projects and Library mapping live in [TRACKS-CURRICULUM.md](TRACKS-CURRICULUM.md).
+Before authoring a Track or lesson, read its specification and `TRACKS-WIDGET-DESIGN.md`; keep stable
+Track/lesson IDs, use only the supported leaf/container/exercise widgets, teach canonical concepts in
+their owning Track, and verify every referenced Library ID exists in `data/library/`. The current
+manifest supports only the existing track/lesson fields; metadata such as prerequisites, difficulty
+and effort is documented as future work, not rendered today. Planned Tracks must not be added to the
+public manifest as placeholders; publish a Track only after its complete lesson set and exercises pass
+the checks in `TEST_PLAN.md` and `scripts/check-language.js --titles`.
+
 ## Tracks development fixture
 
 `data/tracks/lab/widget-laboratory.json` exercises every supported lesson widget. It is marked

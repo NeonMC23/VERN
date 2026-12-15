@@ -332,6 +332,24 @@ router, data loading, exercise evaluation or the renderer's block contract.
 - moves focus to the new `h1` after navigation (not on first paint);
 - renders explicit error views with retry and “Back to Tracks”.
 
+### 5.5 Curriculum architecture and relationships (documented, not yet implemented)
+
+The definitive curriculum lives in [TRACKS-CURRICULUM.md](TRACKS-CURRICULUM.md). It defines four
+families and thirteen Tracks (144 lesson specifications; Digital Fundamentals is implemented,
+Programming is a two-lesson seed, eleven Tracks are planned). The document captures canonical
+concept ownership, required/recommended/related prerequisite edges, shared-concept boundaries,
+exercise progressions, final projects and real Library anchors.
+
+This is **documentation only**: no planned Track is in `data/tracks/index.json`, no lesson JSON is
+created by the curriculum mission, and the router/data layer/renderer are unchanged. The current
+manifest schema still carries only track `id/name/description/order/development` and lesson
+`id/title/description/order/file`; fields such as prerequisites, difficulty, estimated effort and
+outcomes described in the curriculum are future metadata recommendations. Adding or rendering them
+requires a separate backward-compatible engine change, not part of this mission. Required
+prerequisite edges in the curriculum are Programming → Algorithms/Software Engineering/AI/Embedded
+and Operating Systems + Networking → Cloud; Digital Fundamentals remains recommended rather than a
+required gate. Lesson authoring must stay within the frozen block/exercise inventory in §5.3.
+
 ---
 
 ## 6. Styling system
