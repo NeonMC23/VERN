@@ -1,0 +1,416 @@
+{
+  "schema_version": 1,
+  "id": "files-and-modules",
+  "title": "Files and Modules",
+  "description": "Paths, safe text and JSON files, error handling and multi-file Python projects.",
+  "content": [
+    {
+      "type": "text",
+      "text": "Values stored in variables disappear when a program ends. To keep a study log, configuration or report, a program must read and write files. As a project grows, putting every function in one long file also becomes difficult. This lesson introduces text and JSON files, safe file handling with context managers, and organising code into modules."
+    },
+    {
+      "type": "heading",
+      "text": "Learning objectives"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Explain relative paths and the current working directory.",
+        "Read and write text files safely with open and a with block.",
+        "Load and save structured data as JSON with clear error handling.",
+        "Split a small program into modules with clear responsibilities and imports.",
+        "Use an entry-point guard so importing a module does not run the whole program."
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "note",
+      "title": "Before you start",
+      "content": [
+        {
+          "type": "text",
+          "text": "You should understand dictionaries, JSON text, functions and exceptions from the previous lessons. A quick reminder: json.loads parses text into Python values and json.dumps turns Python values into JSON text."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Paths and the working directory"
+    },
+    {
+      "type": "text",
+      "text": "A path identifies a file or directory. An absolute path starts from the filesystem root, while a relative path is interpreted from the current working directory of the running process. If a program is started from a different folder, a relative path such as data/sessions.json may point somewhere else or fail with FileNotFoundError.",
+      "source_ref": "python-pathlib"
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "from pathlib import Path\n\n# Relative to the current working directory\npath = Path(\"sessions.json\")\nprint(path.resolve())\nprint(path.exists())"
+    },
+    {
+      "type": "text",
+      "text": "pathlib.Path joins path parts, checks existence and resolves a path. For a beginner project, keep the data file beside the script and document where the program should be run from. Using Path(__file__).parent / \"sessions.json\" creates a path relative to the script file itself, which is often more predictable than relying on the user's shell location."
+    },
+    {
+      "type": "callout",
+      "variant": "tip",
+      "title": "Choose paths deliberately",
+      "content": [
+        {
+          "type": "text",
+          "text": "If you run python main.py from the project folder, relative paths resolve there. If you run it from another directory, they do not. Either document the working directory or build paths from Path(__file__).parent. Never assume the current directory is always the same on every computer."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Reading and writing text with open"
+    },
+    {
+      "type": "text",
+      "text": "The open function returns a file object. Using it in a with statement ensures the file is closed automatically when the block finishes, even if an error occurs. Always think about the mode: r reads existing text, w creates or replaces a file, and a appends to the end. Specify encoding=\"utf-8\" so text is handled consistently across systems.",
+      "source_ref": "python-io"
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "with open(\"notes.txt\", \"w\", encoding=\"utf-8\") as file:\n    file.write(\"First note\\n\")\n    file.write(\"Second note\\n\")\n\nwith open(\"notes.txt\", \"r\", encoding=\"utf-8\") as file:\n    all_text = file.read()\n    print(all_text)\n\nwith open(\"notes.txt\", \"a\", encoding=\"utf-8\") as file:\n    file.write(\"Third note\\n\")"
+    },
+    {
+      "type": "text",
+      "text": "Writing with w replaces the existing contents, while appending with a adds to the end. In read mode, file.read() returns the whole text; iterating over the file yields lines one at a time. Prefer a with block over manually calling file.close(): it is shorter and safer when an exception interrupts the block."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "with open(\"notes.txt\", \"r\", encoding=\"utf-8\") as file:\n    for number, line in enumerate(file, start=1):\n        print(number, line.strip())"
+    },
+    {
+      "type": "text",
+      "text": "The strip() method removes the trailing newline for display. Remember that text read from a file is still text: if a line represents a number, convert and validate it explicitly instead of assuming int operations will work."
+    },
+    {
+      "type": "heading",
+      "text": "Loading and saving JSON files"
+    },
+    {
+      "type": "text",
+      "text": "JSON is a convenient format for a list of records. json.dump writes a Python value to an open file, and json.load reads from an open file. Unlike json.dumps/loads, these functions work directly with file objects. indent=2 makes the file readable, and ensure_ascii=False keeps non-ASCII text readable in UTF-8.",
+      "source_ref": "python-json"
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "import json\n\nrecords = [{\"topic\": \"variables\", \"minutes\": 25}]\nwith open(\"sessions.json\", \"w\", encoding=\"utf-8\") as file:\n    json.dump(records, file, indent=2, ensure_ascii=False)\n\nwith open(\"sessions.json\", \"r\", encoding=\"utf-8\") as file:\n    loaded = json.load(file)\nprint(loaded[0][\"topic\"])"
+    },
+    {
+      "type": "text",
+      "text": "The saved file contains JSON text that other programs can read if they understand the format. Loading returns Python lists and dictionaries. Validate the loaded shape before using it: a JSON file might contain an object instead of a list, a missing key or a value with the wrong type. Handling FileNotFoundError and json.JSONDecodeError separately gives the user a clear explanation."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "import json\n\ndef load_sessions(path):\n    try:\n        with open(path, \"r\", encoding=\"utf-8\") as file:\n            data = json.load(file)\n    except FileNotFoundError:\n        return []\n    except json.JSONDecodeError as exc:\n        raise ValueError(\"sessions file is not valid JSON\") from exc\n    if not isinstance(data, list):\n        raise ValueError(\"sessions file must contain a list\")\n    return data"
+    },
+    {
+      "type": "text",
+      "text": "This function starts with an empty list when the file does not exist—expected on first run. If the file exists but cannot be parsed, it raises a clear ValueError instead of silently replacing the data. That protects the learner's existing file from accidental loss. On saving, validate records first and write only after the data is known to be valid."
+    },
+    {
+      "type": "callout",
+      "variant": "warning",
+      "title": "Writing can replace old data",
+      "content": [
+        {
+          "type": "text",
+          "text": "Opening a file with mode w truncates it immediately. Do not write to a data file until validation succeeds, and consider keeping a backup while developing. For the study log, save after a successful add or delete and report a save error clearly."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Modules and imports"
+    },
+    {
+      "type": "text",
+      "text": "A module is a Python file containing definitions that another file can import. Importing lets you separate storage, validation and the command-line interface into manageable pieces. The module name is the filename without .py, and import statements run a module's top-level code once when it is loaded.",
+      "source_ref": "python-modules"
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "# validation.py\ndef parse_minutes(text):\n    try:\n        value = int(text)\n    except ValueError as exc:\n        raise ValueError(\"minutes must be a whole number\") from exc\n    if not 1 <= value <= 1440:\n        raise ValueError(\"minutes must be between 1 and 1440\")\n    return value\n\n# main.py\nfrom validation import parse_minutes\nprint(parse_minutes(\"30\"))"
+    },
+    {
+      "type": "text",
+      "text": "Use explicit imports such as from validation import parse_minutes or import validation, then call validation.parse_minutes. Avoid wildcard imports (from module import *) because they hide where names came from and can overwrite existing names. Keep standard-library imports at the top of the file and local project imports nearby, following PEP 8 grouping."
+    },
+    {
+      "type": "heading",
+      "text": "A small multi-file project layout"
+    },
+    {
+      "type": "text",
+      "text": "The final project can be organised around three concerns: validation checks input, storage loads and saves JSON, and main runs the menu and coordinates the other modules. Keeping each file focused makes it easier to find a bug and test a function in isolation."
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "study_log/\n├── main.py          # menu loop and program flow\n├── validation.py    # parse and validate fields\n├── storage.py       # load/save sessions.json\n├── README.md        # run instructions and test notes\n└── sessions.json    # created by the program at runtime"
+    },
+    {
+      "type": "text",
+      "text": "In main.py, an entry-point guard prevents the menu from running when the module is imported for testing. If main.py contains a main() function, the guard checks whether this file is the program being run."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "def main():\n    print(\"Study log starting\")\n\nif __name__ == \"__main__\":\n    main()"
+    },
+    {
+      "type": "text",
+      "text": "When Python runs main.py directly, __name__ equals \"__main__\", so main() runs. When another file imports main, __name__ is \"main\" (the module name), so main() does not run automatically. This lets tests import functions without opening an interactive menu."
+    },
+    {
+      "type": "heading",
+      "text": "Common file and module pitfalls"
+    },
+    {
+      "type": "list",
+      "items": [
+        "A relative path depends on the current working directory; document it or derive the path from __file__.",
+        "Opening a file with w erases its previous contents even if writing fails later; validate data first.",
+        "Text files should specify an encoding such as utf-8 for consistent behaviour.",
+        "A JSON file containing an object cannot be used as a list without checking and converting the structure.",
+        "Running a module inside a package directly affects import paths; keep the project runnable from its documented folder.",
+        "Importing a script with a top-level main() call can launch the interface unexpectedly; use the __name__ guard."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Check your understanding"
+    },
+    {
+      "type": "choice",
+      "prompt": "Which open mode should be used to add a new line to the end of an existing log file without erasing it?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "a",
+          "feedback": "Correct: append mode writes at the end of the file."
+        },
+        {
+          "id": "b",
+          "text": "w",
+          "feedback": "Write mode replaces the existing contents."
+        },
+        {
+          "id": "c",
+          "text": "r",
+          "feedback": "Read mode does not allow writing."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "Mode a opens the file for appending. Mode w truncates the file, and mode r only reads.",
+      "hint": "Append adds to the end; write replaces the whole file."
+    },
+    {
+      "type": "ordering",
+      "prompt": "Put the steps of loading and using JSON data in order.",
+      "items": [
+        {
+          "id": "save",
+          "text": "Validate and use the Python data, then save if needed"
+        },
+        {
+          "id": "open",
+          "text": "Open the file with a with open block"
+        },
+        {
+          "id": "parse",
+          "text": "Parse the JSON into Python values with json.load"
+        },
+        {
+          "id": "validate",
+          "text": "Check that the resulting structure has expected types and keys"
+        }
+      ],
+      "answer": [
+        "open",
+        "parse",
+        "validate",
+        "save"
+      ],
+      "explanation": "Open the file, parse JSON into Python values, validate its shape, then use it safely and save only valid updated data.",
+      "hint": "Validate before using or overwriting data."
+    },
+    {
+      "type": "fill_blank",
+      "prompt": "Complete the safe file read using a context manager and UTF-8 encoding.",
+      "content": [
+        "with ",
+        {
+          "blank": true,
+          "accept": [
+            "open"
+          ],
+          "size": 4
+        },
+        "(\"notes.txt\", \"r\", encoding=\"utf-8\") as file:\n    print(file.read())"
+      ],
+      "explanation": "with open(...) as file: opens the file, binds it to file for the block and closes it automatically afterwards, even on errors.",
+      "language": "python",
+      "hint": "The function that opens a file is also the start of the with statement."
+    },
+    {
+      "type": "matching",
+      "prompt": "Match each project module or concept with its responsibility.",
+      "pairs": [
+        {
+          "left": "validation.py",
+          "right": "Checks and converts user input"
+        },
+        {
+          "left": "storage.py",
+          "right": "Loads and saves JSON sessions"
+        },
+        {
+          "left": "main.py",
+          "right": "Runs the menu and coordinates modules"
+        },
+        {
+          "left": "__name__ == \"__main__\"",
+          "right": "Runs main only when this file is executed directly"
+        }
+      ],
+      "explanation": "Separating validation, storage and the menu keeps each module focused. The entry-point guard prevents an imported module from immediately running the interactive program.",
+      "hint": "Separate concerns: input checking, persistence, flow control and import safety."
+    },
+    {
+      "type": "text_input",
+      "prompt": "Which exception does Python raise when open() is asked to read a file that does not exist?",
+      "accept": [
+        "FileNotFoundError",
+        "filenotfounderror"
+      ],
+      "explanation": "open in read mode raises FileNotFoundError for a missing path. The study log catches this to start with an empty list on first run.",
+      "compare": "ci",
+      "hint": "It starts with File and ends with Error.",
+      "placeholder": "Exception name"
+    },
+    {
+      "type": "choice",
+      "prompt": "A saved sessions.json is corrupt and json.load raises JSONDecodeError. What should the study log do?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "Show a clear error and avoid overwriting the file until the learner fixes or resets it",
+          "feedback": "Correct: the existing data must not be silently destroyed."
+        },
+        {
+          "id": "b",
+          "text": "Ignore the error and save an empty list immediately",
+          "feedback": "Silently overwriting corrupt data destroys a chance to recover the learner's records."
+        },
+        {
+          "id": "c",
+          "text": "Use a bare except and continue with random values",
+          "feedback": "Hiding the error risks data loss and confusing behaviour."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "The storage layer should report malformed data clearly and refuse to overwrite it. Recovery or reset should be explicit, not a silent side effect.",
+      "hint": "Protect the learner's existing data when parsing fails."
+    },
+    {
+      "type": "heading",
+      "text": "Recap"
+    },
+    {
+      "type": "callout",
+      "variant": "key-points",
+      "title": "Remember these ideas",
+      "content": [
+        {
+          "type": "text",
+          "text": "Relative paths depend on the working directory; pathlib helps build predictable paths."
+        },
+        {
+          "type": "text",
+          "text": "Use with open(path, mode, encoding=\"utf-8\") so files close safely."
+        },
+        {
+          "type": "text",
+          "text": "r reads, w replaces, a appends; validate before writing with w."
+        },
+        {
+          "type": "text",
+          "text": "json.load/dump work with file objects; validate loaded structures and report decode errors clearly."
+        },
+        {
+          "type": "text",
+          "text": "Split responsibilities into modules and use if __name__ == \"__main__\": to guard execution."
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "content": [
+        "See the ",
+        {
+          "type": "link",
+          "text": "Python reference",
+          "href": "library/python/"
+        },
+        " and the official input/output, modules and json documentation in the sources. Next, the final lesson brings all these skills together in the Study Session Log project."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Next: Building a Small Python Program"
+    }
+  ],
+  "sources": [
+    {
+      "id": "python-io",
+      "title": "Input and Output",
+      "url": "https://docs.python.org/3/tutorial/inputoutput.html",
+      "publisher": "Python Software Foundation",
+      "accessed": "2026-12-15"
+    },
+    {
+      "id": "python-modules",
+      "title": "Modules",
+      "url": "https://docs.python.org/3/tutorial/modules.html",
+      "publisher": "Python Software Foundation",
+      "accessed": "2026-12-15"
+    },
+    {
+      "id": "python-json",
+      "title": "json — JSON encoder and decoder",
+      "url": "https://docs.python.org/3/library/json.html",
+      "publisher": "Python Software Foundation",
+      "accessed": "2026-12-15"
+    },
+    {
+      "id": "python-pathlib",
+      "title": "pathlib — Object-oriented filesystem paths",
+      "url": "https://docs.python.org/3/library/pathlib.html",
+      "publisher": "Python Software Foundation",
+      "accessed": "2026-12-15"
+    },
+    {
+      "id": "pep8",
+      "title": "PEP 8 — Style Guide for Python Code",
+      "url": "https://peps.python.org/pep-0008/",
+      "publisher": "Python Software Foundation",
+      "accessed": "2026-12-15"
+    }
+  ]
+}

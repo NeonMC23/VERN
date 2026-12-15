@@ -1,0 +1,426 @@
+{
+  "schema_version": 1,
+  "id": "errors-and-validation",
+  "title": "Errors and Validation",
+  "description": "Syntax, runtime and logic errors, tracebacks, exceptions and safe input validation.",
+  "content": [
+    {
+      "type": "text",
+      "text": "Programs do not run in a perfect world. A user types letters where a number is expected, a file is missing, a key is absent or a condition reaches an unexpected value. Errors are information: they tell you where the program's assumptions broke. This lesson distinguishes kinds of errors, shows how to read exceptions and teaches validation that fails clearly instead of corrupting data."
+    },
+    {
+      "type": "heading",
+      "text": "Learning objectives"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Distinguish syntax, runtime and logic errors with concrete examples.",
+        "Read a Python traceback and identify the failing line, exception type and message.",
+        "Use try/except with specific exception types to recover from expected failures.",
+        "Raise ValueError for invalid values and write clear validation functions.",
+        "Choose between recovery, fail-fast and explicit error messages for different situations."
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "note",
+      "title": "Before you start",
+      "content": [
+        {
+          "type": "text",
+          "text": "You should understand functions, conditions, types and basic dictionaries. This lesson does not require experience with exceptions; every term is introduced with an example."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Three kinds of errors"
+    },
+    {
+      "type": "table",
+      "caption": "Error categories",
+      "columns": [
+        "Kind",
+        "When it appears",
+        "Example",
+        "Typical fix"
+      ],
+      "rows": [
+        [
+          "Syntax error",
+          "Before the program runs, while Python parses it",
+          "Missing parenthesis or colon",
+          "Correct the grammar"
+        ],
+        [
+          "Runtime error (exception)",
+          "While a statement executes",
+          "int(\"hello\") raises ValueError; 1 / 0 raises ZeroDivisionError",
+          "Validate input or handle the expected failure"
+        ],
+        [
+          "Logic error",
+          "The program runs but produces a wrong result",
+          "Using > 60 instead of >= 60 for a pass mark",
+          "Compare expected and actual results, debug assumptions"
+        ]
+      ]
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "print(\"Start\")\n# Syntax error example (do not run as written):\n# print(\"missing parenthesis\"\n\n# Runtime error example:\n# value = int(\"hello\")"
+    },
+    {
+      "type": "text",
+      "text": "Python detects syntax errors when it reads the file; none of the program runs until the grammar is valid. Runtime errors occur after execution begins, when an operation cannot be completed—such as converting non-numeric text or dividing by zero. Logic errors are often the hardest: every line executes, but the result does not match the requirement. That is why examples and tests matter."
+    },
+    {
+      "type": "heading",
+      "text": "Reading a traceback"
+    },
+    {
+      "type": "text",
+      "text": "When an exception is not handled, Python prints a traceback. Read it from the bottom upward: the final line gives the exception type and message, and the lines above show the call path leading to the failing statement. The file name and line number tell you where to look next.",
+      "source_ref": "python-errors"
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "Traceback (most recent call last):\n  File \"app.py\", line 4, in <module>\n    age = int(\"thirty\")\nValueError: invalid literal for int() with base 10: 'thirty'"
+    },
+    {
+      "type": "text",
+      "text": "Here the exception is ValueError, and the message says the string thirty cannot be converted to an integer. The traceback points to line 4. The fix depends on the requirement: if the value should be a number, validate the input and ask again; if it should be text, do not convert it at all. Reading the bottom line first prevents chasing unrelated lines above it."
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "Traceback (most recent call last):\n  File \"app.py\", line 3, in <module>\n    print(scores[5])\nIndexError: list index out of range"
+    },
+    {
+      "type": "text",
+      "text": "This traceback reports IndexError because the list has fewer than six elements. Before indexing, check len or iterate over the list directly. Different exception types point to different causes: ValueError usually means a value has the wrong form, TypeError means an operation received an incompatible type, KeyError means a dictionary key is missing, and ZeroDivisionError means a denominator was zero."
+    },
+    {
+      "type": "heading",
+      "text": "Raising exceptions deliberately"
+    },
+    {
+      "type": "text",
+      "text": "You can raise an exception yourself when a function receives a value that violates its contract. raise ValueError(\"message\") stops the function and sends the error to the caller. The exception type should describe the problem, and the message should help a person fix it without exposing secrets or internal paths.",
+      "source_ref": "python-errors"
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "def parse_minutes(text):\n    \"\"\"Convert text to a positive number of minutes, or raise ValueError.\"\"\"\n    if not isinstance(text, str) or not text.strip():\n        raise ValueError(\"minutes must not be empty\")\n    try:\n        minutes = int(text)\n    except ValueError as exc:\n        raise ValueError(\"minutes must be a whole number\") from exc\n    if minutes <= 0:\n        raise ValueError(\"minutes must be positive\")\n    return minutes"
+    },
+    {
+      "type": "text",
+      "text": "The function checks the form of the value, converts it inside a try block and reports a clearer message if conversion fails. The from exc clause preserves the original cause for debugging while presenting a useful error. Returning a valid integer when everything succeeds makes the function easy to test and reuse in the final project."
+    },
+    {
+      "type": "heading",
+      "text": "Catching expected failures"
+    },
+    {
+      "type": "text",
+      "text": "A try statement lets you attempt an operation and handle specific exceptions. Put only the risky operation in the try block and the recovery in the matching except block. Avoid catching every exception with a bare except: that hides bugs such as misspelled variables and makes debugging harder."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "def ask_for_minutes():\n    while True:\n        text = input(\"Minutes studied: \")\n        try:\n            minutes = int(text)\n        except ValueError:\n            print(\"Please enter a whole number.\")\n            continue\n        if minutes <= 0:\n            print(\"Minutes must be positive.\")\n            continue\n        return minutes"
+    },
+    {
+      "type": "text",
+      "text": "When the user enters a non-number, int raises ValueError; the except block prints a helpful message and continue repeats the loop. When a positive integer is entered, the function returns it, ending the loop. If the input is negative, the explicit condition handles it without an exception. When you run this locally, notice that the loop never accepts invalid data; that is the validation contract."
+    },
+    {
+      "type": "callout",
+      "variant": "warning",
+      "title": "Do not hide bugs",
+      "content": [
+        {
+          "type": "text",
+          "text": "Writing except Exception: pass makes the program continue after almost any failure, often with missing or corrupted data. Catch the specific exception you can handle, and let unexpected errors surface with a traceback while you are developing."
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "caption": "try, except, else and finally",
+      "columns": [
+        "Clause",
+        "When it runs",
+        "Typical use"
+      ],
+      "rows": [
+        [
+          "try",
+          "Runs the guarded code",
+          "Convert input, open a file, parse JSON"
+        ],
+        [
+          "except",
+          "Runs when the matching exception occurs",
+          "Show a validation message or return a fallback"
+        ],
+        [
+          "else",
+          "Runs when no exception occurred in try",
+          "Continue processing the successful result"
+        ],
+        [
+          "finally",
+          "Always runs, whether successful or not",
+          "Cleanup such as releasing a resource"
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Validating values early"
+    },
+    {
+      "type": "text",
+      "text": "Validation checks whether data satisfies the rules a program depends on. Validate at the boundary—when input arrives from a user, file or network—and again inside functions that must be safe regardless of caller. A validation function returns a cleaned value or raises an error; callers then decide whether to recover or stop."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "def is_valid_topic(topic):\n    return isinstance(topic, str) and bool(topic.strip())\n\ndef validate_session(topic, minutes):\n    clean_topic = topic.strip()\n    if not is_valid_topic(clean_topic):\n        raise ValueError(\"topic must not be empty\")\n    if not isinstance(minutes, int) or isinstance(minutes, bool):\n        raise ValueError(\"minutes must be an integer\")\n    if not 1 <= minutes <= 1440:\n        raise ValueError(\"minutes must be between 1 and 1440\")\n    return {\"topic\": clean_topic, \"minutes\": minutes}"
+    },
+    {
+      "type": "text",
+      "text": "The checks reject empty or whitespace-only topics, non-integers, booleans (which are a subclass of int in Python and are often a source of subtle bugs) and values outside a sensible 24-hour range. Returning a cleaned record gives the rest of the program a known shape. Validation is not about distrusting users; it makes failure predictable and keeps bad data out of saved files."
+    },
+    {
+      "type": "heading",
+      "text": "Fail fast or recover"
+    },
+    {
+      "type": "text",
+      "text": "There is no single rule for handling every error. Recover when the failure is expected and the user can correct it, such as an invalid menu choice or a malformed number. Fail fast when an internal rule is broken or continuing could corrupt data, such as a required function argument with the wrong type. In both cases, the message should say what was wrong and what is expected."
+    },
+    {
+      "type": "text",
+      "text": "For example, a menu loop should recover from an unknown option by showing the menu again. A storage function asked to save a non-list structure should raise an error rather than writing malformed JSON. Distinguishing these situations keeps the program friendly at the boundary and strict about its internal contracts."
+    },
+    {
+      "type": "heading",
+      "text": "Check your understanding"
+    },
+    {
+      "type": "matching",
+      "prompt": "Match each error example with its category.",
+      "pairs": [
+        {
+          "left": "Missing closing parenthesis before running",
+          "right": "Syntax error"
+        },
+        {
+          "left": "int(\"abc\") while the program runs",
+          "right": "Runtime error (ValueError)"
+        },
+        {
+          "left": "Using > instead of >= and failing a boundary case",
+          "right": "Logic error"
+        },
+        {
+          "left": "Reading a dictionary key that does not exist",
+          "right": "Runtime error (KeyError)"
+        }
+      ],
+      "explanation": "Syntax errors are detected while parsing, runtime errors raise an exception during execution, and logic errors produce a running program with the wrong behaviour.",
+      "hint": "Ask whether Python refuses to parse the file, raises an exception, or runs with a wrong result."
+    },
+    {
+      "type": "ordering",
+      "prompt": "Put these debugging steps in a useful order after seeing a traceback.",
+      "items": [
+        {
+          "id": "fix",
+          "text": "Patch the cause and run the same scenario again"
+        },
+        {
+          "id": "bottom",
+          "text": "Read the exception type and message at the bottom"
+        },
+        {
+          "id": "locate",
+          "text": "Find the failing line and check the values passed to it"
+        },
+        {
+          "id": "reproduce",
+          "text": "Run the smallest scenario that reproduces the failure"
+        }
+      ],
+      "answer": [
+        "bottom",
+        "locate",
+        "reproduce",
+        "fix"
+      ],
+      "explanation": "Read the exception and failing line, reproduce the issue with a small input, fix the cause, then rerun the reproduction to verify. Debugging is iterative; keep the reproduction as a regression test.",
+      "hint": "Start with the most specific evidence, then test the fix."
+    },
+    {
+      "type": "choice",
+      "prompt": "Which handler is safest for converting user text to an integer?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "try: minutes = int(text) / except ValueError: show a message",
+          "feedback": "Correct: ValueError covers non-numeric text, while unexpected bugs still surface."
+        },
+        {
+          "id": "b",
+          "text": "try: minutes = int(text) / except: pass",
+          "feedback": "A bare except hides every error, including keyboard interrupts and programming mistakes, and leaves minutes undefined."
+        },
+        {
+          "id": "c",
+          "text": "try: minutes = int(text) / except TypeError: show a message",
+          "feedback": "TypeError is the wrong category for int(\"abc\"); ValueError is raised."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "int(\"abc\") raises ValueError. Catching ValueError with a clear message handles the expected failure without swallowing unrelated defects.",
+      "hint": "Catch the specific exception that int raises for invalid text."
+    },
+    {
+      "type": "fill_blank",
+      "prompt": "Complete the function so invalid text raises a clear ValueError with a custom message.",
+      "content": [
+        "def parse_count(text):\n    ",
+        {
+          "blank": true,
+          "accept": [
+            "try"
+          ],
+          "size": 3
+        },
+        ":\n        return int(text)\n    except ValueError:\n        raise ",
+        {
+          "blank": true,
+          "accept": [
+            "ValueError"
+          ],
+          "size": 12
+        },
+        "(\"count must be a number\")"
+      ],
+      "explanation": "The try block attempts int(text). If ValueError occurs, the except block raises a new ValueError with a clearer message for the caller. You can also use from exc to preserve the original cause.",
+      "language": "python",
+      "hint": "Wrap the conversion in a try block and raise the matching exception type."
+    },
+    {
+      "type": "text_input",
+      "prompt": "What exception type is raised by 10 / 0 in Python?",
+      "accept": [
+        "ZeroDivisionError",
+        "zerodivisionerror"
+      ],
+      "explanation": "Dividing by zero raises ZeroDivisionError. Validate a denominator before dividing or handle the exception deliberately.",
+      "compare": "ci",
+      "hint": "The denominator is zero.",
+      "placeholder": "Exception name"
+    },
+    {
+      "type": "choice",
+      "prompt": "A function receives minutes = -5 from a caller. Which response best follows the validation guidance?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "Reject it with a clear ValueError because the function requires positive minutes",
+          "feedback": "Correct: invalid input should not silently become stored data."
+        },
+        {
+          "id": "b",
+          "text": "Silently replace it with 0 and continue",
+          "feedback": "Silently changing data hides the problem and can produce misleading totals."
+        },
+        {
+          "id": "c",
+          "text": "Delete the user's file",
+          "feedback": "Destructive recovery is inappropriate for a validation failure."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "Validation should reject an impossible value with a clear error or prompt again at the boundary. Silently substituting a value hides bugs; destructive recovery is never appropriate here.",
+      "hint": "Should a malformed value be stored, corrected silently or reported clearly?"
+    },
+    {
+      "type": "heading",
+      "text": "Recap"
+    },
+    {
+      "type": "callout",
+      "variant": "key-points",
+      "title": "Remember these ideas",
+      "content": [
+        {
+          "type": "text",
+          "text": "Syntax errors stop parsing; runtime errors raise exceptions; logic errors produce wrong results silently."
+        },
+        {
+          "type": "text",
+          "text": "Read tracebacks bottom-up to identify exception type, message and failing location."
+        },
+        {
+          "type": "text",
+          "text": "Use try/except with specific exceptions and avoid bare except blocks."
+        },
+        {
+          "type": "text",
+          "text": "Raise ValueError for validation failures and validate at boundaries as well as inside reusable functions."
+        },
+        {
+          "type": "text",
+          "text": "Recover from expected input problems; fail fast when internal contracts are violated."
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "content": [
+        "For full detail, see the ",
+        {
+          "type": "link",
+          "text": "Python reference",
+          "href": "library/python/"
+        },
+        " and the official errors and exceptions tutorial in the sources. Next, you will build a repeatable debugging and testing process so defects are found before users meet them."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Next: Debugging and Testing"
+    }
+  ],
+  "sources": [
+    {
+      "id": "python-errors",
+      "title": "Errors and Exceptions",
+      "url": "https://docs.python.org/3/tutorial/errors.html",
+      "publisher": "Python Software Foundation",
+      "accessed": "2026-12-15"
+    },
+    {
+      "id": "python-tutorial",
+      "title": "The Python Tutorial",
+      "url": "https://docs.python.org/3/tutorial/index.html",
+      "publisher": "Python Software Foundation",
+      "accessed": "2026-12-15"
+    }
+  ]
+}

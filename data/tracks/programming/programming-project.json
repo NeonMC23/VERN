@@ -1,0 +1,525 @@
+{
+  "schema_version": 1,
+  "id": "programming-project",
+  "title": "Building a Small Python Program",
+  "description": "Plan, build, test and document the Study Session Log with standard-library Python.",
+  "content": [
+    {
+      "type": "text",
+      "text": "You have learned to write precise instructions, store changing values, use types and expressions, make decisions, repeat work, package logic in functions, manage collections, validate input, debug and test, and persist data in files. The Study Session Log project asks you to combine those skills into one small, useful, local Python program."
+    },
+    {
+      "type": "heading",
+      "text": "Learning objectives"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Translate a clear requirements list into functions, data and user interactions.",
+        "Build a menu-driven Python program using only the standard library.",
+        "Validate user input and handle malformed or missing stored data safely.",
+        "Persist session records in a local JSON file without losing existing data.",
+        "Test the required behaviours and document how to run the program."
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "note",
+      "title": "Before you start",
+      "content": [
+        {
+          "type": "text",
+          "text": "This project assumes all previous Programming Foundations lessons. You can run Python locally; VΞRN displays this specification and examples but does not execute your program or store project files."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Project brief: Study Session Log"
+    },
+    {
+      "type": "text",
+      "text": "The Study Session Log is a command-line program for recording what you study. It keeps a list of sessions in a local file named sessions.json. Each session records a topic, a number of minutes and an optional short note. The program runs in a loop, shows a menu, accepts a choice and performs the requested action until the learner quits. It uses no network, accounts or third-party packages."
+    },
+    {
+      "type": "heading",
+      "text": "Functional requirements"
+    },
+    {
+      "type": "table",
+      "caption": "Core requirements",
+      "columns": [
+        "ID",
+        "Requirement",
+        "Expected behaviour"
+      ],
+      "rows": [
+        [
+          "R1",
+          "Start and load",
+          "Load sessions.json when it exists and is valid. A missing file starts with an empty list. Malformed JSON shows a clear error and does not overwrite the file."
+        ],
+        [
+          "R2",
+          "Add a session",
+          "Ask for topic, minutes and optional note. Trim text, reject an empty topic, require an integer from 1 to 1440 minutes, store a record and save."
+        ],
+        [
+          "R3",
+          "List sessions",
+          "Show a friendly message when empty; otherwise show numbered sessions with topic, minutes and note when present."
+        ],
+        [
+          "R4",
+          "Show summary",
+          "Show the number of sessions and total minutes; for example format the total as hours and minutes."
+        ],
+        [
+          "R5",
+          "Delete a session",
+          "Ask for a 1-based session number, reject invalid numbers without changing data, remove the selected record and save."
+        ],
+        [
+          "R6",
+          "Menu and quit",
+          "Repeat until the learner chooses Quit; reject unknown menu choices with a helpful message."
+        ],
+        [
+          "R7",
+          "Save safely",
+          "After a successful add or delete, write valid JSON back to sessions.json and report save failures clearly."
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Data format"
+    },
+    {
+      "type": "text",
+      "text": "Store a JSON array of session objects. Keeping the format simple makes the file readable and easy to validate. A note is a string; an empty string means no note was supplied."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "[\n  {\n    \"topic\": \"Variables\",\n    \"minutes\": 35,\n    \"note\": \"Practised assignments and naming\"\n  },\n  {\n    \"topic\": \"Loops\",\n    \"minutes\": 40,\n    \"note\": \"\"\n  }\n]"
+    },
+    {
+      "type": "text",
+      "text": "Before trusting loaded data, check that the root is a list. For each record, verify that topic is a non-empty string and minutes is an integer in the accepted range. Decide how invalid records are handled: reporting a clear error is safer than silently dropping data. A small helper function for validating a loaded record keeps this logic out of the menu loop."
+    },
+    {
+      "type": "heading",
+      "text": "Suggested implementation stages"
+    },
+    {
+      "type": "steps",
+      "items": [
+        {
+          "title": "Stage 1 — Plan the data and flow",
+          "content": [
+            {
+              "type": "text",
+              "text": "Write the record structure and the menu choices on paper or in comments. Decide what a valid topic, minutes value and number are. Draw the loop: show menu → read choice → call a function → repeat until quit."
+            },
+            {
+              "type": "text",
+              "text": "You should be able to name the functions you need, such as load_sessions, save_sessions, parse_minutes, add_session, list_sessions, total_minutes and delete_session."
+            }
+          ]
+        },
+        {
+          "title": "Stage 2 — Build a runnable skeleton",
+          "content": [
+            {
+              "type": "text",
+              "text": "Create the project folder and a main.py with a menu loop and a Quit option. Start with placeholder messages for other choices. Run it locally and check that invalid menu choices repeat the menu. Keep the skeleton small before adding data."
+            },
+            {
+              "type": "text",
+              "text": "Confirm that you can run the file from the documented project folder and that __name__ == \"__main__\" guards main()."
+            }
+          ]
+        },
+        {
+          "title": "Stage 3 — Add in-memory sessions",
+          "content": [
+            {
+              "type": "text",
+              "text": "Create an empty list. Implement add_session to ask for topic, minutes and optional note, validate them and append a dictionary. Implement list_sessions and total_minutes over the list. Test adding two sessions and listing them before touching files."
+            },
+            {
+              "type": "text",
+              "text": "Use a function for parsing and validating minutes so invalid text produces a clear message and does not add a record."
+            }
+          ]
+        },
+        {
+          "title": "Stage 4 — Persist with JSON",
+          "content": [
+            {
+              "type": "text",
+              "text": "Move load/save logic into storage.py. Load sessions.json at startup, handling FileNotFoundError as an empty list and JSONDecodeError as a clear stop message that does not overwrite the file. Save after each successful mutation."
+            },
+            {
+              "type": "text",
+              "text": "Run a round trip: add a session, quit, restart and confirm the record reloads. Inspect sessions.json in a text editor and check its JSON is valid."
+            }
+          ]
+        },
+        {
+          "title": "Stage 5 — Complete summary and delete",
+          "content": [
+            {
+              "type": "text",
+              "text": "Implement the summary with count and total minutes, including a clean empty-list message. Implement delete using the displayed 1-based number, validating that the number is in range before removing. Save after deletion."
+            },
+            {
+              "type": "text",
+              "text": "Test deleting the first, middle and last entries, deleting from an empty list, entering zero, negative, non-numeric and out-of-range numbers."
+            }
+          ]
+        },
+        {
+          "title": "Stage 6 — Test, refactor and document",
+          "content": [
+            {
+              "type": "text",
+              "text": "Write a test table covering normal, boundary and error cases. Add assertions for pure helpers such as parse_minutes, total_minutes and validation. Refactor repeated input logic into small functions and remove debug prints."
+            },
+            {
+              "type": "text",
+              "text": "Write README.md with run instructions, file location, example interaction, test checklist and known limitations. Compare your final program against the self-assessment rubric below."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Expected behaviour and example interaction"
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "Study Session Log\n1. Add session\n2. List sessions\n3. Show summary\n4. Delete session\n5. Quit\nChoose: 1\nTopic: Variables\nMinutes: 35\nNote (optional): Practised assignments\nSaved.\nChoose: 1\nTopic: Loops\nMinutes: 40\nNote (optional): \nSaved.\nChoose: 2\n1. Variables — 35 minutes — Practised assignments\n2. Loops — 40 minutes\nChoose: 3\n2 sessions — 1 hour 15 minutes\nChoose: 4\nNumber to delete: 2\nDeleted Loops.\nChoose: 5\nGoodbye."
+    },
+    {
+      "type": "text",
+      "text": "The exact wording can vary, but the behaviour must be predictable. Test the unhappy paths too: choose 9 at the menu and see a helpful message; enter sixty for minutes and confirm no record is added; delete an invalid number and confirm the list is unchanged; start with no sessions.json and confirm the program starts with an empty list."
+    },
+    {
+      "type": "heading",
+      "text": "Validation and error-handling expectations"
+    },
+    {
+      "type": "list",
+      "items": [
+        "A topic containing only spaces is invalid; valid topics are trimmed before saving.",
+        "Minutes must convert to a positive integer from 1 through 1440; decimals, text, zero and negative values are rejected with a clear message.",
+        "A missing sessions.json is a normal first-run state and starts with an empty list.",
+        "A malformed sessions.json shows a clear error and stops rather than overwriting the existing file.",
+        "Deleting from an empty list or with an out-of-range choice leaves the list unchanged.",
+        "Saving errors are reported to the user; the program does not claim success if the file was not written.",
+        "The menu loop repeats after invalid input and exits only on Quit or an unrecoverable storage error."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Suggested project structure"
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "study_log/\n├── main.py          # menu loop, display functions, coordination\n├── validation.py    # parse_minutes, validate_topic, validate_record\n├── storage.py       # load_sessions, save_sessions, path handling\n├── tests.py         # assertion-based checks for helpers (optional but encouraged)\n├── README.md        # run instructions, example, test notes\n└── sessions.json    # created at runtime in the working folder"
+    },
+    {
+      "type": "text",
+      "text": "You do not have to split into exactly these files, but a clear separation between input validation, persistence and menu flow makes the program easier to read and test. For a very small first version, one file with clear functions is acceptable; split it once the file becomes hard to navigate. Record your decision briefly in the README."
+    },
+    {
+      "type": "heading",
+      "text": "Self-assessment rubric"
+    },
+    {
+      "type": "table",
+      "caption": "Evaluate your project honestly",
+      "columns": [
+        "Criterion",
+        "Meets expectations",
+        "Needs work"
+      ],
+      "rows": [
+        [
+          "Core behaviour",
+          "Add, list, summary, delete and quit work as specified on normal inputs",
+          "A core menu action is missing or produces wrong output"
+        ],
+        [
+          "Validation",
+          "Rejects empty topics, invalid/out-of-range minutes and invalid delete numbers with clear messages",
+          "Crashes, accepts bad values or silently changes data"
+        ],
+        [
+          "Persistence",
+          "Loads and saves JSON correctly; missing file starts empty; corrupt file is not overwritten",
+          "Data is lost, file format breaks or restart forgets records"
+        ],
+        [
+          "Code organisation",
+          "Small functions with clear names; validation/storage separated when helpful",
+          "One long block with repeated logic and unexplained names"
+        ],
+        [
+          "Testing",
+          "Test table/assertions cover normal, boundary and error cases with observed results",
+          "Only happy path tried or no evidence recorded"
+        ],
+        [
+          "Documentation",
+          "README explains how to run, example interaction, tests and limitations",
+          "Cannot be run by another learner without guessing"
+        ],
+        [
+          "Reflection",
+          "Can explain one bug fixed, one design trade-off and one improvement",
+          "No explanation of choices or remaining limitations"
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Optional extensions"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Add a clear-all command that requires explicit confirmation before deleting all sessions.",
+        "Add filtering by topic or a date field with validation.",
+        "Add sorting sessions by minutes or topic before listing.",
+        "Export a plain-text report or add a JSON backup before risky changes.",
+        "Add unittest test modules and run them with python -m unittest.",
+        "Add Git commits for each stage, with a short commit message explaining the milestone.",
+        "Add type hints and docstrings to helper functions, then check they remain accurate after refactoring."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Check your understanding"
+    },
+    {
+      "type": "ordering",
+      "prompt": "Put the project implementation stages in a sensible order.",
+      "items": [
+        {
+          "id": "tests",
+          "text": "Add tests, refactor and document the program"
+        },
+        {
+          "id": "skeleton",
+          "text": "Create a runnable menu loop with a Quit option"
+        },
+        {
+          "id": "memory",
+          "text": "Add in-memory sessions, validation and listing"
+        },
+        {
+          "id": "persistence",
+          "text": "Load/save JSON and handle file errors"
+        },
+        {
+          "id": "summary",
+          "text": "Complete summary and safe deletion"
+        }
+      ],
+      "answer": [
+        "skeleton",
+        "memory",
+        "persistence",
+        "summary",
+        "tests"
+      ],
+      "explanation": "A runnable skeleton gives quick feedback; in-memory behaviour comes before persistence; summary/delete complete the features; tests, refactoring and documentation finish the project.",
+      "hint": "Get a tiny program running before adding data, persistence and tests."
+    },
+    {
+      "type": "choice",
+      "prompt": "When choosing a design for the study log, which is the safest way to handle an invalid saved file?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "Keep the file untouched and tell the learner what is wrong",
+          "feedback": "Correct: it protects existing data and gives the learner a chance to recover or reset deliberately."
+        },
+        {
+          "id": "b",
+          "text": "Overwrite it with an empty list without asking",
+          "feedback": "That destroys possibly recoverable data and violates the persistence requirement."
+        },
+        {
+          "id": "c",
+          "text": "Ignore the parse error and continue with an uninitialised variable",
+          "feedback": "The program will likely crash later and its state is unreliable."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "A malformed file should produce a clear error and not be overwritten silently. The learner can repair it or explicitly choose a reset action.",
+      "hint": "Data safety matters more than forcing the program to start with blank state."
+    },
+    {
+      "type": "matching",
+      "prompt": "Match each helper area with a sensible responsibility.",
+      "pairs": [
+        {
+          "left": "parse_minutes",
+          "right": "Convert text to a validated minute value"
+        },
+        {
+          "left": "load_sessions",
+          "right": "Return stored records or an empty list for a missing file"
+        },
+        {
+          "left": "save_sessions",
+          "right": "Write valid records as JSON"
+        },
+        {
+          "left": "main",
+          "right": "Coordinate the menu loop and user actions"
+        }
+      ],
+      "explanation": "Validation helpers parse and reject bad values, storage helpers handle JSON and file errors, and main coordinates the interactive flow.",
+      "hint": "Separate pure validation, persistence and orchestration."
+    },
+    {
+      "type": "fill_blank",
+      "prompt": "Complete the save function so records are written as readable JSON.",
+      "content": [
+        "import json\ndef save_sessions(path, records):\n    with open(path, \"w\", encoding=\"utf-8\") as file:\n        json.",
+        {
+          "blank": true,
+          "accept": [
+            "dump"
+          ],
+          "size": 4
+        },
+        "(records, file, indent=2, ensure_ascii=False)"
+      ],
+      "explanation": "json.dump writes a Python object to an open file. json.dumps returns a string instead, so it is used with file.write, not directly with a filename.",
+      "language": "python",
+      "hint": "Which json function writes directly to a file object?"
+    },
+    {
+      "type": "text_input",
+      "prompt": "In the example summary, 35 minutes + 40 minutes is shown as how many total minutes?",
+      "accept": [
+        "75"
+      ],
+      "explanation": "35 + 40 = 75 total minutes, which can also be formatted as 1 hour 15 minutes.",
+      "compare": "numeric",
+      "hint": "Add the two minute values.",
+      "placeholder": "number",
+      "input": "number"
+    },
+    {
+      "type": "heading",
+      "text": "Recap"
+    },
+    {
+      "type": "text",
+      "text": "You have built a complete beginner foundation in programming with Python. You can now store data in variables, work with types and expressions, control decisions and loops, decompose logic into functions, use lists and dictionaries, validate input, debug and test programs, and persist structured data in files. The project is designed to be completed locally and checked with the rubric; VΞRN does not collect submissions or store progress."
+    },
+    {
+      "type": "callout",
+      "variant": "key-points",
+      "title": "What to carry forward",
+      "content": [
+        {
+          "type": "text",
+          "text": "Write small functions with clear names and contracts."
+        },
+        {
+          "type": "text",
+          "text": "Validate external input and test boundary/error cases."
+        },
+        {
+          "type": "text",
+          "text": "Read tracebacks and debug with evidence rather than guesses."
+        },
+        {
+          "type": "text",
+          "text": "Prefer clear data structures and readable output."
+        },
+        {
+          "type": "text",
+          "text": "Keep working programs in version control as you continue learning."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Finishing Programming Foundations"
+    },
+    {
+      "type": "text",
+      "content": [
+        "Review the ",
+        {
+          "type": "link",
+          "text": "Python reference",
+          "href": "library/python/"
+        },
+        " in the Library, the official sources listed below, and the ",
+        {
+          "type": "link",
+          "text": "git reference",
+          "href": "library/git/"
+        },
+        " when you want to version your project. From here, choose your next Track: Algorithms & Data Structures, Web Development, Software Engineering, Data & Databases, Artificial Intelligence Foundations or Electronics & Embedded Systems."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Next steps"
+    }
+  ],
+  "sources": [
+    {
+      "id": "python-tutorial",
+      "title": "The Python Tutorial",
+      "url": "https://docs.python.org/3/tutorial/index.html",
+      "publisher": "Python Software Foundation",
+      "accessed": "2026-12-15"
+    },
+    {
+      "id": "python-io",
+      "title": "Input and Output",
+      "url": "https://docs.python.org/3/tutorial/inputoutput.html",
+      "publisher": "Python Software Foundation",
+      "accessed": "2026-12-15"
+    },
+    {
+      "id": "python-modules",
+      "title": "Modules",
+      "url": "https://docs.python.org/3/tutorial/modules.html",
+      "publisher": "Python Software Foundation",
+      "accessed": "2026-12-15"
+    },
+    {
+      "id": "python-json",
+      "title": "json — JSON encoder and decoder",
+      "url": "https://docs.python.org/3/library/json.html",
+      "publisher": "Python Software Foundation",
+      "accessed": "2026-12-15"
+    },
+    {
+      "id": "python-unittest",
+      "title": "unittest — Unit testing framework",
+      "url": "https://docs.python.org/3/library/unittest.html",
+      "publisher": "Python Software Foundation",
+      "accessed": "2026-12-15"
+    }
+  ]
+}

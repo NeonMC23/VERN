@@ -1,0 +1,415 @@
+{
+  "schema_version": 1,
+  "id": "debugging-and-testing",
+  "title": "Debugging and Testing",
+  "description": "Repeatable debugging, inspecting state, assertions, test cases and regression checks.",
+  "content": [
+    {
+      "type": "text",
+      "text": "Debugging is not guessing until the code works. It is a disciplined search for the cause of a discrepancy between expected and actual behaviour. Testing is the related practice of checking known cases systematically. Together they give you confidence that a program works now and still works after a change."
+    },
+    {
+      "type": "heading",
+      "text": "Learning objectives"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Apply a repeatable debugging loop: reproduce, isolate, inspect, hypothesise, fix and retest.",
+        "Use print statements, trace tables and the concept of debugger breakpoints to inspect state.",
+        "Design normal, boundary and error test cases for a function.",
+        "Write simple assertions and explain what a regression test protects.",
+        "Describe the useful parts of a defect report."
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "note",
+      "title": "Before you start",
+      "content": [
+        {
+          "type": "text",
+          "text": "You should understand functions, common exceptions and validation from the previous lessons. A quick reminder: an exception reports a broken assumption while the program runs; a logic error may run silently and return the wrong value."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "A debugging loop"
+    },
+    {
+      "type": "text",
+      "text": "When something is wrong, resist the urge to change several lines at once. Use a short cycle that produces evidence: reproduce the problem, isolate a small example, inspect the values and control flow, form a hypothesis about the cause, make one focused fix, then rerun the reproduction. If the problem changes, you have new evidence rather than a pile of guesses."
+    },
+    {
+      "type": "ordering",
+      "prompt": "Put the debugging loop into a useful order.",
+      "items": [
+        {
+          "id": "fix",
+          "text": "Make one focused change based on the hypothesis"
+        },
+        {
+          "id": "reproduce",
+          "text": "Run the smallest scenario that shows the bug"
+        },
+        {
+          "id": "verify",
+          "text": "Rerun the reproduction and check the expected result"
+        },
+        {
+          "id": "hypothesize",
+          "text": "Propose the most likely cause and how to test it"
+        },
+        {
+          "id": "inspect",
+          "text": "Print or inspect the relevant values and control flow"
+        }
+      ],
+      "answer": [
+        "reproduce",
+        "inspect",
+        "hypothesize",
+        "fix",
+        "verify"
+      ],
+      "explanation": "Start with a repeatable case, inspect evidence, form a testable hypothesis, make one change, and verify. Keeping the reproduction makes it easy to avoid fixing the symptom while missing the cause.",
+      "hint": "Make a prediction before changing code, then verify the change."
+    },
+    {
+      "type": "text",
+      "text": "Here is a function with a logic bug. It is supposed to return the average of a non-empty list of scores, but it always returns zero for [10, 20]. A useful first step is not to rewrite the function; it is to inspect what each intermediate value is."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "def average(scores):\n    total = sum(scores)\n    return total // len(scores)\n\nprint(average([10, 20]))"
+    },
+    {
+      "type": "text",
+      "text": "The output is 15, not a failure by accident—the floor division // discards the fractional part. If the scores were [10, 25], the expected average 17.5 would become 17. Is the bug in the sum, the count or the division? Check each: total is 35, len(scores) is 2, and 35 // 2 is 17. The operator is the cause. Changing // to / produces 17.5. That is a hypothesis-driven fix."
+    },
+    {
+      "type": "heading",
+      "text": "Inspecting state"
+    },
+    {
+      "type": "text",
+      "text": "Print is the simplest debugger. Add temporary print calls immediately before and after a suspect statement to compare the actual values with your mental model. Remove them after fixing the bug, or replace them with a deliberate test. A trace table on paper is often faster for loops and accumulators because it forces you to write each iteration explicitly."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "def count_passes(scores):\n    count = 0\n    for index, score in enumerate(scores):\n        print(\"before\", index, score, count)\n        if score >= 60:\n            count += 1\n    return count\n\nprint(count_passes([59, 60, 61]))"
+    },
+    {
+      "type": "text",
+      "text": "The expected result is 2 because 60 and 61 pass. The trace prints each index, score and count so you can see exactly where the count changes. If you saw the first failing case instead, you would inspect the comparison and boundary. Remove temporary prints before handing code to another person, or keep them behind an intentional debug flag."
+    },
+    {
+      "type": "text",
+      "text": "A debugger provides the same visibility interactively. A breakpoint pauses execution at a chosen line; you can inspect variables, step to the next line and see how values change. Understand the concepts of breakpoints, stepping over a function call and watching an expression even if you use print for most beginner work—the ideas transfer to any editor or IDE."
+    },
+    {
+      "type": "heading",
+      "text": "Creating a minimal reproduction"
+    },
+    {
+      "type": "text",
+      "text": "A large program may have many moving parts, so reduce the failing case as much as possible. If a bug appears when processing a list of 100 records, try a list with one record, then two. If an invalid input triggers the bug, isolate the conversion call. A minimal reproduction is faster to trace and becomes a natural regression test after the fix."
+    },
+    {
+      "type": "callout",
+      "variant": "tip",
+      "title": "Rubber-duck explanation",
+      "content": [
+        {
+          "type": "text",
+          "text": "Explain the program's expected steps aloud, one line at a time, to a colleague or an imaginary rubber duck. The act of stating each assumption often reveals the line where reality diverges from expectation. This is not a joke; it is a way to turn hidden assumptions into checkable statements."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Testing with cases and assertions"
+    },
+    {
+      "type": "text",
+      "text": "Testing is choosing inputs and expected results before you need them. For a function, think in categories: a normal case, boundary values, empty or missing data, duplicates and invalid values. A test is useful only when it would fail if the behaviour were wrong. The built-in assert statement raises AssertionError when its condition is False; simple test functions can use asserts and be run by calling them.",
+      "source_ref": "python-unittest"
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "def average(scores):\n    if not scores:\n        raise ValueError(\"scores must not be empty\")\n    return sum(scores) / len(scores)\n\ndef test_average_normal():\n    assert average([10, 20]) == 15\n\ndef test_average_single():\n    assert average([7]) == 7\n\ndef test_average_empty():\n    try:\n        average([])\n    except ValueError:\n        return\n    assert False, \"empty scores should raise ValueError\"\n\ntest_average_normal()\ntest_average_single()\ntest_average_empty()\nprint(\"All checks passed\")"
+    },
+    {
+      "type": "text",
+      "text": "The first test checks an ordinary case, the second a boundary-like single-element case, and the third an error path. If average([]) returned instead of raising, the test would fail with a clear message because assert False runs. When your test collection grows, Python's standard library includes unittest and most projects use it to discover and report tests; the underlying discipline is the same."
+    },
+    {
+      "type": "heading",
+      "text": "Test tables and edge cases"
+    },
+    {
+      "type": "table",
+      "caption": "Thinking in test cases",
+      "columns": [
+        "Category",
+        "Example input",
+        "Expected behaviour",
+        "Why it matters"
+      ],
+      "rows": [
+        [
+          "Normal",
+          "[10, 20]",
+          "Returns 15.0",
+          "Confirms the common path"
+        ],
+        [
+          "Boundary",
+          "[60]",
+          "Returns 60.0",
+          "Checks a single element and pass threshold"
+        ],
+        [
+          "Empty",
+          "[]",
+          "Raises ValueError",
+          "Prevents division by zero and ambiguous result"
+        ],
+        [
+          "Invalid",
+          "\"scores\"",
+          "Raises TypeError or validation error",
+          "Confirms incorrect types do not silently pass"
+        ],
+        [
+          "Duplicate/order",
+          "[20, 10, 20]",
+          "Returns 16.67",
+          "Checks order independence and repeated values"
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "text": "A test table is a compact plan: each row names the input, expected result and reason. It also exposes missing cases before coding. For the final project, you will keep a small list of manual and assertion checks covering add, list, total, delete, invalid input, missing file and malformed JSON."
+    },
+    {
+      "type": "heading",
+      "text": "Regression tests and bug reports"
+    },
+    {
+      "type": "text",
+      "text": "A regression test reproduces a bug you fixed so it cannot quietly return. When you find a defect, turn the minimal reproduction into a test with the expected behaviour. A good bug report contains steps to reproduce, the expected result, the actual result and relevant environment or version information. It avoids blaming people and focuses on evidence."
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "Bug report example\nSteps: Enter option 2 when the list is empty.\nExpected: A friendly message that no sessions exist.\nActual: Program raises IndexError.\nEnvironment: Python 3, study_log v1."
+    },
+    {
+      "type": "text",
+      "text": "The bug report above gives enough information to reproduce the problem without reading the entire program. After fixing it, add a test where the list is empty and listing is requested. That test protects the fix during future refactors."
+    },
+    {
+      "type": "heading",
+      "text": "Common debugging traps"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Changing several things at once makes it unclear which change fixed or caused the problem.",
+        "Assuming the bug is in the last line you wrote rather than checking the data entering it.",
+        "Fixing only the visible symptom without asking why invalid state reached that point.",
+        "Testing only the happy path and discovering boundary errors later.",
+        "Deleting a failing test or weakening an assertion instead of understanding the failure."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Check your understanding"
+    },
+    {
+      "type": "choice",
+      "prompt": "A function returns the wrong total. Which is the best next debugging step?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "Inspect the values entering and leaving the calculation with a small input",
+          "feedback": "Correct: evidence from a minimal reproduction narrows the cause."
+        },
+        {
+          "id": "b",
+          "text": "Rewrite the whole program immediately",
+          "feedback": "A large rewrite hides the original cause and may introduce new bugs."
+        },
+        {
+          "id": "c",
+          "text": "Change the expected output to match the buggy result",
+          "feedback": "That hides the defect rather than fixing the requirement."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "Inspect a small reproducible case to locate where expected and actual diverge. Then make one focused fix and rerun the same check.",
+      "hint": "Use a small repeatable case and observe state before editing."
+    },
+    {
+      "type": "fill_blank",
+      "prompt": "Complete the assertion so it checks that average([10, 20]) is 15.0.",
+      "content": [
+        "assert average([10, 20]) ",
+        {
+          "blank": true,
+          "accept": [
+            "=="
+          ],
+          "size": 2
+        },
+        " 15.0"
+      ],
+      "explanation": "assert checks whether the expression is truthy. average([10, 20]) == 15.0 compares the two numbers; if they differ, AssertionError reports a failure.",
+      "language": "python",
+      "hint": "An assertion compares the actual expression with the expected value."
+    },
+    {
+      "type": "matching",
+      "prompt": "Match each test case with what it checks.",
+      "pairs": [
+        {
+          "left": "average([10, 20])",
+          "right": "A normal case"
+        },
+        {
+          "left": "average([])",
+          "right": "An error/empty case"
+        },
+        {
+          "left": "average([60])",
+          "right": "A single-element boundary case"
+        },
+        {
+          "left": "average([20, 10, 20])",
+          "right": "Repeated values and order independence"
+        }
+      ],
+      "explanation": "Tests cover normal inputs, empty/error paths, boundary sizes and duplicates so bugs are not hidden by one convenient example.",
+      "hint": "Consider the size and content of each input."
+    },
+    {
+      "type": "text_input",
+      "prompt": "What number should average([10, 20]) return when using true division?",
+      "accept": [
+        "15",
+        "15.0"
+      ],
+      "explanation": "sum is 30, len is 2, and true division 30 / 2 returns 15.0. Numeric comparison accepts 15 and 15.0 as equal.",
+      "compare": "numeric",
+      "hint": "The sum is 30 and there are 2 scores.",
+      "placeholder": "number",
+      "input": "number"
+    },
+    {
+      "type": "choice",
+      "prompt": "Which is the best regression test after fixing a bug where an empty scores list caused division by zero?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "A test calling the function with [] and checking that ValueError is raised",
+          "feedback": "Correct: it reproduces the original failure and protects the fix."
+        },
+        {
+          "id": "b",
+          "text": "A test that only checks a non-empty list returns a number",
+          "feedback": "That does not exercise the empty-list condition that caused the bug."
+        },
+        {
+          "id": "c",
+          "text": "A comment saying that empty lists are now handled",
+          "feedback": "A comment does not execute or verify behaviour."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "The regression test must target the exact condition that failed: an empty list. Checking that an error is raised verifies the fix stays in place.",
+      "hint": "The test should fail again if the original bug returns."
+    },
+    {
+      "type": "heading",
+      "text": "Recap"
+    },
+    {
+      "type": "callout",
+      "variant": "key-points",
+      "title": "Remember these ideas",
+      "content": [
+        {
+          "type": "text",
+          "text": "Debug with a repeatable loop: reproduce, isolate, inspect, hypothesise, fix, retest."
+        },
+        {
+          "type": "text",
+          "text": "Use prints, trace tables or debugger breakpoints to observe state instead of guessing."
+        },
+        {
+          "type": "text",
+          "text": "Test normal, boundary, empty and invalid cases; expected results come from requirements."
+        },
+        {
+          "type": "text",
+          "text": "Assertions and test functions make checks repeatable; keep a regression test for every fixed bug."
+        },
+        {
+          "type": "text",
+          "text": "A useful bug report records reproduction steps, expected result and actual result."
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "content": [
+        "See the ",
+        {
+          "type": "link",
+          "text": "Python reference",
+          "href": "library/python/"
+        },
+        " and the official errors and unittest documentation in the sources for more detail. Next, you will give your programs persistence and structure by working with files and modules."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Next: Files and Modules"
+    }
+  ],
+  "sources": [
+    {
+      "id": "python-errors",
+      "title": "Errors and Exceptions",
+      "url": "https://docs.python.org/3/tutorial/errors.html",
+      "publisher": "Python Software Foundation",
+      "accessed": "2026-12-15"
+    },
+    {
+      "id": "python-unittest",
+      "title": "unittest — Unit testing framework",
+      "url": "https://docs.python.org/3/library/unittest.html",
+      "publisher": "Python Software Foundation",
+      "accessed": "2026-12-15"
+    },
+    {
+      "id": "python-tutorial",
+      "title": "The Python Tutorial",
+      "url": "https://docs.python.org/3/tutorial/index.html",
+      "publisher": "Python Software Foundation",
+      "accessed": "2026-12-15"
+    }
+  ]
+}
