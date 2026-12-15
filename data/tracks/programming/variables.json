@@ -1,13 +1,441 @@
 {
+  "schema_version": 1,
   "id": "variables",
   "title": "Variables",
-  "description": "Naming values so they can be reused.",
+  "description": "Naming and updating values with clear Python variable names.",
   "content": [
-    { "type": "heading", "text": "What is a variable?" },
-    { "type": "text", "text": "A variable is a name that refers to a value. Instead of repeating a value everywhere, you store it once and refer to it by name." },
-    { "type": "code", "language": "python", "code": "name = \"Ada\"\nage = 36\nprint(name, age)" },
-    { "type": "heading", "text": "Why it matters" },
-    { "type": "text", "text": "If the value changes, you only change it in one place. That single idea is the basis of almost every program you will write." },
-    { "type": "list", "items": ["A name refers to a value", "The value can change over time", "The name stays the same"] }
+    {
+      "type": "text",
+      "text": "A program rarely works with the same value from beginning to end. A score increases, a price changes or a username is read once and used several times. A variable gives a value a name so the program can refer to it, update it and print it later. This lesson explains assignment, reassignment and readable naming in Python."
+    },
+    {
+      "type": "heading",
+      "text": "Learning objectives"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Explain what a variable is and how assignment works in Python.",
+        "Trace how a variable's value changes across several reassignments.",
+        "Choose clear Python names and follow basic naming rules and conventions.",
+        "Avoid common mistakes such as using a name before assigning it.",
+        "Read simple Python code that stores and displays values."
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "note",
+      "title": "Before you start",
+      "content": [
+        {
+          "type": "text",
+          "text": "You should understand the previous lesson's idea of a statement executed in order. If you have not read it, the short review is: Python executes instructions from top to bottom, and print displays a value."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "A name that refers to a value"
+    },
+    {
+      "type": "text",
+      "text": "In Python, a variable is a name bound to a value. The = symbol performs assignment. Python evaluates the expression on the right, then makes the name on the left refer to the result.",
+      "source_ref": "python-intro"
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "name = \"Ada\"\nage = 36\nprint(name, age)"
+    },
+    {
+      "type": "text",
+      "text": "The first line assigns the string \"Ada\" to the name name. The second assigns the integer 36 to age. The third calls print with both values, displaying two items separated by a space. The equals sign here means “bind this name to this value”; it is not a mathematical claim that both sides are identical."
+    },
+    {
+      "type": "definition",
+      "items": [
+        {
+          "term": "Variable",
+          "definition": "A name that refers to a value in a program."
+        },
+        {
+          "term": "Assignment",
+          "definition": "The process of making a name refer to a value, written with =."
+        },
+        {
+          "term": "Identifier",
+          "definition": "A name used to identify a variable, function or other object."
+        },
+        {
+          "term": "Reassignment",
+          "definition": "Assigning a new value to a name that already exists."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Values can change while the name stays the same"
+    },
+    {
+      "type": "text",
+      "text": "A variable is useful because its value can change. Reassignment creates a new binding for the same name. Consider a study-time counter:"
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "minutes = 25\nprint(minutes)\nminutes = minutes + 10\nprint(minutes)"
+    },
+    {
+      "type": "text",
+      "text": "The second assignment looks like a statement from algebra, but Python evaluates the right-hand side first using the current value of minutes. If minutes is 25, then minutes + 10 evaluates to 35, and only then does the name minutes refer to 35. The output is 25 followed by 35."
+    },
+    {
+      "type": "table",
+      "caption": "Tracing a reassignment",
+      "columns": [
+        "Step",
+        "Statement executed",
+        "Value of minutes"
+      ],
+      "rows": [
+        [
+          "1",
+          "minutes = 25",
+          "25"
+        ],
+        [
+          "2",
+          "print(minutes)",
+          "25 (unchanged)"
+        ],
+        [
+          "3",
+          "minutes = minutes + 10",
+          "35"
+        ],
+        [
+          "4",
+          "print(minutes)",
+          "35"
+        ]
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "tip",
+      "title": "Read assignment right-to-left",
+      "content": [
+        {
+          "type": "text",
+          "text": "When you see score = score + 5, say: “compute the old value of score plus 5, then bind the name score to that result.” The same idea works with strings: message = message + \"!\" appends an exclamation mark to the current message."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Two variables can hold different values"
+    },
+    {
+      "type": "text",
+      "text": "Names are independent bindings. In the next example, changing one variable does not automatically change another variable that happened to receive the same number earlier."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "first_score = 80\nsecond_score = first_score\nfirst_score = 95\nprint(first_score, second_score)"
+    },
+    {
+      "type": "text",
+      "text": "After the first two lines, both names refer to 80. Assigning 95 to first_score changes only that name; second_score still refers to 80. The output is 95 80. Remember this because it becomes important when you work with lists and other mutable values later."
+    },
+    {
+      "type": "heading",
+      "text": "Choosing readable names"
+    },
+    {
+      "type": "text",
+      "text": "Python identifiers must begin with a letter or an underscore, may contain letters, digits and underscores, and are case-sensitive. They cannot be Python keywords such as if or for. These are syntax rules. Beyond the rules, good names are descriptive and use snake_case: lowercase words joined by underscores.",
+      "source_ref": "pep8"
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "student_name = \"Maya\"\nstudy_minutes = 30\ntotal_score = 0"
+    },
+    {
+      "type": "text",
+      "text": "Compare vague names such as x, data or thing. A short name can be fine in a tiny loop or a mathematical formula when its meaning is obvious, but a name such as study_minutes tells the reader what the value represents. Good names reduce the need for explanatory comments and make bugs easier to spot."
+    },
+    {
+      "type": "table",
+      "caption": "Naming examples",
+      "columns": [
+        "Name",
+        "Assessment"
+      ],
+      "rows": [
+        [
+          "user_name",
+          "Clear snake_case name"
+        ],
+        [
+          "total2",
+          "Acceptable for a second total, though a more descriptive suffix can help"
+        ],
+        [
+          "2nd_place",
+          "Invalid: identifiers cannot start with a digit"
+        ],
+        [
+          "total-score",
+          "Invalid: a hyphen is subtraction, not part of an identifier"
+        ],
+        [
+          "UserName",
+          "Valid syntax, but Python convention uses snake_case for ordinary variables"
+        ],
+        [
+          "if",
+          "Reserved keyword; cannot be used as a variable name"
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Using a name before it exists"
+    },
+    {
+      "type": "text",
+      "text": "Python must know what a name refers to before it can read its value. This program fails because total has not been assigned when print tries to use it:"
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "print(total)\ntotal = 10"
+    },
+    {
+      "type": "text",
+      "text": "Python raises NameError: name 'total' is not defined. The error message names the missing identifier. The fix is to assign total before using it. Order matters: a variable is available only after its assignment statement has executed."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "total = 10\nprint(total)"
+    },
+    {
+      "type": "callout",
+      "variant": "warning",
+      "title": "Assignment is not comparison",
+      "content": [
+        {
+          "type": "text",
+          "text": "A single equals sign (=) assigns a value to a name. Two equals signs (==) compare two values for equality. You will use == in the decisions lesson; for now, keep = for assignment."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Inspecting values while you learn"
+    },
+    {
+      "type": "text",
+      "text": "print is a simple way to observe what is stored in a variable. You can print several values in one call, or use an f-string to insert values into a sentence. The f-string syntax will be explored properly in the next lesson, but this preview is readable even now:"
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "name = \"Ada\"\nminutes = 45\nprint(name, \"studied for\", minutes, \"minutes\")"
+    },
+    {
+      "type": "text",
+      "text": "The output is Ada studied for 45 minutes. Later you will format messages more flexibly, including controlling decimal places. For now, printing values after each step is a useful way to check that your mental model matches the program's behaviour."
+    },
+    {
+      "type": "heading",
+      "text": "Check your understanding"
+    },
+    {
+      "type": "choice",
+      "prompt": "What does the following program print?\n\ntotal = 5\ntotal = total + 3\nprint(total)",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "5",
+          "feedback": "That was the value before the reassignment. Python computes the right-hand side first, so total changes to 8."
+        },
+        {
+          "id": "b",
+          "text": "8",
+          "feedback": "Correct. The old value 5 is increased by 3, then total refers to 8."
+        },
+        {
+          "id": "c",
+          "text": "total + 3",
+          "feedback": "Python evaluates the expression rather than printing its source text."
+        }
+      ],
+      "answer": [
+        "b"
+      ],
+      "explanation": "The statement total = total + 3 reads the current value 5, computes 5 + 3 = 8, and rebinds total to 8.",
+      "hint": "Evaluate the right-hand side using the old value before updating the name."
+    },
+    {
+      "type": "text_input",
+      "prompt": "What value is printed by this program?\n\nscore = 10\nscore = score + 5\nscore = score * 2\nprint(score)",
+      "accept": [
+        "30"
+      ],
+      "explanation": "After the first reassignment score is 15; after the second it is 30. Trace each statement in order rather than doing all operations at once.",
+      "compare": "numeric",
+      "hint": "Update score one statement at a time: first 15, then multiply by 2.",
+      "placeholder": "number",
+      "input": "number"
+    },
+    {
+      "type": "choice",
+      "prompt": "Which of these is the clearest valid Python variable name for the number of minutes spent studying?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "2minutes",
+          "feedback": "Invalid: identifiers cannot begin with a digit."
+        },
+        {
+          "id": "b",
+          "text": "total-score",
+          "feedback": "Invalid: the hyphen is parsed as subtraction."
+        },
+        {
+          "id": "c",
+          "text": "study_minutes",
+          "feedback": "Correct: lowercase snake_case and descriptive."
+        },
+        {
+          "id": "d",
+          "text": "x",
+          "feedback": "Valid syntax, but unclear about what the value represents."
+        }
+      ],
+      "answer": [
+        "c"
+      ],
+      "explanation": "study_minutes follows Python's snake_case convention and names the meaning of the value. Valid syntax alone is not enough; clarity matters for maintenance.",
+      "hint": "Check both validity and clarity."
+    },
+    {
+      "type": "fill_blank",
+      "prompt": "Complete the assignment so the variable is called score and starts at zero.",
+      "content": [
+        {
+          "blank": true,
+          "accept": [
+            "score"
+          ],
+          "size": 8
+        },
+        " = 0"
+      ],
+      "explanation": "score = 0 assigns the integer 0 to the name score. Assignment uses a single equals sign.",
+      "language": "python",
+      "hint": "Use a lowercase name with no spaces."
+    },
+    {
+      "type": "ordering",
+      "prompt": "Put the statements in an order that runs without a NameError and prints the final value.",
+      "items": [
+        {
+          "id": "print",
+          "text": "print(result)"
+        },
+        {
+          "id": "calculate",
+          "text": "result = start + 5"
+        },
+        {
+          "id": "start",
+          "text": "start = 10"
+        }
+      ],
+      "answer": [
+        "start",
+        "calculate",
+        "print"
+      ],
+      "explanation": "start is assigned first, then result can use start, and print can display result. Python executes each statement in order.",
+      "hint": "Every name must be assigned before it is used."
+    },
+    {
+      "type": "heading",
+      "text": "Recap"
+    },
+    {
+      "type": "callout",
+      "variant": "key-points",
+      "title": "Remember these ideas",
+      "content": [
+        {
+          "type": "text",
+          "text": "A variable is a name bound to a value; = performs assignment."
+        },
+        {
+          "type": "text",
+          "text": "Python evaluates the right-hand side before rebinding the name on the left."
+        },
+        {
+          "type": "text",
+          "text": "Reassignment changes what a name refers to while leaving the name itself unchanged."
+        },
+        {
+          "type": "text",
+          "text": "Use descriptive snake_case names and assign a name before reading it."
+        },
+        {
+          "type": "text",
+          "text": "print lets you inspect values; = assigns, while == compares (introduced next)."
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "content": [
+        "For further reference, see the ",
+        {
+          "type": "link",
+          "text": "Python reference",
+          "href": "library/python/"
+        },
+        " or the official tutorial in the sources. Next, you will examine the kinds of values variables hold and how expressions combine them."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Next: Values, Types and Expressions"
+    }
+  ],
+  "sources": [
+    {
+      "id": "python-intro",
+      "title": "An Informal Introduction to Python",
+      "url": "https://docs.python.org/3/tutorial/introduction.html",
+      "publisher": "Python Software Foundation",
+      "accessed": "2026-12-15"
+    },
+    {
+      "id": "python-tutorial",
+      "title": "The Python Tutorial",
+      "url": "https://docs.python.org/3/tutorial/index.html",
+      "publisher": "Python Software Foundation",
+      "accessed": "2026-12-15"
+    },
+    {
+      "id": "pep8",
+      "title": "PEP 8 — Style Guide for Python Code",
+      "url": "https://peps.python.org/pep-0008/",
+      "publisher": "Python Software Foundation",
+      "accessed": "2026-12-15"
+    }
   ]
 }

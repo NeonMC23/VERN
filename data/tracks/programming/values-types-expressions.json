@@ -1,0 +1,467 @@
+{
+  "schema_version": 1,
+  "id": "values-types-expressions",
+  "title": "Values, Types and Expressions",
+  "description": "Numbers, text, booleans, conversions and Python expressions.",
+  "content": [
+    {
+      "type": "text",
+      "text": "Every value in Python has a type. A number supports arithmetic, a string is a sequence of text characters, and a boolean represents true or false. The type determines which operations make sense and what a result will be. This lesson introduces the core built-in types, conversions, expressions and common type errors."
+    },
+    {
+      "type": "heading",
+      "text": "Learning objectives"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Identify integers, floats, strings, booleans and None as Python values.",
+        "Use type() to inspect a value and convert between numeric and text forms.",
+        "Apply arithmetic, comparison and string operations in the correct order.",
+        "Format readable output with f-strings and explain why floating-point values can be approximate.",
+        "Diagnose and fix a simple TypeError caused by mixing incompatible types."
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "note",
+      "title": "Before you start",
+      "content": [
+        {
+          "type": "text",
+          "text": "You should be comfortable with variables and assignment from the previous lesson. If needed, review that a variable is a name referring to a value; the value keeps its own type."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Core built-in types"
+    },
+    {
+      "type": "text",
+      "text": "Python lets a value's type travel with it. A name does not declare a type permanently; it simply refers to whatever object is currently assigned. The table below shows the values used most often at the start.",
+      "source_ref": "python-types"
+    },
+    {
+      "type": "table",
+      "caption": "Common Python value types",
+      "columns": [
+        "Type",
+        "Purpose",
+        "Examples"
+      ],
+      "rows": [
+        [
+          "int",
+          "Whole numbers, positive, negative or zero",
+          "0, 42, -7"
+        ],
+        [
+          "float",
+          "Numbers with a decimal fraction",
+          "2.5, 0.1, -3.0"
+        ],
+        [
+          "str",
+          "Text characters",
+          "\"Ada\", \"42\", \"hello\""
+        ],
+        [
+          "bool",
+          "Truth values used in decisions",
+          "True, False"
+        ],
+        [
+          "NoneType",
+          "The single value None, meaning no value is present",
+          "None"
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "text": "Notice that \"42\" in quotes is a string even though it looks like a number. The value 42 without quotes is an integer. This distinction matters because \"2\" + \"3\" concatenates text into \"23\", while 2 + 3 produces 5."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "count = 3\nprice = 2.50\ncity = \"Paris\"\nis_ready = True\nnothing = None\nprint(type(count), type(price), type(city), type(is_ready), type(nothing))"
+    },
+    {
+      "type": "text",
+      "text": "The type function returns a type object whose printed form shows the type name, such as <class 'int'>. You can run this example locally to inspect the values. None is useful as a placeholder when a value is not known yet, though you will mostly use the other four types while learning."
+    },
+    {
+      "type": "heading",
+      "text": "Converting between types"
+    },
+    {
+      "type": "text",
+      "text": "Sometimes a value has the right information in the wrong type. The input function, introduced in more detail later, always gives you text even when the user types digits. To do arithmetic with that text you must convert it to a number. Python provides int(), float() and str() for explicit conversion.",
+      "source_ref": "python-tutorial"
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "age_text = \"36\"\nage = int(age_text)\nnext_age = age + 1\nprint(next_age)\nprint(\"Age: \" + str(age))"
+    },
+    {
+      "type": "text",
+      "text": "int(\"36\") returns the integer 36; float(\"2.5\") returns 2.5; str(36) returns \"36\". Conversion is not always possible: int(\"hello\") raises ValueError because \"hello\" does not represent a whole number. You will learn how to handle invalid input gracefully in the errors lesson."
+    },
+    {
+      "type": "callout",
+      "variant": "tip",
+      "title": "Convert intentionally",
+      "content": [
+        {
+          "type": "text",
+          "text": "Do not convert values just to make an error disappear. First ask what type the value should be for the next step. If you need arithmetic, convert to int or float; if you need to join text, convert to str or, better, use an f-string."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Expressions and operators"
+    },
+    {
+      "type": "text",
+      "text": "An expression is a combination of values, names, operators and function calls that produces a new value. Arithmetic operators in Python behave in familiar ways, with a few important differences from ordinary calculators:"
+    },
+    {
+      "type": "table",
+      "caption": "Python arithmetic operators",
+      "columns": [
+        "Operator",
+        "Meaning",
+        "Example",
+        "Result"
+      ],
+      "rows": [
+        [
+          "+",
+          "Addition (or string concatenation)",
+          "7 + 2",
+          "9"
+        ],
+        [
+          "-",
+          "Subtraction",
+          "7 - 2",
+          "5"
+        ],
+        [
+          "*",
+          "Multiplication",
+          "7 * 2",
+          "14"
+        ],
+        [
+          "/",
+          "True division, always a float",
+          "7 / 2",
+          "3.5"
+        ],
+        [
+          "//",
+          "Floor division: whole-number quotient",
+          "7 // 2",
+          "3"
+        ],
+        [
+          "%",
+          "Remainder (modulo)",
+          "7 % 2",
+          "1"
+        ],
+        [
+          "**",
+          "Exponentiation (power)",
+          "2 ** 3",
+          "8"
+        ]
+      ]
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "print(7 / 2)\nprint(7 // 2)\nprint(7 % 2)\nprint(2 ** 3)\nprint(\"a\" + \"b\")\nprint(\"ha\" * 3)"
+    },
+    {
+      "type": "text",
+      "text": "The / operator always produces a float in Python 3, even when the division is exact: 4 / 2 is 2.0. Floor division // discards the fractional part after dividing, while % gives the remainder. With positive numbers, 7 = 2 * 3 + 1, so 7 // 2 is 3 and 7 % 2 is 1. The + and * operators also work on strings for concatenation and repetition, as long as both sides have suitable types."
+    },
+    {
+      "type": "heading",
+      "text": "Order of operations"
+    },
+    {
+      "type": "text",
+      "text": "Expressions are evaluated by precedence rules. Exponentiation happens before multiplication and division, which happen before addition and subtraction; operators at the same level are evaluated left to right. Parentheses override the default order and make intent obvious."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "print(2 + 3 * 4)\nprint((2 + 3) * 4)\nprint(17 - 2 * 4)"
+    },
+    {
+      "type": "text",
+      "text": "The first line prints 14 because 3 * 4 is evaluated before adding 2. The second prints 20 because parentheses group 2 + 3 first. When in doubt, add parentheses: they cost almost nothing and make the calculation easier for another person—or your future self—to read."
+    },
+    {
+      "type": "heading",
+      "text": "Booleans and comparisons"
+    },
+    {
+      "type": "text",
+      "text": "A boolean has only two possible values: True and False. Comparisons produce booleans. For example, 5 > 3 is True and 5 == 3 is False. Remember that == compares for equality, while = assigns a value to a variable. Booleans become central in the next lesson, where they control which branch of a program runs."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "print(5 > 3)\nprint(5 == 5)\nprint(5 != 3)\nprint(2 + 2 == 4)"
+    },
+    {
+      "type": "heading",
+      "text": "Strings and f-strings"
+    },
+    {
+      "type": "text",
+      "text": "Strings can be written with single or double quotes. Use whichever avoids escaping quotes inside the text, and be consistent. Concatenating many strings with + quickly becomes hard to read. An f-string begins with f before the opening quote and lets you place expressions inside braces; Python replaces each brace expression with its value when it creates the string."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "name = \"Ada\"\nminutes = 45\nmessage = f\"{name} studied for {minutes} minutes.\"\nprint(message)\nprint(f\"{name} has {minutes * 2} minutes if doubled.\")"
+    },
+    {
+      "type": "text",
+      "text": "An f-string is evaluated when the line runs, so f\"{minutes + 5}\" shows the sum rather than the literal text. You can also use format specifications such as {total:.2f} to display two decimal places; this is useful for money-like values, though financial software often uses integer minor units or decimal types to avoid approximation."
+    },
+    {
+      "type": "heading",
+      "text": "Floating-point approximation"
+    },
+    {
+      "type": "text",
+      "text": "Integers in Python can grow large without a fixed 32-bit limit, but floats use a fixed amount of binary precision. Many decimal fractions cannot be represented exactly in binary. This is not a Python bug; it is a property of the usual floating-point representation used by many languages."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "print(0.1 + 0.2)\nprint(0.1 + 0.2 == 0.3)"
+    },
+    {
+      "type": "text",
+      "text": "The result of 0.1 + 0.2 is displayed as 0.30000000000000004, and the equality comparison is False. For beginner programs, do not rely on exact equality between floats. Round for display, compare within a tolerance when appropriate, and use integers for counts where possible. Later lessons on testing will revisit tolerance-based comparisons."
+    },
+    {
+      "type": "heading",
+      "text": "When types do not mix"
+    },
+    {
+      "type": "text",
+      "text": "Python avoids silently treating text as a number. This line fails:"
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "print(\"2\" + 3)"
+    },
+    {
+      "type": "text",
+      "text": "Python raises TypeError: can only concatenate str (not \"int\") to str. The string \"2\" and the integer 3 are different types. Decide what you intend: if you want arithmetic, convert the string with int(\"2\") + 3; if you want text, use an f-string such as f\"{2}{3}\" or convert with str(3)."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "print(int(\"2\") + 3)\nprint(\"2\" + str(3))\nprint(\"2\" + \"3\")"
+    },
+    {
+      "type": "text",
+      "text": "These produce 5, 23 and 23 respectively. This is why understanding types is more useful than memorising error messages: the error tells you that an operation received an unexpected type, and you fix the data or the operation intentionally."
+    },
+    {
+      "type": "heading",
+      "text": "Check your understanding"
+    },
+    {
+      "type": "choice",
+      "prompt": "What is the value and type of 7 / 2 in Python 3?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "3, an int",
+          "feedback": "// gives 3 for 7 // 2, but / performs true division."
+        },
+        {
+          "id": "b",
+          "text": "3.5, a float",
+          "feedback": "Correct. The / operator always returns a float in Python 3."
+        },
+        {
+          "id": "c",
+          "text": "3.0, a float",
+          "feedback": "That would be 6 / 2; 7 divided by 2 is 3.5."
+        }
+      ],
+      "answer": [
+        "b"
+      ],
+      "explanation": "In Python 3, / always returns a float, so 7 / 2 is 3.5. Floor division 7 // 2 gives the integer 3.",
+      "hint": "Which operator performs true division rather than floor division?"
+    },
+    {
+      "type": "text_input",
+      "prompt": "What number does this expression evaluate to?\n\n17 // 5 + 2 ** 2",
+      "accept": [
+        "7"
+      ],
+      "explanation": "2 ** 2 is 4; 17 // 5 is 3; 3 + 4 = 7. Parentheses would make the order explicit if the expression were more complex.",
+      "compare": "numeric",
+      "hint": "Evaluate exponentiation first, then floor division, then addition.",
+      "placeholder": "number",
+      "input": "number"
+    },
+    {
+      "type": "fill_blank",
+      "prompt": "Complete the conversion so the text age can be used in arithmetic.",
+      "content": [
+        "age = ",
+        {
+          "blank": true,
+          "accept": [
+            "int"
+          ],
+          "size": 5
+        },
+        "(\"36\") + 1\nprint(age)"
+      ],
+      "explanation": "int(\"36\") produces the integer 36, so age becomes 37. Converting to float would also allow arithmetic but would produce 37.0; converting to str would make concatenation fail.",
+      "language": "python",
+      "hint": "Which built-in converts a numeric string to an integer?"
+    },
+    {
+      "type": "matching",
+      "prompt": "Match each expression with its result.",
+      "pairs": [
+        {
+          "left": "7 % 2",
+          "right": "1"
+        },
+        {
+          "left": "7 // 2",
+          "right": "3"
+        },
+        {
+          "left": "7 / 2",
+          "right": "3.5"
+        },
+        {
+          "left": "2 ** 3",
+          "right": "8"
+        }
+      ],
+      "explanation": "% gives the remainder 1, // gives the floor quotient 3, / gives the float 3.5, and ** raises 2 to the power 3 to give 8.",
+      "hint": "Two results are integers and one is a float."
+    },
+    {
+      "type": "choice",
+      "prompt": "Which expression produces the text 23 from the integer values 2 and 3?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "2 + 3",
+          "feedback": "This adds numbers and produces the integer 5."
+        },
+        {
+          "id": "b",
+          "text": "\"2\" + \"3\"",
+          "feedback": "Both values are strings, so this concatenates them to \"23\"."
+        },
+        {
+          "id": "c",
+          "text": "2 + \"3\"",
+          "feedback": "Python raises TypeError instead of guessing whether to add or concatenate."
+        }
+      ],
+      "answer": [
+        "b"
+      ],
+      "explanation": "Both \"2\" and \"3\" are strings, so + concatenates them into \"23\". Mixing int and str without explicit conversion raises TypeError.",
+      "hint": "Concatenation joins two strings; both operands must be strings."
+    },
+    {
+      "type": "heading",
+      "text": "Recap"
+    },
+    {
+      "type": "callout",
+      "variant": "key-points",
+      "title": "Remember these ideas",
+      "content": [
+        {
+          "type": "text",
+          "text": "Values have types: int, float, str, bool and None are the starting set."
+        },
+        {
+          "type": "text",
+          "text": "Use type() to inspect and int()/float()/str() to convert deliberately."
+        },
+        {
+          "type": "text",
+          "text": "Expressions combine values with operators; / always returns a float, // gives floor division and % gives the remainder."
+        },
+        {
+          "type": "text",
+          "text": "Use parentheses for clarity and f-strings for readable formatted text."
+        },
+        {
+          "type": "text",
+          "text": "Floating-point values can be approximate, and mixing incompatible types raises TypeError."
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "content": [
+        "For authoritative details, see the ",
+        {
+          "type": "link",
+          "text": "Python reference",
+          "href": "library/python/"
+        },
+        " in the Library and the official documentation in the lesson sources. Next, you will use boolean expressions to make programs choose between different paths."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Next: Decisions and Logic"
+    }
+  ],
+  "sources": [
+    {
+      "id": "python-tutorial",
+      "title": "The Python Tutorial",
+      "url": "https://docs.python.org/3/tutorial/index.html",
+      "publisher": "Python Software Foundation",
+      "accessed": "2026-12-15"
+    },
+    {
+      "id": "python-types",
+      "title": "Built-in Types",
+      "url": "https://docs.python.org/3/library/stdtypes.html",
+      "publisher": "Python Software Foundation",
+      "accessed": "2026-12-15"
+    },
+    {
+      "id": "python-intro",
+      "title": "An Informal Introduction to Python",
+      "url": "https://docs.python.org/3/tutorial/introduction.html",
+      "publisher": "Python Software Foundation",
+      "accessed": "2026-12-15"
+    }
+  ]
+}

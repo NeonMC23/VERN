@@ -1,11 +1,382 @@
 {
+  "schema_version": 1,
   "id": "what-is-programming",
   "title": "What Is Programming?",
-  "description": "Turning an idea into a sequence of instructions.",
+  "description": "Algorithms, precise Python instructions and your first program.",
   "content": [
-    { "type": "heading", "text": "Instructions, in order" },
-    { "type": "text", "text": "Programming is writing instructions precisely enough that a machine can follow them without guessing what you meant." },
-    { "type": "code", "language": "python", "code": "for i in range(3):\n    print(\"hello\")" },
-    { "type": "text", "text": "The computer does exactly what the instructions say, three times, and nothing more." }
+    {
+      "type": "text",
+      "text": "A computer does not guess what you meant. Programming is the craft of writing instructions precisely enough that a machine can carry them out in order. This lesson explains what a program and an algorithm are, introduces Python as the language used throughout this Track, and walks through a first program you can type and run locally."
+    },
+    {
+      "type": "heading",
+      "text": "Learning objectives"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Explain what an algorithm and a program are and why precision and order matter.",
+        "Describe how Python source code is turned into actions by an interpreter.",
+        "Write and read a very short Python program using print and comments.",
+        "Recognise that programming is an iterative process of writing, running and fixing.",
+        "Explain why examples in VΞRN are for local practice rather than execution in the page."
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "note",
+      "title": "Before you start",
+      "content": [
+        {
+          "type": "text",
+          "text": "No prior programming knowledge is assumed. You do not need to install anything to read this lesson, but you will get more from it if you can run a Python interpreter on your own computer."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "From problem to instructions"
+    },
+    {
+      "type": "text",
+      "text": "Imagine you want a friend to make a cup of tea. “Make tea” is a goal, not a complete procedure: it leaves out the order of actions and many details. An algorithm is a finite, ordered set of steps that solves a problem. “Fill the kettle, boil the water, put a tea bag in a cup, add the water, wait, then remove the tea bag” is closer to an algorithm because each step is explicit and the order matters.",
+      "source_ref": "python-tutorial"
+    },
+    {
+      "type": "text",
+      "text": "A program is an algorithm written in a language a computer can execute, together with any data it needs. Programming is therefore both problem-solving and communication: you first decide what exact steps solve the problem, then express those steps in a language with strict rules. The order below is an algorithm; reversing two steps would not make tea."
+    },
+    {
+      "type": "ordering",
+      "prompt": "Put the tea-making instructions into a workable order.",
+      "items": [
+        {
+          "id": "water",
+          "text": "Add the hot water to the cup"
+        },
+        {
+          "id": "fill",
+          "text": "Fill the kettle with water"
+        },
+        {
+          "id": "remove",
+          "text": "Remove the tea bag"
+        },
+        {
+          "id": "bag",
+          "text": "Put a tea bag in a cup"
+        },
+        {
+          "id": "boil",
+          "text": "Boil the water"
+        }
+      ],
+      "answer": [
+        "fill",
+        "boil",
+        "bag",
+        "water",
+        "remove"
+      ],
+      "explanation": "The order matters: fill and boil the kettle, place the tea bag, add the water, then remove the bag. Programming problems have the same need for a clear sequence.",
+      "hint": "Water must be boiled before it is added, and the tea bag should be in the cup before adding.",
+      "feedback": {
+        "correct": "Correct — an algorithm is an ordered sequence of steps.",
+        "incorrect": "Check which step must happen before water can be poured."
+      }
+    },
+    {
+      "type": "heading",
+      "text": "What Python is"
+    },
+    {
+      "type": "text",
+      "text": "In this Track you will write programs in Python 3. Python is a high-level, general-purpose programming language designed to be readable. A file containing Python instructions is called source code. An interpreter reads that source code and carries out the instructions, line by line in the order the program specifies.",
+      "source_ref": "python-tutorial"
+    },
+    {
+      "type": "definition",
+      "items": [
+        {
+          "term": "Interpreter",
+          "definition": "A program that reads source code and executes its instructions."
+        },
+        {
+          "term": "Source code",
+          "definition": "The human-readable text of a program, usually stored in a .py file."
+        },
+        {
+          "term": "Syntax",
+          "definition": "The grammar rules that determine which arrangements of symbols are valid in a language."
+        },
+        {
+          "term": "Statement",
+          "definition": "A single instruction in a program, such as printing a message or assigning a value."
+        }
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "tip",
+      "title": "Python is one tool, not magic",
+      "content": [
+        {
+          "type": "text",
+          "text": "Python 3 is the language used here because its readable syntax keeps attention on programming ideas. The principles you learn—steps, data, decisions, repetition, functions and debugging—transfer to other languages. VΞRN displays code examples; it does not execute code you type into the website. To run an example, use a local Python installation, an editor with a Python extension, or a local terminal."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Your first program"
+    },
+    {
+      "type": "text",
+      "text": "Here is a complete Python program:"
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "print(\"Hello, VERN!\")\n# Ask the interpreter to print a greeting\nthe_answer = 6 * 7\nprint(\"The answer is\", the_answer)"
+    },
+    {
+      "type": "text",
+      "text": "The first line calls the built-in print function. print evaluates what is inside its parentheses and displays the result: the text in quotes appears without the quotation marks. Text enclosed in quotes is a string. A line starting with # is a comment: Python ignores it, but it helps humans understand the code. The final line prints two values separated by a space, producing:",
+      "source_ref": "python-intro"
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "Hello, VERN!\nThe answer is 42"
+    },
+    {
+      "type": "text",
+      "text": "If you run this file locally, the interpreter reads the first statement, displays Hello, VERN!, ignores the comment, computes 6 * 7, stores the result under the name the_answer, and then prints the second line. A program can contain many statements; Python normally executes top-level statements from top to bottom."
+    },
+    {
+      "type": "heading",
+      "text": "Programs take input, process it and produce output"
+    },
+    {
+      "type": "text",
+      "text": "A useful way to describe almost any program is as a pipeline: input, processing and output. Input may come from a person typing, a file, a web response or a sensor. Processing applies rules or calculations. Output may be text on a screen, a saved file or a message sent to another program. Even our tiny program has output (“Hello, VERN!”) and a small calculation applied during processing."
+    },
+    {
+      "type": "text",
+      "text": "For example, the next program calculates the total price of two items. You will learn variables and types properly in the next two lessons, so focus for now on the shape of the instructions rather than memorising every detail."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "price = 2.50\nquantity = 4\ntotal = price * quantity\nprint(f\"Total: {total:.2f}\")"
+    },
+    {
+      "type": "text",
+      "text": "Later you will be able to explain each line: price and quantity are names for values, the * operator multiplies them, and the f-string inserts the result into a sentence. For now notice that the program has a clear order: prepare values, calculate, then display."
+    },
+    {
+      "type": "heading",
+      "text": "Precision, comments and readability"
+    },
+    {
+      "type": "text",
+      "text": "Computers follow instructions literally. If a step is ambiguous or missing, the result may be wrong even though the program runs. Comments do not change what the computer does, but they can explain why a step exists. Good comments explain intent or non-obvious decisions; they do not simply repeat the code in English.",
+      "source_ref": "pep8"
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "# Calculate a discounted price\ndiscount = 0.20\nfinal_price = 8 * (1 - discount)\nprint(final_price)"
+    },
+    {
+      "type": "text",
+      "text": "As programs grow, clear names, small steps, consistent indentation and honest comments become essential. You will build those habits gradually. For now, prefer simple, direct instructions and keep one idea in each line."
+    },
+    {
+      "type": "heading",
+      "text": "When something goes wrong"
+    },
+    {
+      "type": "text",
+      "text": "Errors are a normal part of programming, not evidence that you are bad at it. A syntax error means Python cannot understand the grammar of the code. Here the closing parenthesis is missing:"
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "print(\"Hello, VERN!\""
+    },
+    {
+      "type": "text",
+      "text": "When you run that line, Python reports a SyntaxError pointing to the unfinished call. The fix is to close the parenthesis. A program that has valid syntax can still do the wrong thing—perhaps it prints the wrong message or calculates with the wrong number. That kind of logic error is why programmers run examples, check outputs and test edge cases."
+    },
+    {
+      "type": "callout",
+      "variant": "warning",
+      "title": "A copyable example is not a substitute for running it",
+      "content": [
+        {
+          "type": "text",
+          "text": "Reading code helps you predict behaviour, but real learning also comes from typing small programs, running them locally and comparing what happened with what you expected. VΞRN cannot tell whether you ran the examples; the practice is yours."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Check your understanding"
+    },
+    {
+      "type": "choice",
+      "prompt": "Which statement best describes an algorithm?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "A programming language used to write instructions",
+          "feedback": "A language is the notation you use; it is not the ordered procedure itself."
+        },
+        {
+          "id": "b",
+          "text": "A finite ordered set of steps for solving a problem",
+          "feedback": "Correct. An algorithm describes the procedure; a program expresses it in a language."
+        },
+        {
+          "id": "c",
+          "text": "A computer that executes source code",
+          "feedback": "An interpreter or CPU can execute code, but an algorithm is the procedure to be carried out."
+        }
+      ],
+      "answer": [
+        "b"
+      ],
+      "explanation": "An algorithm is the ordered procedure that solves a problem. A program is one concrete implementation of an algorithm in a language such as Python.",
+      "hint": "Think about the tea-making example: the recipe steps existed before any programming language."
+    },
+    {
+      "type": "choice",
+      "prompt": "What happens when you run a Python source file that contains a print call followed by a comment?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "The print call runs and the comment is ignored",
+          "feedback": "Correct. Comments are for humans and do not become instructions."
+        },
+        {
+          "id": "b",
+          "text": "Both the print call and the comment are displayed",
+          "feedback": "A comment is not passed to print, so it is not displayed as output."
+        },
+        {
+          "id": "c",
+          "text": "A comment prevents the file from running",
+          "feedback": "Comments are valid Python syntax; they are skipped rather than errors."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "Python executes statements in order. print produces output; a comment is ignored by the interpreter.",
+      "hint": "The # symbol marks a comment for the reader, not a command."
+    },
+    {
+      "type": "fill_blank",
+      "prompt": "Complete the statement that displays the greeting.",
+      "content": [
+        {
+          "blank": true,
+          "accept": [
+            "print"
+          ],
+          "size": 6
+        },
+        "(\"Hello, VERN!\")"
+      ],
+      "explanation": "print is Python's built-in function for displaying output. The parentheses contain the string in quotes.",
+      "language": "python",
+      "hint": "Use the built-in function that displays text in the examples."
+    },
+    {
+      "type": "text_input",
+      "prompt": "What do we call a finite, ordered set of steps that solves a problem?",
+      "accept": [
+        "algorithm",
+        "an algorithm"
+      ],
+      "explanation": "An algorithm is a precise, ordered procedure for solving a problem. A program implements an algorithm in a language such as Python.",
+      "compare": "ci",
+      "hint": "The tea-making procedure is an example of it.",
+      "placeholder": "one word"
+    },
+    {
+      "type": "heading",
+      "text": "Recap"
+    },
+    {
+      "type": "callout",
+      "variant": "key-points",
+      "title": "Remember these ideas",
+      "content": [
+        {
+          "type": "text",
+          "text": "An algorithm is an ordered procedure; a program expresses an algorithm in a language."
+        },
+        {
+          "type": "text",
+          "text": "Python source code is executed by an interpreter, normally one statement at a time from top to bottom."
+        },
+        {
+          "type": "text",
+          "text": "print displays values. Strings use quotes, and comments begin with # and are ignored by Python."
+        },
+        {
+          "type": "text",
+          "text": "Programs can be viewed as input, processing and output. Clear names and readable steps matter."
+        },
+        {
+          "type": "text",
+          "text": "Errors are useful feedback. You write, run, observe and revise."
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "content": [
+        "You can revisit the ",
+        {
+          "type": "link",
+          "text": "Python reference",
+          "href": "library/python/"
+        },
+        " in the Library or the official Python documentation in the lesson sources. ",
+        "Next, you will learn how to store changing values under names so programs can reuse and update information."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Next: Variables"
+    }
+  ],
+  "sources": [
+    {
+      "id": "python-tutorial",
+      "title": "The Python Tutorial",
+      "url": "https://docs.python.org/3/tutorial/index.html",
+      "publisher": "Python Software Foundation",
+      "accessed": "2026-12-15"
+    },
+    {
+      "id": "python-intro",
+      "title": "An Informal Introduction to Python",
+      "url": "https://docs.python.org/3/tutorial/introduction.html",
+      "publisher": "Python Software Foundation",
+      "accessed": "2026-12-15"
+    },
+    {
+      "id": "pep8",
+      "title": "PEP 8 — Style Guide for Python Code",
+      "url": "https://peps.python.org/pep-0008/",
+      "publisher": "Python Software Foundation",
+      "accessed": "2026-12-15"
+    }
   ]
 }

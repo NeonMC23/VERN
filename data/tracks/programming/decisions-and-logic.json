@@ -1,0 +1,460 @@
+{
+  "schema_version": 1,
+  "id": "decisions-and-logic",
+  "title": "Decisions and Logic",
+  "description": "Boolean conditions and if/elif/else branches that make programs choose.",
+  "content": [
+    {
+      "type": "text",
+      "text": "Programs become useful when they can respond to different situations: a login is valid or invalid, a score passes or fails, a price changes for members. Python makes these choices with boolean conditions and if statements. This lesson explains comparisons, logical operators, branching and boundary cases."
+    },
+    {
+      "type": "heading",
+      "text": "Learning objectives"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Write boolean expressions using comparison and logical operators.",
+        "Trace if, elif and else branches and explain why indentation matters.",
+        "Choose conditions that correctly handle boundary values and overlapping cases.",
+        "Simplify nested decisions into readable branches.",
+        "Recognise common mistakes such as using = instead of == or checking cases in the wrong order."
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "note",
+      "title": "Before you start",
+      "content": [
+        {
+          "type": "text",
+          "text": "You need booleans, comparison operators and indentation from the previous lessons. A quick reminder: True and False are boolean values, and == compares values while = assigns them."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Conditions are boolean expressions"
+    },
+    {
+      "type": "text",
+      "text": "A condition is an expression that evaluates to True or False. Comparisons compare two values and produce a boolean. Python's comparison operators are: == equal, != not equal, < less than, <= less than or equal, > greater than and >= greater than or equal.",
+      "source_ref": "python-flow"
+    },
+    {
+      "type": "table",
+      "caption": "Comparison operators",
+      "columns": [
+        "Expression",
+        "Meaning",
+        "Example result"
+      ],
+      "rows": [
+        [
+          "5 == 5",
+          "Equal?",
+          "True"
+        ],
+        [
+          "5 != 3",
+          "Different?",
+          "True"
+        ],
+        [
+          "4 < 4",
+          "Strictly less than?",
+          "False"
+        ],
+        [
+          "4 <= 4",
+          "Less than or equal?",
+          "True"
+        ],
+        [
+          "\"a\" == \"A\"",
+          "Text comparison is case-sensitive",
+          "False"
+        ]
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "warning",
+      "title": "= is not ==",
+      "content": [
+        {
+          "type": "text",
+          "text": "A single equals sign assigns a value: score = 10. Two equals signs compare values: score == 10. Writing if score = 10: is a syntax error; the condition must be an expression, not an assignment."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Combining conditions"
+    },
+    {
+      "type": "text",
+      "text": "Python provides three logical operators: and, or and not. and is True only when both sides are True. or is True when at least one side is True. not reverses a boolean. These let you express rules such as “age is at least 13 and age is under 65” or “the user is an administrator or a moderator”."
+    },
+    {
+      "type": "table",
+      "caption": "Truth table for and and or",
+      "columns": [
+        "A",
+        "B",
+        "A and B",
+        "A or B",
+        "not A"
+      ],
+      "rows": [
+        [
+          "True",
+          "True",
+          "True",
+          "True",
+          "False"
+        ],
+        [
+          "True",
+          "False",
+          "False",
+          "True",
+          "False"
+        ],
+        [
+          "False",
+          "True",
+          "False",
+          "True",
+          "True"
+        ],
+        [
+          "False",
+          "False",
+          "False",
+          "False",
+          "True"
+        ]
+      ]
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "age = 20\nhas_ticket = True\nprint(age >= 18 and has_ticket)\nprint(age < 13 or age >= 65)\nprint(not has_ticket)"
+    },
+    {
+      "type": "text",
+      "text": "The first expression is True because both comparisons are True. The second is False because the age is neither under 13 nor at least 65. The third is False because has_ticket is True. Python short-circuits and and or: if the left side already determines the result, the right side may not be evaluated. That detail matters later when the right side is a function call or a safety check."
+    },
+    {
+      "type": "text",
+      "text": "Precedence matters when mixing operators. not binds tighter than and, and and binds tighter than or. Use parentheses when there is any chance a reader could misread the intent."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "print(not False and False)\nprint(not (False and False))\nprint(True or False and False)"
+    },
+    {
+      "type": "heading",
+      "text": "Branching with if, elif and else"
+    },
+    {
+      "type": "text",
+      "text": "An if statement runs indented statements only when its condition is True. An optional elif checks another condition only if earlier conditions failed. An optional else runs when none of the previous conditions matched. In Python, indentation defines the block; there are no braces to mark the end."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "score = 72\nif score >= 90:\n    grade = \"A\"\nelif score >= 80:\n    grade = \"B\"\nelif score >= 70:\n    grade = \"C\"\nelse:\n    grade = \"Needs review\"\nprint(grade)"
+    },
+    {
+      "type": "text",
+      "text": "Because the checks run in order, score = 72 passes score >= 70 after failing the first two. The output is grade C. The order is deliberate: if you checked score >= 70 first, a score of 95 would also be at least 70 and would be labelled C incorrectly. When ranges overlap, put the most specific or highest-boundary condition first, or write independent conditions when multiple matches are intended."
+    },
+    {
+      "type": "callout",
+      "variant": "tip",
+      "title": "Indentation is part of the logic",
+      "content": [
+        {
+          "type": "text",
+          "text": "Every line in a branch must be indented consistently. A line outdented to the if's level runs regardless of the condition. Choose four spaces per indentation level as PEP 8 recommends; do not mix tabs and spaces."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Nested decisions and clearer alternatives"
+    },
+    {
+      "type": "text",
+      "text": "You can place an if inside another if, but deeply nested decisions become hard to follow. Sometimes a combined condition is clearer; sometimes an early branch handles an exceptional case so the main path stays simple."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "is_member = True\namount = 40\nif is_member:\n    if amount > 30:\n        discount = 0.15\n    else:\n        discount = 0.10\nelse:\n    discount = 0.0\nprint(discount)"
+    },
+    {
+      "type": "text",
+      "text": "This works, but compare it with a flatter version that checks the most specific case first:"
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "is_member = True\namount = 40\nif is_member and amount > 30:\n    discount = 0.15\nelif is_member:\n    discount = 0.10\nelse:\n    discount = 0.0\nprint(discount)"
+    },
+    {
+      "type": "text",
+      "text": "The second version is easier to scan because each branch states the complete rule that selects it. Prefer whichever form makes the conditions easiest to verify. There is no prize for clever compression: clear, correct decisions are better."
+    },
+    {
+      "type": "heading",
+      "text": "Boundary values and edge cases"
+    },
+    {
+      "type": "text",
+      "text": "Conditions are easy to get slightly wrong at boundaries. If a pass mark is 60, does 59 pass? Does 60? You want score >= 60, not score > 60. If valid ages are 0 through 120 inclusive, write 0 <= age <= 120, which Python supports directly as a chained comparison."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "score = 60\nprint(\"Pass\" if score >= 60 else \"Fail\")\nage = 17\nif 0 <= age <= 120:\n    print(\"Age is in range\")\nelse:\n    print(\"Age is outside the expected range\")"
+    },
+    {
+      "type": "text",
+      "text": "The first snippet prints Pass because 60 >= 60 is True. The second prints Age is in range. Always test the values on either side of a boundary: below 60 and 60, 0 and 1, 120 and 121. Boundary cases reveal off-by-one mistakes that average examples miss."
+    },
+    {
+      "type": "heading",
+      "text": "Decisions can choose values or actions"
+    },
+    {
+      "type": "text",
+      "text": "A branch can assign a value as in the grade example, print a message, return a result from a function later, or call another operation. Keep each branch focused. It is also common to check input and handle errors before doing the main work—a pattern you will use with validation and functions in later lessons."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "password = \"\"\nif password == \"\":\n    print(\"Please enter a password.\")\nelif len(password) < 8:\n    print(\"Password is too short.\")\nelse:\n    print(\"Password accepted.\")"
+    },
+    {
+      "type": "text",
+      "text": "Here len(password) is a function call that returns the number of characters in the string. The first branch catches the empty string; the second checks length; otherwise the password is accepted. Note that this is only an example of branching, not a complete password security system."
+    },
+    {
+      "type": "heading",
+      "text": "Check your understanding"
+    },
+    {
+      "type": "choice",
+      "prompt": "What does this program print when points is 5?\n\npoints = 5\nif points > 10:\n    print(\"high\")\nelif points >= 5:\n    print(\"medium\")\nelse:\n    print(\"low\")",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "high",
+          "feedback": "5 is not greater than 10, so the first condition is False."
+        },
+        {
+          "id": "b",
+          "text": "medium",
+          "feedback": "Correct: the first condition is False, and 5 >= 5 is True."
+        },
+        {
+          "id": "c",
+          "text": "low",
+          "feedback": "The elif matches first, so else is skipped."
+        }
+      ],
+      "answer": [
+        "b"
+      ],
+      "explanation": "The if condition is False, so Python tests the elif condition 5 >= 5, which is True. It prints medium and skips the remaining branches.",
+      "hint": "Check each condition from top to bottom and stop at the first True one."
+    },
+    {
+      "type": "choice",
+      "prompt": "Which condition correctly says that age is between 13 and 19 inclusive?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "13 <= age <= 19",
+          "feedback": "Correct. Python supports chained comparisons: both bounds are checked."
+        },
+        {
+          "id": "b",
+          "text": "13 <= age or age <= 19",
+          "feedback": "This is true for almost every number, including 5 and 40, because at least one side is true."
+        },
+        {
+          "id": "c",
+          "text": "13 < age < 19",
+          "feedback": "This excludes 13 and 19; inclusive means using <= on both boundaries."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "13 <= age <= 19 means age is at least 13 and at most 19. Using or makes the rule too broad, and strict < excludes the endpoints.",
+      "hint": "Both lower and upper bounds must include their boundary values."
+    },
+    {
+      "type": "ordering",
+      "prompt": "Put these steps in the order Python follows when evaluating an if/elif/else chain.",
+      "items": [
+        {
+          "id": "after",
+          "text": "Run the statements after the matched branch (if any)"
+        },
+        {
+          "id": "first",
+          "text": "Evaluate the if condition"
+        },
+        {
+          "id": "elif",
+          "text": "Evaluate elif conditions in order until one is True"
+        },
+        {
+          "id": "body",
+          "text": "Run the first matching branch and skip the rest"
+        },
+        {
+          "id": "else",
+          "text": "If none matched, run the else branch if present"
+        }
+      ],
+      "answer": [
+        "first",
+        "elif",
+        "body",
+        "else",
+        "after"
+      ],
+      "explanation": "Python tests the if condition, then elif conditions in order. The first True branch runs and later branches are skipped; else runs only if none matched; then execution continues afterwards.",
+      "hint": "Python does not evaluate later conditions once one has matched."
+    },
+    {
+      "type": "matching",
+      "prompt": "Match each logical operator with its meaning.",
+      "pairs": [
+        {
+          "left": "and",
+          "right": "True only when both sides are True"
+        },
+        {
+          "left": "or",
+          "right": "True when at least one side is True"
+        },
+        {
+          "left": "not",
+          "right": "Reverses True and False"
+        }
+      ],
+      "explanation": "and requires both operands to be True; or succeeds if either is True; not flips a boolean value.",
+      "hint": "One combines with a strict requirement, one is permissive, and one negates."
+    },
+    {
+      "type": "fill_blank",
+      "prompt": "Complete the branch so a score of 60 or more prints Pass.",
+      "content": [
+        "if score ",
+        {
+          "blank": true,
+          "accept": [
+            ">="
+          ],
+          "size": 3
+        },
+        " 60:\n    print(\"Pass\")\nelse:\n    print(\"Fail\")"
+      ],
+      "explanation": ">= includes 60 itself. Using > 60 would fail the boundary case of exactly 60.",
+      "language": "python",
+      "hint": "Inclusive means equal to the boundary should pass."
+    },
+    {
+      "type": "text_input",
+      "prompt": "What is printed by this expression?\n\nprint(not False and True)",
+      "accept": [
+        "True"
+      ],
+      "explanation": "not False is True; True and True is True. Without parentheses, not binds more tightly than and.",
+      "compare": "ci",
+      "hint": "not applies to False first, then and combines the result with True.",
+      "placeholder": "True or False"
+    },
+    {
+      "type": "heading",
+      "text": "Recap"
+    },
+    {
+      "type": "callout",
+      "variant": "key-points",
+      "title": "Remember these ideas",
+      "content": [
+        {
+          "type": "text",
+          "text": "Conditions are boolean expressions built with comparisons and and/or/not."
+        },
+        {
+          "type": "text",
+          "text": "= assigns; == compares. Python short-circuits and/or."
+        },
+        {
+          "type": "text",
+          "text": "if/elif/else chooses the first matching branch; indentation defines each block."
+        },
+        {
+          "type": "text",
+          "text": "Order overlapping conditions deliberately and test boundary values."
+        },
+        {
+          "type": "text",
+          "text": "Flatten nested decisions when a clearer condition expresses the same rule."
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "content": [
+        "See the ",
+        {
+          "type": "link",
+          "text": "Python reference",
+          "href": "library/python/"
+        },
+        " and the official control-flow tutorial in the sources for more examples. Next, you will repeat actions automatically with loops instead of copying the same statement many times."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Next: Loops and Repetition"
+    }
+  ],
+  "sources": [
+    {
+      "id": "python-flow",
+      "title": "More Control Flow Tools",
+      "url": "https://docs.python.org/3/tutorial/controlflow.html",
+      "publisher": "Python Software Foundation",
+      "accessed": "2026-12-15"
+    },
+    {
+      "id": "python-tutorial",
+      "title": "The Python Tutorial",
+      "url": "https://docs.python.org/3/tutorial/index.html",
+      "publisher": "Python Software Foundation",
+      "accessed": "2026-12-15"
+    },
+    {
+      "id": "pep8",
+      "title": "PEP 8 — Style Guide for Python Code",
+      "url": "https://peps.python.org/pep-0008/",
+      "publisher": "Python Software Foundation",
+      "accessed": "2026-12-15"
+    }
+  ]
+}
