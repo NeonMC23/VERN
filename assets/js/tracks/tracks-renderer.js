@@ -181,6 +181,89 @@ window.VernTracksRenderer = (function () {
     return true;
   }
 
+  /* ------------------------------------------------ D5 lesson provenance
+   * Lesson-level `sources` is canonical; blocks reference an entry with
+   * `source_ref`. Markers use renderer-generated anchors from array position
+   * (never authored ids), and invalid/unknown references degrade silently.
+   */
+  var activeSourceIndex = null;
+
+  function appendSourceMarkers(node, refs) {
+    if (!node || !activeSourceIndex) return node;
+    var requested = typeof refs === "string" ? [refs] : (Array.isArray(refs) ? refs : []);
+    var seen = {};
+    var numbers = [];
+    requested.forEach(function (id) {
+      if (!isStr(id) || seen[id]) return;
+      seen[id] = true;
+      var n = activeSourceIndex[id];
+      if (n) numbers.push(n);
+    });
+    if (!numbers.length) return node;
+
+    var sup = el("sup", { className: "source-ref" });
+    numbers.forEach(function (n, i) {
+      if (i > 0) sup.appendChild(document.createTextNode(","));
+      var link = el("a", {
+        text: String(n),
+        attrs: { href: "#src-" + n, "aria-label": "Source " + n }
+      });
+      link.addEventListener("click", function (e) {
+        if (e && typeof e.preventDefault === "function") e.preventDefault();
+        var target = (typeof document.getElementById === "function")
+          ? document.getElementById("src-" + n) : null;
+        if (!target) return;
+        if (typeof target.scrollIntoView === "function") target.scrollIntoView({ block: "nearest" });
+        if (typeof target.hasAttribute === "function" && !target.hasAttribute("tabindex")) {
+          target.setAttribute("tabindex", "-1");
+        }
+        if (typeof target.focus === "function") target.focus();
+      });
+      sup.appendChild(link);
+    });
+
+    // A <sup> directly inside <ol>/<ul>/<dl> would be invalid HTML; attach it
+    // to the final item instead. Other block roots can hold it directly.
+    var tag = String(node.tagName || "").toLowerCase();
+    var host = (tag === "ol" || tag === "ul" || tag === "dl") ? node.lastChild : node;
+    if (host) host.appendChild(sup);
+    return node;
+  }
+
+  function renderLessonSources(entries) {
+    if (!entries.length) return null;
+    var sec = el("section", {
+      className: "lesson-sources",
+      attrs: { "aria-labelledby": "lesson-sources-title" }
+    });
+    sec.appendChild(el("h2", {
+      className: "block__title",
+      text: "Sources",
+      attrs: { id: "lesson-sources-title" }
+    }));
+    var list = el("ol", { className: "lesson-sources__list" });
+    entries.forEach(function (source, i) {
+      var li = el("li", { attrs: { id: "src-" + (i + 1) } });
+      if (source.href) {
+        li.appendChild(el("a", {
+          text: source.title,
+          attrs: { href: source.href, rel: "noopener noreferrer" }
+        }));
+      } else {
+        li.appendChild(document.createTextNode(source.title));
+      }
+      var meta = [];
+      if (source.publisher) meta.push(source.publisher);
+      if (source.accessed) meta.push("accessed " + source.accessed);
+      if (meta.length) {
+        li.appendChild(el("span", { className: "lesson-sources__meta", text: " — " + meta.join(", ") }));
+      }
+      list.appendChild(li);
+    });
+    sec.appendChild(list);
+    return sec;
+  }
+
   /* ------------------------------------------------- D3: validation engine
    * Two stages, deliberately separate and separately declared:
    *
@@ -560,7 +643,7 @@ window.VernTracksRenderer = (function () {
   function renderLeaf(block) {
     if (!block || typeof block !== "object") return null;
     if (LEAF.indexOf(block.type) === -1) return null;   // containers/exercises skipped
-    return BLOCKS[block.type](block);
+    return appendSourceMarkers(BLOCKS[block.type](block), block.source_ref);
   }
 
   // Renders an array of leaf blocks into `parent`; returns the count appended.
@@ -1073,6 +1156,7 @@ window.VernTracksRenderer = (function () {
     var ex = buildExercise(b, {});
     var id = nextExerciseId();
     var options = shuffled(rights);
+    if (ex.promptNode) ex.body.appendChild(ex.promptNode);
 
     var list = el("div", { className: "matching" });
     var rows = [];
@@ -1137,6 +1221,7 @@ window.VernTracksRenderer = (function () {
     if (ids.some(function (i) { return answer.indexOf(i) === -1; })) return null;
 
     var ex = buildExercise(b, {});
+    if (ex.promptNode) ex.body.appendChild(ex.promptNode);
     var order = items.slice();                                  // displayed order
     var listBox = el("ol", { className: "ordering" });
     ex.body.appendChild(listBox);
@@ -1156,15 +1241,24 @@ window.VernTracksRenderer = (function () {
         });
         if (i === 0) up.setAttribute("disabled", "");
         if (i === order.length - 1) down.setAttribute("disabled", "");
+        function focusMoved(index, preferDown) {
+          var buttons = listBox.querySelectorAll(".ordering__btn");
+          var preferred = buttons[index * 2 + (preferDown ? 1 : 0)];
+          var fallback = buttons[index * 2 + (preferDown ? 0 : 1)];
+          // A boundary button is disabled and cannot receive focus; keep keyboard focus
+          // on the moved item by using its enabled sibling instead.
+          if (preferred && !preferred.hasAttribute("disabled")) preferred.focus();
+          else if (fallback) fallback.focus();
+        }
         up.addEventListener("click", function () {
           if (i === 0) return;
           var t = order[i - 1]; order[i - 1] = order[i]; order[i] = t;
-          draw(); listBox.querySelectorAll(".ordering__btn")[(i - 1) * 2].focus();
+          draw(); focusMoved(i - 1, false);
         });
         down.addEventListener("click", function () {
           if (i === order.length - 1) return;
           var t = order[i + 1]; order[i + 1] = order[i]; order[i] = t;
-          draw(); listBox.querySelectorAll(".ordering__btn")[(i + 1) * 2 + 1].focus();
+          draw(); focusMoved(i + 1, true);
         });
         ctrl.appendChild(up); ctrl.appendChild(down);
         li.appendChild(ctrl);
@@ -1198,10 +1292,14 @@ window.VernTracksRenderer = (function () {
   // Tier 0 dispatch: leaf blocks and containers. Unknown types are skipped.
   function renderBlock(block) {
     if (!block || typeof block !== "object") return null;
-    if (EXERCISES[block.type]) return EXERCISES[block.type](block);
-    if (CONTAINERS[block.type]) return CONTAINERS[block.type](block);
-    var fn = BLOCKS[block.type];
-    return fn ? fn(block) : null;
+    var node = null;
+    if (EXERCISES[block.type]) node = EXERCISES[block.type](block);
+    else if (CONTAINERS[block.type]) node = CONTAINERS[block.type](block);
+    else {
+      var fn = BLOCKS[block.type];
+      node = fn ? fn(block) : null;
+    }
+    return appendSourceMarkers(node, block.source_ref);
   }
 
   function lessonNavLink(track, lesson, direction) {
@@ -1243,6 +1341,19 @@ window.VernTracksRenderer = (function () {
   }
 
   function lessonView(mount, track, meta, lesson) {
+    // D6: absent = 1; future integer versions are refused whole-lesson;
+    // malformed values are invalid content (the app shows its load error).
+    var schemaVersion = (lesson && lesson.schema_version !== undefined) ? lesson.schema_version : 1;
+    if (typeof schemaVersion !== "number" || !isFinite(schemaVersion) ||
+        Math.floor(schemaVersion) !== schemaVersion || schemaVersion < 1) {
+      throw new Error("invalid lesson schema_version");
+    }
+    if (schemaVersion > 1) {
+      return errorView(mount,
+        "This lesson requires a newer version of the site.",
+        "This lesson was written for a newer version of V\u039eRN and was not rendered.");
+    }
+
     clear(mount);
     mount.removeAttribute("aria-busy");
 
@@ -1267,6 +1378,27 @@ window.VernTracksRenderer = (function () {
 
     var article = el("article", { className: "lesson" });
     var blocks = (lesson && Array.isArray(lesson.content)) ? lesson.content : [];
+
+    // D5: keep the first valid source per id; invalid entries and unsafe URLs
+    // degrade rather than breaking the lesson.
+    var sourceEntries = [];
+    var sourceIndex = {};
+    if (Array.isArray(lesson && lesson.sources)) {
+      lesson.sources.forEach(function (src) {
+        if (!src || typeof src !== "object" || !isStr(src.id) || !isStr(src.title)) return;
+        if (Object.prototype.hasOwnProperty.call(sourceIndex, src.id)) return;
+        sourceEntries.push({
+          id: src.id,
+          title: src.title,
+          href: safeUrl(src.url),
+          publisher: isStr(src.publisher) ? src.publisher : null,
+          accessed: isStr(src.accessed) ? src.accessed : null
+        });
+        sourceIndex[src.id] = sourceEntries.length;   // 1-based anchor index
+      });
+    }
+
+    activeSourceIndex = sourceIndex;
     setLessonMediaBase(track, meta);
     try {
       blocks.forEach(function (b) {
@@ -1274,11 +1406,14 @@ window.VernTracksRenderer = (function () {
         if (node) article.appendChild(node);
       });
     } finally {
+      activeSourceIndex = null;
       clearLessonMediaBase();
     }
     if (!article.childNodes.length) {
       article.appendChild(el("p", { className: "note", text: "This lesson has no content yet." }));
     }
+    var sourcesSection = renderLessonSources(sourceEntries);
+    if (sourcesSection) article.appendChild(sourcesSection);
 
     var nav = el("p", {
       children: [el("a", { className: "tracks-back", attrs: { href: trackHref(track.id) }, text: "\u2190 Back to " + track.name })]
