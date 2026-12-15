@@ -211,7 +211,7 @@ const ids = (() => {
 })();
 let fichiers = [];
 try {
-  fichiers = fs.readdirSync(path.join(ROOT, 'data/library')).filter(f => f.endsWith('.json')).map(f => f.slice(0, -5));
+  fichiers = fs.readdirSync(path.join(ROOT, 'data/library')).filter(f => f.endsWith('.json') && !f.startsWith('_')).map(f => f.slice(0, -5));
 } catch (e) { problemes.push('data/library illisible : ' + e.message); }
 
 const only = args.only ? String(args.only).split(',').map(s => s.trim()) : null;

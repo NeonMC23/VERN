@@ -1,0 +1,45 @@
+{
+  "id": "dns",
+  "name": "DNS",
+  "type": "protocol",
+  "category": "Web Technology",
+  "summary": "The Domain Name System maps human-readable domain names to IP addresses and other records through a distributed hierarchy of name servers.",
+  "tags": [
+    "protocol",
+    "dns",
+    "networking",
+    "names",
+    "standards"
+  ],
+  "status": "active",
+  "content": {
+    "introduction": "DNS is the naming system of the Internet. It translates names such as example.com into records that clients can use, most commonly IPv4 and IPv6 addresses.",
+    "what_is_it": "The Domain Name System is a distributed, hierarchical database. Names are delegated through root, top-level-domain and authoritative name servers, while resolvers cache answers to reduce latency.",
+    "how_it_works": "A client asks a recursive resolver for a record. If the resolver does not have a cached answer, it follows referrals from the root and TLD servers to the authoritative server for the domain. Answers carry a time-to-live that controls caching. Common record types include A, AAAA, MX, CNAME and TXT.",
+    "role": "DNS is used before most network connections and is also used for email routing and service discovery. Traditional DNS queries are not encrypted; DNS over HTTPS and DNS over TLS can protect queries in transit.",
+    "advantages": [
+      "Distributed hierarchy scales across the Internet",
+      "Caching reduces latency and load",
+      "Extensible record types support many services"
+    ],
+    "disadvantages": [
+      "Traditional queries can be observed or modified in transit",
+      "Caching and delegation create complex failure modes",
+      "Domain names are not proof of trustworthy content"
+    ],
+    "verdict": "DNS is essential for Internet operation and for diagnosing connectivity. It provides naming and records, not encryption or trust in the destination service."
+  },
+  "sources": [
+    {
+      "title": "RFC 1034 — Domain Names",
+      "url": "https://www.rfc-editor.org/rfc/rfc1034.html",
+      "type": "official_documentation"
+    },
+    {
+      "title": "RFC 1035 — Domain Names implementation",
+      "url": "https://www.rfc-editor.org/rfc/rfc1035.html",
+      "type": "official_documentation"
+    }
+  ],
+  "last_verified": "2026-12-15"
+}

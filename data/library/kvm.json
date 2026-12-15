@@ -1,0 +1,47 @@
+{
+  "id": "kvm",
+  "name": "KVM",
+  "type": "component",
+  "category": "Component",
+  "component_type": "hypervisor",
+  "summary": "The Linux Kernel-based Virtual Machine subsystem that turns the Linux kernel into a hypervisor using hardware virtualisation extensions.",
+  "tags": [
+    "virtualization",
+    "hypervisor",
+    "linux",
+    "kernel",
+    "open-source"
+  ],
+  "status": "active",
+  "content": {
+    "introduction": "The Linux Kernel-based Virtual Machine subsystem that turns the Linux kernel into a hypervisor using hardware virtualisation extensions.",
+    "what_is_it": "KVM is a Linux kernel subsystem that provides hardware-assisted virtualisation. With KVM, the Linux kernel itself becomes a hypervisor and virtual machines run as ordinary processes.",
+    "role": "It is the virtualisation foundation beneath QEMU, libvirt, Proxmox VE and many cloud platforms. It is an alternative to Xen and other hypervisors.",
+    "how_it_works": "KVM exposes virtual CPUs and memory to guest virtual machines through the /dev/kvm interface. User-space tools such as QEMU emulate devices and manage memory, while KVM handles privileged CPU operations using Intel VT-x or AMD-V."
+  },
+  "relations": [
+    {
+      "id": "linux-kernel",
+      "name": "Linux kernel",
+      "relation": "related"
+    },
+    {
+      "id": "bhyve",
+      "name": "bhyve",
+      "relation": "alternative"
+    }
+  ],
+  "sources": [
+    {
+      "title": "KVM",
+      "url": "https://www.linux-kvm.org/",
+      "type": "official_documentation"
+    },
+    {
+      "title": "KVM documentation",
+      "url": "https://www.linux-kvm.org/page/Documents",
+      "type": "official_documentation"
+    }
+  ],
+  "last_verified": "2026-12-15"
+}

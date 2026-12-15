@@ -1,0 +1,52 @@
+{
+  "id": "rpm-ostree",
+  "name": "rpm-ostree",
+  "type": "component",
+  "category": "Component",
+  "component_type": "image_update_tool",
+  "summary": "A hybrid image and package system that composes bootable filesystem trees from RPM packages and updates them atomically.",
+  "tags": [
+    "atomic",
+    "updates",
+    "rpm",
+    "linux",
+    "open-source"
+  ],
+  "status": "active",
+  "content": {
+    "introduction": "A hybrid image and package system that composes bootable filesystem trees from RPM packages and updates them atomically.",
+    "what_is_it": "rpm-ostree combines RPM package metadata with image-based deployment. It builds immutable operating system trees and updates them as new deployments.",
+    "role": "It is used by Fedora Silverblue/Kinoite and other immutable Fedora editions, as well as Universal Blue images. It is related to bootc and other image-based Linux update approaches.",
+    "how_it_works": "The system is composed from a base image and layered packages, with deployments stored alongside each other. Updates are downloaded and staged while the system runs and become active on reboot; a previous deployment remains available for rollback."
+  },
+  "relations": [
+    {
+      "id": "rpm",
+      "name": "RPM",
+      "relation": "related"
+    },
+    {
+      "id": "systemd",
+      "name": "systemd",
+      "relation": "related"
+    },
+    {
+      "id": "linux-kernel",
+      "name": "Linux kernel",
+      "relation": "related"
+    }
+  ],
+  "sources": [
+    {
+      "title": "rpm-ostree documentation",
+      "url": "https://coreos.github.io/rpm-ostree/",
+      "type": "official_documentation"
+    },
+    {
+      "title": "rpm-ostree repository",
+      "url": "https://github.com/coreos/rpm-ostree",
+      "type": "repository"
+    }
+  ],
+  "last_verified": "2026-12-15"
+}

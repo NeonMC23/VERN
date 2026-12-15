@@ -1,0 +1,52 @@
+{
+  "id": "dracut",
+  "name": "dracut",
+  "type": "component",
+  "category": "Component",
+  "component_type": "initramfs_generator",
+  "summary": "A tool for generating initramfs images that contain the modules and scripts needed to mount the real root filesystem during boot.",
+  "tags": [
+    "boot",
+    "initramfs",
+    "linux",
+    "systemd",
+    "open-source"
+  ],
+  "status": "active",
+  "content": {
+    "introduction": "A tool for generating initramfs images that contain the modules and scripts needed to mount the real root filesystem during boot.",
+    "what_is_it": "dracut is an initramfs generator used by many Linux distributions. It builds a temporary root filesystem loaded by the kernel before the real root filesystem is available.",
+    "role": "It is used with boot loaders such as GRUB on systems with encrypted disks, LVM, RAID or other complex storage. It is an alternative to distribution-specific initramfs tools.",
+    "how_it_works": "dracut collects kernel modules, udev rules, binaries and scripts according to modules and configuration files. The resulting image locates and unlocks storage, assembles RAID or LVM devices and switches to the real root filesystem."
+  },
+  "relations": [
+    {
+      "id": "systemd",
+      "name": "systemd",
+      "relation": "related"
+    },
+    {
+      "id": "linux-kernel",
+      "name": "Linux kernel",
+      "relation": "related"
+    },
+    {
+      "id": "grub",
+      "name": "GRUB",
+      "relation": "related"
+    }
+  ],
+  "sources": [
+    {
+      "title": "dracut repository",
+      "url": "https://github.com/dracutdevs/dracut",
+      "type": "repository"
+    },
+    {
+      "title": "dracut manual",
+      "url": "https://man7.org/linux/man-pages/man8/dracut.8.html",
+      "type": "official_documentation"
+    }
+  ],
+  "last_verified": "2026-12-15"
+}

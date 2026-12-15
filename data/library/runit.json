@@ -1,0 +1,47 @@
+{
+  "id": "runit",
+  "name": "runit",
+  "type": "component",
+  "category": "Component",
+  "component_type": "init_system",
+  "summary": "A small, supervision-focused init system that runs services as supervised processes and restarts them when they exit.",
+  "tags": [
+    "init",
+    "service-manager",
+    "unix",
+    "minimal",
+    "open-source"
+  ],
+  "status": "active",
+  "content": {
+    "introduction": "A small, supervision-focused init system that runs services as supervised processes and restarts them when they exit.",
+    "what_is_it": "runit is a lightweight init scheme and process supervisor. It uses a tree of service directories and a small set of tools to start, monitor and control services.",
+    "role": "It is used by minimal Linux distributions, Void Linux and some BSD-derived systems. It can be combined with other service tools where needed and is an alternative to systemd, OpenRC and sysvinit.",
+    "how_it_works": "Each service directory contains a run script. A supervisor watches the process and restarts it if it exits, while control tools send signals to bring services up or down. This design is simple and relies on the filesystem rather than a large configuration database."
+  },
+  "relations": [
+    {
+      "id": "systemd",
+      "name": "systemd",
+      "relation": "alternative"
+    },
+    {
+      "id": "openrc",
+      "name": "OpenRC",
+      "relation": "alternative"
+    },
+    {
+      "id": "sysvinit",
+      "name": "sysvinit",
+      "relation": "alternative"
+    }
+  ],
+  "sources": [
+    {
+      "title": "runit documentation",
+      "url": "https://smarden.org/runit/",
+      "type": "official_documentation"
+    }
+  ],
+  "last_verified": "2026-12-15"
+}

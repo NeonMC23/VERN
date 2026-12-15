@@ -1,0 +1,52 @@
+{
+  "id": "elogind",
+  "name": "elogind",
+  "type": "component",
+  "category": "Component",
+  "component_type": "session_manager",
+  "summary": "A standalone logind implementation extracted from systemd that manages user sessions, seats and power operations without requiring systemd as init.",
+  "tags": [
+    "session",
+    "login",
+    "linux",
+    "systemd",
+    "open-source"
+  ],
+  "status": "active",
+  "content": {
+    "introduction": "A standalone logind implementation extracted from systemd that manages user sessions, seats and power operations without requiring systemd as init.",
+    "what_is_it": "elogind provides the logind D-Bus service outside a systemd init environment. It tracks users, sessions and seats and handles device access and power management requests.",
+    "role": "It is used by OpenRC-based and other non-systemd distributions to support desktop environments that expect logind. It is closely related to systemd's login service.",
+    "how_it_works": "It listens to D-Bus requests from desktop components and applications, manages session lifetimes and coordinates with cgroups and device permissions. It is built from systemd code but packaged to run under other init systems."
+  },
+  "relations": [
+    {
+      "id": "systemd",
+      "name": "systemd",
+      "relation": "related"
+    },
+    {
+      "id": "openrc",
+      "name": "OpenRC",
+      "relation": "related"
+    },
+    {
+      "id": "sysvinit",
+      "name": "sysvinit",
+      "relation": "related"
+    }
+  ],
+  "sources": [
+    {
+      "title": "elogind repository",
+      "url": "https://github.com/elogind/elogind",
+      "type": "repository"
+    },
+    {
+      "title": "elogind documentation",
+      "url": "https://github.com/elogind/elogind/wiki",
+      "type": "official_documentation"
+    }
+  ],
+  "last_verified": "2026-12-15"
+}

@@ -1,0 +1,52 @@
+{
+  "id": "apparmor",
+  "name": "AppArmor",
+  "type": "component",
+  "category": "Component",
+  "component_type": "security_module",
+  "summary": "A Linux security module that confines programs using path-based mandatory access control profiles.",
+  "tags": [
+    "security",
+    "linux",
+    "confinement",
+    "access-control",
+    "open-source"
+  ],
+  "status": "active",
+  "content": {
+    "introduction": "A Linux security module that confines programs using path-based mandatory access control profiles.",
+    "what_is_it": "AppArmor is a Linux Security Module that restricts what individual programs can do. Profiles describe allowed files, capabilities and network access by path and operation.",
+    "role": "It is used by distributions including Ubuntu, openSUSE and many appliances to confine services and sandboxed applications. It is an alternative to SELinux, with a different policy model.",
+    "how_it_works": "Profiles are loaded into the kernel and enforced when a program runs. When a process attempts an operation outside its profile, the kernel denies it and records an audit event. Tools such as aa-genprof and aa-complain help create and test profiles."
+  },
+  "relations": [
+    {
+      "id": "selinux",
+      "name": "SELinux",
+      "relation": "alternative"
+    },
+    {
+      "id": "linux-kernel",
+      "name": "Linux kernel",
+      "relation": "related"
+    },
+    {
+      "id": "snapd",
+      "name": "snapd",
+      "relation": "related"
+    }
+  ],
+  "sources": [
+    {
+      "title": "AppArmor",
+      "url": "https://apparmor.net/",
+      "type": "official_documentation"
+    },
+    {
+      "title": "AppArmor wiki",
+      "url": "https://gitlab.com/apparmor/apparmor/-/wikis/home",
+      "type": "official_documentation"
+    }
+  ],
+  "last_verified": "2026-12-15"
+}

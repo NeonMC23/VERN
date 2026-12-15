@@ -1,0 +1,47 @@
+{
+  "id": "firewalld",
+  "name": "firewalld",
+  "type": "component",
+  "category": "Component",
+  "component_type": "firewall_manager",
+  "summary": "A dynamic firewall manager for Linux that uses zones, services and runtime configuration on top of nftables or iptables.",
+  "tags": [
+    "security",
+    "firewall",
+    "linux",
+    "network",
+    "open-source"
+  ],
+  "status": "active",
+  "content": {
+    "introduction": "A dynamic firewall manager for Linux that uses zones, services and runtime configuration on top of nftables or iptables.",
+    "what_is_it": "firewalld is a firewall management service for Linux. It organises rules into zones and services and supports changes at runtime without restarting the whole firewall.",
+    "role": "It is the default firewall manager on Fedora, RHEL and many related distributions, often paired with Cockpit for administration. It is an alternative to direct nftables or iptables management.",
+    "how_it_works": "Zones describe trust levels and assign interfaces or sources. Services define ports and protocols. firewalld translates the active configuration into rules for the kernel's packet filtering backend and exposes control through firewall-cmd and D-Bus."
+  },
+  "relations": [
+    {
+      "id": "systemd",
+      "name": "systemd",
+      "relation": "related"
+    },
+    {
+      "id": "cockpit",
+      "name": "Cockpit",
+      "relation": "related"
+    }
+  ],
+  "sources": [
+    {
+      "title": "firewalld",
+      "url": "https://firewalld.org/",
+      "type": "official_documentation"
+    },
+    {
+      "title": "firewalld documentation",
+      "url": "https://firewalld.org/documentation/",
+      "type": "official_documentation"
+    }
+  ],
+  "last_verified": "2026-12-15"
+}

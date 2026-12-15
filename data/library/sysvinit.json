@@ -1,0 +1,47 @@
+{
+  "id": "sysvinit",
+  "name": "sysvinit",
+  "type": "component",
+  "category": "Component",
+  "component_type": "init_system",
+  "summary": "The traditional Unix System V-style init system that starts services from ordered runlevel scripts.",
+  "tags": [
+    "unix",
+    "linux",
+    "init",
+    "boot",
+    "open-source"
+  ],
+  "status": "active",
+  "content": {
+    "introduction": "The traditional Unix System V-style init system that starts services from ordered runlevel scripts.",
+    "what_is_it": "sysvinit is the classic init implementation derived from System V. It starts services from shell scripts arranged by runlevel and remains in use on older or minimal Unix-like systems.",
+    "role": "It is an alternative to systemd, OpenRC and runit. Some distributions retain it for compatibility, small systems or user choice; Devuan is a prominent example of a distribution built around keeping it available.",
+    "how_it_works": "Scripts under service directories are linked to runlevel directories and executed in sequence. Moving between runlevels starts or stops the corresponding scripts. The model is simple and predictable, but dependency handling and parallel startup are limited compared with newer init systems."
+  },
+  "relations": [
+    {
+      "id": "systemd",
+      "name": "systemd",
+      "relation": "alternative"
+    },
+    {
+      "id": "openrc",
+      "name": "OpenRC",
+      "relation": "alternative"
+    },
+    {
+      "id": "runit",
+      "name": "runit",
+      "relation": "alternative"
+    }
+  ],
+  "sources": [
+    {
+      "title": "sysvinit repository",
+      "url": "https://github.com/slicer69/sysvinit",
+      "type": "repository"
+    }
+  ],
+  "last_verified": "2026-12-15"
+}

@@ -1,0 +1,52 @@
+{
+  "id": "openrc",
+  "name": "OpenRC",
+  "type": "component",
+  "category": "Component",
+  "component_type": "init_system",
+  "summary": "A dependency-based init system for Unix-like systems that manages services through readable runlevel and service scripts.",
+  "tags": [
+    "init",
+    "service-manager",
+    "linux",
+    "bsd",
+    "open-source"
+  ],
+  "status": "active",
+  "content": {
+    "introduction": "A dependency-based init system for Unix-like systems that manages services through readable runlevel and service scripts.",
+    "what_is_it": "OpenRC is an init system and service manager originally developed for Gentoo. It uses dependency information in service scripts to start and stop services in the correct order.",
+    "role": "It provides an alternative to systemd with a script-oriented model and is used by Gentoo, Alpine Linux, Devuan and other distributions. It is often paired with elogind for session management.",
+    "how_it_works": "Services are defined by scripts that declare dependencies, commands and runlevels. OpenRC resolves those relationships, starts services as needed and works with supervisors such as sysvinit or a minimal process supervisor. It is modular and can run on Linux, FreeBSD and other Unix-like systems."
+  },
+  "relations": [
+    {
+      "id": "systemd",
+      "name": "systemd",
+      "relation": "alternative"
+    },
+    {
+      "id": "sysvinit",
+      "name": "sysvinit",
+      "relation": "alternative"
+    },
+    {
+      "id": "runit",
+      "name": "runit",
+      "relation": "alternative"
+    },
+    {
+      "id": "elogind",
+      "name": "elogind",
+      "relation": "related"
+    }
+  ],
+  "sources": [
+    {
+      "title": "OpenRC documentation",
+      "url": "https://github.com/OpenRC/openrc",
+      "type": "repository"
+    }
+  ],
+  "last_verified": "2026-12-15"
+}

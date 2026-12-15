@@ -1,0 +1,52 @@
+{
+  "id": "systemd-boot",
+  "name": "systemd-boot",
+  "type": "component",
+  "category": "Component",
+  "component_type": "boot_loader",
+  "summary": "A small UEFI boot manager provided by systemd that selects boot entries from the EFI system partition.",
+  "tags": [
+    "boot",
+    "bootloader",
+    "uefi",
+    "systemd",
+    "linux"
+  ],
+  "status": "active",
+  "content": {
+    "introduction": "A small UEFI boot manager provided by systemd that selects boot entries from the EFI system partition.",
+    "what_is_it": "systemd-boot is a UEFI boot manager and boot loader included with systemd. It reads boot loader entries from the EFI system partition and starts the selected kernel.",
+    "role": "It is used by distributions and users who want a minimal UEFI-only boot path integrated with systemd. It is an alternative to GRUB and other boot loaders.",
+    "how_it_works": "Each entry is a small configuration file referencing a kernel and optional initrd. The manager uses the EFI boot loader interface, supports boot counting and random seeds, and can be updated through tools such as bootctl."
+  },
+  "relations": [
+    {
+      "id": "grub",
+      "name": "GRUB",
+      "relation": "alternative"
+    },
+    {
+      "id": "systemd",
+      "name": "systemd",
+      "relation": "related"
+    },
+    {
+      "id": "linux-kernel",
+      "name": "Linux kernel",
+      "relation": "related"
+    }
+  ],
+  "sources": [
+    {
+      "title": "systemd-boot manual",
+      "url": "https://www.freedesktop.org/software/systemd/man/latest/systemd-boot.html",
+      "type": "official_documentation"
+    },
+    {
+      "title": "Boot loader interface",
+      "url": "https://systemd.io/BOOT_LOADER_INTERFACE/",
+      "type": "official_documentation"
+    }
+  ],
+  "last_verified": "2026-12-15"
+}

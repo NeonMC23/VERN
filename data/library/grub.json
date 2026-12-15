@@ -1,0 +1,52 @@
+{
+  "id": "grub",
+  "name": "GRUB",
+  "type": "component",
+  "category": "Component",
+  "component_type": "boot_loader",
+  "summary": "The GNU boot loader used by many Linux and Unix-like systems to load kernels and operating systems at boot.",
+  "tags": [
+    "boot",
+    "bootloader",
+    "linux",
+    "open-source",
+    "uefi"
+  ],
+  "status": "active",
+  "content": {
+    "introduction": "The GNU boot loader used by many Linux and Unix-like systems to load kernels and operating systems at boot.",
+    "what_is_it": "GRUB (GRand Unified Bootloader) is a boot loader that presents a menu or reads configuration, loads a kernel and initramfs, and can chain-load other operating systems.",
+    "role": "It is the default boot loader on many Linux distributions and supports BIOS and UEFI systems. Tools such as grub-mkconfig generate its configuration from system files.",
+    "how_it_works": "Firmware starts GRUB from disk or an EFI partition. GRUB loads its modules and configuration, then loads the selected kernel with command-line options and an initial ramdisk. Portable installs and scripting support let it handle many filesystem and boot layouts."
+  },
+  "relations": [
+    {
+      "id": "systemd-boot",
+      "name": "systemd-boot",
+      "relation": "alternative"
+    },
+    {
+      "id": "linux-kernel",
+      "name": "Linux kernel",
+      "relation": "related"
+    },
+    {
+      "id": "dracut",
+      "name": "dracut",
+      "relation": "related"
+    }
+  ],
+  "sources": [
+    {
+      "title": "GNU GRUB",
+      "url": "https://www.gnu.org/software/grub/",
+      "type": "official_documentation"
+    },
+    {
+      "title": "GRUB manual",
+      "url": "https://www.gnu.org/software/grub/manual/grub/",
+      "type": "official_documentation"
+    }
+  ],
+  "last_verified": "2026-12-15"
+}

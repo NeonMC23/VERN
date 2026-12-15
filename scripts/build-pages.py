@@ -163,10 +163,19 @@ TAIL = '''
 '''
 
 
+def library_count():
+    folder = os.path.join(ROOT, "data", "library")
+    return sum(
+        1 for name in os.listdir(folder)
+        if name.endswith(".json") and not name.startswith("test-") and not name.startswith("_")
+    )
+
+
 def page(path, title, current, body, mount="main", scripts="", skip=None, page_id=""):
     # `skip` overrides the skip-link target. The Tracks page uses the hash for
     # routing, so it must not emit href="#tracks-app" (the router would read
     # that as a track id and show "Track not found").
+    body = body.replace("__LIBRARY_COUNT__", str(library_count()))
     html = (HEAD.format(title=title, mount=(skip if skip is not None else mount), page_id=page_id)
             .replace("__BASE_BOOTSTRAP__", BASE_BOOTSTRAP)
             + header(current) + "\n"
@@ -191,7 +200,7 @@ HOME = '''<main id="main">
         <a class="action action--quiet" href="library/">Browse the Library</a>
       </div>
       <div class="home-hero__status" aria-label="Platform status">
-        <span><strong>210</strong> library entries</span>
+        <span><strong>__LIBRARY_COUNT__</strong> library entries</span>
         <span><strong>6</strong> foundation lessons</span>
         <span><strong>2</strong> learning tracks</span>
         <span><strong>0</strong> accounts or trackers</span>
@@ -216,7 +225,7 @@ HOME = '''<main id="main">
           <span class="home-route__num">02</span>
           <span class="home-route__body">
             <span class="home-route__title">Explore</span>
-            <span class="home-route__desc">Search 210 structured reference entries covering operating systems, applications, browsers, services, protocols and web technology.</span>
+            <span class="home-route__desc">Search __LIBRARY_COUNT__ structured reference entries and components covering operating systems, applications, browsers, services, protocols and web technology.</span>
           </span>
           <span class="home-route__action">Library &rarr;</span>
         </a></li>
@@ -269,7 +278,7 @@ ABOUT = '''<main id="main">
       <aside class="about-facts" aria-label="V\u039eRN at a glance">
         <p class="about-facts__title">At a glance</p>
         <dl>
-          <div><dt>Library</dt><dd>210 reference entries</dd></div>
+          <div><dt>Library</dt><dd>__LIBRARY_COUNT__ reference entries and components</dd></div>
           <div><dt>Tracks</dt><dd>2 tracks; Digital Fundamentals has 6 lessons</dd></div>
           <div><dt>Architecture</dt><dd>Static files, no backend</dd></div>
           <div><dt>Tracking</dt><dd>None; no accounts or analytics</dd></div>
@@ -313,7 +322,7 @@ ABOUT = '''<main id="main">
 
         <section class="about-section">
           <h2>Current state</h2>
-          <p>The Library holds 210 documented resources. Digital Fundamentals is a complete six-lesson introduction with interactive exercises; Programming currently has two starter lessons and is being expanded. Tools is planned but contains no utility yet.</p>
+          <p>The Library holds __LIBRARY_COUNT__ documented entries, including resources and technical components. Digital Fundamentals is a complete six-lesson introduction with interactive exercises; Programming currently has two starter lessons and is being expanded. Tools is planned but contains no utility yet.</p>
           <div class="about-links">
             <a href="https://github.com/neonmc23/VERN" rel="noopener noreferrer">GitHub</a>
             <a href="https://discord.gg/VAK8RP43a9" rel="noopener noreferrer">Discord</a>
@@ -359,9 +368,9 @@ LIBRARY_INDEX = '''<main id="main">
       <div>
         <p class="kicker">Library / index</p>
         <h1 class="page-heading">Library</h1>
-        <p class="page-intro">A structured reference to operating systems, applications, browsers, services and web technology. Search by name, tag, platform or content, then narrow the index with filters.</p>
+        <p class="page-intro">A structured reference to operating systems, applications, browsers, services, web technology and technical components. Search by name, tag, platform or content, then narrow the index with filters.</p>
       </div>
-      <p class="catalog-header__count"><strong>210</strong> entries</p>
+      <p class="catalog-header__count"><strong>__LIBRARY_COUNT__</strong> entries</p>
     </header>
     <div id="library-catalog"></div>
   </div>

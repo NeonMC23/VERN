@@ -1,0 +1,57 @@
+{
+  "id": "systemd",
+  "name": "systemd",
+  "type": "component",
+  "category": "Component",
+  "component_type": "init_system",
+  "summary": "A Linux init system and service manager that starts system services, tracks dependencies, manages sessions and provides core system tooling.",
+  "tags": [
+    "linux",
+    "init",
+    "service-manager",
+    "boot",
+    "open-source"
+  ],
+  "status": "active",
+  "content": {
+    "introduction": "A Linux init system and service manager that starts system services, tracks dependencies, manages sessions and provides core system tooling.",
+    "what_is_it": "systemd is the init system and service manager used by most modern Linux distributions. PID 1 starts during boot, brings up units described by unit files and supervises them while the system runs.",
+    "role": "It sits between the kernel and user-space services, replacing older init scripts for many distributions. Because it manages services, sessions and much of the boot path, it is a common dependency of desktop environments, installers and update systems.",
+    "how_it_works": "Units describe services, sockets, mounts, timers and targets. systemd resolves their dependencies, starts them in parallel where possible and records state so services can be restarted, isolated or inspected with systemctl. It also provides tools for boot loading, image updates, session tracking and system inspection."
+  },
+  "relations": [
+    {
+      "id": "linux-kernel",
+      "name": "Linux kernel",
+      "relation": "related"
+    },
+    {
+      "id": "systemd-boot",
+      "name": "systemd-boot",
+      "relation": "related"
+    },
+    {
+      "id": "dracut",
+      "name": "dracut",
+      "relation": "related"
+    },
+    {
+      "id": "elogind",
+      "name": "elogind",
+      "relation": "related"
+    }
+  ],
+  "sources": [
+    {
+      "title": "systemd documentation",
+      "url": "https://systemd.io/",
+      "type": "official_documentation"
+    },
+    {
+      "title": "systemd manual pages",
+      "url": "https://www.freedesktop.org/software/systemd/man/latest/",
+      "type": "official_documentation"
+    }
+  ],
+  "last_verified": "2026-12-15"
+}
