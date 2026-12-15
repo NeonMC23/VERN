@@ -21,7 +21,7 @@ development.
 │      ├── assets/css/vern.css        design system               │
 │      ├── assets/js/vern-ui.js       nav, theme, header          │
 │      │                                                          │
-│      ├── Library page ──► library-catalog.js ──► 210 JSON files │
+│      ├── Library page ──► library-catalog.js ──► 261 JSON entries │
 │      ├── Library route ─► library-builder.js ──► one JSON file  │
 │      └── Tracks page ───► tracks-*.js ─────────► tracks JSON    │
 │                                                                 │
@@ -70,7 +70,7 @@ development.
 │           └── tracks-app.js
 │
 ├── data/
-│   ├── library/*.json          Library source of truth (216 files)
+│   ├── library/*.json          Library source of truth (261 entries + 6 fixtures)
 │   └── tracks/
 │       ├── index.json          Track/lesson manifest
 │       ├── digital-fundamentals/*.json
@@ -186,11 +186,21 @@ Required fields:
 id, name, type, summary, tags, status, content, sources, last_verified
 ```
 
-`category` is a catalog classification (one of eight fixed values) and is present in all 210
-catalogued resources, although the builder does not reject a document without it.
+`category` is the broad catalog classification (one of nine fixed values: `Operating System`,
+`Application`, `Browser`, `Extension`, `Website`, `Web Service`, `Web Tool`, `Web Technology`,
+`Component`) and is present in all 261 catalogued entries, although the builder does not reject a
+document without it. `type` is the technical kind (`operating_system`, `application`, `browser`,
+`browser_extension`, `service`, `website`, `framework`, `project`, `technology`, `protocol`,
+`standard`, `component`). Entries with `type: "component"` use `category: "Component"` and carry a
+lowercase snake_case `component_type` (54 entries across 33 component types).
 
 Optional fields: `platforms`, `license`, `components`, `relations`, `variants`, `links`, `articles`.
 Unknown top-level fields are still rendered generically.
+
+`data/library/_relations.json` is a generated reverse index, never a source of truth. It maps each
+referenced target ID to the source entries that point at it via `components` or `relations`.
+`scripts/build-library-relations.py` derives it; `scripts/validate-library.py` checks that it is
+fresh and matches the canonical JSON.
 
 ### 4.2 Catalog
 
@@ -198,14 +208,18 @@ Unknown top-level fields are still rendered generically.
 IDs only. On load it fetches every listed JSON once, builds an in-memory entry array, then renders:
 
 - search over name, summary, type, category, status, license, tags, platforms and content prose;
-- filter groups Category, Status, Tags, Platforms and License, each with an option count;
+- filter groups Category, Type, Status, Tags, Platforms and License, each with an option count;
+- category/type separation: category is the broad coloured family and type is the technical kind,
+  shown as separate labels in each row (components append their `component_type`);
 - removable active-filter chips plus a clear-all action;
 - sort by default order, name, or verification date from a toolbar outside the filter panel;
 - live result count and a recovery-oriented empty state.
 
 The interface is a compact, full-width resource index rather than a card grid. Each row carries a
-category colour, resource title, two-line summary, semantic status, verification date and an explicit
-affordance. Clearing filters preserves the current search and sort; the empty state clears both.
+category colour and label, technical type, title, two-line summary, semantic status, verification date
+and an explicit affordance. Components are listed in the same catalog with the `Component` category
+and are searchable/filterable by `component_type` through their row text. Clearing filters preserves
+the current search and sort; the empty state clears both.
 
 Colour is driven by data attributes rather than generated classes: `data-category` for the broad
 resource family and `data-status` for lifecycle state. Category and status are separate axes; tags
@@ -225,6 +239,10 @@ ID is absent from `LIBRARY_RESOURCES`.
   `sources`, then any unknown top-level field.
 - Adds `data-category` to the resource header and `data-status` to the status value, reusing the same
   semantic colour tokens as the catalog. Tags remain neutral.
+- Shows category, technical type and (for components) component type in the header metadata.
+- For component entries, fetches `_relations.json` and renders a **Referenced by** section listing
+  the resources that mention the component, completing bidirectional navigation alongside the
+  related-component reference cards.
 - Builds a reading layout: a bounded main column plus a desktop-only “On this page” table of contents
   generated from the rendered sections. TOC links use the current pathname + fragment so they keep
   working under `/VERN/`.
@@ -234,6 +252,8 @@ ID is absent from `LIBRARY_RESOURCES`.
   keys are humanised.
 - For every component/relation target, fetches the target JSON. Missing targets are replaced with an
   inert card labelled “Not documented yet”; rendering never fails because of a dangling reference.
+- Components use the same generic schema/renderer and `/library/{id}/` route; they are not a special
+  page template.
 - Distinguishes a real missing page from an invalid or missing Library resource. The visitor gets a
   plain “Page not found” or “Resource not found” message with navigation; internal paths and HTTP
   details go to the developer console only.
@@ -393,6 +413,8 @@ it. `diagnose.py` identifies whether the server on a port can serve the dynamic 
 | Tool | Purpose | Runtime |
 | --- | --- | --- |
 | `scripts/check-language.js` | Renders every Library resource in a minimal DOM and scans visible text for French markers; also scans Tracks data, page text and interface strings. Read-only and hash-verified. | Node standard library |
+| `scripts/validate-library.py` | Read-only checks for JSON, required fields, IDs, category/type enums, component metadata, duplicates, references, missing targets, reverse index freshness, source URL format and generated internal routes. `--strict-refs` fails on any undocumented target. | Python 3 standard library |
+| `scripts/build-library-relations.py` | Regenerates `data/library/_relations.json` from canonical `components` and `relations`. | Python 3 standard library |
 | `scripts/build-pages.py` | Regenerates the six HTML shells. | Python 3 |
 | `scripts/dev-server.py` | Local server + Library rewrite. | Python 3 |
 | `scripts/diagnose.py` | Port/server/route diagnosis. | Python 3 |
@@ -423,8 +445,8 @@ There is no unit-test framework, no JSON Schema file, no HTML validator and no C
 | Trade-off | Consequence |
 | --- | --- |
 | Dynamic Library route via 404 fallback | Works without a build step; GitHub Pages returns HTTP 404 and crawlers skip it. |
-| Catalog fetches all JSON | Zero index duplication and instant local search; 210 requests and ~4.2 MB on first load. |
+| Catalog fetches all JSON | Zero index duplication and instant local search; 261 requests and ~3.8 MB on first load. |
 | No build step | Simple contribution model; no place to generate a compact index, sitemap or hashed assets. |
 | Google Fonts | Consistent typography with no font files in the repo; external request and CDN dependency. |
 | No persistence | Strong privacy default; no resume/progress experience yet. |
-| JSON prose with free-form `content` keys | Flexible and schema-tolerant; weak validation of section vocabulary and reference integrity. |
+| JSON prose with free-form `content` keys | Flexible and schema-tolerant; `validate-library.py` checks structure and references, but section vocabulary remains editorial. |

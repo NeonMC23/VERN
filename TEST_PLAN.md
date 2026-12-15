@@ -3,7 +3,7 @@
 **Purpose:** record the checks that matter for the public surface and the checks that still need a
 real browser session. This is not an automated test suite.
 
-**Last updated:** 2026-12-11 (M5)
+**Last updated:** 2026-12-15 (Library overhaul)
 
 ---
 
@@ -14,8 +14,12 @@ real browser session. This is not an automated test suite.
 for f in assets/js/*.js assets/js/tracks/*.js scripts/check-language.js; do node --check "$f"; done
 
 # Python syntax
-python3 -m py_compile scripts/build-pages.py scripts/dev-server.py scripts/diagnose.py
+python3 -m py_compile scripts/*.py
 rm -rf scripts/__pycache__
+
+# Library data: regenerate derived index, validate schema/links/backlinks
+python3 scripts/build-library-relations.py
+python3 scripts/validate-library.py
 
 # Language guard (must print CONFORME and exit 0)
 node scripts/check-language.js --titles
@@ -25,8 +29,10 @@ python3 scripts/build-pages.py
 git diff --check
 ```
 
-Expected current language-guard result: **210/210 resources rendered, 0 render errors, 0 detections,
-exit 0**.
+Expected current language-guard result: **261/261 entries rendered, 0 render errors, 0 detections,
+exit 0**. Expected library validation: **0 errors**, warnings for 32 HTTP source URLs, 11
+descriptive-only relations and 393 undocumented reference targets. `--strict-refs` intentionally
+fails while any target remains undocumented.
 
 ---
 
@@ -136,13 +142,32 @@ exit 0**.
 | CSS brace balance | Pass: 530 / 530 |
 | No storage, analytics or new dependency | Pass |
 
+### Library overhaul validation (2026-12-15)
+
+| Check | Result |
+| --- | --- |
+| Classification audit of all pre-existing entries | Pass — OS category/type split, browsers/extensions typed separately, web engines converted to components, search engines/websites and standard corrected |
+| Reference alias normalisation | Pass — 22 references mapped to existing IDs (e.g. `plasma-desktop` → `kde-plasma`, `linux` → `linux-kernel`, `*‑base` → distribution entries, `mate` → `mate-desktop`) |
+| Curated components added | Pass — 46 new component entries + 8 converted existing component-like entries = 54 components across 33 component types |
+| Foundational resources added | Pass — `http`, `tls`, `dns`, `git`, `openssh` |
+| `scripts/build-library-relations.py` | Pass — `_relations.json` indexes 536 targets |
+| `scripts/validate-library.py` | Pass — 0 errors; checks JSON, required fields, IDs, category/type enums, component metadata, duplicates, source URLs, references, reverse index and generated internal routes |
+| `scripts/validate-library.py --strict-refs` | Expected failure — 393 undocumented targets remain inert (vendor-specific/one-off policy) |
+| Catalog DOM harness | Pass — 261 rows render, 54 Component rows, Type filter OR logic, category filter, active chips, search, clear-all, empty state, category/type labels |
+| Component builder harness | Pass — systemd page renders metadata, related component links (`systemd-boot`, etc.) and backlinks (`arch-linux`, `fedora`, …); gecko renders browser backlinks and SpiderMonkey relation |
+| Resource builder harness | Pass — Firefox page links to Gecko and SpiderMonkey components; category/type metadata present |
+| Language guard | Pass — `CONFORME`, 261/261 rendered, 0 detections |
+| Generated shell counts | Pass — `build-pages.py` writes dynamic counts (261) into home/about/library shells |
+| No storage, analytics, backend, dependency or Tracks behavior change | Pass |
+
 ### Known visual-check limits
 
-The full 210-row catalog was **not** rendered in a browser screenshot: the asynchronous catalog
+The full 261-row catalog was **not** rendered in a browser screenshot: the asynchronous catalog
 shows its loading state at first paint. Its complete row markup and filter states were serialized
 from the real renderer into static previews, and its search/filter/sort logic was exercised against
-all 210 documents in a Node DOM harness. A real-browser pass over the full dataset, filter panel,
-tag scrolling, theme toggling and exercise feedback states remains in the manual list below.
+all 261 documents in a Node DOM harness. A real-browser pass over the full dataset, filter panel,
+tag scrolling, theme toggling, component backlink layout and exercise feedback states remains in the
+manual list below.
 
 The 818-value tag filter deliberately uses a scrollable chip area; an in-filter text search is not
 implemented yet.
@@ -153,9 +178,9 @@ These were not automated. They should be checked manually after deployment or be
 
 1. **Home call to action:** clicking “Start with Digital Fundamentals” opens the Digital Fundamentals
    track and the first lesson can be opened.
-2. **Library catalog:** all 210 rows render after loading; search, every filter group, every sort mode,
-   active-filter removal, Clear filters, Clear all filters, the filter panel open/close state and the
-   empty state behave correctly.
+2. **Library catalog:** all 261 rows render after loading; search, every filter group (including
+   Type), every sort mode, active-filter removal, Clear filters, Clear all filters, the filter panel
+   open/close state and the empty state behave correctly.
 3. **Tag filter:** scroll the 818-value list, select/remove a tag, and confirm the long licence chips’
    tooltips reveal their full value.
 4. **Library heading outline:** catalog rows are `h2` and the filter controls do not introduce a
@@ -171,8 +196,9 @@ These were not automated. They should be checked manually after deployment or be
    closes and restores focus), catalog search/filters, lesson tabs/accordion/steps and exercise controls.
 9. **Header and footer:** active navigation states are correct; the Discord link keeps an accessible
    name when its visible label is hidden on mobile; the footer status line remains readable.
-10. **Resource detail page with real data:** a known resource renders with its metadata, tags, sections,
-    generated TOC and back link; TOC links scroll to the correct section under `/VERN/`.
+10. **Resource detail page with real data:** a known resource and a component page render with
+    metadata, tags, sections, generated TOC, related links, back link and component “Referenced by”
+    section; TOC links scroll to the correct section under `/VERN/`.
 11. **Error states:** unknown Library resource, arbitrary missing page and real 404 fallback show the
     correct title, panel, actions and `aria-current` state.
 12. **Light theme:** check home, Library catalog, filter panel, a resource page, About, Tools, error
@@ -196,10 +222,10 @@ These were not automated. They should be checked manually after deployment or be
 
 ---
 
-## 4. Not in scope for M1/M3/M4/M5
+## 4. Not in scope for M1/M3/M4/M5/Library overhaul
 
 - Automated unit or integration tests.
 - External citation link checking.
 - Full screen-reader certification.
-- Performance measurement of the 210-document catalog fetch.
+- Performance measurement of the 261-document catalog fetch.
 - Progress persistence or completion tracking.

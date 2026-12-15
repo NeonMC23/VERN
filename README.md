@@ -13,7 +13,7 @@ Three pillars carry it:
 | Pillar | Purpose | Status (2026-12-10) |
 | --- | --- | --- |
 | **TRACKS** | Guided learning paths through a subject. | Engine implemented (hash router, data layer, 17 widget types, 5 exercise types). Digital Fundamentals is a complete six-lesson course with interactive exercises; Programming still has two short starter lessons. |
-| **LIBRARY** | Reference documentation, one entry per technology. | Implemented and JSON-driven: 210 catalogued resources in `data/library/`. |
+| **LIBRARY** | Reference documentation, one entry per technology. | Implemented and JSON-driven: 261 catalogued entries in `data/library/` (207 resources and 54 technical components). |
 | **TOOLS** | Practical utilities and resources. | Honest planned-tools page. No tool implemented yet. |
 
 The site is therefore **Library-complete, with a complete first learning course and a capable Tracks engine**. Tools remains planned.
@@ -55,7 +55,8 @@ The site is therefore **Library-complete, with a complete first learning course 
 │           ├── tracks-renderer.js  # Generic lesson/widget renderer
 │           └── tracks-app.js       # Wires router, data and renderer
 ├── data/
-│   ├── library/*.json      # Library source of truth, one file per resource
+│   ├── library/*.json      # Library source of truth, one file per resource/component
+│   └── library/_relations.json  # Generated reverse index for component backlinks
 │   └── tracks/
 │       ├── index.json      # Track/lesson manifest
 │       ├── programming/    # Lesson JSON
@@ -66,6 +67,8 @@ The site is therefore **Library-complete, with a complete first learning course 
 │   ├── start-dev.sh        # Convenience wrapper
 │   ├── build-pages.py      # Generates the 6 static HTML pages
 │   ├── check-language.js   # Language guard for public text (read-only, Node)
+│   ├── build-library-relations.py  # Generates data/library/_relations.json
+│   ├── validate-library.py # Read-only Library schema/relationship/route validation
 │   └── diagnose.py         # Environment/route diagnostics
 ├── 404.html                # Real 404 + fallback shell for /library/{id}/
 ├── _redirects              # Cloudflare Pages routing rule
@@ -166,8 +169,8 @@ Data is inserted with `createElement` and `textContent` only — never `innerHTM
 
 `/library/` loads the JSON of every ID declared in `LIBRARY_RESOURCES` **once**, keeps the parsed documents in an in-memory array for the page session, and runs search, filtering and sorting entirely against that array. No network request is made while typing, and **no index file is generated** — `data/library/*.json` remains the only source of truth.
 
-- **Search** matches `name`, `summary`, `tags`, `type`, `status`, `license`, `platforms` and the `content` body. Matching is case- and diacritic-insensitive, and each token must match the **start of a word**, so `secur` finds "security" while `test` does not match "lightest". Multiple words are combined with AND.
-- **Filters** (Category, Status, Tags, Platforms, License) are generated from the loaded dataset, so an option only appears when some resource actually uses it. Logic is **OR within a category, AND between categories**.
+- **Search** matches `name`, `summary`, `tags`, `category`, `type`, `component_type`, `status`, `license`, `platforms` and the `content` body. Matching is case- and diacritic-insensitive, and each token must match the **start of a word**, so `secur` finds "security" while `test` does not match "lightest". Multiple words are combined with AND.
+- **Filters** (Category, Type, Status, Tags, Platforms, License) are generated from the loaded dataset, so an option only appears when some resource actually uses it. Category is drawn from the fixed official list; the other groups reflect loaded data. Logic is **OR within a filter group, AND between groups**.
 - **Active filters** appear as removable chips below the panel, with a clear-all action and per-group
   counts. Clearing filters keeps the current search and sort; the empty state clears both search and
   filters and offers one recovery action.
@@ -177,8 +180,9 @@ Data is inserted with `createElement` and `textContent` only — never `innerHTM
 ### Compact index and reading layout
 
 The catalog is a compact, full-width row index rather than a card grid. Each row shows the category
-with its semantic colour, the resource name, a two-line summary, status, verification date and an
-explicit arrow. This keeps large result sets scannable while preserving search, filters and sorting.
+with its semantic colour, the technical type (or `Component · <component type>` for components), the
+entry name, a two-line summary, status, verification date and an explicit arrow. This keeps large
+result sets scannable while preserving search, filters and sorting.
 
 Resource pages use a different layout: a bounded reading column with a generated “On this page”
 navigation on wide screens, plain document-style sections instead of stacked cards, consistent
@@ -201,14 +205,15 @@ class name.
 
 | Category | Colour token |
 | --- | --- |
-| Application | blue |
+| Operating System | blue |
+| Application | orange |
 | Browser | violet |
 | Extension | amber |
 | Website | teal |
-| Web Engine | cyan |
-| Web Technology | green |
-| Web Tool | orange |
 | Web Service | slate |
+| Web Tool | cyan |
+| Web Technology | green |
+| Component | neutral text colour |
 
 This is a **presentation mapping only** — it never affects how content is rendered, and VΞRN pink
 remains the sole brand/interaction colour.
@@ -300,7 +305,7 @@ That is the whole workflow.
 | `id` | string | Must match the filename and `^[a-z0-9]+(?:-[a-z0-9]+)*$` |
 | `name` | string | Display name |
 | `type` | string | Technical type, one of the allowed values in section 7 |
-| `category` | string | Catalog classification, one of the eight official categories (`Browser`, `Extension`, `Website`, `Web Engine`, `Web Technology`, `Web Tool`, `Web Service`, `Application`). Not rejected by the builder when absent, but every current resource carries it and the catalog warns when it is missing. |
+| `category` | string | Broad catalog classification, one of nine official values: `Operating System`, `Application`, `Browser`, `Extension`, `Website`, `Web Service`, `Web Tool`, `Web Technology`, `Component`. Not rejected by the builder when absent, but every current entry carries it and the catalog warns when it is missing. |
 | `summary` | string | One or two sentences |
 | `tags` | string[] | Short keywords |
 | `status` | string | e.g. `active`, `maintained`, `experimental`, `discontinued` |
@@ -314,6 +319,7 @@ A document missing any required field is rejected by the builder with a visible 
 
 | Field | Type | Rendered as |
 | --- | --- | --- |
+| `component_type` | string | Required when `type` is `component`; technical kind such as `init_system`, `package_manager`, `web_engine` or `display_protocol`. Shown in the catalog row and resource metadata. |
 | `platforms` | string[] | Metadata badge in the header |
 | `license` | string | Metadata badge in the header |
 | `components` | array | "Components" section — reference cards |
@@ -386,16 +392,29 @@ Unknown *top-level* fields are also rendered generically as an extra section, so
 
 ## 7. Allowed resource types
 
+`type` describes the technical kind of an entry. It is deliberately separate from `category`,
+which is the broad domain shown with the category colour and catalog filter.
+
 ```
-operating_system      distribution          desktop_environment
-window_manager        kernel                package_manager
-package_format        init_system           filesystem
-display_protocol      protocol              technology
-application           service               library
-framework             hardware              security_technology
-privacy_technology    concept               project
-repository
+operating_system
+application
+browser
+browser_extension
+service
+website
+framework
+project
+technology
+protocol
+standard
+component
 ```
+
+An entry with `type: "component"` must use `category: "Component"` and provide a non-empty
+`component_type` using lowercase snake_case (for example `init_system`, `package_manager`,
+`desktop_environment`, `web_engine`, `javascript_engine`, `filesystem`, `kernel`). Components use
+the same JSON schema, builder and `/library/{id}/` route as every other entry, so no separate
+template or content format is required.
 
 ---
 
@@ -444,7 +463,30 @@ Both fields reference **other Library resources by ID**:
 ]
 ```
 
-`role`, `type`, `relation` and `note` are optional qualifiers shown on the card. Relation types are rendered **generically** — the humanised value is displayed as-is, so `based_on` shows "Based on". Adding a new relation type requires no code change.
+`role`, `type`, `relation` and `note` are optional qualifiers shown on the card. Relation types are rendered **generically** — the humanised value is displayed as-is, so `based_on` shows "Based on". Adding a new relation type requires no code change. Use the canonical `relation` key for new references; legacy `type` values remain readable.
+
+### Component pages and backlinks
+
+Technical components are ordinary Library entries with `category: "Component"`, `type: "component"`
+and `component_type`, listed in `LIBRARY_RESOURCES` so they are searchable and filterable in the
+existing catalog. Component pages render related components through `relations` with the same
+reference cards as other entries. In addition, a component page shows a **Referenced by** section
+listing resources that mention it. That reverse view is read from the generated
+`data/library/_relations.json` index; the authoritative relationships stay in each resource's
+`components` and `relations` arrays.
+
+After editing relationships, regenerate and validate the index:
+
+```bash
+python3 scripts/build-library-relations.py
+python3 scripts/validate-library.py
+```
+
+The curated component scope focuses on reusable technical building blocks referenced across the
+Library (init systems, package managers, display/audio layers, kernels, desktop environments,
+installers, container/hypervisor tools and browser engines). Vendor-specific one-off helper names
+and upstream-base aliases remain either normalised to an existing resource ID or left as inert
+"Not documented yet" references rather than expanded into low-value stub pages.
 
 Those three key names are not interchangeable, even though one mechanism displays them: a new
 reference uses `relation`, the canonical key, while `type` is a historical spelling still accepted in
@@ -495,7 +537,7 @@ node --check assets/js/library-builder.js   # JS syntax (repeat for every .js fi
 python3 -m py_compile scripts/*.py          # Python syntax
 ```
 
-As of 2026-12-10 the language guard reports `CONFORME` over **210 catalogued resources**, and integrity checks confirm 216 valid Library JSON files (210 catalogued + 6 test fixtures). There is **no automated unit-test suite**; the language guard is the main executable regression check. See `AUDIT.md` for the exact commands and results.
+As of 2026-12-15 the language guard reports `CONFORME` over **261 catalogued entries** (207 resources and 54 components). `scripts/validate-library.py` validates all Library JSON files, catalog coverage, references, reverse links, source URLs and generated internal routes; 6 `test-*` fixtures remain outside the catalog and validation. There is still no full browser test framework or CI workflow. See `TEST_PLAN.md` and `PROJECT_STATUS.md` for current checks and limits.
 
 ### Do not use VS Code Live Server / Live Preview for Library routes
 

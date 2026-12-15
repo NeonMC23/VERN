@@ -1,7 +1,7 @@
 # VΞRN — Project Status
 
-**Snapshot:** 2026-12-11 (after M5)
-**Branch / HEAD:** `main` — M5 frontend polish commits on top of M4
+**Snapshot:** 2026-12-15 (after Library overhaul)
+**Branch / HEAD:** `main` — Library overhaul commits on top of M5
 **Upstream:** `origin/main` at `https://github.com/NeonMC23/VERN.git`
 **Working tree:** clean after the final M5 commit
 **Primary deployment target:** GitHub Pages project page (`https://neonmc23.github.io/VERN/`)
@@ -14,8 +14,9 @@ blunt: the purpose is to make the next decision obvious.
 ## 1. One-paragraph summary
 
 VΞRN is a vanilla, static, JSON-driven technology knowledge base. Its **Library is mature**:
-210 catalogued resources, a generic renderer, a searchable/filterable catalog, 216 valid JSON files
-and a passing language guard. **Digital Fundamentals is a complete six-lesson course** with learning
+261 catalogued entries (207 resources and 54 technical components), a generic renderer, a
+searchable/filterable catalog with separate category/type axes, component pages with backlinks,
+reusable validation tooling and a passing language guard. **Digital Fundamentals is a complete six-lesson course** with learning
 objectives, explanations, examples, multiple exercise types, recaps and transitions. The Tracks
 engine remains general-purpose and dependency-free. Programming still has two short starter lessons.
 
@@ -34,22 +35,53 @@ validation and reference debt.
 
 ### Library
 
-- 210 catalogued resources in `data/library/`, each a standalone JSON document.
-- 210 IDs listed in `LIBRARY_RESOURCES`; no duplicate, missing or unlisted non-test file.
-- 216 total JSON files (210 catalogued + 6 `test-*` development fixtures).
+- 261 catalogued entries in `data/library/`: 207 resources and 54 technical components.
+- 261 IDs listed in `LIBRARY_RESOURCES`; no duplicate, missing or unlisted non-test file.
+- 268 JSON files in `data/library/` (261 catalogued + 6 `test-*` development fixtures + generated
+  `_relations.json`).
+- Categories (`Operating System`, `Application`, `Browser`, `Extension`, `Website`, `Web Service`,
+  `Web Tool`, `Web Technology`, `Component`) and technical types are separate controlled
+  vocabularies; components also carry `component_type`.
+- Dedicated component pages use the same generic schema and `/library/{id}/` route. Component pages
+  show related components and a generated “Referenced by” backlink list.
+- `data/library/_relations.json` is regenerated from canonical relationships by
+  `scripts/build-library-relations.py`.
 - Required-field validation in the builder (`id`, `name`, `type`, `summary`, `tags`, `status`,
   `content`, `sources`, `last_verified`).
 - ID/filename consistency enforced at render time; invalid IDs rejected.
 - Generic builder with no per-resource branches.
 - Nested content rendering, cross-references, variants, links, articles and sources.
-- Catalog search, five filter groups, five sort modes, result count, active-filter chips with per-chip
-  removal, group counts, empty state and separate “clear filters” / “clear all” recovery.
+- Catalog search, six filter groups (Category, Type, Status, Tags, Platforms, License), five sort
+  modes, result count, active-filter chips with per-chip removal, group counts, empty state and
+  separate “clear filters” / “clear all” recovery.
+- Catalog rows show category and technical type separately; component rows append their component
+  type. Components are discoverable in the same catalog and category filter.
+- Reusable validation in `scripts/validate-library.py`: JSON, required fields, IDs, category/type
+  enums, component metadata, duplicate entries/source URLs, references, missing targets, reverse
+  index freshness, URL formats and generated internal routes. `--strict-refs` makes missing targets
+  fatal; default mode reports counts/warnings so curated core components can coexist with inert
+  vendor-specific references.
 - Diacritic-insensitive, word-prefix search; OR within a filter, AND between filters.
 - Stable semantic colour system: category colours across rows, filter chips and resource headers;
   semantic status colours; neutral tags; explicit fallbacks for unknown values.
 - Reference cards degrade to inert "Not documented yet" text when the target JSON is missing.
+  Known aliases were normalised to existing IDs instead of remaining dangling.
 - All inserts use `createElement` / `textContent`; no `innerHTML`.
 - Hash-free direct routes resolved by the generic shell.
+
+### Library overhaul (2026-12-15)
+
+- Audited all 210 pre-existing entries; corrected category/type classifications and normalized
+  reference aliases to existing IDs.
+- Added 46 curated technical component entries, converted 8 pre-existing component-like entries to
+  the component model, and added 5 foundational protocol/tool entries (`http`, `tls`, `dns`, `git`,
+  `openssh`). Catalog now holds 261 entries.
+- Added `component_type`, a Type filter, separate category/type labels in catalog rows and resource
+  metadata, and a Component category colour.
+- Added component-page backlinks from generated `_relations.json` and related-component links for
+  both new and converted component entries.
+- Added reusable read-only validators and reverse-index generator; regenerated shells use dynamic
+  Library counts.
 
 ### Tracks
 
@@ -141,7 +173,7 @@ course. Library links are supplementary and point only at existing resource IDs.
 | About | Implemented introduction: purpose, philosophy, accessibility, privacy, current scope | No formal contribution guide or team/history page (deliberately not invented). |
 | Tools | Honest planned-tools page with purpose and status | No tool implemented yet. |
 | Documentation | README, DEVELOPMENT, design doc, status/architecture/inventory/audit/roadmap/test plan | No formal contribution guide; documentation must be kept in sync as content grows. |
-| Validation | Language guard, syntax checks | No unit tests, no JSON schema validator, no link checker, no HTML validation, no CI. |
+| Validation | Language guard, syntax checks, Library validator and reverse-index builder | No unit tests, no CI, no external link checker, no HTML validator. |
 
 ---
 
@@ -157,7 +189,7 @@ course. Library links are supplementary and point only at existing resource IDs.
 - A license file (`LICENSE`) and a formal contribution guide.
 - GitHub Actions or any automated deployment/validation pipeline.
 - A “Tools” feature of any kind.
-- A content index or compact catalog payload to avoid fetching 210 full JSON files.
+- A content index or compact catalog payload to avoid fetching 261 full JSON files.
 
 ---
 
@@ -196,20 +228,23 @@ course. Library links are supplementary and point only at existing resource IDs.
 
 ### Data
 
-7. **631 of 1,044 component/relation references point at undocumented IDs.** They render inert by
-   design, but this is a large visible gap in the reference graph.
+7. **393 undocumented reference targets remain.** Of 1,215 component/relation references, 793 resolve
+   to catalogued entries and 11 relations are descriptive-only. The curated 54 components cover the
+   reusable core; vendor-specific one-off targets still render inert by design.
 8. **37 `relations` entries use the legacy `type` key** instead of the canonical `relation` key.
-9. **Library coverage is uneven.** 109 operating systems and 68 applications dominate; only one
-   desktop environment, one distribution, one protocol and no kernel/package-manager/init-system
-   resources are catalogued as primary entries.
-10. **Category vocabulary is web-heavy.** “Application” holds 122 resources; “Web Technology” holds 2.
+9. **Library coverage is uneven.** Operating systems (110) and components (54) dominate; only seven
+   Application entries and four Web Technology entries are catalogued. The overhaul added the core
+   component layer (init systems, package managers, display/audio, kernels, installers, desktop
+   environments, browser engines).
+10. **Some original entries still have no licence or platform metadata.** 69 entries lack `license`
+    and 85 lack `platforms`, including most components.
 11. **Six `test-*` fixtures remain in `data/library/`.** They are excluded from the catalog but remain
     directly routable.
 
 ### Performance and architecture
 
-12. **The catalog fetches 210 full JSON documents on load.** The corpus is about 4.2 MB (before
-    compression); search deliberately indexes full content, but there is no compact index.
+12. **The catalog fetches 261 full JSON documents on load.** The catalogued corpus is about 3.8 MB
+    (before compression); search deliberately indexes full content, but there is no compact index.
 13. **GitHub Pages serves Library routes with HTTP 404.** The page renders correctly but crawlers do not
     index it. This is a documented platform trade-off.
 14. **Google Fonts is an external request.** It is the only runtime third-party request, but it is still
@@ -219,7 +254,7 @@ course. Library links are supplementary and point only at existing resource IDs.
 
 ### Interface
 
-- **The full 210-row catalog still needs a real-browser interaction pass.** Logic was exercised with a
+- **The full 261-row catalog still needs a real-browser interaction pass.** Logic was exercised with a
   full-dataset Node DOM harness, and the visual states with serialized previews using production CSS.
 - **The tag filter has 818 values.** It is scrollable and has styled scrollbars, but has no in-filter
   search yet; finding a rare tag still takes scrolling.
@@ -230,7 +265,7 @@ course. Library links are supplementary and point only at existing resource IDs.
 - **Light theme now needs a full-page pass**, including Tracks exercises and filter panels, not only
   the homepage.
 - **Google Fonts remains the only third-party runtime service.**
-- **The catalog still fetches all 210 JSON documents** on load.
+- **The catalog still fetches all 261 JSON documents** on load.
 
 ### Process
 
@@ -249,22 +284,24 @@ course. Library links are supplementary and point only at existing resource IDs.
 
 | Check | Result |
 | --- | --- |
-| JSON parse, all 216 Library files | Pass |
-| Required fields, all 216 files | Pass |
-| ID ↔ filename consistency, all 216 files | Pass |
-| Catalog list ↔ files | 210 listed, 210 present, no duplicates |
+| JSON parse, all 261 catalogued Library files | Pass |
+| Required fields, all 261 catalogued files | Pass |
+| ID ↔ filename consistency, all 261 catalogued files | Pass |
+| Catalog list ↔ files | 261 listed, 261 present, no duplicates |
+| Reverse index freshness | Pass — `_relations.json` matches canonical relationships |
+| Library validation (`scripts/validate-library.py`) | Pass — 0 errors; unresolved targets reported as warnings (strict mode fails on them) |
 | Track manifest ↔ lesson files | 2 public tracks / 8 lessons; 1 development fixture hidden |
 | `node --check`, all JS | Pass |
 | `python3 -m py_compile`, all scripts | Pass |
-| `node scripts/check-language.js --titles` | `CONFORME` — 210/210 rendered, 0 detections |
+| `node scripts/check-language.js --titles` | `CONFORME` — 261/261 rendered, 0 detections |
 | Generated shells reproducible | `build-pages.py` reproduces all six shells byte-for-byte |
-| Catalog DOM harness | 210 rows render; search filters to 66; clearing restores 210; Browser filter returns 21; active chip removal restores 210; name sort reorders |
-| Resource builder harness | Debian renders with layout, 12 sections, generated TOC and category/status presentation attributes |
+| Catalog DOM harness | 261 rows render; 54 Component rows; Type filter works (browser 21, browser OR protocol 24); search, active chips, clear-all and empty state pass |
+| Resource builder harness | Component (systemd/gecko) and resource pages render metadata, related links and backlinks; category/status presentation attributes present |
 | Tracks renderer harness | All six lessons render; position and previous/next pager present; all five exercise types render |
 | Discord scan | All public occurrences use `VAK8RP43a9`; no obsolete invitation remains |
 | CSS syntax balance | 530 opening / 530 closing braces |
-| Automated unit/integration tests | None |
-| Working tree | Clean after the final M5 commit |
+| Automated unit/integration tests | Ad-hoc Node DOM harness for catalog/builder; no committed test framework |
+| Working tree | Clean after the final Library overhaul commit |
 
 The codebase remains small and readable: a single stylesheet, a handful of vanilla JavaScript
 modules, generated HTML shells and Python authoring tools. There is no runtime dependency graph to
@@ -275,11 +312,11 @@ manage and no build artifact to drift.
 ## 7. Current technical debt, ranked
 
 1. **Remaining content debt** — Programming still has two short lessons; Digital Fundamentals is complete.
-2. **Reference debt** — 631 dangling component/relation targets.
+2. **Reference debt** — 393 undocumented component/relation targets remain inert (core components documented).
 3. **Discovery debt** — no progress, no curated paths, weak cross-linking between Tracks and Library;
    the 818-value tag filter still needs scrolling rather than search.
-4. **Validation debt** — no tests or CI; dynamic catalog and Tracks interaction still need manual
-   browser passes.
+4. **Validation debt** — Library validator exists, but there is no CI or committed test framework;
+   dynamic catalog and Tracks interaction still need manual browser passes.
 5. **Performance debt** — full-corpus catalog fetch.
 6. **Privacy polish** — external fonts, no offline story.
 7. **Housekeeping** — unused preview file, test fixtures still routable, legacy relation keys.

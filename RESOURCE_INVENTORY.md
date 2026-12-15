@@ -1,6 +1,6 @@
 # VΞRN — Resource Inventory
 
-**Snapshot:** 2026-12-10, `main` at `e7b6a4e`.
+**Snapshot:** 2026-12-15, `main` after the Library overhaul.
 
 This is an inventory of what can be reused. Before proposing a new dependency, asset or content
 format, check whether an equivalent already exists here.
@@ -13,54 +13,69 @@ format, check whether an equivalent already exists here.
 
 | Measure | Value |
 | --- | --- |
-| Catalogued resources | 210 |
-| JSON files in `data/library/` | 216 (210 catalogued + 6 test fixtures) |
-| Total size | ~4.2 MB |
-| Average sections per resource | 15.9 (max 25) |
-| Average sources per resource | 9.6 (none has zero) |
-| Verified date range | 2026-09-04 → 2026-11-26 |
-| Resources with a category | 210 / 210 |
-| Resources with all required fields | 216 / 216 |
+| Catalogued entries | 261 (207 resources + 54 components) |
+| JSON files in `data/library/` | 268 (261 catalogued + 6 test fixtures + generated `_relations.json`) |
+| Total size | ~3.8 MB of catalogued JSON |
+| Average sections per entry | 13.9 (max 25) |
+| Average sources per entry | 8.3 (none has zero) |
+| Verified date range | 2026-09-19 → 2026-12-15 |
+| Entries with a category | 261 / 261 |
+| Entries with all required fields | 261 / 261 |
+| Licences recorded | 192 / 261 |
+| Platforms recorded | 176 / 261 |
 
 **By catalog category**
 
 | Category | Count |
 | --- | --- |
-| Application | 122 |
+| Operating System | 110 |
+| Component | 54 |
 | Browser | 21 |
-| Web Tool | 18 |
+| Web Tool | 19 |
 | Website | 17 |
 | Extension | 15 |
 | Web Service | 14 |
-| Web Engine | 7 |
-| Web Technology | 2 |
+| Application | 7 |
+| Web Technology | 4 |
 
 **By technical type**
 
 | Type | Count |
 | --- | --- |
 | operating_system | 109 |
-| application | 68 |
+| component | 54 |
+| browser | 21 |
+| application | 19 |
 | service | 19 |
-| project | 6 |
-| technology | 6 |
-| framework | 5 |
-| desktop_environment | 1 |
-| distribution | 1 |
-| protocol | 1 |
+| browser_extension | 15 |
+| website | 14 |
+| project | 5 |
+| protocol | 3 |
+| standard | 1 |
+| framework | 1 |
 
-**Status values:** `active` 212, `discontinued` 3, `experimental` 1.
+**Component kinds:** 54 components across 33 `component_type` values, including `package_manager` (5),
+`init_system` (4), `desktop_environment` (4), `javascript_engine` (3), `security_module` (2),
+`hypervisor` (2), `filesystem` (2), `web_engine` (2), `display_manager` (2), `boot_loader` (2),
+`application_format` (2), `system_installer` (2), `library` (2) and 20 single-entry kinds.
 
-**Most common section keys:** `introduction` (216), `verdict` (214), `who_is_it_for` (199),
-`who_is_it_not_for` (199), `what_is_it` (156), `origin_and_history` (156), `advantages` (149),
-`disadvantages` (149), `limitations_and_scope` (94), `privacy_and_security_model` (75).
+**Status values:** `active` 258, `discontinued` 3.
 
-**Reference graph:** 1,044 component/relation references; 413 resolve to a catalogued resource,
-631 target an undocumented ID. Those targets are valid future documentation opportunities, not
-automatic errors.
+**Most common section keys:** `introduction` (261), `what_is_it` (261 among resources; components
+use short introduction/what-it-is/role sections), `verdict` (207), with legacy editorial sections
+retained across the original corpus.
+
+**Reference graph:** 1,215 component/relation references: 642 `components` entries and 573
+`relations` entries. 793 resolve to a catalogued entry; 411 target 393 undocumented IDs; 11 relations
+are descriptive-only without an ID. The curated 54 components cover the reusable core; vendor-specific
+one-off names remain inert rather than becoming stubs.
+
+**Reverse index:** `data/library/_relations.json` is generated from canonical relationships and
+currently indexes 536 targets for component backlinks. It is not hand-edited.
 
 **Legacy data conventions:** 37 `relations` entries use the historical `type` key instead of the
-canonical `relation` key.
+canonical `relation` key. The 11 relations without an ID remain descriptive-only and non-navigable
+(documented as validation warnings).
 
 ### 1.2 Tracks content
 
@@ -169,6 +184,8 @@ All are plain ES5-compatible scripts attached to `window`; no module loader or b
 | `scripts/start-dev.sh` | POSIX shell | Launcher with Python detection and port preflight. | Yes. |
 | `scripts/diagnose.py` | Python 3 | Identify server and test routes. | Yes, read-only. |
 | `scripts/check-language.js` | Node (stdlib only) | Render every resource and scan for French markers. | Yes, read-only and hash-verified. |
+| `scripts/validate-library.py` | Python 3 | Validate Library JSON, schema, catalog coverage, references, reverse links, URL formats and internal routes. | Yes, read-only. |
+| `scripts/build-library-relations.py` | Python 3 | Regenerate the derived `data/library/_relations.json` backlink index. | Writes generated index (intended). |
 
 No package manifest, lockfile, test runner, linter config or CI workflow exists.
 
@@ -214,7 +231,9 @@ These are citations, not runtime dependencies. No link-rot check is currently au
 ## 6. Content formats and schemas already defined
 
 - **Library resource schema:** required/optional fields, nested `content`, reference cards,
-  variants, links, articles, sources (see `README.md` §5–§9).
+  variants, links, articles, sources, and `component_type` for component entries (see `README.md`
+  §5–§9). Categories and technical types are separate controlled vocabularies in
+  `scripts/validate-library.py`.
 - **Library section-key vocabulary:** 40 approved English headings in `SECTION_TITLES`, plus a
   humanising fallback.
 - **Tracks manifest schema:** `tracks[] → { id, name, description, order, lessons[] }`, where each

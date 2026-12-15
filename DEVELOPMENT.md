@@ -15,6 +15,20 @@
 That's it.
 ```
 
+Before committing data changes, regenerate derived relationships and run the Library validator:
+
+```bash
+python3 scripts/build-library-relations.py
+python3 scripts/validate-library.py
+```
+
+A technical **component** uses the same schema but sets `category: "Component"`,
+`type: "component"` and a lowercase snake_case `component_type` (for example `init_system` or
+`web_engine`). Add its ID to `LIBRARY_RESOURCES` like any resource so it appears in the catalog.
+Component pages show related components from `relations` and a “Referenced by” list from the
+generated `_relations.json` index. Curated components should be reusable technical building blocks
+referenced across the corpus, not one-off vendor helpers or stub pages for every dangling reference.
+
 No HTML file, no build step, no GitHub Action. Nothing in the builder has to be touched for a
 resource to render: a `content` key missing from `SECTION_TITLES` falls back to the humanised key
 name. One optional line in that table is what gives a section an approved English heading.
@@ -306,7 +320,19 @@ never exposes the fixture, even if the query string is added by hand.
 ## Regenerating the static shells
 
 `scripts/build-pages.py` regenerates the HTML pages so navbar and footer stay
-identical everywhere. Optional — the generated files are committed.
+identical everywhere. It reads the current catalogued Library count dynamically. Optional — the
+generated files are committed.
+
+## Library data validation
+
+`scripts/build-library-relations.py` regenerates `data/library/_relations.json` from the canonical
+`components` and `relations` arrays of every catalogued entry. Never edit `_relations.json` by hand.
+
+`scripts/validate-library.py` is read-only and checks JSON parsing, required fields and field
+types, filename/id consistency, category/type/status enums, component metadata, duplicate names and
+source URLs, source URL schemes, internal generated routes, catalog membership and reverse-index
+freshness. Undocumented reference targets are reported as warnings; `--strict-refs` makes them
+errors.
 
 ## Language guard (`scripts/check-language.js`)
 
@@ -320,14 +346,14 @@ not part of what a visitor sees, so they are not scanned. Nothing is written: th
 input file it reads before and after, and reports a mismatch instead of staying quiet.
 
 ```bash
-node scripts/check-language.js                    # 210 catalogued resources, no options needed
+node scripts/check-language.js                    # 261 catalogued entries, no options needed
 node scripts/check-language.js --titles           # also the section-label register
 node scripts/check-language.js --only debian      # one resource
 node scripts/check-language.js --help             # options and documented limits
 ```
 
-The current expected result is `CONFORME` with 210/210 resources rendered. The count grows when a
-resource is added to `LIBRARY_RESOURCES`.
+The current expected result is `CONFORME` with 261/261 entries rendered. The count grows when an
+entry is added to `LIBRARY_RESOURCES`.
 
 | State | Exit code | Meaning |
 | --- | --- | --- |
