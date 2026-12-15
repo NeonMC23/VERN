@@ -19,6 +19,266 @@ value, then UX, maintainability and optional features. It is not a wishlist.
 
 ---
 
+## 1.1 Definitive Tracks curriculum and delivery phases (2026-12-15)
+
+The definitive curriculum architecture lives in **[TRACKS-CURRICULUM.md](TRACKS-CURRICULUM.md)**.
+That document contains all thirteen Track specifications, 144 lesson outlines, prerequisite and
+cross-Track relationship matrices, shared-concept ownership, exercise progressions, final projects
+and Library integration. This roadmap section is the condensed portfolio and delivery plan; it does
+not duplicate the curriculum itself.
+
+### Portfolio at a glance
+
+| Family | Track ID | Official title | Current status | Lessons | Effort |
+| --- | --- | --- | --- | --- | --- |
+| Foundations | `digital-fundamentals` | Digital Fundamentals | **Implemented** | 6 | 4–6 h |
+| Foundations | `programming` | Programming Foundations | **Seed** — 2 existing lessons, 12 planned | 12 | 12–16 h |
+| Foundations | `algorithms-data-structures` | Algorithms & Data Structures | **Planned** | 11 | 14–18 h |
+| Systems & Infrastructure | `computer-architecture` | Computer Architecture & Digital Systems | **Planned** | 12 | 12–16 h |
+| Systems & Infrastructure | `operating-systems-linux` | Operating Systems & Linux | **Planned** | 12 | 14–18 h |
+| Systems & Infrastructure | `computer-networking` | Computer Networking | **Planned** | 12 | 14–18 h |
+| Systems & Infrastructure | `cloud-infrastructure` | Cloud & Infrastructure | **Planned** | 10 | 12–16 h |
+| Software & Data | `web-development` | Web Development | **Planned** | 12 | 15–20 h |
+| Software & Data | `software-engineering` | Software Engineering | **Planned** | 11 | 12–16 h |
+| Software & Data | `data-databases` | Data & Databases | **Planned** | 11 | 12–16 h |
+| Specialized Domains | `cybersecurity-privacy` | Cybersecurity & Privacy | **Planned** | 12 | 14–18 h |
+| Specialized Domains | `artificial-intelligence` | Artificial Intelligence Foundations | **Planned** | 11 | 12–16 h |
+| Specialized Domains | `electronics-embedded-systems` | Electronics & Embedded Systems | **Planned** | 12 | 14–18 h |
+
+Only Digital Fundamentals is complete today. Programming has two existing seed lessons
+(`what-is-programming`, `variables`) that must keep their IDs and filenames when expanded. The
+other eleven Tracks are **not** in the public manifest; do not create empty/placeholder public Track
+entries.
+
+### Ordering evaluation
+
+The originally proposed sequence is retained as the primary delivery order because it satisfies the
+required prerequisite graph, puts Programming early to unlock four dependent Tracks, reuses
+Operating Systems and Networking for Cloud and Cybersecurity, and places Cloud and AI last where
+they synthesise earlier concepts. Required edges are only: Programming → Algorithms, Software
+Engineering, AI and Embedded; Operating Systems + Networking → Cloud. Digital Fundamentals is a
+recommended orientation, never a hidden required gate. Computer Architecture is independent enough
+to be authored in parallel with Operating Systems/Networking, but should be delivered before
+Electronics as recommended preparation.
+
+### Delivery phases
+
+Each phase is a separate implementation mission or cluster of parallel missions. No phase publishes
+placeholder Tracks, scripts, analytics or new widgets.
+
+**Phase 0 — Maintain Digital Fundamentals and freeze curriculum conventions**
+
+- **Scope:** Keep Digital Fundamentals as the entry-level implemented Track; define the lesson
+  template/checklist, content review expectations and the planned Track metadata limitations from
+  `TRACKS-CURRICULUM.md`. No new public Tracks.
+- **Deliverables:** curriculum link in docs; frozen existing IDs and lesson filenames; validation
+  checklist in `TEST_PLAN.md`; a baseline renderer/manifest check for the two current public Tracks.
+- **Prerequisites:** none beyond the existing repository.
+- **Dependencies on previous work:** existing M1/M3/M5 content and shell contracts.
+- **Definition of done:** six Digital Fundamentals lessons and two Programming seed lessons render
+  unchanged; all docs links/checks pass; no manifest behavior changes.
+
+**Phase 1 — Complete Programming Foundations (12 lessons)**
+
+- **Scope:** Expand `programming` into the full 12-lesson Python curriculum in
+  `TRACKS-CURRICULUM.md` §5.2, preserving existing IDs `what-is-programming` and `variables` and
+  expanding them in place. Use standard-library Python only; include exercises and final project.
+- **Deliverables:** 12 lesson JSON files; updated public manifest name/description if approved
+  (keep Track ID); all five exercise types represented; final-project checklist; verified Library
+  references (`git`, `archivebox` as relevant); updated `PROJECT_STATUS.md`/`RESOURCE_INVENTORY.md`.
+- **Prerequisites:** learner-facing none; author must follow curriculum and lesson standard.
+- **Dependencies on previous work:** Phase 0 conventions and existing Tracks renderer; M6 seed
+  decisions; no new renderer feature required.
+- **Definition of done:** all 12 lessons parse/render; each has objectives/prerequisites/core
+  concepts/examples/practice/recap/next; IDs and routes stable; exercises match taught concepts;
+  final project rubric present; Library references resolve; language guard `CONFORME`; no Tracks
+  behavior change or storage added.
+
+**Phase 2 — Operating Systems & Linux (12 lessons)**
+
+- **Scope:** Author the 12-lesson OS/Linux Track specified in §5.5, including safe local/simulated
+  command-line and administration practice and the workspace runbook project.
+- **Deliverables:** 12 lesson JSON files, manifest entry, exercise progression, safe-lab guidance,
+  runbook project rubric and verified anchors (`linux-kernel`, `systemd`, package managers,
+  filesystems, etc.).
+- **Prerequisites:** learner recommended Digital Fundamentals + Architecture; author familiarity with
+  Linux administration and safe lab boundaries.
+- **Dependencies on previous work:** Phase 1 lesson pattern and validation workflow; may run in
+  parallel with Phase 3/8 if terminology (process, kernel, file, service, protocol) is coordinated.
+- **Definition of done:** all 12 lessons render/validate; every command-lab is explicitly safe and
+  local/owned; no destructive defaults; project rubric checks permissions/troubleshooting; docs and
+  manifest updated; no placeholder Tracks.
+
+**Phase 3 — Computer Networking (12 lessons)**
+
+- **Scope:** Author the 12-lesson networking Track (§5.6), including IPv4/IPv6 addressing, routing,
+  TCP/UDP, DNS/DHCP/NAT, TLS placement, troubleshooting and network design capstone.
+- **Deliverables:** 12 lesson JSON files, manifest entry, subnet/routing exercises, packet-flow and
+  troubleshooting checklists, network-design rubric, verified Library anchors (`dns`, `http`, `tls`,
+  `wireshark`, `curl`, `openssh`, router/firewall resources).
+- **Prerequisites:** learner recommended Digital Fundamentals + OS/Linux; author networking accuracy
+  review.
+- **Dependencies on previous work:** Phase 1 lesson standard; coordinate with Phase 2 on socket/
+  service terminology and with Phase 8 on binary/hex math.
+- **Definition of done:** all lessons render; subnet math examples checked; no unsafe network scanning;
+  design project rubric complete; Library IDs verified; docs/test plan updated; no runtime change.
+
+**Phase 4 — Web Development (12 lessons)**
+
+- **Scope:** Author the 12-lesson client-side Web Development Track (§5.8), from semantic HTML/CSS and
+  accessibility through JavaScript/DOM/forms/APIs/fetch, web security/privacy basics, testing and
+  complete site project.
+- **Deliverables:** 12 lesson JSON files, manifest entry, code/DevTools examples, accessible
+  responsive site project rubric, verified anchors (`http`, `tls`, `mozilla-firefox`, engines,
+  `playwright`, `web-platform-tests`, `nginx`), optional static preview/media if useful.
+- **Prerequisites:** learner optionally Programming Foundations/Networking; author knowledge of
+  standards-based HTML/CSS/JS; no backend required.
+- **Dependencies on previous work:** Phase 1 JavaScript pedagogy alignment; Phase 3 HTTP/DNS/TLS
+  canonical wording; recommended Library/HTML/CSS/JS gap research if scheduled.
+- **Definition of done:** all lessons render; examples avoid unsafe `innerHTML`/hardcoded secrets;
+  accessibility and responsive checks included; project rubric achievable offline; Library IDs
+  verified; no CDN/framework/dependency added; language guard passes.
+
+**Phase 5 — Algorithms & Data Structures (11 lessons)**
+
+- **Scope:** Author the 11-lesson Algorithms & Data Structures Track (§5.3) in Python, with
+  complexity intuition, search/sort, recursion, stacks/queues, hashing, linked structures, trees,
+  graphs, design studio and project.
+- **Deliverables:** 11 lesson JSON files, manifest entry, trace/ordering/fill-in exercises, Python
+  code examples and complexity notes, data-structure-backed capstone rubric, verified anchors.
+- **Prerequisites:** required Programming Foundations (Phase 1); learner algebra comfort recommended.
+- **Dependencies on previous work:** Phase 1 Python conventions; may run in parallel with Phase 4
+  after Phase 1 if editors share complexity/collection vocabulary.
+- **Definition of done:** all lessons render; code examples internally consistent; exercises
+  require only prior/current concepts; complexity statements accurate; project rubric includes
+  tests/edge cases; Library references verified; no code-execution claim or engine change.
+
+**Phase 6 — Software Engineering (11 lessons)**
+
+- **Scope:** Author the 11-lesson Software Engineering Track (§5.9): lifecycle, requirements,
+  architecture/modularity, Git, testing, debugging, refactoring, docs, collaboration and delivery
+  project.
+- **Deliverables:** 11 lesson JSON files, manifest entry, Git/test-plan/README/review templates,
+  delivery-package rubric, verified anchors (`git`, `openssh`, testing/tooling references).
+- **Prerequisites:** required Programming Foundations (Phase 1); learner can write/run small Python
+  programs.
+- **Dependencies on previous work:** Phase 1 project patterns; can run in parallel with Web/Data/
+  Architecture after Phase 1.
+- **Definition of done:** all lessons render; Git/workflow examples safe and non-destructive by
+  default; tests/criteria align with Python standard library; project rubric covers requirements,
+  tests, docs and review; Library IDs verified; no persistence added.
+
+**Phase 7 — Data & Databases (11 lessons)**
+
+- **Scope:** Author the 11-lesson Data & Databases Track (§5.10), using SQLite-compatible SQL and
+  paper/table exercises, covering modelling, SQL, joins/aggregation, normalization, integrity,
+  transactions, indexes, security/operations and case study.
+- **Deliverables:** 11 lesson JSON files, manifest entry, sample tables/queries and transcripts,
+  SQLite/local-lab checklist, database project rubric, verified anchors.
+- **Prerequisites:** learner no required Track; author SQL/relational design review. Recommended
+  Programming/Digital Fundamentals.
+- **Dependencies on previous work:** Phase 1 lesson standard; coordinate with Phase 11 storage and
+  Phase 12 data concepts; recommended future Library SQL/database reference research.
+- **Definition of done:** all lessons render; SQL examples consistent with SQLite/local-lab notes;
+  normalization/join/aggregation answer keys correct; transaction/index/privacy rationale sound;
+  project rubric complete; Library IDs verified.
+
+**Phase 8 — Computer Architecture & Digital Systems (12 lessons)**
+
+- **Scope:** Author the 12-lesson Architecture Track (§5.4): binary/Boolean/gates, data
+  representation, combinational/sequential circuits, CPU/ISA/simple CPU, memory/caches, storage/I/O,
+  performance/parallelism and architecture investigation.
+- **Deliverables:** 12 lesson JSON files, manifest entry, truth-table/timing/trace exercises, optional
+  repository-hosted diagrams, simple-CPU design rubric, verified anchors (kernel/toolchain/
+  filesystem/component links).
+- **Prerequisites:** learner none required; Digital Fundamentals recommended. Author technical
+  accuracy review for logical/architecture models.
+- **Dependencies on previous work:** Phase 1 lesson standard; may run in parallel with OS/Networking
+  but should precede Electronics (Phase 10) as recommended preparation; coordinate binary/memory
+  terminology with OS.
+- **Definition of done:** all lessons render; circuits/truth tables/instruction traces checked;
+  simplified models labelled; no hardware purchase required; project rubric complete; Library IDs
+  verified; no engine changes.
+
+**Phase 9 — Cybersecurity & Privacy (12 lessons)**
+
+- **Scope:** Author the 12-lesson defensive security/privacy Track (§5.11): risk/threat model,
+  identity/authz, hardening, cryptography concepts, network/web security, privacy/data protection,
+  monitoring/IR, safe assessment, recovery and case study.
+- **Deliverables:** 12 lesson JSON files, manifest entry, defensive scenarios, privacy impact and
+  threat-model templates, safe-lab/authorized-assessment policy, assessment dossier rubric, verified
+  anchors.
+- **Prerequisites:** learner recommended Digital Fundamentals + OS/Linux + Networking (Web helpful);
+  author defensive-ethics review.
+- **Dependencies on previous work:** canonical recaps from Phases 2/3/4; coordinate cloud/AI privacy
+  points with Phases 11/12. Can begin drafting after Phases 2/3, but publish after canonical OS/
+  Networking concepts exist.
+- **Definition of done:** all lessons render; no offensive exploit/unauthorized scanning instructions;
+  labs restricted to owned/local/hypothetical systems; cryptography/network/web claims accurate;
+  project rubric covers privacy/resilience; Library IDs verified; no storage/tracking added.
+
+**Phase 10 — Electronics & Embedded Systems (12 lessons)**
+
+- **Scope:** Author the 12-lesson Electronics & Embedded Track (§5.13), with low-voltage safety,
+  components/circuits, analog/digital, logic, microcontrollers, embedded programming, sensors/
+  actuators/power, protocols, interrupts/low-power, debugging, system design and project studio.
+- **Deliverables:** 12 lesson JSON files, manifest entry, circuit calculations/truth tables, safe
+  wiring and simulator/paper fallback guidance, code examples, sensor-to-output project rubric,
+  verified anchors.
+- **Prerequisites:** required Programming Foundations (Phase 1); recommended Computer Architecture
+  (Phase 8) and Digital Fundamentals; author hardware safety review.
+- **Dependencies on previous work:** Phase 1 programming concepts; Phase 8 digital logic/CPU
+  vocabulary; Phase 3 networking context for connected devices; hardware/simulator access review.
+- **Definition of done:** all lessons render; no mains-voltage instructions; all activities have
+  low-voltage kit or simulator/paper path; code/pin/power examples checked; protocol boundaries
+  accurate (UART/I2C/SPI vs IP); project rubric complete; Library IDs verified.
+
+**Phase 11 — Cloud & Infrastructure (10 lessons)**
+
+- **Scope:** Author the 10-lesson Cloud & Infrastructure Track (§5.7): service models, virtualization,
+  containers, cloud networking/IAM, storage/backups, deployment/IaC, operations, observability,
+  reliability/scaling/cost and capstone.
+- **Deliverables:** 10 lesson JSON files, manifest entry, provider-neutral diagrams/templates,
+  optional local Podman/KVM lab checklist, architecture capstone rubric, verified anchors.
+- **Prerequisites:** required Operating Systems & Linux (Phase 2) + Computer Networking (Phase 3);
+  recommended Programming/Software Engineering/Data/Security.
+- **Dependencies on previous work:** Phases 2 and 3 required; beneficial reuse from Phases 6/7/9;
+  no paid provider or account may be required.
+- **Definition of done:** all lessons render; examples provider-neutral; required prerequisites
+  clearly stated/recapped; architecture rubric covers network/IAM/storage/backup/observability/
+  scaling/cost; security/shared-responsibility claims accurate; Library IDs verified.
+
+**Phase 12 — Artificial Intelligence Foundations (11 lessons)**
+
+- **Scope:** Author the 11-lesson AI Foundations Track (§5.12), with problem framing, data/features,
+  applied math intuition, supervised/unsupervised learning, neural networks/deep learning, language
+  models/generative AI, evaluation/bias/limitations, responsible AI and small project.
+- **Deliverables:** 11 lesson JSON files, manifest entry, calculation/trace exercises, small tabular
+  Python/offline experiment or LLM evaluation rubric with model card, source review dates, verified
+  anchors (and future Library gap proposals noted separately).
+- **Prerequisites:** required Programming Foundations (Phase 1); recommended Algorithms & Data
+  Structures (Phase 5), Data & Databases (Phase 7); cybersecurity/privacy context helpful.
+- **Dependencies on previous work:** Phase 1 Python conventions; Phases 5/7 concepts; Phase 9
+  privacy/security framing; coordinate with Phase 11 for optional inference/serving context.
+- **Definition of done:** all lessons render; math intuition accurate and clearly simplified; no
+  false sentience/AGI claims; dataset/evaluation/privacy/security limitations covered; project works
+  offline/local without paid API or accounts; sources dated; Library IDs/anchors verified; no
+  storage/analytics added.
+
+### Parallel development opportunities
+
+- After Phase 1: **OS & Linux**, **Web Development**, **Algorithms**, **Software Engineering** and
+  **Data & Databases** have limited cross-dependencies and can be co-authored in pairs if editors
+  share canonical terminology and IDs. **Computer Architecture** can run alongside OS/Networking but
+  should land before Electronics.
+- **Computer Networking** must be complete before Cloud; **OS & Linux** must be complete before
+  Cloud. Cybersecurity should follow the canonical OS/Networking/Web concepts it recaps. AI should
+  follow Programming and preferably Algorithms/Data.
+- Parallel work must not publish placeholder public Tracks; each Track lands only when its full
+  lesson set, exercises, rubric and validation are complete.
+
+---
+
 ## 2. Improvement opportunities
 
 Priority labels: **Essential**, **High value**, **Optional**, **Ambitious**.
@@ -307,11 +567,17 @@ development fixture behaviour and all block schemas.
 
 ### M6 — Programming foundations track and cross-links
 
+> **Superseded/extended (2026-12-15):** the definitive Phase 1 scope expands Programming to **12
+> lessons** per [TRACKS-CURRICULUM.md](TRACKS-CURRICULUM.md) §5.2; the existing track ID `programming`
+> and lesson IDs `what-is-programming` and `variables` remain stable. The original M6 notes below are
+> preserved as history.
+
 **Objective:** extend the learning path and connect it to the Library.
 
 **Deliverables**
-1. Expand Programming to 6–8 lessons: what programming is, values and variables, types, control flow,
-   functions, collections, errors/debugging, a small project.
+1. Expand Programming to the 12 lessons specified in the curriculum: what programming is, values and
+   variables, types/expressions, decisions, loops, functions, lists, dictionaries/JSON, errors,
+   debugging/testing, files/modules, and a small project.
 2. Exercise coverage: at least one `fill_blank` and one `ordering` in a real lesson.
 3. “Learn this in …” links from selected Library resources; “Reference” links from lessons.
 4. Track metadata: estimated duration, prerequisites, outcomes.
@@ -472,12 +738,17 @@ M2  Validation + CI                    ← run in parallel
 M3  Digital Fundamentals track         ✅ done (2026-12-10)
 M4  Interface and visual redesign      ✅ done (2026-12-11)
 M5  Frontend polish and completion     ✅ done (2026-12-11)
-M6  Programming track + cross-links    ← recommended next
+M6  Programming track + cross-links    ← Phase 1 in §1.1 (extended to 12 lessons)
 M7  Progress export/import
 M8  Catalog performance + discovery
 M9  Privacy hardening + offline
 M10 Tools + metadata + community
 ```
+
+The content execution sequence is the phased curriculum plan in §1.1 (Phases 0–12). The historical
+M-milestones above remain for platform work and are preserved; Phase 1 corresponds to the expanded
+M6 scope, while validation/CI (M2), progress (M7), performance/discovery (M8), privacy/offline (M9)
+and Tools (M10) remain separate platform decisions.
 
 M2 and M6 can run in parallel. M6 builds on the content patterns and Library-link conventions
 established by M3. M7 must not start before lesson IDs are stable (M3/M6). M8 should not start
@@ -494,8 +765,10 @@ course. Programming remains a two-lesson seed track, and it is the natural next 
 finish Digital Fundamentals.
 
 **Scope**
-- Expand Programming to 6–8 lessons: values and variables, types, expressions, control flow,
-  functions, collections, errors/debugging and a small guided project.
+- Expand Programming to the 12 lessons defined in [TRACKS-CURRICULUM.md](TRACKS-CURRICULUM.md)
+  §5.2: values/variables, types/expressions, decisions, loops, functions, lists,
+  dictionaries/structured data, errors/validation, debugging/testing, files/modules and a small
+  guided project. Keep `programming`, `what-is-programming` and `variables` as stable IDs.
 - Give each lesson objectives, prerequisites, explanations, worked examples, at least one exercise,
   feedback, recap and a clear next step.
 - Use the existing exercise types deliberately: fill-in-the-blank for syntax and concepts, ordering
