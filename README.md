@@ -12,8 +12,8 @@ Three pillars carry it:
 
 | Pillar | Purpose | Status (2026-12-15) |
 | --- | --- | --- |
-| **TRACKS** | Guided learning paths through a subject. | Engine implemented (hash router, data layer, 17 widget types, 5 exercise types). Digital Fundamentals is a complete six-lesson course; Programming has two seed lessons. The definitive 13-Track, 144-lesson curriculum is documented in `TRACKS-CURRICULUM.md`; eleven Tracks remain planned and are not yet public. |
-| **LIBRARY** | Reference documentation, one entry per technology. | Implemented and JSON-driven: 261 catalogued entries in `data/library/` (207 resources and 54 technical components). |
+| **TRACKS** | Guided learning paths through a subject. | Engine implemented (hash router, data layer, 17 widget types, 5 exercise types). Digital Fundamentals is a complete six-lesson course and Programming Foundations is a complete twelve-lesson Python course ending in the Study Session Log project. The definitive 13-Track, 144-lesson curriculum is documented in `TRACKS-CURRICULUM.md`; eleven Tracks remain planned and are not yet public. |
+| **LIBRARY** | Reference documentation, one entry per technology. | Implemented and JSON-driven: 262 catalogued entries in `data/library/` (208 resources and 54 technical components). |
 | **TOOLS** | Practical utilities and resources. | Honest planned-tools page. No tool implemented yet. |
 
 The site is therefore **Library-complete, with a complete first learning course and a capable Tracks engine**. Tools remains planned.
@@ -70,6 +70,7 @@ The site is therefore **Library-complete, with a complete first learning course 
 │   ├── check-language.js   # Language guard for public text (read-only, Node)
 │   ├── build-library-relations.py  # Generates data/library/_relations.json
 │   ├── validate-library.py # Read-only Library schema/relationship/route validation
+│   ├── validate-tracks.py  # Read-only Tracks manifest/lesson/widget validation
 │   └── diagnose.py         # Environment/route diagnostics
 ├── 404.html                # Real 404 + fallback shell for /library/{id}/
 ├── _redirects              # Cloudflare Pages routing rule
@@ -242,15 +243,18 @@ tracks-renderer.js            build DOM from lesson.content[] blocks
 - Inline content supports `inline_code`, `strong`, `emphasis` and `link`; URLs are scheme-checked and reject anything except HTTPS (HTTP only on localhost).
 - Exercises are graded **in the browser only**. State is transient DOM state: no score, no completion flag, no storage.
 - The renderer dispatches on `block.type` only. Unknown blocks are skipped, so data authored for a newer renderer does not break an older one.
-- Every interactive widget is keyboard-operable; matching and ordering deliberately avoid drag-and-drop.
+- Lessons may carry `schema_version: 1` (absent means 1; future integer versions are refused whole-lesson instead of partially rendering). Optional lesson-level `sources` and block `source_ref` entries render a Sources section and deterministic `src-N` markers (D5/D6 in `TRACKS-WIDGET-DESIGN.md`).
+- Every interactive widget is keyboard-operable; matching and ordering deliberately avoid drag-and-drop and show their prompts.
 - The track index, lesson overview, reading surface and all five exercise types use the same design
   system as the rest of the site.
 - Lesson pages show “Lesson X of Y” and previous/next navigation. This is presentation-only: it is
   derived from loaded metadata and does not record completion or persist progress.
 
-Digital Fundamentals is a complete six-lesson course: digital information, computer components, operating systems, the Internet, the Web, and security/privacy foundations. It uses headings, text, lists, definitions, tables, callouts, code, steps, accordions, tabs and exercises, and every lesson ends with a recap and a transition.
+Digital Fundamentals is a complete six-lesson course: digital information, computer components, operating systems, the Internet, the Web, and security/privacy foundations. Every lesson ends with a recap and a transition.
 
-Programming still has two short starter lessons. The definitive 13-Track, 144-lesson curriculum — including prerequisites, shared-concept ownership, final projects and Library mapping — is documented in [TRACKS-CURRICULUM.md](TRACKS-CURRICULUM.md); eleven Tracks are planned and not yet public. The 28 KB `data/tracks/lab/widget-laboratory.json` is a development fixture and must not be read as a lesson. It is marked `"development": true` in the manifest and is filtered out of the public track list. On a local server only, it can be opened explicitly at `/tracks/?dev=1#widget-lab`.
+Programming Foundations is a complete twelve-lesson Python course, from algorithms and variables through decisions, loops, functions, lists, dictionaries, errors, debugging, files and modules to the Study Session Log project. It uses only standard-library Python and exercises all five supported exercise types.
+
+The definitive 13-Track, 144-lesson curriculum — including prerequisites, shared-concept ownership, final projects and Library mapping — is documented in [TRACKS-CURRICULUM.md](TRACKS-CURRICULUM.md); the remaining eleven Tracks are planned and not yet public. The 28 KB `data/tracks/lab/widget-laboratory.json` is a development fixture and must not be read as a lesson. It is marked `"development": true` in the manifest and is filtered out of the public track list. On a local server only, it can be opened explicitly at `/tracks/?dev=1#widget-lab`.
 
 ## 4. Adding a Library resource
 
@@ -534,12 +538,13 @@ Diagnostics and checks:
 
 ```bash
 python3 scripts/diagnose.py 5500
+python3 scripts/validate-tracks.py          # Tracks manifest, lesson, exercise and media validation
 node scripts/check-language.js --titles     # language guard: 0 = CONFORME, 1 = DETECTION, 2 = NON-CONCLUANT
 node --check assets/js/library-builder.js   # JS syntax (repeat for every .js file)
 python3 -m py_compile scripts/*.py          # Python syntax
 ```
 
-As of 2026-12-15 the language guard reports `CONFORME` over **261 catalogued entries** (207 resources and 54 components). `scripts/validate-library.py` validates all Library JSON files, catalog coverage, references, reverse links, source URLs and generated internal routes; 6 `test-*` fixtures remain outside the catalog and validation. There is still no full browser test framework or CI workflow. See `TEST_PLAN.md` and `PROJECT_STATUS.md` for current checks and limits.
+As of 2026-12-15 the language guard reports `CONFORME` over **262 catalogued entries** (208 resources and 54 components). `scripts/validate-library.py` validates all Library JSON files, catalog coverage, references, reverse links, source URLs and generated internal routes; `scripts/validate-tracks.py` validates the Tracks manifest, lesson JSON, supported blocks/containers, exercise schemas, provenance and local media. Six `test-*` fixtures remain outside the Library catalog and validation. There is still no full browser test framework or CI workflow. See `TEST_PLAN.md` and `PROJECT_STATUS.md` for current checks and limits.
 
 ### Do not use VS Code Live Server / Live Preview for Library routes
 

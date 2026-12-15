@@ -17,16 +17,25 @@ accessibility implementation, documentation and developer tooling
 > standards compatible with the five frozen exercise types, final projects and verified Library
 > anchors. No Tracks renderer, manifest entry or existing lesson was changed by that documentation
 > mission; all planned Tracks remain unimplemented.
+>
+> **M6 implementation update (2026-12-15):** Programming Foundations is now implemented with 12
+> lessons (including the Study Session Log project) and 65 exercises; Digital Fundamentals remains
+> complete with 6 lessons. A Tracks foundation cleanup fixed silently dropped Digital Fundamentals
+> text blocks, rendered missing matching/ordering prompts, kept ordering keyboard focus on enabled
+> controls, implemented frozen D5 provenance and D6 schema-version checks, and added
+> `scripts/validate-tracks.py`. The [Python Library reference](data/library/python.json) was added,
+> bringing the catalog to 262 entries. The remaining 11 Tracks are still planned.
 
 > **Library overhaul addendum (2026-12-15):** all 210 pre-existing entries were reclassified so
 > category and technical type are distinct controlled axes; 46 curated component entries were added
 > (54 components total including 8 converted pre-existing entries), 5 foundational resources
 > (`http`, `tls`, `dns`, `git`, `openssh`) were added, reference aliases were normalised, and the
-> catalog now has 261 entries with a Type filter, component labels and backlinks. Reusable validation
+> catalog reached 261 entries with a Type filter, component labels and backlinks. Reusable validation
 > (`scripts/validate-library.py`) and the derived `_relations.json` index were added, closing the
 > validation-script roadmap item for the Library. The historical 210-entry counts and 631 dangling
-> references below describe the pre-overhaul baseline; current counts are 261 entries, 54 components
-> and 393 undocumented reference targets (411 raw references; 11 descriptive-only relations).
+> references below describe the pre-overhaul baseline; counts after the overhaul were 261 entries,
+> 54 components and 393 undocumented reference targets (411 raw references; 11 descriptive-only
+> relations), before M6 added Python to reach 262 entries.
 
 ---
 

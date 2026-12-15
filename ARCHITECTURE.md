@@ -21,7 +21,7 @@ development.
 │      ├── assets/css/vern.css        design system               │
 │      ├── assets/js/vern-ui.js       nav, theme, header          │
 │      │                                                          │
-│      ├── Library page ──► library-catalog.js ──► 261 JSON entries │
+│      ├── Library page ──► library-catalog.js ──► 262 JSON entries │
 │      ├── Library route ─► library-builder.js ──► one JSON file  │
 │      └── Tracks page ───► tracks-*.js ─────────► tracks JSON    │
 │                                                                 │
@@ -70,7 +70,7 @@ development.
 │           └── tracks-app.js
 │
 ├── data/
-│   ├── library/*.json          Library source of truth (261 entries + 6 fixtures)
+│   ├── library/*.json          Library source of truth (262 entries + 6 fixtures + generated index)
 │   └── tracks/
 │       ├── index.json          Track/lesson manifest
 │       ├── digital-fundamentals/*.json
@@ -188,7 +188,7 @@ id, name, type, summary, tags, status, content, sources, last_verified
 
 `category` is the broad catalog classification (one of nine fixed values: `Operating System`,
 `Application`, `Browser`, `Extension`, `Website`, `Web Service`, `Web Tool`, `Web Technology`,
-`Component`) and is present in all 261 catalogued entries, although the builder does not reject a
+`Component`) and is present in all 262 catalogued entries, although the builder does not reject a
 document without it. `type` is the technical kind (`operating_system`, `application`, `browser`,
 `browser_extension`, `service`, `website`, `framework`, `project`, `technology`, `protocol`,
 `standard`, `component`). Entries with `type: "component"` use `category: "Component"` and carry a
@@ -310,6 +310,11 @@ IDs use the same lowercase, hyphen-separated grammar as Library IDs.
   top-level only and may carry a leaf-only `stem`.
 - **Answer engine:** normalisation (`trim`, collapse whitespace) then comparison
   (`exact`, `ci`, `numeric`, `contains`), with optional tolerance and OR-lists.
+- **Lesson provenance (D5):** optional lesson-level `sources` plus block `source_ref` entries render a
+  deterministic `src-N` Sources list and accessible superscript markers; invalid entries, unknown
+  references and unsafe URLs degrade without breaking the lesson.
+- **Schema version (D6):** absent or `1` renders normally; future integer versions are refused
+  whole-lesson with the existing error view; malformed values are rejected as invalid content.
 - **DOM safety:** all authored values become text nodes or attributes, never HTML.
 
 Widgets validate their own data and return `null` instead of rendering a broken control. Examples:
@@ -332,23 +337,23 @@ router, data loading, exercise evaluation or the renderer's block contract.
 - moves focus to the new `h1` after navigation (not on first paint);
 - renders explicit error views with retry and “Back to Tracks”.
 
-### 5.5 Curriculum architecture and relationships (documented, not yet implemented)
+### 5.5 Curriculum architecture and relationships
 
 The definitive curriculum lives in [TRACKS-CURRICULUM.md](TRACKS-CURRICULUM.md). It defines four
-families and thirteen Tracks (144 lesson specifications; Digital Fundamentals is implemented,
-Programming is a two-lesson seed, eleven Tracks are planned). The document captures canonical
+families and thirteen Tracks (144 lesson specifications; Digital Fundamentals and Programming
+Foundations are implemented with 6 and 12 lessons, and eleven Tracks remain planned). The document captures canonical
 concept ownership, required/recommended/related prerequisite edges, shared-concept boundaries,
 exercise progressions, final projects and real Library anchors.
 
-This is **documentation only**: no planned Track is in `data/tracks/index.json`, no lesson JSON is
-created by the curriculum mission, and the router/data layer/renderer are unchanged. The current
-manifest schema still carries only track `id/name/description/order/development` and lesson
-`id/title/description/order/file`; fields such as prerequisites, difficulty, estimated effort and
-outcomes described in the curriculum are future metadata recommendations. Adding or rendering them
+Only implemented Tracks appear in `data/tracks/index.json`; no planned Track is published as a
+placeholder. The current manifest schema still carries only track `id/name/description/order/
+development` and lesson `id/title/description/order/file`; fields such as prerequisites, difficulty,
+estimated effort and outcomes described in the curriculum are future metadata recommendations. Adding or rendering them
 requires a separate backward-compatible engine change, not part of this mission. Required
 prerequisite edges in the curriculum are Programming → Algorithms/Software Engineering/AI/Embedded
 and Operating Systems + Networking → Cloud; Digital Fundamentals remains recommended rather than a
 required gate. Lesson authoring must stay within the frozen block/exercise inventory in §5.3.
+`scripts/validate-tracks.py` checks those constraints before publication.
 
 ---
 
@@ -432,6 +437,7 @@ it. `diagnose.py` identifies whether the server on a port can serve the dynamic 
 | --- | --- | --- |
 | `scripts/check-language.js` | Renders every Library resource in a minimal DOM and scans visible text for French markers; also scans Tracks data, page text and interface strings. Read-only and hash-verified. | Node standard library |
 | `scripts/validate-library.py` | Read-only checks for JSON, required fields, IDs, category/type enums, component metadata, duplicates, references, missing targets, reverse index freshness, source URL format and generated internal routes. `--strict-refs` fails on any undocumented target. | Python 3 standard library |
+| `scripts/validate-tracks.py` | Read-only checks for the Tracks manifest, track/lesson IDs and order, lesson files, supported blocks/containers, exercise schemas, lesson provenance, internal Library links and local media. | Python 3 standard library |
 | `scripts/build-library-relations.py` | Regenerates `data/library/_relations.json` from canonical `components` and `relations`. | Python 3 standard library |
 | `scripts/build-pages.py` | Regenerates the six HTML shells. | Python 3 |
 | `scripts/dev-server.py` | Local server + Library rewrite. | Python 3 |
@@ -463,7 +469,7 @@ There is no unit-test framework, no JSON Schema file, no HTML validator and no C
 | Trade-off | Consequence |
 | --- | --- |
 | Dynamic Library route via 404 fallback | Works without a build step; GitHub Pages returns HTTP 404 and crawlers skip it. |
-| Catalog fetches all JSON | Zero index duplication and instant local search; 261 requests and ~3.8 MB on first load. |
+| Catalog fetches all JSON | Zero index duplication and instant local search; 262 requests and ~3.8 MB on first load. |
 | No build step | Simple contribution model; no place to generate a compact index, sitemap or hashed assets. |
 | Google Fonts | Consistent typography with no font files in the repo; external request and CDN dependency. |
 | No persistence | Strong privacy default; no resume/progress experience yet. |

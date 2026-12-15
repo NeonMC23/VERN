@@ -3,7 +3,7 @@
 **Purpose:** record the checks that matter for the public surface and the checks that still need a
 real browser session. This is not an automated test suite.
 
-**Last updated:** 2026-12-15 (Library overhaul and Tracks curriculum architecture)
+**Last updated:** 2026-12-15 (M6 Tracks cleanup and Programming Foundations)
 
 ---
 
@@ -21,6 +21,9 @@ rm -rf scripts/__pycache__
 python3 scripts/build-library-relations.py
 python3 scripts/validate-library.py
 
+# Tracks manifest, lessons, widgets, exercises and provenance
+python3 scripts/validate-tracks.py
+
 # Language guard (must print CONFORME and exit 0)
 node scripts/check-language.js --titles
 
@@ -29,10 +32,11 @@ python3 scripts/build-pages.py
 git diff --check
 ```
 
-Expected current language-guard result: **261/261 entries rendered, 0 render errors, 0 detections,
+Expected current language-guard result: **262/262 entries rendered, 0 render errors, 0 detections,
 exit 0**. Expected library validation: **0 errors**, warnings for 32 HTTP source URLs, 11
 descriptive-only relations and 393 undocumented reference targets. `--strict-refs` intentionally
-fails while any target remains undocumented.
+fails while any target remains undocumented. Expected Tracks validation: **0 errors, 0 warnings**,
+3 total tracks (2 public / 18 lessons, plus the hidden widget laboratory).
 
 ---
 
@@ -183,12 +187,35 @@ router, CSS or runtime behavior was changed.
 Future manual review for each Track implementation is listed in §3 below; no real-browser Tracks
 change was required for this documentation mission.
 
+### M6 Tracks cleanup and Programming Foundations validation (2026-12-15)
+
+| Check | Result |
+| --- | --- |
+| Digital Fundamentals restored | Pass — 13 nested text blocks flattened; all six lessons still use stable IDs and render their intended prose/links |
+| Matching/ordering prompts | Pass — prompts render in both widgets; 17 existing exercises + 65 Programming exercises all prompt-verified in DOM harness |
+| Ordering keyboard focus | Pass — moving the first item down / boundary moves keeps focus on an enabled control instead of a disabled button |
+| D5 lesson provenance | Pass — synthetic contract check: valid `sources`/`source_ref` render Sources and deterministic `src-N` markers; duplicate/missing ids drop; unsafe URLs degrade to plain text; unknown refs ignored |
+| D6 schema version | Pass — `schema_version: 1`/absent renders; version `2` refuses whole lesson with “This lesson requires a newer version of the site.”; malformed version rejected |
+| `scripts/validate-tracks.py` | Pass — 0 errors, 0 warnings over 3 manifest tracks / 19 manifest lessons (18 public + hidden lab); validates blocks, containers, exercises, inline links, provenance and local media |
+| Programming manifest | Pass — track ID `programming`, display title Programming Foundations, 12 unique lesson IDs in contiguous order with stable original `what-is-programming` and `variables` |
+| Programming lesson content | Pass — every lesson has objectives, prerequisite reminder, progressive examples, valid Python code blocks, exercises, recap, next transition and official sources; all five exercise types used (65 exercises) |
+| Exercise interactions in renderer harness | Pass — all 82 public exercises render and evaluate correctly for a correct answer; no `undefined`/object text; all exercises have prompts |
+| Digital Fundamentals regression | Pass — six lessons still render; 17 exercises; original IDs/routes preserved |
+| Hidden fixture isolation | Pass — widget laboratory remains marked `development: true` and absent from public manifest view; manifest/DOM checks confirm two public Tracks |
+| Library Python reference | Pass — `data/library/python.json` passes Library validator and catalog membership/link checks (262 entries, 54 components) |
+| Language guard | Pass — `CONFORME`, 262/262 Library entries rendered, 0 detections (Tracks data scanned too) |
+| Generated shell counts/copy | Pass — `build-pages.py` writes 262 Library entries, 2 public Tracks, 18 lessons and accurate Programming Foundations copy; reproducible |
+| JS syntax, Python compile, `git diff --check` | Pass |
+| No storage, tracking, backend or runtime dependency added | Pass |
+
+Manual checks still required are recorded in §3 (real browser, screen-reader and visual review).
+
 ### Known visual-check limits
 
-The full 261-row catalog was **not** rendered in a browser screenshot: the asynchronous catalog
+The full 262-row catalog was **not** rendered in a browser screenshot: the asynchronous catalog
 shows its loading state at first paint. Its complete row markup and filter states were serialized
 from the real renderer into static previews, and its search/filter/sort logic was exercised against
-all 261 documents in a Node DOM harness. A real-browser pass over the full dataset, filter panel,
+all 262 documents in a Node DOM harness. A real-browser pass over the full dataset, filter panel,
 tag scrolling, theme toggling, component backlink layout and exercise feedback states remains in the
 manual list below.
 
@@ -201,7 +228,7 @@ These were not automated. They should be checked manually after deployment or be
 
 1. **Home call to action:** clicking “Start with Digital Fundamentals” opens the Digital Fundamentals
    track and the first lesson can be opened.
-2. **Library catalog:** all 261 rows render after loading; search, every filter group (including
+2. **Library catalog:** all 262 rows render after loading; search, every filter group (including
    Type), every sort mode, active-filter removal, Clear filters, Clear all filters, the filter panel
    open/close state and the empty state behave correctly.
 3. **Tag filter:** scroll the 818-value list, select/remove a tag, and confirm the long licence chips’
@@ -209,12 +236,17 @@ These were not automated. They should be checked manually after deployment or be
 4. **Library heading outline:** catalog rows are `h2` and the filter controls do not introduce a
    skipped heading.
 5. **Tracks list:** exactly two public tracks appear; Digital Fundamentals shows six lessons and
-   Programming shows two; the widget laboratory is absent.
-6. **Lesson navigation:** opening each of the six lessons, using Back/Forward, returning to the track,
-   moving between lessons, and following previous/next pager links work; “Lesson X of Y” is correct.
-7. **Exercise interaction:** every exercise type renders, accepts input, reports correct and incorrect
-   answers, shows hints and displays explanations on both outcomes; feedback states are backed by
-   text and remain distinguishable in both themes.
+   Programming Foundations shows twelve; the widget laboratory is absent.
+6. **Lesson navigation:** opening all 18 public lessons, using Back/Forward, returning to the track,
+   moving between lessons, and following previous/next pager links work; “Lesson X of Y” is correct
+   (for example Programming lesson 12 of 12 and Digital Fundamentals lesson 2 of 6).
+7. **Exercise interaction:** every exercise type renders with its prompt, accepts input, reports
+   correct and incorrect answers, shows hints and displays explanations on both outcomes; matching
+   and ordering prompts are visible; ordering Up/Down buttons preserve keyboard focus after a move;
+   feedback states are backed by text and remain distinguishable in both themes.
+7a. **Lesson provenance:** on a lesson with sources (for example Programming Foundations lesson 1),
+    superscript source markers link to the Sources list without changing the hash route; long source
+    titles wrap cleanly at desktop and mobile widths.
 8. **Keyboard-only pass:** skip link, desktop and mobile navigation, theme toggle, mobile menu (Escape
    closes and restores focus), catalog search/filters, lesson tabs/accordion/steps and exercise controls.
 9. **Header and footer:** active navigation states are correct; the Discord link keeps an accessible
@@ -255,5 +287,5 @@ These were not automated. They should be checked manually after deployment or be
 - Automated unit or integration tests.
 - External citation link checking.
 - Full screen-reader certification.
-- Performance measurement of the 261-document catalog fetch.
+- Performance measurement of the 262-document catalog fetch.
 - Progress persistence or completion tracking.

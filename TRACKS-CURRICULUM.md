@@ -4,7 +4,7 @@
 **Repository convention:** documentation lives at the repository root; this file is the Tracks curriculum index and detailed specification.  
 **Companion documents:** [ROADMAP.md](ROADMAP.md) (phased delivery), [ARCHITECTURE.md](ARCHITECTURE.md) (engine constraints), [TEST_PLAN.md](TEST_PLAN.md) (validation), [PROJECT_STATUS.md](PROJECT_STATUS.md) (current implementation), [RESOURCE_INVENTORY.md](RESOURCE_INVENTORY.md) (existing assets), [TRACKS-WIDGET-DESIGN.md](TRACKS-WIDGET-DESIGN.md) (frozen widget contract).
 
-> **Scope of this mission:** this is a curriculum architecture and documentation deliverable. It does **not** create or publish the planned Tracks, does not rewrite the existing Digital Fundamentals lessons, and does not change the Tracks renderer, router, data layer or manifest. The existing two Programming seed lessons keep their stable IDs and filenames until a future implementation mission expands them in place.
+> **Scope note (updated 2026-12-15):** this curriculum began as a documentation-only architecture mission. Phase 1 has since implemented Programming Foundations with twelve lessons while preserving its ID and original seed lesson IDs. This document contains the authoritative Track specifications; the implemented/planned status per Track is recorded below and in [PROJECT_STATUS.md](PROJECT_STATUS.md).
 
 ---
 
@@ -22,7 +22,7 @@ The portfolio contains **four families and thirteen Tracks**. Status labels in t
 | # | Family | Stable Track ID | Official title | Status | Lessons | Estimated effort |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Foundations | `digital-fundamentals` | Digital Fundamentals | **Implemented** | 6 | 4–6 hours |
-| 2 | Foundations | `programming` | Programming Foundations | **Seed** (2 of 12 lessons exist) | 12 | 12–16 hours |
+| 2 | Foundations | `programming` | Programming Foundations | **Implemented** | 12 | 12–16 hours |
 | 3 | Foundations | `algorithms-data-structures` | Algorithms & Data Structures | **Planned** | 11 | 14–18 hours |
 | 4 | Systems & Infrastructure | `computer-architecture` | Computer Architecture & Digital Systems | **Planned** | 12 | 12–16 hours |
 | 5 | Systems & Infrastructure | `operating-systems-linux` | Operating Systems & Linux | **Planned** | 12 | 14–18 hours |
@@ -35,18 +35,18 @@ The portfolio contains **four families and thirteen Tracks**. Status labels in t
 | 12 | Specialized Domains | `artificial-intelligence` | Artificial Intelligence Foundations | **Planned** | 11 | 12–16 hours |
 | 13 | Specialized Domains | `electronics-embedded-systems` | Electronics & Embedded Systems | **Planned** | 12 | 14–18 hours |
 
-**Total proposed lesson count: 144 lessons across 13 Tracks** (6 implemented, 2 seed lessons existing, 136 planned lesson specifications).
+**Total lesson count: 144 across 13 Tracks** (18 implemented across Digital Fundamentals and Programming Foundations; 126 planned lesson specifications await future phases).
 
 ### Current implementation versus proposed curriculum
 
-The only complete public course today is **Digital Fundamentals**: six lessons with objectives, worked explanations, examples, interactive checks, recaps and transitions. **Programming** currently has two short lessons, `what-is-programming` and `variables`; they are retained as the start of the proposed 12-lesson Programming Foundations track. All other ten Tracks and the remaining Programming lesson specifications are planned architecture until implemented. No lesson prose is written in this document; each specification is detailed enough for an implementation mission to author the lesson JSON directly.
+Two public Tracks are complete today: **Digital Fundamentals** (six lessons) and **Programming Foundations** (twelve lessons, including the Study Session Log project). Both use objectives, worked explanations, examples, interactive checks, recaps and transitions. The remaining eleven Tracks are planned architecture until future phases implement them. This document remains the curriculum specification for maintenance and future authoring rather than a substitute for lesson or project files.
 
 ### Track ID and route conventions
 
 - Track IDs and lesson IDs use lowercase letters, digits and single hyphens (`^[a-z0-9]+(?:-[a-z0-9]+)*$`), matching the router and Library conventions.
 - Existing stable IDs must never be renamed: `digital-fundamentals`, `programming`, and all current lesson IDs in those Tracks.
 - Proposed IDs in this document are reserved by convention; once published they become stable.
-- The current public manifest label for track `programming` is “Programming”. The official title in this curriculum is **Programming Foundations**; a future implementation may update the display name while keeping the ID `programming` and both existing lesson IDs.
+- The public manifest title for track `programming` is now **Programming Foundations**; the track ID `programming` and the original lesson IDs `what-is-programming` and `variables` remain stable.
 - A Track is a sequence of lessons, not a new route family. Lessons stay at `#track-id/lesson-id` and continue to be lazy-loaded from `data/tracks/<track-id>/<lesson-id>.json` (or the manifest's `file` path).
 
 ---
@@ -376,10 +376,10 @@ Existing lessons use comprehension (`choice`), classification (`matching`), reca
 | Field | Specification |
 | --- | --- |
 | Stable Track ID | `programming` |
-| Official title | Programming Foundations (current manifest label: “Programming”) |
+| Official title | Programming Foundations |
 | Short description | A beginner Python course from first instructions through functions, collections, files and a small complete program. |
 | Family | Foundations |
-| Implementation status | **Seed** — existing public lessons `what-is-programming` and `variables` are starter content; expand those files in place to this 12-lesson sequence in a future implementation mission. Preserve both IDs and filenames. |
+| Implementation status | **Implemented** — all 12 lessons are public and renderable. The original `what-is-programming` and `variables` seed lessons were expanded in place; their IDs and filenames remain stable. |
 | Intended audience | Complete beginners who want to write programs; learners continuing from Digital Fundamentals or starting directly. |
 | Difficulty / final level | Beginner → Foundational (Python fluency: can write small structured programs with functions, collections, error handling and files). |
 | Estimated study effort | 12–16 hours including the final small program. |
@@ -400,112 +400,112 @@ Existing lessons use comprehension (`choice`), classification (`matching`), reca
 #### C. Lesson sequence
 
 #### 2.1 What Is Programming?
-- **ID:** `what-is-programming` · **Position:** 1 of 12 · **Status:** Existing seed — expand in place, keep ID/filename.
+- **ID:** `what-is-programming` · **Position:** 1 of 12 · **Status:** Implemented — expanded in place; ID/filename preserved.
 - **Objective:** Explain what a program is, how an algorithm becomes instructions and why precise, ordered steps matter.
 - **Core concepts and vocabulary:** algorithm, program, source code, input/processing/output, syntax, running/executing code, interpreter, comments, bug and iteration. Vocabulary: *algorithm, program, source code, syntax, execute, interpreter, input, output, debug*.
 - **Assumes:** none. **Examples:** everyday algorithm (making a sandwich/route) vs unambiguous Python steps; running `print("Hello, VERN")`; predicting output of a 3-line script; observing a syntax error.
 - **Practice:** guided `ordering` edit→run→observe→fix; `choice` on algorithm vs program; `fill_blank` for `print("...")`; short `code` examples to read, not execute in the page.
 - **Outcome → next:** Can define an algorithm/program and run a tiny script; next stores changing information in variables.
-- **Library:** — (Library has no Python resource; future addition recommended in §6).
+- **Library:** `python`.
 
 #### 2.2 Variables
-- **ID:** `variables` · **Position:** 2 of 12 · **Status:** Existing seed — expand in place, keep ID/filename.
+- **ID:** `variables` · **Position:** 2 of 12 · **Status:** Implemented — expanded in place; ID/filename preserved.
 - **Objective:** Use variables to name and update values, and choose meaningful names.
 - **Core concepts and vocabulary:** variable, identifier/name, assignment, value, reassignment, expression evaluation order, naming conventions, `print` inspection; why a name represents a value that can change. Vocabulary: *variable, assignment, value, identifier, expression, reassignment*.
 - **Assumes:** what a program/instruction is (2.1). **Examples:** storing `name`, `age`, `score`; `score = score + 5` trace; swapping/update mistakes; invalid vs valid names.
 - **Practice:** `ordering` assignment evaluation; `choice` predicting output after reassignment; `fill_blank` naming/assigning a variable; guided `text_input` for a meaningful variable name.
 - **Outcome → next:** Can trace variable state changes; next classifies the kinds of values variables hold.
-- **Library:** — (no direct entry; future Python resource recommendation).
+- **Library:** `python`.
 
 #### 2.3 Values, Types and Expressions
-- **ID:** `values-types-expressions` · **Position:** 3 of 12 · **Status:** Planned.
+- **ID:** `values-types-expressions` · **Position:** 3 of 12 · **Status:** Implemented.
 - **Objective:** Distinguish core Python value types and use expressions/operators correctly, including conversion and string formatting.
 - **Core concepts and vocabulary:** integers, floats, strings, booleans, `None` as a preview; `type()`, literals, operators (`+ - * / // % **`), concatenation vs numeric addition, comparisons, `int()`/`float()`/`str()`, f-string formatting, floating-point approximation awareness. Vocabulary: *integer, float, string, boolean, None, literal, operator, operand, expression, conversion, f-string*.
 - **Assumes:** variables and assignment (2.2). **Examples:** price × quantity with float caveat; `"2" + "3"` vs `2 + 3`; `5 / 2` vs `5 // 2`; age calculation from input text; formatting a receipt line.
 - **Practice:** `choice` on expression results/types; `fill_blank` for conversion/operator; `text_input` numeric calculation; guided `code` trace of mixed types; short error-prediction check.
 - **Outcome → next:** Can choose types and write expressions; next makes programs choose between paths.
-- **Library:** — (no direct Python entry; future recommendation).
+- **Library:** `python`.
 
 #### 2.4 Decisions and Logic
-- **ID:** `decisions-and-logic` · **Position:** 4 of 12 · **Status:** Planned.
+- **ID:** `decisions-and-logic` · **Position:** 4 of 12 · **Status:** Implemented.
 - **Objective:** Control program flow with boolean expressions, `if`/`elif`/`else` and clear edge-case handling.
 - **Core concepts and vocabulary:** truth values, comparison operators, `and`/`or`/`not`, precedence and parentheses, `if`/`elif`/`else`, indentation/blocks, nested decisions vs early clarity, boundary cases, truth tables. Vocabulary: *condition, boolean expression, comparison, logical operator, branch, block, indentation, edge case*.
 - **Assumes:** values/types/expressions (2.3). **Examples:** grading bands or ticket price rules; login eligibility check; leap-year/range boundary example; rewriting nested conditions as clearer branches.
 - **Practice:** `matching` operators to meanings; `ordering` condition evaluation and branch execution; `choice` on boundary cases; `fill_blank` for `elif`/comparison; guided scenario design.
 - **Outcome → next:** Can make programs branch on conditions; next repeats actions over collections and counts.
-- **Library:** — (no direct Python entry; future recommendation).
+- **Library:** `python`.
 
 #### 2.5 Loops and Repetition
-- **ID:** `loops-and-repetition` · **Position:** 5 of 12 · **Status:** Planned.
+- **ID:** `loops-and-repetition` · **Position:** 5 of 12 · **Status:** Implemented.
 - **Objective:** Use `for` and `while` loops, accumulators and loop control to repeat work reliably.
 - **Core concepts and vocabulary:** iteration, `for` over `range`/strings/lists, `while` and termination conditions, accumulator/pattern variables, counters, `break`/`continue` with restraint, infinite-loop diagnosis, tracing loop state. Vocabulary: *loop, iteration, range, accumulator, counter, termination condition, nested loop*.
 - **Assumes:** decisions/booleans (2.4) and basic types (2.3). **Examples:** summing 1..n; repeated input until valid sentinel; counting vowels; nested multiplication table with a warning about growth; tracing a `while` that fails to update.
 - **Practice:** `ordering` loop execution steps; `choice` on termination/output; `fill_blank` for `for ... in range(...)`; `text_input` numeric trace result; guided `code` conversion from repetition to loop.
 - **Outcome → next:** Can automate repetition and trace iterations; next packages reusable logic into functions.
-- **Library:** — (no direct Python entry; future recommendation).
+- **Library:** `python`.
 
 #### 2.6 Functions and Reuse
-- **ID:** `functions-and-reuse` · **Position:** 6 of 12 · **Status:** Planned.
+- **ID:** `functions-and-reuse` · **Position:** 6 of 12 · **Status:** Implemented.
 - **Objective:** Break a problem into reusable functions with clear parameters, return values and responsibilities.
 - **Core concepts and vocabulary:** function definition/call, parameter vs argument, `return` vs `print`, local scope, pure vs side-effecting functions, default parameters and keyword arguments at an introductory level, docstrings, decomposition and naming. Vocabulary: *function, parameter, argument, return value, scope, call, docstring, decomposition*.
 - **Assumes:** expressions, decisions and loops (2.3–2.5). **Examples:** `area(width, height)`; `is_valid_score(score)`; refactoring repeated tax calculation; tracing scope with local vs global names; choosing function boundaries.
 - **Practice:** `matching` parameter/argument/return; `ordering` call→execute→return; `choice` on `print` vs `return`; `fill_blank` for `def`/return; guided decomposition of a word-count problem.
 - **Outcome → next:** Can design small reusable functions; next stores multiple values in lists and sequences.
-- **Library:** — (no direct Python entry; future recommendation).
+- **Library:** `python`.
 
 #### 2.7 Lists and Sequences
-- **ID:** `lists-and-sequences` · **Position:** 7 of 12 · **Status:** Planned.
+- **ID:** `lists-and-sequences` · **Position:** 7 of 12 · **Status:** Implemented.
 - **Objective:** Store and iterate over ordered collections using list operations, indexing, slicing and mutability awareness.
 - **Core concepts and vocabulary:** list, element, index (zero-based), length, append/insert/remove, membership (`in`), iteration, slicing, mutability and aliasing basics, tuples as immutable sequences preview, list vs string, sorting with a clear criterion. Vocabulary: *list, tuple, index, slice, element, append, mutable, immutable, iteration*.
 - **Assumes:** loops and functions (2.5–2.6). **Examples:** todo titles or scores list; highest score/min/max/index; updating a list in place vs creating a new one; iterating with `enumerate` preview; slicing a string/list.
 - **Practice:** `choice` index/slice result; `ordering` list mutation trace; `fill_blank` for access/append; `text_input` numeric index; guided problem “clean and summarize a list of numbers”.
 - **Outcome → next:** Can manage ordered collections; next associates names with values using dictionaries.
-- **Library:** — (no direct Python entry; future recommendation).
+- **Library:** `python`.
 
 #### 2.8 Dictionaries and Structured Data
-- **ID:** `dictionaries-and-structured-data` · **Position:** 8 of 12 · **Status:** Planned.
+- **ID:** `dictionaries-and-structured-data` · **Position:** 8 of 12 · **Status:** Implemented.
 - **Objective:** Model associated data with dictionaries, choose between lists and dictionaries, and read/write nested structures such as simple JSON.
 - **Core concepts and vocabulary:** key/value pairs, lookup with `[]` and `.get`, adding/updating/deleting keys, iteration over keys/values/items, nested dictionaries/lists, dictionary vs list trade-offs, JSON as a text interchange format, `json.loads`/`json.dumps` preview. Vocabulary: *dictionary, key, value, mapping, lookup, nested structure, JSON, serialization*.
 - **Assumes:** lists and functions (2.6–2.7). **Examples:** student record `{name, scores}`; inventory count dictionary; JSON-like nested note; checking missing keys safely with `.get`; counting word frequencies.
 - **Practice:** `matching` data shape to use case; `choice` output of dictionary operations; `fill_blank` for key access/update; `ordering` modify→serialize→read; guided design of a small record.
 - **Outcome → next:** Can represent structured records and counts; next handles invalid input and errors gracefully.
-- **Library:** — (no direct Python entry; future recommendation).
+- **Library:** `python`.
 
 #### 2.9 Errors and Validation
-- **ID:** `errors-and-validation` · **Position:** 9 of 12 · **Status:** Planned.
+- **ID:** `errors-and-validation` · **Position:** 9 of 12 · **Status:** Implemented.
 - **Objective:** Distinguish syntax/runtime/logic errors and validate input with exceptions and clear messages.
 - **Core concepts and vocabulary:** syntax vs runtime vs logic errors, traceback reading, exception, `try`/`except`/`else`/`finally` overview, raising `ValueError`, validating ranges/types/emptiness, fail-fast vs recovery, user-friendly error messages, not hiding every bug with broad `except`. Vocabulary: *error, exception, traceback, validation, raise, catch, fail fast*.
 - **Assumes:** functions and structured data (2.6–2.8). **Examples:** converting user text to integer and handling bad input; dividing by zero; validating age/score boundaries; reading an error message to locate the failing line.
 - **Practice:** `matching` error categories; `choice` on safest handling; `ordering` stack trace diagnosis; `fill_blank` for `try`/`except ValueError`; guided validation loop with retry limit.
 - **Outcome → next:** Can make programs resilient and explain failures; next develops a systematic debugging and testing workflow.
-- **Library:** — (no direct Python entry; future recommendation).
+- **Library:** `python`.
 
 #### 2.10 Debugging and Testing
-- **ID:** `debugging-and-testing` · **Position:** 10 of 12 · **Status:** Planned.
+- **ID:** `debugging-and-testing` · **Position:** 10 of 12 · **Status:** Implemented.
 - **Objective:** Find and fix defects using a repeatable method, print/inspection, small test cases and edge-case reasoning.
 - **Core concepts and vocabulary:** hypothesis-driven debugging, reproduce → isolate → inspect state → fix → retest; print/debugger breakpoints concept, minimal examples, boundary/empty/duplicate cases, assertions, basic test functions (`assert`), test table, regression check; difference between debugging and testing. Vocabulary: *defect, reproduction, breakpoint, assertion, test case, edge case, regression*.
 - **Assumes:** errors/validation (2.9) and functions (2.6). **Examples:** buggy average function with empty-list/rounding cases; print tracing of loop counters; writing 4 assertions before fixing; bisecting a long conditional; turning a bug report into a test.
 - **Practice:** `ordering` debugging loop; `choice` next diagnostic step; `fill_blank` for assertion/print; `text_input` expected output from a trace; guided test-case table creation.
 - **Outcome → next:** Can systematically diagnose and verify small programs; next stores data in files and organises code into modules.
-- **Library:** `git` (optional further reading on versioning a project; software-engineering depth is elsewhere).
+- **Library:** `python`, `git` (optional further reading on versioning a project; software-engineering depth is elsewhere).
 
 #### 2.11 Files and Modules
-- **ID:** `files-and-modules` · **Position:** 11 of 12 · **Status:** Planned.
+- **ID:** `files-and-modules` · **Position:** 11 of 12 · **Status:** Implemented.
 - **Objective:** Read/write local text/data files safely and split a small program into readable modules.
 - **Core concepts and vocabulary:** relative paths and working directory, `open` with `with`, text encoding UTF-8, read/write/append modes, line handling, JSON files with `json`, file-not-found and malformed-data handling, modules/imports, `if __name__ == "__main__":`, project folder layout, simple README. Vocabulary: *path, working directory, file handle, encoding, mode, module, import, entry point*.
 - **Assumes:** dictionaries/JSON (2.8), errors (2.9) and functions (2.6). **Examples:** load `notes.json` with fallback copy; save and reload a list of records; split `app.py` into `storage.py` and `main.py`; inspect a path error; verify a round trip.
 - **Practice:** `choice` on open modes/path errors; `ordering` load→parse→validate→use→save; `fill_blank` for `with open(...)`; guided file round-trip checklist; short code review checklist.
 - **Outcome → next:** Can persist data and organise a multi-file program; the final lesson assembles all skills into a complete small program.
-- **Library:** `git`, `archivebox` (examples of data persistence/archival context).
+- **Library:** `python`, `git`, `archivebox` (examples of data persistence/archival context).
 
 #### 2.12 Building a Small Python Program
-- **ID:** `programming-project` · **Position:** 12 of 12 · **Status:** Planned.
+- **ID:** `programming-project` · **Position:** 12 of 12 · **Status:** Implemented.
 - **Objective:** Plan, implement, test and explain a small complete command-line program using only standard-library Python.
 - **Core concepts and vocabulary:** project brief, input/process/output specification, menu/command loop, data model, functions, file persistence, validation, test checklist, README, iteration and scope control; connecting Python to the next Tracks. Vocabulary: *specification, menu loop, persistence, module, test checklist, acceptance criterion, refactor*.
 - **Assumes:** all prior Programming lessons. **Examples:** modelled build of a “Study Session Log” with add/list/summary/remove/clear, JSON file storage and invalid-input handling; sample transcript; incremental milestones; common scope creep.
 - **Practice:** guided build milestones with `steps` and code excerpts; `choice` design decisions; `text_input` expected output from a sample transcript; self-check rubric for the final project; no code execution in the page.
 - **Outcome → next:** Completes Programming Foundations with a working small program; next can continue to Algorithms, Web Development, Software Engineering, Data, AI or Embedded depending on interest.
-- **Library:** `git` (recommended further reading for version control after completion).
+- **Library:** `python`, `git` (recommended further reading for version control after completion).
 
 #### D. Exercise progression
 
@@ -521,14 +521,14 @@ Existing lessons use comprehension (`choice`), classification (`matching`), reca
 
 - **Objective:** Build a menu-driven program that records study sessions (topic, minutes, optional note) in a local JSON file, validates input, lists sessions, computes a total and supports deleting an entry.
 - **Required knowledge:** variables/types, expressions, decisions, loops, functions, lists/dicts, validation/exceptions, files/JSON, modules, debugging/testing.
-- **Expected result:** A small project folder with `main.py`, a helper module (for example `storage.py` or `validation.py`), `data.json` created at runtime, a README with run instructions and a test checklist/transcript showing add/list/summary/delete/invalid input.
+- **Expected result:** A small project folder with `main.py`, a helper module (for example `storage.py` or `validation.py`), `sessions.json` created at runtime, a README with run instructions and a test checklist/transcript showing add/list/summary/delete/invalid input.
 - **Skills demonstrated:** requirements-to-code translation, decomposition, data modelling, input validation, file persistence, testing and explanation.
 - **Evaluation criteria:** program runs from a clean folder with standard Python (no third-party packages); all five commands work; malformed/corrupt JSON is handled with a clear message; functions are small and named clearly; at least four edge cases tested; README lets another beginner run it; no silent data loss.
 - **Optional extensions:** filter sessions by topic/date; export a simple text summary; add unit tests with `unittest`; add a “show last 7 days” report; after completing Software Engineering, migrate it into a Git repository with issues and tests.
 
 #### F. Library integration
 
-**Existing anchors:** `git` (version control and project history), `archivebox` (archival/persistence context), `curl` (optional later API interaction preview). **Library gap:** there is currently **no Python language entry** in data/library/. Recommend a future sourced **Python** language resource as the highest-value Library addition for this Track; do not create it in this mission. Until then lessons teach Python directly with code blocks and do not depend on a Library link. Other future recommendations: a concise **debugging** concept resource only after researched; no links should replace direct teaching.
+**Existing anchors:** `python` (official Python reference added for this Track), `git` (version control and project history), `archivebox` (archival/persistence context), `curl` (optional later API interaction preview). Every Programming lesson teaches its concepts directly and links to the Python reference where helpful; the Library no longer lacks a Python entry. Other future recommendations: a concise **debugging** concept resource only after research; no links should replace direct teaching.
 
 ---
 
@@ -682,7 +682,7 @@ Existing lessons use comprehension (`choice`), classification (`matching`), reca
 
 #### F. Library integration
 
-**Existing anchors:** `searxng`, `git`, `btrfs`, `zfs`, `unbound`, `web-platform-tests`. Use them as real-world context after teaching concepts (search/cache, version-control DAGs, tree-structured storage, conformance testing), not as definitions. **Library gaps:** no dedicated algorithms or data-structures entries; no Python entry. Recommend future sourced concept resources only if they add concise reference value; lessons remain self-contained.
+**Existing anchors:** `searxng`, `git`, `btrfs`, `zfs`, `unbound`, `web-platform-tests`. Use them as real-world context after teaching concepts (search/cache, version-control DAGs, tree-structured storage, conformance testing), not as definitions. **Library gaps:** no dedicated algorithms or data-structures entries; the shared Python reference is available in the Library. Recommend future sourced concept resources only if they add concise reference value; lessons remain self-contained.
 
 ---
 
@@ -1633,7 +1633,7 @@ Existing lessons use comprehension (`choice`), classification (`matching`), reca
 
 #### F. Library integration
 
-**Existing anchors:** `git`, `openssh`, `gcc`, `glibc`, `musl`, `linux-kernel`, `nginx`, `systemd`, `podman`, `debian`, `playwright`, `web-platform-tests`, `mozilla-observatory`, `securityheaders`, `http-toolkit`, `mitmproxy`, `fiddler`, `wireshark`, `curl`. Use `git` and testing/tool pages as references after concepts. **Library gaps:** no Python entry (shared with Programming), no testing or code-review concept entry; recommend future Python resource first. Do not turn the Track into a list of tool links.
+**Existing anchors:** `git`, `openssh`, `gcc`, `glibc`, `musl`, `linux-kernel`, `nginx`, `systemd`, `podman`, `debian`, `playwright`, `web-platform-tests`, `mozilla-observatory`, `securityheaders`, `http-toolkit`, `mitmproxy`, `fiddler`, `wireshark`, `curl`. Use `git` and testing/tool pages as references after concepts. **Library gaps:** the shared Python reference is available in the Library; no testing or code-review concept entry exists yet. Recommend future sourced concept resources only if they add concise value; do not turn the Track into a list of tool links.
 
 ---
 
@@ -2276,7 +2276,7 @@ Existing lessons use comprehension (`choice`), classification (`matching`), reca
 ### 6.1 Integration principles
 
 1. **Teach concepts directly; Library links are further reading, not a substitute for explanation.**
-2. **Use only real existing IDs** in lessons and docs; verify against `data/library/<id>.json` before publishing. This document's existing anchors were checked against the current 261-entry catalog.
+2. **Use only real existing IDs** in lessons and docs; verify against `data/library/<id>.json` before publishing. This document's existing anchors were checked against the current 262-entry catalog.
 3. **Prefer the dedicated component pages** for reusable technical building blocks (`systemd`, `apt`, `linux-kernel`, `kvm`, `btrfs`, `tls` component resources, engine pages and so on) and ordinary resource pages for systems/applications/tools.
 4. **No lesson becomes a link list**; typically 1–4 optional “see it in practice” links per relevant lesson, with a short context sentence.
 5. **Future Library additions are proposals only** in this mission; no new Library JSON is created and no existing entries are modified.
@@ -2286,7 +2286,7 @@ Existing lessons use comprehension (`choice`), classification (`matching`), reca
 | Track | Most relevant existing Library anchors (examples; see Track section for full mapping) | Genuine future Library gaps (recommended, not created) |
 | --- | --- | --- |
 | Digital Fundamentals | `debian`, `linux-kernel`, `glibc`, `systemd`, `dns`, `http`, `tls`, `mozilla-firefox`, `gecko`, `nginx`, `tor-browser`, `tails` | Optional digital-literacy concepts; not blocking |
-| Programming Foundations | `git`, `archivebox`, `curl` | **Python language reference**, debugging concept (after research) |
+| Programming Foundations | `python`, `git`, `archivebox`, `curl` | Debugging concept (optional, after research) |
 | Algorithms & Data Structures | `searxng`, `git`, `btrfs`, `zfs`, `unbound`, `web-platform-tests` | Algorithms/data-structures concept resource; Python |
 | Computer Architecture & Digital Systems | `linux-kernel`, `glibc`, `gcc`, `mesa`, `x-org`, `wayland`, `kvm`, `bhyve`, `zfs`, `btrfs`, `linux-from-scratch` | CPU/ISA or logic reference only if reusable/sourced |
 | Operating Systems & Linux | `linux-kernel`, `systemd`, `openrc`, `runit`, `sysvinit`, `apt`, `dnf`, `pacman`, `btrfs`, `zfs`, `apparmor`, `selinux`, `cockpit`, `debian`, `fedora`, `alpine-linux`, `nixos` | Shell/Bash and troubleshooting concept entries (optional) |
@@ -2301,7 +2301,7 @@ Existing lessons use comprehension (`choice`), classification (`matching`), reca
 
 ### 6.3 Criteria for future Library additions
 
-Only add a Library entry when it is a reusable, documentable subject with authoritative sources, not a one-off lesson link. Prioritize shared gaps: Python (Programming, Software Engineering, AI), SQL/data (Data, Web/API, Cloud), Web platform basics HTML/CSS/JavaScript/accessibility (Web), microcontrollers/electronics (Embedded), AI/ML concepts (AI). Do not create duplicate entries for concepts already covered by existing component pages (for example `systemd`, `apt`, `tls`, `http`, `dns`, `kvm`, `podman`).
+Only add a Library entry when it is a reusable, documentable subject with authoritative sources, not a one-off lesson link. Prioritize shared gaps: SQL/data (Data, Web/API, Cloud), Web platform basics HTML/CSS/JavaScript/accessibility (Web), microcontrollers/electronics (Embedded), AI/ML concepts (AI). The shared Python reference was delivered on 2026-12-15 for Programming Foundations and remains useful to Software Engineering and AI. Do not create duplicate entries for concepts already covered by existing component pages (for example `systemd`, `apt`, `tls`, `http`, `dns`, `kvm`, `podman`).
 
 ---
 
@@ -2312,7 +2312,7 @@ Full phase scopes, deliverables, dependencies and definitions of done are in [RO
 | Phase | Primary Track(s) | Key reuse / dependency rationale |
 | --- | --- | --- |
 | 0 | Maintain Digital Fundamentals; freeze IDs/rubrics; prepare curriculum validation checklist | Preserve the only complete public Track and established lesson style. |
-| 1 | Complete **Programming Foundations** (12 lessons incl. existing `what-is-programming`, `variables`) | Unlocks Algorithms, Software Engineering, AI and Embedded; high learner value; existing seed IDs preserved. |
+| 1 | Complete **Programming Foundations** ✅ done (2026-12-15; 12 lessons incl. existing `what-is-programming`, `variables`) | Unlocks Algorithms, Software Engineering, AI and Embedded; high learner value; existing seed IDs preserved. |
 | 2 | **Operating Systems & Linux** | Builds directly on Programming and supports Cloud/Cybersecurity; can be authored in parallel with Computer Architecture or Networking if editors coordinate terminology. |
 | 3 | **Computer Networking** | Required prerequisite for Cloud; strongly supports Cybersecurity and Web; can overlap authoring with OS. |
 | 4 | **Web Development** | High practical value; consumes HTTP/DNS/TLS concepts and JavaScript pedagogy; can also be developed in parallel with Algorithms after Programming if shared terminology review is scheduled. |
@@ -2349,7 +2349,7 @@ Full phase scopes, deliverables, dependencies and definitions of done are in [RO
 - Required prerequisite graph is acyclic; no Track has an artificial required chain. Digital Fundamentals remains optional/recommended rather than a hidden gate.
 - Shared concepts have one canonical owner; duplication watch-list and knowledge gaps documented.
 - Existing implemented Track/lesson IDs are preserved; no public manifest or lesson files were modified in this mission.
-- All Library IDs listed as anchors/lesson references exist in the current 261-entry Library; missing Library subjects are explicitly recommendations, not invented IDs.
+- All Library IDs listed as anchors/lesson references exist in the current 262-entry Library; missing Library subjects are explicitly recommendations, not invented IDs.
 - Cross-document links resolve to root repository files; root-level convention is documented (there is no `docs/` directory).
 
 ---
@@ -2364,6 +2364,6 @@ Full phase scopes, deliverables, dependencies and definitions of done are in [RO
 6. **Assessment progress:** current engine has no persistent assessment or file submission; final projects rely on self-check rubrics. Any future progress/export feature needs a separate privacy-first decision; do not add localStorage/cookies implicitly.
 7. **Manifest metadata gap:** prerequisites/difficulty/effort/outcomes are documentation metadata today; UI rendering requires a future deliberate engine change and must remain backward compatible.
 8. **Library gap prioritization:** Python and SQL/database references are the highest-value future additions; HTML/CSS/JavaScript/Web accessibility, AI/ML and microcontroller/electronics references follow. Do not create low-value stubs.
-9. **Existing seed quality:** `what-is-programming` and `variables` are currently very short; expanding them in place must preserve IDs/titles/routes while keeping the new content beginner-friendly and exercise-backed.
+9. **Existing seed quality (resolved for Programming Foundations):** `what-is-programming` and `variables` were expanded in place with stable IDs, titles and routes. Future content review should check pacing, exercise clarity and source freshness as with every Track.
 10. **Future progress/track discovery:** curated collections, cross-links from Library to Tracks and progress indicators remain separate roadmap work; this curriculum does not implement them.
 11. **Manual browser pass:** once Tracks are authored, perform the manual checks in [TEST_PLAN.md](TEST_PLAN.md), including keyboard/theme/mobile/exercise feedback and project checklist readability.

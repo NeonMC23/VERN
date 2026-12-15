@@ -313,7 +313,16 @@ their owning Track, and verify every referenced Library ID exists in `data/libra
 manifest supports only the existing track/lesson fields; metadata such as prerequisites, difficulty
 and effort is documented as future work, not rendered today. Planned Tracks must not be added to the
 public manifest as placeholders; publish a Track only after its complete lesson set and exercises pass
-the checks in `TEST_PLAN.md` and `scripts/check-language.js --titles`.
+`scripts/validate-tracks.py`, `scripts/check-language.js --titles` and the checks in `TEST_PLAN.md`.
+
+Lesson JSON may set `schema_version: 1` (absent means 1). Future integer versions must be refused
+whole-lesson rather than partially rendered. Lesson-level `sources` entries and block `source_ref`
+references are supported through D5; source entries require `id` and `title`, URLs must pass the safe
+URL policy, and renderer-owned anchors (`src-1`, `src-2`, ...) are generated from array order—never
+authored ids. `scripts/validate-tracks.py` checks these rules as well as supported block/exercise
+schemas and local media paths. Programming Foundations (12 lessons) and Digital Fundamentals
+(6 lessons) are public; the remaining eleven Tracks are specified in `TRACKS-CURRICULUM.md` and
+remain planned until their own implementation phases.
 
 ## Tracks development fixture
 
@@ -334,6 +343,14 @@ never exposes the fixture, even if the query string is added by hand.
 `scripts/build-pages.py` regenerates the HTML pages so navbar and footer stay
 identical everywhere. It reads the current catalogued Library count dynamically. Optional — the
 generated files are committed.
+
+## Tracks validation
+
+`scripts/validate-tracks.py` is read-only and checks the Tracks manifest, track and lesson IDs,
+contiguous orders, lesson file paths, supported block/container tiers, exercise schemas, inline
+links, lesson provenance (`sources`/`source_ref`), schema versions and local image paths. It is
+intended to catch authoring errors before rendering and complements the browser-level manual checks
+in `TEST_PLAN.md`.
 
 ## Library data validation
 
@@ -358,13 +375,13 @@ not part of what a visitor sees, so they are not scanned. Nothing is written: th
 input file it reads before and after, and reports a mismatch instead of staying quiet.
 
 ```bash
-node scripts/check-language.js                    # 261 catalogued entries, no options needed
+node scripts/check-language.js                    # 262 catalogued entries, no options needed
 node scripts/check-language.js --titles           # also the section-label register
 node scripts/check-language.js --only debian      # one resource
 node scripts/check-language.js --help             # options and documented limits
 ```
 
-The current expected result is `CONFORME` with 261/261 entries rendered. The count grows when an
+The current expected result is `CONFORME` with 262/262 entries rendered. The count grows when an
 entry is added to `LIBRARY_RESOURCES`.
 
 | State | Exit code | Meaning |
