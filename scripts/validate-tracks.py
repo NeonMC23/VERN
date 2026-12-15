@@ -200,12 +200,7 @@ def check_leaf(block, ctx, source_ids):
             err(f"{ctx}: image needs non-empty alt text")
         else:
             parsed = urlparse(src.strip())
-            if not parsed.scheme and not src.strip().startswith("//"):
-                # Repository media resolves relative to the lesson JSON directory.
-                relbase = ctx.split(" ")[0]  # callers prefix ctx with lesson-relative dir
-                # The caller supplies image path existence check separately below.
-                pass
-            elif not safe_href(src):
+            if (parsed.scheme or src.strip().startswith("//")) and not safe_href(src):
                 err(f"{ctx}: image src uses a disallowed URL {src!r}")
 
 
