@@ -643,7 +643,32 @@ var LIBRARY_RESOURCES = [
   "tekton",
   "argo-cd",
   "flux",
-  "concourse"
+  "concourse",
+  "stackblitz",
+  "codesandbox",
+  "replit",
+  "github-codespaces",
+  "gitpod",
+  "jetbrains-space",
+  "compiler-explorer",
+  "rust-playground",
+  "go-playground",
+  "pythonanywhere",
+  "jsfiddle",
+  "codepen",
+  "jsbin",
+  "exercism",
+  "leetcode",
+  "codewars",
+  "hackerrank",
+  "project-euler",
+  "freecodecamp",
+  "the-odin-project",
+  "coder",
+  "code-server",
+  "eclipse-che",
+  "codeforces",
+  "advent-of-code"
 ];
 
 (function () {
