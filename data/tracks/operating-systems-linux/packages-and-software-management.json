@@ -1,0 +1,689 @@
+{
+  "schema_version": 1,
+  "id": "packages-and-software-management",
+  "title": "Packages and Software Management",
+  "description": "Packages, repositories, dependencies, Linux package families, sandboxed formats and safe audits.",
+  "content": [
+    {
+      "type": "text",
+      "text": "Linux software is rarely installed as isolated files copied by hand. Distributions use package managers that track metadata, dependencies, versions and file ownership, while repository systems handle trust and updates. This lesson explains how packages work across major Linux families and how sandboxed formats fit alongside system packages, with an emphasis on safe inspection and update habits."
+    },
+    {
+      "type": "heading",
+      "text": "Learning objectives"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Explain packages, repositories, dependency resolution, package formats and low-level versus high-level package tools.",
+        "Recognise the Debian/Ubuntu, Fedora/RHEL, openSUSE, Arch and Alpine package ecosystems and their main commands.",
+        "Compare system packages with sandboxed formats such as Flatpak, Snap and image-based rpm-ostree systems.",
+        "Explain repository trust, signatures, dependency conflicts, updates and rollback trade-offs.",
+        "Perform a safe read-only package audit and avoid risky third-party repositories or partial upgrades."
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "note",
+      "title": "Before you start",
+      "content": [
+        {
+          "type": "text",
+          "text": "You need shell navigation and quoting from lesson 8 and permission/privilege concepts from lesson 7. Package commands that install or remove software require privilege and modify the system; use a disposable VM or container for practice. Read-only queries are marked throughout."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Packages, repositories and dependencies"
+    },
+    {
+      "type": "text",
+      "text": "A package is an archive containing software files plus metadata: package name, version, architecture, description, dependencies, maintainer scripts and file lists. A repository is an indexed collection of packages, usually served over HTTP(S), with signed metadata. A package manager reads repository indexes, resolves dependencies, downloads packages, verifies metadata/signatures, unpacks files, runs required configuration steps and records what was installed in a local database.",
+      "source_ref": "debian-docs"
+    },
+    {
+      "type": "text",
+      "text": "Dependency resolution is the reason package managers exist. If an application needs a library version, the manager checks whether a compatible package is installed or available, then selects a transaction that adds, upgrades or removes packages together. If two packages require incompatible versions, the transaction fails or proposes changes; forcing installation by ignoring dependencies leads to broken software and unsolvable upgrade problems later."
+    },
+    {
+      "type": "definition",
+      "items": [
+        {
+          "term": "Package",
+          "definition": "An archive of files plus metadata, dependencies and installation instructions for one software unit."
+        },
+        {
+          "term": "Repository",
+          "definition": "A collection of packages and metadata served for download, often signed and versioned."
+        },
+        {
+          "term": "Dependency",
+          "definition": "Another package or capability required for a package to install or run correctly."
+        },
+        {
+          "term": "Package manager",
+          "definition": "Tool that resolves dependencies and handles downloads, verifies packages and records installed state."
+        },
+        {
+          "term": "Low-level package tool",
+          "definition": "Installer/query tool such as dpkg or rpm that handles individual package archives without repository dependency solving."
+        },
+        {
+          "term": "Package format",
+          "definition": "The archive format and metadata layout, such as .deb or .rpm."
+        },
+        {
+          "term": "Index",
+          "definition": "Repository metadata describing available packages, versions and dependencies."
+        },
+        {
+          "term": "Repository signature",
+          "definition": "Cryptographic signature that helps verify repository metadata came from a trusted key holder."
+        },
+        {
+          "term": "Atomic update",
+          "definition": "An update deployed as a complete system image/deployment that can switch and roll back as a unit."
+        }
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "tip",
+      "title": "Low-level vs high-level tools",
+      "content": [
+        {
+          "type": "text",
+          "text": "dpkg and rpm can install or query a single package file, but they normally do not fetch repositories or resolve dependency chains. APT, DNF, Zypper, pacman and apk are higher-level managers that use repository metadata to solve dependencies and call low-level tools or libraries. Use high-level tools for normal software management."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Debian and Ubuntu: dpkg and APT"
+    },
+    {
+      "type": "text",
+      "text": "Debian-family systems use .deb packages. dpkg is the low-level tool that unpacks archives, records installed files and queries the local package database; APT is the high-level manager used by Debian, Ubuntu and derivatives. Repositories are configured in /etc/apt/sources.list and files under /etc/apt/sources.list.d/ (exact layout varies across releases). APT maintains package indexes separately from installed state; a missing or stale index can make packages appear unavailable until indexes are refreshed."
+    },
+    {
+      "type": "table",
+      "caption": "Read-only APT/dpkg inspection examples",
+      "columns": [
+        "Command",
+        "What it shows",
+        "Notes"
+      ],
+      "rows": [
+        [
+          "apt list --installed",
+          "Installed packages from APT view",
+          "Long output; pipe to a pager or filter for a name"
+        ],
+        [
+          "apt show package",
+          "Repository metadata for a package",
+          "Description, version, dependencies; read-only"
+        ],
+        [
+          "apt-cache policy package",
+          "Candidate and installed versions and origins",
+          "Useful for checking repositories and versions"
+        ],
+        [
+          "dpkg -l",
+          "Local dpkg package records",
+          "Uses status flags; can filter by pattern"
+        ],
+        [
+          "dpkg -L package",
+          "Files owned by an installed package",
+          "Useful to locate documentation or config paths"
+        ],
+        [
+          "apt list --upgradable",
+          "Available upgrades from configured repositories",
+          "Read-only; does not install updates"
+        ]
+      ]
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "apt list --installed 2>/dev/null | head\napt show bash 2>/dev/null | head -20\ndpkg -l bash\napt list --upgradable 2>/dev/null | head"
+    },
+    {
+      "type": "text",
+      "text": "Output and availability depend on the distribution and whether package indexes have been refreshed. Typical APT package-management commands that modify the system are apt update (refresh indexes), apt upgrade or full-upgrade (apply upgrades), apt install package and apt remove package; these normally require sudo. Scripts often use apt-get because its interface is more stable across versions, while apt is intended for interactive use. Never remove files inside /var/lib/dpkg or force dpkg locks; if a package operation says another process holds the lock, identify the running package process and wait for it to finish.",
+      "source_ref": "ubuntu-docs"
+    },
+    {
+      "type": "heading",
+      "text": "Fedora, RHEL, openSUSE: RPM foundations"
+    },
+    {
+      "type": "text",
+      "text": "RPM-based distributions use .rpm packages. The low-level rpm tool queries, verifies, installs or erases individual packages. Fedora and many RHEL-family systems use DNF as the high-level manager; openSUSE and SUSE Linux Enterprise use Zypper built on libzypp and RPM. Both use repository metadata and solve dependencies. Command names differ, so identify the distribution before copying instructions from a guide."
+    },
+    {
+      "type": "table",
+      "caption": "RPM-family tools",
+      "columns": [
+        "System family",
+        "High-level tool",
+        "Low-level tool",
+        "Read-only examples"
+      ],
+      "rows": [
+        [
+          "Fedora / RHEL family",
+          "dnf",
+          "rpm",
+          "dnf info package; dnf list installed; rpm -q package"
+        ],
+        [
+          "openSUSE / SLE",
+          "zypper",
+          "rpm",
+          "zypper info package; zypper search package; rpm -q package"
+        ],
+        [
+          "Common RPM query",
+          "rpm",
+          "rpm",
+          "rpm -q package; rpm -ql package; rpm -V package"
+        ]
+      ]
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "rpm -q bash\nrpm -ql bash | head\ndnf info bash 2>/dev/null | head -20\nzypper info bash 2>/dev/null | head -20"
+    },
+    {
+      "type": "text",
+      "text": "You do not need to run all of these; from a Fedora machine dnf will be available and zypper may not, while from openSUSE the reverse is true. Query commands are read-only and usually safe without privilege. Modifying commands such as sudo dnf install package, sudo dnf upgrade, sudo zypper refresh, sudo zypper update and sudo zypper install package change the system and require careful update planning. Fedora Silverblue/Kinoite and similar image-based systems use rpm-ostree to compose and layer packages into immutable deployments rather than installing arbitrary packages directly into a mutable root filesystem.",
+      "source_ref": "fedora-docs"
+    },
+    {
+      "type": "heading",
+      "text": "Arch Linux and Alpine Linux"
+    },
+    {
+      "type": "text",
+      "text": "Arch Linux uses the pacman package manager and a rolling-release model: packages are continuously updated rather than released in fixed distribution versions. Partial upgrades (updating one package while leaving its libraries behind) can break dependencies, so full system updates are normally performed together. pacman queries and system updates should be understood before running; user-maintained repositories such as the AUR are not official Arch packages and require reviewing build scripts, not blindly running untrusted scripts. Alpine Linux is a small distribution using apk, often with musl and BusyBox; it is common in containers and minimal systems, and its package names and repositories differ from Debian/RPM families.",
+      "source_ref": "arch-wiki"
+    },
+    {
+      "type": "table",
+      "caption": "Arch and Alpine command overview",
+      "columns": [
+        "Task",
+        "Arch Linux (pacman)",
+        "Alpine Linux (apk)"
+      ],
+      "rows": [
+        [
+          "Query installed package",
+          "pacman -Q package",
+          "apk info package"
+        ],
+        [
+          "Query repository package",
+          "pacman -Si package",
+          "apk search package"
+        ],
+        [
+          "Refresh and upgrade",
+          "pacman -Syu (usually requires root)",
+          "apk update then apk upgrade (requires root)"
+        ],
+        [
+          "Install package",
+          "pacman -S package (requires root)",
+          "apk add package (requires root)"
+        ],
+        [
+          "Remove package",
+          "pacman -R package (requires root)",
+          "apk del package (requires root)"
+        ]
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "warning",
+      "title": "Rolling releases and partial upgrades",
+      "content": [
+        {
+          "type": "text",
+          "text": "On rolling-release distributions, update the system consistently and read distribution news before major upgrades. Do not mix repositories from unrelated distributions or run partial upgrades on Arch. On any distribution, a third-party repository or standalone package can overwrite distribution files and break future upgrades; understand the source, signing and removal plan first."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Sandboxed and image-based software"
+    },
+    {
+      "type": "text",
+      "text": "Traditional packages install files into the system root and share system libraries. Flatpak packages applications with declared runtime dependencies and runs them in sandboxes using portals and explicit permissions. Snap packages run in confinement managed by snapd, are mounted read-only and update automatically by default, with channels/revisions allowing rollback to some degree. These formats trade disk usage and complexity for distribution-independent application delivery and isolation; they do not usually manage kernel drivers, system libraries or system services."
+    },
+    {
+      "type": "table",
+      "caption": "System packages versus sandboxed formats",
+      "columns": [
+        "Format",
+        "Typical scope",
+        "Isolation / update characteristics",
+        "Watch out for"
+      ],
+      "rows": [
+        [
+          "APT/dpkg, DNF/RPM, pacman, apk",
+          "System libraries, services, desktop components, applications",
+          "Integrated with distribution repositories and system permissions",
+          "Mixing third-party repositories; partial upgrades"
+        ],
+        [
+          "Flatpak",
+          "Desktop applications and runtimes",
+          "Per-application sandbox and portals; runtimes shared between apps",
+          "Permissions/portals, runtime size, separate update path"
+        ],
+        [
+          "Snap",
+          "Applications, sometimes command-line tools",
+          "AppArmor-style confinement and read-only squashfs mounts managed by snapd",
+          "Automatic refresh timing, confinement limits, snapd daemon"
+        ],
+        [
+          "rpm-ostree",
+          "Base OS image plus layered packages on atomic systems",
+          "Immutable deployment; rollback by choosing previous deployment",
+          "Rebase/layering model; not the same as mutable apt/dnf systems"
+        ]
+      ]
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "flatpak list 2>/dev/null | head\nsnap list 2>/dev/null | head\nrpm-ostree status 2>/dev/null | head"
+    },
+    {
+      "type": "text",
+      "text": "These read-only commands print available apps/images where the tool and subsystem exist; a command not found simply means that format is not installed on that machine. Do not install multiple packaging tools just to test them on a host system; use a disposable VM if you want to compare. Each format has its own permission and update model, so read its documentation rather than assuming a Flatpak application is automatically safe or unrestricted."
+    },
+    {
+      "type": "heading",
+      "text": "Trust, updates and rollback"
+    },
+    {
+      "type": "text",
+      "text": "Repositories rely on cryptographic signatures and trusted keys. If someone adds an unsigned or weak third-party repository or imports a random signing key, future updates can deliver unwanted packages or break dependencies. Prefer official distribution repositories for system components, read the source and maintainer of third-party packages, and understand how to disable a repository before adding one. Updates fix bugs and security issues, but they can also require service restarts or reboots when kernel or core libraries change."
+    },
+    {
+      "type": "text",
+      "text": "A safe update plan identifies the distribution and current state, reads release notes/security notices, backs up important data or snapshots a VM, applies updates with the distribution's manager, tests critical services and checks logs. If something breaks, packages may be downgraded only with care (cache availability, repository versions); image-based systems or VM snapshots make rollback more predictable. Never force dpkg/rpm to overwrite files or delete lock files to get past a package manager failure."
+    },
+    {
+      "type": "heading",
+      "text": "Safe package audit checklist"
+    },
+    {
+      "type": "steps",
+      "items": [
+        {
+          "title": "Identify the family",
+          "content": [
+            {
+              "type": "text",
+              "text": "Run cat /etc/os-release to see the distribution and version. Use only the high-level package manager intended for that system."
+            }
+          ]
+        },
+        {
+          "title": "Inspect installed and available state",
+          "content": [
+            {
+              "type": "text",
+              "text": "Use read-only queries such as apt list --installed, dnf list installed, pacman -Q, or apk info to inspect packages. Query one package you recognise, such as bash or your desktop environment, rather than dumping huge output."
+            }
+          ]
+        },
+        {
+          "title": "Check available updates",
+          "content": [
+            {
+              "type": "text",
+              "text": "Use the read-only upgrade listing for your family (apt list --upgradable, dnf check-update, pacman -Qu, zypper list-updates, or apk version -l) to learn whether indexes themselves need refreshing first. Refreshing metadata is a modifying operation and may need privilege."
+            }
+          ]
+        },
+        {
+          "title": "Inspect sources and locks",
+          "content": [
+            {
+              "type": "text",
+              "text": "Read repository configuration files such as /etc/apt/sources.list.d/ or /etc/yum.repos.d/ where present. If a package operation is blocked by a lock, use read-only process inspection to see whether a manager is running; do not delete lock files."
+            }
+          ]
+        },
+        {
+          "title": "Plan before changing",
+          "content": [
+            {
+              "type": "text",
+              "text": "For updates or installs, work in a disposable VM first, back up important data, read release notes and apply one coherent transaction. Never disable signature checks or mix unrelated repositories to force an install."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Check your understanding"
+    },
+    {
+      "type": "matching",
+      "prompt": "Match each distribution family with its high-level package manager.",
+      "pairs": [
+        {
+          "left": "Debian / Ubuntu",
+          "right": "APT (with dpkg)"
+        },
+        {
+          "left": "Fedora / RHEL",
+          "right": "DNF (with RPM)"
+        },
+        {
+          "left": "openSUSE / SLE",
+          "right": "Zypper (with RPM)"
+        },
+        {
+          "left": "Alpine",
+          "right": "apk"
+        }
+      ],
+      "explanation": "APT manages .deb packages with dpkg; DNF and Zypper manage RPM packages with RPM underneath; Alpine uses apk and a compact musl/BusyBox environment.",
+      "hint": "Two families use RPM underneath but different high-level tools; Debian uses .deb and Alpine uses apk."
+    },
+    {
+      "type": "ordering",
+      "prompt": "Put a typical package installation transaction in order.",
+      "items": [
+        {
+          "id": "configure",
+          "text": "Unpack files, run configuration hooks and record installed metadata"
+        },
+        {
+          "id": "index",
+          "text": "Read repository metadata/indexes to find package versions and dependencies"
+        },
+        {
+          "id": "verify",
+          "text": "Verify package/repository signatures and checksums where configured"
+        },
+        {
+          "id": "download",
+          "text": "Download the selected packages"
+        },
+        {
+          "id": "resolve",
+          "text": "Resolve dependencies and choose a compatible package set"
+        }
+      ],
+      "answer": [
+        "index",
+        "resolve",
+        "download",
+        "verify",
+        "configure"
+      ],
+      "explanation": "A package manager reads repository metadata, resolves dependencies, downloads packages, verifies signatures/checksums and then unpacks/configures and records them. Exact ordering of verification details varies, but it must establish trust before installation.",
+      "hint": "The manager needs an index and a dependency solution before it downloads; verification happens before installing."
+    },
+    {
+      "type": "choice",
+      "prompt": "A website tells you to add an unknown third-party repository and import its signing key to install a system library. What is the main risk?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "Future updates could install untrusted or incompatible packages and break the system",
+          "feedback": "Correct: repository trust affects future updates, not just the one package."
+        },
+        {
+          "id": "b",
+          "text": "There is no risk because a package manager checks dependencies automatically",
+          "feedback": "Dependency checks do not establish that a repository is trustworthy or compatible with your distribution."
+        },
+        {
+          "id": "c",
+          "text": "Signing keys only affect whether the website looks encrypted",
+          "feedback": "Repository signing keys authenticate package metadata; they have nothing to do with website TLS appearance."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "Once a repository and key are trusted, package metadata from it can influence future installs and upgrades. Prefer official repositories and verify third-party sources and compatibility.",
+      "hint": "Think about what a trusted repository can supply in every future update."
+    },
+    {
+      "type": "choice",
+      "prompt": "What is the difference between rpm and DNF?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "rpm handles individual RPM packages/queries; DNF resolves dependencies and uses repositories",
+          "feedback": "Correct: DNF is the high-level manager built on the RPM ecosystem."
+        },
+        {
+          "id": "b",
+          "text": "rpm is for Debian packages and DNF is for Arch packages",
+          "feedback": "rpm is the RPM ecosystem; Debian uses dpkg/APT and Arch uses pacman."
+        },
+        {
+          "id": "c",
+          "text": "DNF only displays package descriptions and cannot install software",
+          "feedback": "DNF performs dependency resolution, installs, updates and queries; it is not description-only."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "rpm is the low-level tool for RPM packages; DNF is the high-level manager that resolves dependencies and manages repositories/transactions.",
+      "hint": "Which tool understands repositories and dependency chains versus a single package archive?"
+    },
+    {
+      "type": "text_input",
+      "prompt": "Which command lists installed packages using APT on Debian or Ubuntu?",
+      "accept": [
+        "apt list --installed",
+        "dpkg -l"
+      ],
+      "explanation": "apt list --installed lists installed packages from APT's view; dpkg -l is the low-level dpkg query. Both are read-only inspection commands.",
+      "compare": "ci",
+      "hint": "It is a read-only APT query with a common option.",
+      "placeholder": "command"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why are partial upgrades discouraged on a rolling-release distribution such as Arch Linux?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "Updating one package while leaving shared libraries outdated can break dependencies and running programs",
+          "feedback": "Correct: rolling repositories assume a coherent, consistent package set."
+        },
+        {
+          "id": "b",
+          "text": "pacman cannot query package versions",
+          "feedback": "pacman can query versions; the issue is consistency of mixed package versions."
+        },
+        {
+          "id": "c",
+          "text": "Partial upgrades are impossible because Arch has no repositories",
+          "feedback": "Arch has repositories and pacman; the risk is inconsistent partial updates, not absence of repositories."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "Rolling releases generally expect a full system update so packages and shared libraries stay compatible. Updating only one package can leave it needing newer libraries than the rest of the system has.",
+      "hint": "Think about dependencies moving to newer library versions together."
+    },
+    {
+      "type": "text_input",
+      "prompt": "Which low-level tool does APT use to unpack and configure individual .deb packages?",
+      "accept": [
+        "dpkg"
+      ],
+      "explanation": "dpkg is the low-level Debian package tool; APT resolves repositories and dependencies and invokes dpkg for package operations.",
+      "compare": "ci",
+      "hint": "The low-level Debian package tool shares the .deb family.",
+      "placeholder": "tool"
+    },
+    {
+      "type": "heading",
+      "text": "Recap"
+    },
+    {
+      "type": "callout",
+      "variant": "key-points",
+      "title": "Remember these ideas",
+      "content": [
+        {
+          "type": "text",
+          "text": "Packages include files, metadata and dependencies; repositories and indexes let managers resolve and verify software."
+        },
+        {
+          "type": "text",
+          "text": "Use high-level tools for normal work: APT on Debian/Ubuntu, DNF on Fedora/RHEL, Zypper on openSUSE, pacman on Arch, apk on Alpine."
+        },
+        {
+          "type": "text",
+          "text": "Low-level dpkg and rpm handle individual packages/queries; forcing them past dependencies or deleting locks causes fragile systems."
+        },
+        {
+          "type": "text",
+          "text": "Flatpak, Snap and rpm-ostree provide sandboxed or image-based delivery with different permission, update and rollback trade-offs."
+        },
+        {
+          "type": "text",
+          "text": "Prefer official repositories, understand third-party trust and keep updates coherent; inspect read-only before changing."
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "content": [
+        "The Library has entries on ",
+        {
+          "type": "link",
+          "text": "APT",
+          "href": "library/apt/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "dpkg",
+          "href": "library/dpkg/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "DNF",
+          "href": "library/dnf/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "RPM",
+          "href": "library/rpm/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "pacman",
+          "href": "library/pacman/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "Zypper",
+          "href": "library/zypper/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "Flatpak",
+          "href": "library/flatpak/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "snapd",
+          "href": "library/snapd/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "rpm-ostree",
+          "href": "library/rpm-ostree/"
+        },
+        " and ",
+        {
+          "type": "link",
+          "text": "Cockpit",
+          "href": "library/cockpit/"
+        },
+        ". Next, you will see how the system boots and how background services are managed by init systems."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Next: Services and Boot"
+    }
+  ],
+  "sources": [
+    {
+      "id": "debian-docs",
+      "title": "Debian Documentation",
+      "url": "https://www.debian.org/doc/",
+      "publisher": "Debian Project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "ubuntu-docs",
+      "title": "Ubuntu Documentation",
+      "url": "https://documentation.ubuntu.com/",
+      "publisher": "Canonical / Ubuntu community",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "fedora-docs",
+      "title": "Fedora Documentation",
+      "url": "https://docs.fedoraproject.org/",
+      "publisher": "Fedora Project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "arch-wiki",
+      "title": "Arch Wiki",
+      "url": "https://wiki.archlinux.org/",
+      "publisher": "Arch Linux community",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "kernel-docs",
+      "title": "Linux Kernel Documentation",
+      "url": "https://docs.kernel.org/",
+      "publisher": "Linux Kernel Documentation",
+      "accessed": "2026-12-16"
+    }
+  ]
+}

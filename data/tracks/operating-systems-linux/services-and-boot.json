@@ -1,0 +1,652 @@
+{
+  "schema_version": 1,
+  "id": "services-and-boot",
+  "title": "Services and Boot",
+  "description": "Boot stages, GRUB/systemd-boot, initramfs, init systems, systemctl, journals and safe service changes.",
+  "content": [
+    {
+      "type": "text",
+      "text": "When you power on a Linux machine, firmware, a boot loader, the kernel and user-space init cooperate to reach a usable login or graphical session. Once running, services start in dependency order and are supervised. This lesson traces the boot chain and explains systemd, OpenRC, runit and sysvinit so you can inspect services and understand failures safely."
+    },
+    {
+      "type": "heading",
+      "text": "Learning objectives"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Trace the Linux boot sequence from firmware and boot loader to the kernel, initramfs, init system and login target.",
+        "Explain the role of an init system, units/services, dependencies and runlevels/targets.",
+        "Use read-only systemctl and journalctl commands to inspect services and boot logs.",
+        "Describe how GRUB/systemd-boot and initramfs fit into boot and when updates or recovery are needed.",
+        "Compare systemd with OpenRC, runit and sysvinit and follow safe service-inspection habits."
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "note",
+      "title": "Before you start",
+      "content": [
+        {
+          "type": "text",
+          "text": "You need process, filesystem, permission and shell concepts from lessons 3, 6, 7 and 8. No service edits are required. Modify boot configuration or stop services only in a disposable VM. Commands are examples on common systemd distributions unless another init system is named."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "The boot sequence"
+    },
+    {
+      "type": "text",
+      "text": "A simplified Linux boot flow starts with firmware. On modern systems UEFI firmware initialises hardware and reads boot entries from an EFI System Partition (typically FAT-formatted). Older BIOS systems use a different firmware/boot-sector path. UEFI is not itself the boot loader; it starts a boot loader such as GRUB, systemd-boot or a direct EFI kernel stub. The boot loader loads the kernel and an initial RAM filesystem (initramfs) containing early userspace tools and drivers needed to find and mount the real root filesystem.",
+      "source_ref": "kernel-docs"
+    },
+    {
+      "type": "table",
+      "caption": "Stages from power-on to login",
+      "columns": [
+        "Stage",
+        "Typical component",
+        "Purpose"
+      ],
+      "rows": [
+        [
+          "Firmware",
+          "UEFI or legacy BIOS",
+          "Initialises hardware and selects a boot entry/device"
+        ],
+        [
+          "Boot loader",
+          "GRUB, systemd-boot, other loader",
+          "Loads kernel and initramfs; passes kernel command line"
+        ],
+        [
+          "Kernel and initramfs",
+          "Linux kernel + dracut/initramfs image",
+          "Initialises hardware, loads required modules, mounts real root filesystem"
+        ],
+        [
+          "Init (PID 1)",
+          "systemd, OpenRC, runit, sysvinit and others",
+          "Starts user-space services, mounts and targets"
+        ],
+        [
+          "Login/graphical target",
+          "display manager or login prompt",
+          "Authenticates a user and starts their session"
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "text": "The kernel starts the first user-space process (PID 1), the init system. Init continues bringing up local filesystems, devices, networking, logging, display managers and other services. Once the system reaches the requested target, a text login prompt or graphical login manager appears. The exact sequence differs across distributions and hardware, and some steps overlap, but the layered responsibility remains."
+    },
+    {
+      "type": "definition",
+      "items": [
+        {
+          "term": "Firmware",
+          "definition": "Low-level software on hardware that initialises devices and starts a boot loader or EFI application."
+        },
+        {
+          "term": "UEFI",
+          "definition": "Modern firmware interface that boots EFI applications from an EFI System Partition and stores boot entries."
+        },
+        {
+          "term": "Boot loader",
+          "definition": "Program that loads the kernel and initramfs and passes boot parameters."
+        },
+        {
+          "term": "Initramfs",
+          "definition": "Temporary initial RAM filesystem containing kernel modules and tools needed to mount the real root filesystem."
+        },
+        {
+          "term": "Init system",
+          "definition": "The first user-space process (normally PID 1) that starts and supervises system services and targets."
+        },
+        {
+          "term": "Daemon",
+          "definition": "Background system process that provides a service without an interactive terminal."
+        },
+        {
+          "term": "Unit",
+          "definition": "A service-manager configuration object such as a service, socket, timer, mount or target (systemd terminology)."
+        },
+        {
+          "term": "Target / runlevel",
+          "definition": "A named system state or stage that groups units/services to start; terminology varies by init system."
+        },
+        {
+          "term": "Journal",
+          "definition": "Structured system/service log collected by systemd-journald or other logging services."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Boot loaders and initramfs"
+    },
+    {
+      "type": "text",
+      "text": "GRUB is a widely used boot loader on BIOS and UEFI systems. Its configuration is usually generated from distribution scripts and files rather than edited directly in a generated grub.cfg file; the exact source paths and regeneration commands vary. systemd-boot is a minimal UEFI boot manager that reads entry files from the EFI System Partition. Boot loaders can present a menu, load kernels with parameters and chain-load other operating systems. Modifying their configuration is a high-risk boot operation; work in a VM with snapshots and follow distribution documentation.",
+      "source_ref": "grub-manual"
+    },
+    {
+      "type": "text",
+      "text": "An initramfs (generated by tools such as dracut, or distribution-specific tools) contains busybox/coreutils, modules and scripts needed before the real root filesystem is mounted. For example, an encrypted root or storage controller may need a driver or unlock step inside initramfs. After root is mounted, the system switches to it and starts PID 1. A failed kernel/initramfs update can prevent boot; keeping an older kernel entry and testing updates in a VM is a common safety measure."
+    },
+    {
+      "type": "callout",
+      "variant": "warning",
+      "title": "Boot configuration is high risk",
+      "content": [
+        {
+          "type": "text",
+          "text": "Do not edit generated boot-loader configuration, rewrite EFI entries or run boot-repair commands from random guides unless you understand the machine's firmware mode, partitions and recovery options. A mistake can make the system unbootable. Practise in a disposable VM and keep a live USB or recovery plan."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Init systems and service managers"
+    },
+    {
+      "type": "text",
+      "text": "An init system starts user-space services, handles system state changes and often supervises daemons. systemd is the default init and service manager on many major Linux distributions. OpenRC is used by Gentoo, Alpine and others; runit is used by Void and some minimal systems; sysvinit uses classic runlevel scripts and remains available in older/minimal environments. systemd's unit model is more than startup scripts: it includes dependency ordering, socket activation, timers, cgroup accounting and integrated logging through journald.",
+      "source_ref": "systemd-docs"
+    },
+    {
+      "type": "table",
+      "caption": "Service-management families",
+      "columns": [
+        "System",
+        "Core tools / concepts",
+        "Examples of read-only inspection"
+      ],
+      "rows": [
+        [
+          "systemd",
+          "Units, targets, systemctl, journalctl",
+          "systemctl status sshd; systemctl list-units --type=service"
+        ],
+        [
+          "OpenRC",
+          "Service scripts, runlevels, rc-service, rc-update",
+          "rc-service sshd status; rc-update show"
+        ],
+        [
+          "runit",
+          "Service directories with run scripts supervised by runsv",
+          "sv status service-name where installed"
+        ],
+        [
+          "sysvinit",
+          "Scripts in /etc/init.d and runlevels",
+          "/etc/init.d/service status where supported; service management varies"
+        ]
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "tip",
+      "title": "Enable does not mean start",
+      "content": [
+        {
+          "type": "text",
+          "text": "In systemd, enabling a unit usually creates links so it starts automatically at boot; starting a unit runs it now. Stopping a service does not necessarily disable it, and disabling it does not stop the current process. Inspect both is-active and is-enabled before assuming state. Comparable enabled/start concepts exist in other init systems with different command names."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Inspecting services with systemctl"
+    },
+    {
+      "type": "text",
+      "text": "systemctl communicates with systemd over a control socket. Without privilege, users can query many units and statuses; starting, stopping, enabling or masking system units normally requires root authorisation. Read-only commands are ideal for understanding what a service is and whether it is healthy."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "systemctl status sshd\nsystemctl is-active sshd\nsystemctl is-enabled sshd\nsystemctl list-units --type=service --no-pager | head\nsystemctl cat sshd"
+    },
+    {
+      "type": "text",
+      "text": "Output varies by distribution and unit name; on Ubuntu the OpenSSH server unit may be ssh.service or sshd.service, on Fedora sshd.service. Example status excerpt:"
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "● ssh.service - OpenBSD Secure Shell server\n     Loaded: loaded (/usr/lib/systemd/system/ssh.service; enabled; preset: enabled)\n     Active: active (running) since Tue 2026-12-16 09:00:00 UTC; 2h ago\n   Main PID: 812 (sshd)\n   Tasks: 1 (limit: 4500)\n      CPU: 42ms"
+    },
+    {
+      "type": "text",
+      "text": "Read the key fields: Loaded tells you the unit file and whether it is enabled; Active tells you whether it is running, exited or failed, with the last state change; Main PID lists the primary process; recent log lines follow the status block. systemctl cat shows the unit file and drop-in overrides without editing them. Use systemctl --version to confirm systemd is present; another init system will not provide systemctl."
+    },
+    {
+      "type": "heading",
+      "text": "Journals and service logs"
+    },
+    {
+      "type": "text",
+      "text": "systemd-journald collects structured logs from the kernel and services. journalctl reads them with filters by unit, boot, priority or time. Log access may be restricted by group membership or policy, and persistent journals may be configured differently across distributions; if you see only the current boot or no logs, check local configuration/docs rather than assuming the service logged nothing.",
+      "source_ref": "man-journalctl"
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "journalctl -u sshd -n 30 --no-pager\njournalctl -u sshd -b --no-pager\njournalctl -p err -b --no-pager | tail -30\njournalctl -k -b --no-pager | tail -20"
+    },
+    {
+      "type": "text",
+      "text": "These commands are read-only. -u selects a unit, -n limits to recent lines, -b selects the current boot (or -b -1 for previous, depending on journal availability), -p err filters by priority err and above, and -k selects kernel messages. Exact unit names and available history vary; on non-systemd systems inspect /var/log files and init-managed logs instead. Avoid sharing logs containing tokens, personal data or passwords when asking for help."
+    },
+    {
+      "type": "heading",
+      "text": "Changing services safely"
+    },
+    {
+      "type": "text",
+      "text": "Commands such as sudo systemctl start, stop, restart, reload, enable, disable and mask change service state or boot configuration. Prefer reload when a service supports it and you only need configuration re-read; restart briefly interrupts the service. enable/disable control automatic startup, while mask prevents a unit from being started at all (including as a dependency) and is intentionally stronger than disable. After adding or editing a unit file, systemd needs daemon-reload before reading the new definition; never edit distribution unit files directly, and vendor changes can overwrite them."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "# Read-only first: inspect the unit and recent logs before changing it.\nsystemctl cat example.service\njournalctl -u example.service -n 50 --no-pager\n\n# In a disposable VM, an administrator would plan and then run one change at a time:\n# sudo systemctl restart example.service\n# systemctl status example.service --no-pager"
+    },
+    {
+      "type": "text",
+      "text": "The commented commands are illustrative for a disposable VM and require an actual example.service plus privilege. If a service fails, read status and journal output, check its executable path and permissions, configuration syntax and recent changes, then test. A failed ordinary service normally does not stop the machine from booting because critical boot targets wait only on required dependencies; however a failed critical unit or boot loader configuration can prevent reaching login. Recovery may require a previous kernel entry, rescue/emergency target, initramfs/live media and distro-specific repair."
+    },
+    {
+      "type": "heading",
+      "text": "Comparing alternative init systems"
+    },
+    {
+      "type": "text",
+      "text": "OpenRC defines services using scripts with dependencies and runlevels; rc-service manages runtime state and rc-update manages runlevel links. runit uses a directory of supervised services with run scripts: a supervisor starts each service and restarts it if it exits. sysvinit uses ordered init scripts and runlevels; it offers a simpler sequential model with less integrated dependency/sandbox metadata than systemd. Alpine commonly uses OpenRC while also being small and BusyBox-friendly; Void offers runit; FreeBSD has rc.d and different boot design. The concepts of service, dependency and boot target cross systems, but the commands do not."
+    },
+    {
+      "type": "heading",
+      "text": "Safe service and boot inspection checklist"
+    },
+    {
+      "type": "steps",
+      "items": [
+        {
+          "title": "Identify the init system and target",
+          "content": [
+            {
+              "type": "text",
+              "text": "Check /etc/os-release and which init tools exist (systemd, OpenRC, runit, sysvinit). Do not assume systemctl on Alpine or minimal containers."
+            }
+          ]
+        },
+        {
+          "title": "Read status and definition",
+          "content": [
+            {
+              "type": "text",
+              "text": "For systemd, use systemctl status, is-active, is-enabled and cat. These read service state and unit definitions without changing them."
+            }
+          ]
+        },
+        {
+          "title": "Read recent logs",
+          "content": [
+            {
+              "type": "text",
+              "text": "Use journalctl -u unit -n 50 for the affected service, or the appropriate init/log files. Note timestamps and correlate with recent changes."
+            }
+          ]
+        },
+        {
+          "title": "Check dependencies and paths",
+          "content": [
+            {
+              "type": "text",
+              "text": "Inspect executable paths, configuration file permissions, mount availability and dependencies. On systemd, systemctl list-dependencies unit can show relationships read-only."
+            }
+          ]
+        },
+        {
+          "title": "Change only after a plan",
+          "content": [
+            {
+              "type": "text",
+              "text": "In a disposable VM, back up/snapshot, make one deliberate change, verify status/logs and know the rollback. Do not disable essential services or edit boot configurations by trial and error."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Check your understanding"
+    },
+    {
+      "type": "ordering",
+      "prompt": "Put the Linux boot stages in order from power-on to login.",
+      "items": [
+        {
+          "id": "loader",
+          "text": "Boot loader loads the kernel and initramfs"
+        },
+        {
+          "id": "kernel",
+          "text": "Kernel initialises hardware and mounts the root filesystem"
+        },
+        {
+          "id": "firmware",
+          "text": "Firmware selects and starts a boot loader or EFI application"
+        },
+        {
+          "id": "init",
+          "text": "Init system starts user-space services and reaches a target"
+        },
+        {
+          "id": "login",
+          "text": "A login prompt or display manager appears"
+        }
+      ],
+      "answer": [
+        "firmware",
+        "loader",
+        "kernel",
+        "init",
+        "login"
+      ],
+      "explanation": "Firmware hands control to the boot loader, which loads kernel and initramfs. The kernel initialises hardware and mounts root, then PID 1 init starts services and reaches a login/graphical target.",
+      "hint": "Firmware runs first; the loader loads the kernel; kernel root mount prepares for init/user space; login comes last."
+    },
+    {
+      "type": "matching",
+      "prompt": "Match each boot or service component with its role.",
+      "pairs": [
+        {
+          "left": "initramfs",
+          "right": "Early user-space image with drivers/tools to mount the real root filesystem"
+        },
+        {
+          "left": "systemd-boot",
+          "right": "Minimal UEFI boot manager that reads entries from the EFI System Partition"
+        },
+        {
+          "left": "systemd unit",
+          "right": "Configuration object such as a service, socket, timer or target"
+        },
+        {
+          "left": "Journal",
+          "right": "Collected structured logs queried with journalctl or other tools"
+        }
+      ],
+      "explanation": "initramfs bridges kernel and real root; systemd-boot is a UEFI boot manager; units describe managed objects; journals store structured logs.",
+      "hint": "Separate early boot storage tools, the UEFI manager, the service definition object and the logging store."
+    },
+    {
+      "type": "choice",
+      "prompt": "A service fails after a configuration edit. Which is the best next step?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "Inspect systemctl status and journalctl -u service for the error before changing anything",
+          "feedback": "Correct: read-only evidence identifies syntax, permission or path failures before another change."
+        },
+        {
+          "id": "b",
+          "text": "Reinstall the entire operating system immediately",
+          "feedback": "That is disproportionate; logs and status usually identify a config or permission issue quickly."
+        },
+        {
+          "id": "c",
+          "text": "Mask the service permanently so the error disappears",
+          "feedback": "Masking hides the service and can break dependencies; it does not diagnose or fix the failure."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "systemctl status shows state and recent messages; journalctl -u shows detailed logs. Correct the specific config/permission/path issue, then restart and verify. Work in a disposable VM before production changes.",
+      "hint": "Gather evidence from the service manager and logs first."
+    },
+    {
+      "type": "choice",
+      "prompt": "What is the difference between enabling and starting a systemd service?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "Enabling arranges automatic startup at boot; starting runs it now",
+          "feedback": "Correct: each changes a separate aspect of state, and starting/enabling are not interchangeable."
+        },
+        {
+          "id": "b",
+          "text": "Enabling runs it now; starting arranges boot startup",
+          "feedback": "The terms are the reverse: enabling controls boot links, starting controls current runtime state."
+        },
+        {
+          "id": "c",
+          "text": "They are identical commands with different spelling",
+          "feedback": "systemctl enable and systemctl start have different effects and options."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "enable creates boot-time activation links (the unit may remain stopped), while start asks the manager to launch it immediately. Disabling does not stop it now; stopping does not disable it at boot.",
+      "hint": "One concerns future boots, the other concerns the currently running system."
+    },
+    {
+      "type": "text_input",
+      "prompt": "Which systemctl subcommand displays a unit's loaded/active state and recent log lines?",
+      "accept": [
+        "status"
+      ],
+      "explanation": "systemctl status sshd displays unit load state, active state, main PID and recent journal lines without changing service state.",
+      "compare": "ci",
+      "hint": "The systemctl subcommand that shows loaded/active state and recent log lines.",
+      "placeholder": "subcommand"
+    },
+    {
+      "type": "text_input",
+      "prompt": "Which systemd.unit type commonly groups services to define a boot state such as multi-user or graphical login?",
+      "accept": [
+        "target"
+      ],
+      "explanation": "A target (for example multi-user.target or graphical.target) groups units to describe a system state. It is a systemd unit type analogous to a runlevel concept in other init systems.",
+      "compare": "ci",
+      "hint": "It is analogous to a runlevel in sysvinit.",
+      "placeholder": "unit type"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why might a failed ordinary service not prevent Linux from booting?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "Boot targets normally depend on essential units; an ordinary service can fail without blocking the whole boot path",
+          "feedback": "Correct: systemd reports the failure while required boot dependencies still complete."
+        },
+        {
+          "id": "b",
+          "text": "Systemd ignores all service failures and always reports the system as healthy",
+          "feedback": "Failures are reported in status/journal; boot can continue when the failed service is not a required dependency of the target."
+        },
+        {
+          "id": "c",
+          "text": "A failed service is automatically deleted from the disk",
+          "feedback": "Systemd does not delete unit files or software when a service fails."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "A regular service failing does not necessarily block multi-user or graphical targets, though it may reduce functionality. A failed critical unit, kernel/initramfs or boot loader can prevent boot and needs recovery.",
+      "hint": "Think about required dependencies of boot targets versus optional services."
+    },
+    {
+      "type": "heading",
+      "text": "Recap"
+    },
+    {
+      "type": "callout",
+      "variant": "key-points",
+      "title": "Remember these ideas",
+      "content": [
+        {
+          "type": "text",
+          "text": "Boot moves from firmware to boot loader, kernel/initramfs, init (PID 1) and a login/graphical target."
+        },
+        {
+          "type": "text",
+          "text": "Init systems start and supervise services; systemd uses units/targets, while OpenRC, runit and sysvinit use different service/runlevel models and commands."
+        },
+        {
+          "type": "text",
+          "text": "systemctl status/is-active/is-enabled/cat and journalctl -u are read-only ways to inspect services and logs."
+        },
+        {
+          "type": "text",
+          "text": "Enabling controls boot startup; starting controls current runtime; restart/reload modify running services, and boot edits need backups and VM testing."
+        },
+        {
+          "type": "text",
+          "text": "Inspect services, paths, permissions and logs before making changes; never disable essential units or edit generated boot configs blindly."
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "content": [
+        "Library pages for ",
+        {
+          "type": "link",
+          "text": "systemd",
+          "href": "library/systemd/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "OpenRC",
+          "href": "library/openrc/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "runit",
+          "href": "library/runit/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "sysvinit",
+          "href": "library/sysvinit/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "systemd-boot",
+          "href": "library/systemd-boot/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "GRUB",
+          "href": "library/grub/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "dracut",
+          "href": "library/dracut/"
+        },
+        " and ",
+        {
+          "type": "link",
+          "text": "elogind",
+          "href": "library/elogind/"
+        },
+        " show real components and alternatives. Next, you will combine logs, resources, configuration and backups into a structured troubleshooting method."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Next: Administration and Troubleshooting"
+    }
+  ],
+  "sources": [
+    {
+      "id": "kernel-docs",
+      "title": "Linux Kernel Documentation",
+      "url": "https://docs.kernel.org/",
+      "publisher": "Linux Kernel Documentation",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "systemd-docs",
+      "title": "systemd Documentation",
+      "url": "https://systemd.io/",
+      "publisher": "systemd project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "systemd-man",
+      "title": "systemd Manual Pages",
+      "url": "https://www.freedesktop.org/software/systemd/man/latest/",
+      "publisher": "systemd project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "man-systemctl",
+      "title": "systemctl(1) — systemd manual page",
+      "url": "https://www.freedesktop.org/software/systemd/man/latest/systemctl.html",
+      "publisher": "systemd project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "man-journalctl",
+      "title": "journalctl(1) — systemd manual page",
+      "url": "https://www.freedesktop.org/software/systemd/man/latest/journalctl.html",
+      "publisher": "systemd project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "grub-manual",
+      "title": "GNU GRUB Manual",
+      "url": "https://www.gnu.org/software/grub/manual/grub/",
+      "publisher": "GNU Project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "man-dracut",
+      "title": "dracut(8) — Linux manual page",
+      "url": "https://man7.org/linux/man-pages/man8/dracut.8.html",
+      "publisher": "Linux man-pages project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "openrc-repo",
+      "title": "OpenRC Repository",
+      "url": "https://github.com/OpenRC/openrc",
+      "publisher": "OpenRC project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "runit-docs",
+      "title": "runit Documentation",
+      "url": "https://smarden.org/runit/",
+      "publisher": "runit project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "sysvinit-repo",
+      "title": "sysvinit Repository",
+      "url": "https://github.com/slicer69/sysvinit",
+      "publisher": "sysvinit project",
+      "accessed": "2026-12-16"
+    }
+  ]
+}

@@ -38,6 +38,55 @@
       "text": "Users, UIDs and accounts"
     },
     {
+      "type": "definition",
+      "items": [
+        {
+          "term": "UID",
+          "definition": "Numeric user identifier used by the kernel to identify a user; root has UID 0."
+        },
+        {
+          "term": "GID",
+          "definition": "Numeric group identifier used for group ownership and membership."
+        },
+        {
+          "term": "Root",
+          "definition": "The privileged user with UID 0 who can bypass many ordinary permission checks."
+        },
+        {
+          "term": "Owner / group / other",
+          "definition": "The three permission classes for an inode: owning user, owning group and everyone else."
+        },
+        {
+          "term": "Mode bits",
+          "definition": "Read, write and execute permissions assigned to owner, group and other."
+        },
+        {
+          "term": "Octal mode",
+          "definition": "Compact notation for permissions adding r=4, w=2, x=1 for each class."
+        },
+        {
+          "term": "Umask",
+          "definition": "Permission mask inherited by processes and applied when creating new files/directories."
+        },
+        {
+          "term": "sudo",
+          "definition": "Controlled privilege-escalation tool that authorises specific administrative commands."
+        },
+        {
+          "term": "Least privilege",
+          "definition": "Giving a user, process or service only the access needed for its task."
+        },
+        {
+          "term": "Service account",
+          "definition": "A restricted account used by a background service instead of a human login."
+        },
+        {
+          "term": "ACL",
+          "definition": "Access control list granting permissions to specific additional users or groups beyond mode bits."
+        }
+      ]
+    },
+    {
       "type": "text",
       "text": "Every process runs with a user identity (real/effective UID) and group identity (GID). Usernames are human-friendly labels; the kernel primarily checks numeric UIDs and GIDs. The root user has UID 0 and bypasses many permission checks, so administrative commands are powerful and dangerous if misused. Ordinary users should use sudo or a similar mechanism for specific privileged tasks rather than logging in as root continuously.",
       "source_ref": "man-credentials"

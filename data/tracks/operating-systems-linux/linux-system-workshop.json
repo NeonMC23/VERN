@@ -1,0 +1,715 @@
+{
+  "schema_version": 1,
+  "id": "linux-system-workshop",
+  "title": "Linux System Workshop",
+  "description": "Workspace administration runbook: least privilege, inspection, incident drill, rubric and extensions.",
+  "content": [
+    {
+      "type": "text",
+      "text": "You have built a working model of Linux from kernel and user space through processes, memory, filesystems, permissions, shell, packages, services and troubleshooting. The final workshop asks you to combine those skills in a disposable or simulated Linux environment and produce a clear, safe administration runbook that another learner could reproduce."
+    },
+    {
+      "type": "heading",
+      "text": "Learning objectives"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Integrate OS concepts and Linux commands into a coherent workspace administration plan.",
+        "Design a least-privilege user/group and directory/permission policy for a small workspace.",
+        "Gather and interpret system, process, service, package and storage evidence using read-only commands.",
+        "Create and demonstrate a safe troubleshooting incident with rollback or backup reasoning.",
+        "Document a reproducible runbook, validate it against a rubric and identify improvements or extensions."
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "note",
+      "title": "Before you start",
+      "content": [
+        {
+          "type": "text",
+          "text": "Complete lessons 1–11 or use them as reference. This project is designed for a disposable local Linux environment such as a virtual machine, container, WSL, live session or a conceptual/paper workspace where a command cannot be run. VΞRN does not run your commands, inspect your machine or collect your project. Never practise system-changing steps on a production computer; use an environment you can discard or snapshot."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Project brief: Linux workspace administration runbook"
+    },
+    {
+      "type": "text",
+      "text": "You are the new administrator for a small, newly installed Linux workspace used by one learner for study projects. The workspace needs a safe directory layout with deliberate permissions, a documented identity/group rationale, evidence of healthy system inspection, a small troubleshooting incident handled without destructive guesswork, and a backup/rollback note. Produce a concise runbook that records what you checked, what you changed and how someone else can verify it."
+    },
+    {
+      "type": "definition",
+      "items": [
+        {
+          "term": "Inventory",
+          "definition": "A recorded list of systems, identities, services, packages or paths relevant to administration."
+        },
+        {
+          "term": "Baseline",
+          "definition": "The recorded starting state of a system before planned changes."
+        },
+        {
+          "term": "Hardening",
+          "definition": "Reducing unnecessary exposure and privilege while preserving required functionality."
+        },
+        {
+          "term": "Runbook",
+          "definition": "A reproducible operational document with commands, expected results, verification and rollback."
+        },
+        {
+          "term": "Service owner",
+          "definition": "The process or team responsible for a service's configuration, operation and updates."
+        },
+        {
+          "term": "Update policy",
+          "definition": "The planned cadence and verification steps for installing security and feature updates."
+        },
+        {
+          "term": "Backup policy",
+          "definition": "The documented schedule, locations, retention and restore testing for important data."
+        },
+        {
+          "term": "Reproducibility",
+          "definition": "The ability of another person to repeat a recorded procedure and obtain the same verified result."
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "caption": "Project requirements",
+      "columns": [
+        "ID",
+        "Requirement",
+        "Expected artifact / evidence"
+      ],
+      "rows": [
+        [
+          "R1",
+          "Environment and safety statement",
+          "Distribution/version, kernel release, init system if known, whether the environment is a disposable VM/container/WSL/live session or conceptual, and safety boundaries"
+        ],
+        [
+          "R2",
+          "Identity and least-privilege plan",
+          "Output/rationale for current user id and groups; if using a VM, a documented group/user plan for a shared project; explain least privilege and what requires sudo"
+        ],
+        [
+          "R3",
+          "Directory tree and permission design",
+          "A table of directories/files with path, purpose, owner/group, mode and justification; demonstrate at least private 700/600, executable 755 or 700 where appropriate, and a shared directory plan"
+        ],
+        [
+          "R4",
+          "System inspection evidence",
+          "Read-only evidence for processes, memory, storage/filesystems, one package query and one service/process check; include commands and expected/observed result summaries"
+        ],
+        [
+          "R5",
+          "Troubleshooting incident",
+          "A safe reproducible fault (or clearly documented simulation) with symptom, evidence, diagnosis, one fix, verification and rollback/restore note; permissions or an owned test service/file are suitable"
+        ],
+        [
+          "R6",
+          "Backup, rollback and change record",
+          "How configuration/data was backed up or snapshotted and how a change would be reversed; note any commands that modify state"
+        ],
+        [
+          "R7",
+          "Reproducible runbook and reflection",
+          "Readable runbook with commands, expected results, verification, limitations and least-privilege reflection; self-assessment against rubric"
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Learning goals and required knowledge"
+    },
+    {
+      "type": "text",
+      "text": "This project draws on every lesson: OS layers and system calls (1–2), processes/signals (3), threads/concurrency awareness (4), memory inspection (5), filesystems/storage (6), users/groups/permissions (7), shell pipelines/safe quoting (8), package audits (9), services/boot/init differences (10) and troubleshooting/change control (11). You do not need to memorise every option; you need to choose appropriate read-only commands, explain their output and make only justified, reversible changes."
+    },
+    {
+      "type": "heading",
+      "text": "Suggested implementation plan"
+    },
+    {
+      "type": "steps",
+      "items": [
+        {
+          "title": "Stage 1 — Prepare and record the baseline",
+          "content": [
+            {
+              "type": "text",
+              "text": "Create or start a disposable local environment. Run read-only identification commands: cat /etc/os-release, uname -r, id, pwd, df -h, df -i, free -h. Record the distribution/version, kernel, shell and that this is a disposable workspace. If a command is unavailable on a minimal system, note that and use an available alternative rather than installing packages just for the audit."
+            }
+          ]
+        },
+        {
+          "title": "Stage 2 — Design identities and the directory tree",
+          "content": [
+            {
+              "type": "text",
+              "text": "Decide what the workspace must protect: private notes, project files, a shared folder and temporary output. Record intended paths under a project root such as $HOME/os-lab. Choose owner/group and modes using least privilege. In a disposable VM only, optionally plan commands to create a project group and add a test user; otherwise document the conceptual group policy and demonstrate permissions on directories owned by your current user without modifying other accounts."
+            }
+          ]
+        },
+        {
+          "title": "Stage 3 — Create and inspect the safe workspace",
+          "content": [
+            {
+              "type": "text",
+              "text": "Create only the sandbox directories/files you need inside your own home or disposable VM, apply explicit modes and a small test file, then inspect with ls -ld and ls -l. Save before/after evidence. Example safe commands are shown below; adapt paths and avoid modifying system directories."
+            }
+          ]
+        },
+        {
+          "title": "Stage 4 — Gather OS, process, storage, package and service evidence",
+          "content": [
+            {
+              "type": "text",
+              "text": "Use read-only commands from the track: ps for a process snapshot, free -h for memory, df -h/df -i and du for storage, the distribution's package query for one installed package such as bash, and systemctl status/cat or an init-specific alternative for one service or inspect your own background process if running in a container without systemd. Summarise what you observed rather than pasting secrets or huge logs."
+            }
+          ]
+        },
+        {
+          "title": "Stage 5 — Run a safe troubleshooting incident",
+          "content": [
+            {
+              "type": "text",
+              "text": "Choose a controlled fault you own: for example make a sandbox file unreadable to a test command (chmod 000 on $HOME/os-lab/private/notes.txt, then observe cat failing with Permission denied), diagnose using id/ls/stat, restore mode 600, verify, and document. In a disposable VM with a test service, stopping or misconfiguring that non-essential test service is another option. Never stop a critical system service or modify boot configuration."
+            }
+          ]
+        },
+        {
+          "title": "Stage 6 — Document backup/rollback, verify and self-assess",
+          "content": [
+            {
+              "type": "text",
+              "text": "Show how you would back up or snapshot the configuration/data before a change and how to restore it. For the sandbox incident, record the original mode and restoration command. Re-read your runbook from the top as another learner: are paths, commands, expected results, distro adaptations and safety limits clear? Complete the rubric and optional extension list."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Relevant safe commands and explanations"
+    },
+    {
+      "type": "text",
+      "text": "The following commands are read-only unless a heading and note explicitly says they modify your sandbox. Replace example paths with a directory inside your own home or disposable VM. Commands are illustrative Linux examples; some utilities or unit names differ by distribution."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "cat /etc/os-release\nuname -r\nid\npwd\ndf -h\ndf -i\nfree -h\nps -eo pid,ppid,stat,comm --sort=pid | head -15"
+    },
+    {
+      "type": "text",
+      "text": "These baseline commands show distribution identity, kernel release, current identity/groups, working directory, filesystem capacity/inode use, memory pressure and a process snapshot. If a command reports permission denied or is absent on a minimal system, note that observation rather than forcing installation or using privileged shortcuts."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "# Sandbox setup inside your home directory or disposable VM\nmkdir -p \"$HOME/os-lab/private\" \"$HOME/os-lab/projects\" \"$HOME/os-lab/shared\"\nchmod 700 \"$HOME/os-lab/private\"\nchmod 755 \"$HOME/os-lab/projects\"\nchmod 755 \"$HOME/os-lab/shared\"\nprintf 'private study notes\\n' > \"$HOME/os-lab/private/notes.txt\"\nchmod 600 \"$HOME/os-lab/private/notes.txt\"\nls -ld \"$HOME/os-lab\" \"$HOME/os-lab/private\" \"$HOME/os-lab/projects\" \"$HOME/os-lab/shared\"\nls -l \"$HOME/os-lab/private/notes.txt\""
+    },
+    {
+      "type": "text",
+      "text": "These commands create and inspect only the listed sandbox paths. They do not use sudo or touch system directories. The private directory is 700 so other users cannot list or enter it; notes.txt is 600 so only its owner can read/write it. Projects and shared directories are 755 for the basic single-user lab; for a multi-user shared directory, the runbook should explain a group-owned directory and an appropriate group permission policy in a disposable VM rather than opening it to everyone."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "du -sh \"$HOME/os-lab\"\napt list --installed 2>/dev/null | head\n# On Fedora/RHEL use: dnf list installed | head\n# On Arch use: pacman -Q | head\n# On Alpine use: apk info | head\nsystemctl status sshd --no-pager 2>/dev/null | head -15\n# If systemd is not present, inspect your own shell/background job or the distribution's init tools."
+    },
+    {
+      "type": "text",
+      "text": "Only run the package and service command relevant to your distribution. Piping to head keeps output readable; missing services or commands are evidence about the environment, not failures to hide. In a container, systemd may not be present at all; use read-only process inspection such as ps and init documentation instead."
+    },
+    {
+      "type": "callout",
+      "variant": "warning",
+      "title": "Group and privilege changes belong in a disposable VM",
+      "content": [
+        {
+          "type": "text",
+          "text": "Creating users or groups and using sudo changes system identity data. If your project includes a multi-user policy, perform those commands only in a disposable VM and document them as an optional lab. Never modify existing accounts on a shared or production machine. Prefer conceptual permission tables when you do not have an isolated VM."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Example multisession directory and group plan"
+    },
+    {
+      "type": "text",
+      "text": "For a small shared workspace in a disposable VM, a runbook might propose a project group such as projectteam, a directory /srv/project with group ownership projectteam and mode 2775 (setgid so new items inherit the group), while private notes stay in a user-owned 700 directory. Those commands require sudo and membership changes need a fresh login; test them only in the VM. The important deliverable is the rationale and least-privilege table, not creating real accounts on a host."
+    },
+    {
+      "type": "table",
+      "caption": "Example permission plan to adapt, not blindly copy",
+      "columns": [
+        "Path / item",
+        "Purpose",
+        "Owner:group",
+        "Mode",
+        "Why"
+      ],
+      "rows": [
+        [
+          "$HOME/os-lab",
+          "Project root",
+          "learner:learner",
+          "755",
+          "Owner can enter; others can traverse only where explicitly allowed"
+        ],
+        [
+          "$HOME/os-lab/private",
+          "Private notes",
+          "learner:learner",
+          "700",
+          "Only owner can list or enter"
+        ],
+        [
+          "$HOME/os-lab/private/notes.txt",
+          "Study notes",
+          "learner:learner",
+          "600",
+          "Only owner reads/writes private content"
+        ],
+        [
+          "$HOME/os-lab/projects",
+          "Own project files",
+          "learner:learner",
+          "755",
+          "Owner manages; group/other read/traverse for non-sensitive project files"
+        ],
+        [
+          "$HOME/os-lab/shared (VM plan)",
+          "Shared collaboration folder",
+          "learner:projectteam",
+          "2775",
+          "Group members collaborate; setgid inherits group; only in disposable VM"
+        ],
+        [
+          "/etc (example system config)",
+          "System configuration",
+          "root:root",
+          "various",
+          "Never change recursively; inspect only unless authorised"
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Expected results and validation guidance"
+    },
+    {
+      "type": "text",
+      "text": "A complete runbook should let a reader answer: What environment was used and what safety boundaries applied? What commands were run and what did they show? Which identities own which paths and why are those modes minimal? What did process/memory/storage/package/service inspection reveal? What was the incident, how was it diagnosed, what fixed it and how was recovery verified? What backup/rollback method exists and what remains uncertain? Include expected outputs or concise transcript excerpts so a reader can compare, and clearly mark whether a command was read-only or modified the sandbox."
+    },
+    {
+      "type": "table",
+      "caption": "Validation checks for the runbook",
+      "columns": [
+        "Check",
+        "How to verify"
+      ],
+      "rows": [
+        [
+          "Environment and safety",
+          "Distro/kernel/identity recorded; disposable/conceptual boundary and no production changes stated"
+        ],
+        [
+          "Permission design",
+          "Every path has owner/group/mode and rationale; private 700/600 demonstrated; no 777 justification unless explicitly explained as a throwaway lab and still discouraged"
+        ],
+        [
+          "Read-only evidence",
+          "Process, memory, storage, package and service outputs are explained and fit the environment; distro command adaptations noted"
+        ],
+        [
+          "Incident quality",
+          "Symptom → evidence → diagnosis → one fix → verification → rollback is reproducible and uses owned/sandbox paths only"
+        ],
+        [
+          "Backup/rollback",
+          "Backup/snapshot or restoration method is explicit and appropriate for the changed item; not merely 'reinstall'"
+        ],
+        [
+          "Documentation quality",
+          "Commands are readable, paths clear, expected results shown, limitations and least-privilege reflection included"
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "text": "If something fails while validating, check your current directory, path spelling, ownership/modes with ls -ld/stat, command availability and init/distro differences before changing anything. A missing command or service on a minimal VM is a documentation point, not a reason to force-install tools. If you make an error in the sandbox incident, restore the original mode or remove only the sandbox path you created and record what you learned."
+    },
+    {
+      "type": "heading",
+      "text": "Completion rubric"
+    },
+    {
+      "type": "table",
+      "caption": "Self-assessment rubric",
+      "columns": [
+        "Criterion",
+        "Meets expectations",
+        "Needs work"
+      ],
+      "rows": [
+        [
+          "Environment and safety",
+          "Clear environment/distro/kernel/init, disposable boundary, no risky system changes; commands marked read-only or modifying",
+          "Unclear environment, unsafe sudo/boot/system changes, or destructive commands without backup"
+        ],
+        [
+          "Identity and least privilege",
+          "User/group rationale explains access; VM group plan is optional and safe; sudo need is justified",
+          "Broad group ownership, default root use, or permissions granted without reason"
+        ],
+        [
+          "Directory and permission table",
+          "Explicit paths, purposes, owners/groups, modes and least-privilege justification; safe sandbox demonstration",
+          "Missing modes/justification, inconsistent commands, or world-writable solution without analysis"
+        ],
+        [
+          "System inspection",
+          "Read-only process, memory, storage, package and service evidence is explained appropriately for the distro and environment",
+          "Outputs pasted without interpretation, wrong tool assumptions or missing categories"
+        ],
+        [
+          "Troubleshooting incident",
+          "Safe reproducible fault with symptom/evidence/diagnosis/fix/verification and rollback",
+          "Guesses, destructive fix, unverified result or affects system services"
+        ],
+        [
+          "Backup and rollback",
+          "Concrete backup/snapshot or restoration plan for changed items and data",
+          "No recovery path or reliance on reinstall"
+        ],
+        [
+          "Runbook communication",
+          "Another learner can follow commands, expected results and limitations; reflection on least privilege and improvements",
+          "Incomplete steps, unexplained commands, secrets included or no limitations"
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Optional extensions"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Write a small read-only Bash audit script that prints distro/kernel, identity, disk, memory and package query output with clear labels; test it in the sandbox.",
+        "Add a systemd user service in a disposable VM for a harmless test task and document its unit file, logs and cleanup; compare with an OpenRC/runit script if available.",
+        "Use a VM snapshot before and after the incident and compare what changed.",
+        "In a VM only, demonstrate a private shared group directory with setgid or an ACL and explain how membership changes require a new login.",
+        "Create a simple log-rotation or package-update checklist without changing a production system.",
+        "After the Cloud Track, containerize the read-only audit workflow and compare VM/container isolation and permissions.",
+        "Add a one-page troubleshooting decision tree for service failure, disk full and permission denied using the scenarios from lesson 11."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Check your understanding"
+    },
+    {
+      "type": "ordering",
+      "prompt": "Put the workshop workflow in a safe order.",
+      "items": [
+        {
+          "id": "verify",
+          "text": "Verify the incident fix and final permissions with read-only commands"
+        },
+        {
+          "id": "baseline",
+          "text": "Record environment, identity and read-only system baseline"
+        },
+        {
+          "id": "plan",
+          "text": "Design the directory tree, permission table and least-privilege rationale"
+        },
+        {
+          "id": "sandbox",
+          "text": "Create the safe sandbox workspace and inspect it"
+        },
+        {
+          "id": "incident",
+          "text": "Run the controlled incident, diagnose, fix and note rollback"
+        },
+        {
+          "id": "document",
+          "text": "Complete the runbook, rubric and reflection"
+        }
+      ],
+      "answer": [
+        "baseline",
+        "plan",
+        "sandbox",
+        "verify",
+        "incident",
+        "document"
+      ],
+      "explanation": "A safe workflow records the baseline, designs a least-privilege plan, builds the sandbox, verifies its state, performs a controlled incident with rollback, and finishes the runbook and reflection. Verification also happens during each step; the ordering shown emphasizes the core progression.",
+      "hint": "Baseline and plan come before creating the sandbox; verify permissions before moving to the incident drill; document throughout/finish with reflection."
+    },
+    {
+      "type": "choice",
+      "prompt": "Which change is most appropriate to make on a production machine during this beginner workshop?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "None of the dangerous system changes; perform modifications only in a disposable VM/container and use read-only commands elsewhere",
+          "feedback": "Correct: the workshop is designed for disposable practice; modifying production accounts, services or boot config is not needed."
+        },
+        {
+          "id": "b",
+          "text": "Create real shared groups and recursive ownership changes on the host",
+          "feedback": "Group/user changes should be confined to a disposable VM or documented conceptually; recursive ownership changes can break a host."
+        },
+        {
+          "id": "c",
+          "text": "Edit the boot loader configuration to test recovery",
+          "feedback": "Boot configuration testing requires a disposable VM with recovery access, not a production machine."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "The project prioritises safe, reproducible learning. Use a disposable VM/container/live session for modifications and document conceptual plans if unavailable; read-only inspection is appropriate elsewhere.",
+      "hint": "Where should administration experiments happen?"
+    },
+    {
+      "type": "matching",
+      "prompt": "Match each runbook section with the evidence it should contain.",
+      "pairs": [
+        {
+          "left": "Environment and safety",
+          "right": "Distribution, kernel, init system and disposable/conceptual boundary"
+        },
+        {
+          "left": "Permission table",
+          "right": "Path, owner/group, mode and least-privilege rationale"
+        },
+        {
+          "left": "Troubleshooting incident",
+          "right": "Reproducible symptom, logs/evidence, diagnosis, fix and verification"
+        },
+        {
+          "left": "Backup and rollback",
+          "right": "Snapshot/backup method and restoration or reverse change"
+        }
+      ],
+      "explanation": "The environment section identifies the system and safety limits; the permission table justifies access; the incident section documents evidence-to-fix; backup/rollback explains recovery.",
+      "hint": "Match the purpose of each section to its concrete evidence."
+    },
+    {
+      "type": "text_input",
+      "prompt": "Which octal mode gives only the owner read/write permission for a sandbox notes file (rw-------)?",
+      "accept": [
+        "600"
+      ],
+      "explanation": "chmod 600 gives the owner read/write (rw-------) and no permissions to group or other. It should be applied only to the intended sandbox file.",
+      "compare": "ci",
+      "hint": "Owner read/write only, no group or other permissions.",
+      "placeholder": "mode"
+    },
+    {
+      "type": "text_input",
+      "prompt": "Which command shows the current user's effective UID, primary group and supplementary groups?",
+      "accept": [
+        "id"
+      ],
+      "explanation": "id prints uid/gid and supplementary groups. whoami prints only the username, which is less complete for permission troubleshooting.",
+      "compare": "ci",
+      "hint": "A short two-letter command prints identity information.",
+      "placeholder": "command"
+    },
+    {
+      "type": "choice",
+      "prompt": "In the controlled incident, you make a sandbox notes file mode 000 with chmod and then cat fails. Which verification best confirms the fix?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "Restore the original mode 600, read the file successfully again and record the mode change and result",
+          "feedback": "Correct: it reverses exactly the controlled fault and verifies the intended behaviour."
+        },
+        {
+          "id": "b",
+          "text": "Change permissions to 777 and assume the issue is fixed",
+          "feedback": "That hides the lesson about least privilege and exposes the file to all users."
+        },
+        {
+          "id": "c",
+          "text": "Reboot the VM and hope the file becomes readable",
+          "feedback": "A reboot does not restore mode bits; the fault would remain and the verification is absent."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "A good incident drill records the original mode, changes only the sandbox item, restores the mode deliberately and verifies both the failure and the recovery. 777 violates least privilege.",
+      "hint": "Return to the documented least-privilege mode and repeat the observation."
+    },
+    {
+      "type": "heading",
+      "text": "Recap"
+    },
+    {
+      "type": "callout",
+      "variant": "key-points",
+      "title": "Remember these ideas",
+      "content": [
+        {
+          "type": "text",
+          "text": "A Linux administration runbook documents environment, safety, identities, permissions, read-only evidence, incident handling, verification and rollback."
+        },
+        {
+          "type": "text",
+          "text": "Use least privilege: private directories/files use 700/600; avoid world-writable permissions and justify every sudo or group change."
+        },
+        {
+          "type": "text",
+          "text": "Inspect processes, memory, filesystems, packages and services with read-only tools appropriate to the distribution and init system."
+        },
+        {
+          "type": "text",
+          "text": "Troubleshooting is evidence-based and reversible; use a disposable VM for any modifying experiment and keep backups/snapshots."
+        },
+        {
+          "type": "text",
+          "text": "Clear documentation makes system administration reproducible and lets another learner verify every claim."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Next steps"
+    },
+    {
+      "type": "text",
+      "content": [
+        "The Library has references for ",
+        {
+          "type": "link",
+          "text": "Debian",
+          "href": "library/debian/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "Ubuntu",
+          "href": "library/ubuntu/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "Fedora",
+          "href": "library/fedora/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "Arch Linux",
+          "href": "library/arch-linux/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "Alpine Linux",
+          "href": "library/alpine-linux/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "NixOS",
+          "href": "library/nixos/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "Qubes OS",
+          "href": "library/qubes-os/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "Proxmox VE",
+          "href": "library/proxmox-ve/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "KVM",
+          "href": "library/kvm/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "Podman",
+          "href": "library/podman/"
+        },
+        " and ",
+        {
+          "type": "link",
+          "text": "Bash",
+          "href": "library/bash/"
+        },
+        " for further exploration. You have completed Operating Systems & Linux; continue with Computer Networking, Cloud & Infrastructure or Cybersecurity & Privacy when ready."
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "kernel-docs",
+      "title": "Linux Kernel Documentation",
+      "url": "https://docs.kernel.org/",
+      "publisher": "Linux Kernel Documentation",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "debian-docs",
+      "title": "Debian Documentation",
+      "url": "https://www.debian.org/doc/",
+      "publisher": "Debian Project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "systemd-docs",
+      "title": "systemd Documentation",
+      "url": "https://systemd.io/",
+      "publisher": "systemd project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "man-chmod",
+      "title": "chmod(1) — Linux manual page",
+      "url": "https://man7.org/linux/man-pages/man1/chmod.1.html",
+      "publisher": "Linux man-pages project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "man-passwd",
+      "title": "passwd(5) — Linux manual page",
+      "url": "https://man7.org/linux/man-pages/man5/passwd.5.html",
+      "publisher": "Linux man-pages project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "bash-manual",
+      "title": "GNU Bash Manual",
+      "url": "https://www.gnu.org/software/bash/manual/bash.html",
+      "publisher": "GNU Project",
+      "accessed": "2026-12-16"
+    }
+  ]
+}

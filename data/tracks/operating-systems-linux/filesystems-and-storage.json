@@ -38,6 +38,43 @@
       "text": "Paths and the unified directory tree"
     },
     {
+      "type": "definition",
+      "items": [
+        {
+          "term": "Absolute path",
+          "definition": "A path beginning with / that is resolved from the root directory."
+        },
+        {
+          "term": "Relative path",
+          "definition": "A path resolved from the process's current working directory."
+        },
+        {
+          "term": "Inode",
+          "definition": "Filesystem metadata record holding type, owner, mode, size, timestamps, link count and data pointers."
+        },
+        {
+          "term": "Mount point",
+          "definition": "A directory where the kernel attaches a filesystem's directory tree."
+        },
+        {
+          "term": "Hard link",
+          "definition": "A directory entry pointing to an existing inode; it shares the file data and link count."
+        },
+        {
+          "term": "Symbolic link",
+          "definition": "A separate file containing a path to another file or directory; it can dangle or cross filesystems."
+        },
+        {
+          "term": "Journaling",
+          "definition": "A filesystem technique that logs metadata changes for more reliable crash recovery."
+        },
+        {
+          "term": "Copy-on-write",
+          "definition": "A filesystem strategy that writes new data to new blocks before updating metadata, enabling snapshots and sharing."
+        }
+      ]
+    },
+    {
       "type": "text",
       "text": "Linux organises files in a single inverted tree rooted at / (the root directory). An absolute path starts with / and is resolved from the root, such as /home/ada/notes.txt. A relative path is resolved from the process's current working directory, such as notes.txt or ../shared/report.txt. The . component means the current directory and .. means the parent directory. The shell expands ~ to the current user's home directory in many interactive contexts.",
       "source_ref": "man-path"

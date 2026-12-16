@@ -1,0 +1,694 @@
+{
+  "schema_version": 1,
+  "id": "administration-and-troubleshooting",
+  "title": "Administration and Troubleshooting",
+  "description": "Evidence-based troubleshooting, logs, resource tools, safe config changes, runbooks and escalation.",
+  "content": [
+    {
+      "type": "text",
+      "text": "Troubleshooting is not random command guessing. Experienced administrators form a clear symptom statement, gather evidence in layers, choose one diagnostic step at a time and document changes. This lesson builds a practical administration workflow using logs, resource tools, configuration discipline, backups and runbooks."
+    },
+    {
+      "type": "heading",
+      "text": "Learning objectives"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Apply a repeatable troubleshooting loop from symptom to verified cause and documented fix.",
+        "Use read-only logs, process/memory/disk/network inspection tools to gather evidence safely.",
+        "Inspect and change configuration files with backups, syntax checks and rollback plans.",
+        "Diagnose common service, disk-space, permission and performance scenarios without destructive guesses.",
+        "Write a concise runbook with evidence, commands, verification and escalation boundaries."
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "note",
+      "title": "Before you start",
+      "content": [
+        {
+          "type": "text",
+          "text": "This lesson builds on shell, filesystems, permissions, packages and services from lessons 6–10. No production system is needed. Practise any modifying troubleshooting step in a disposable VM or container and keep a backup or snapshot."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "A troubleshooting method"
+    },
+    {
+      "type": "definition",
+      "items": [
+        {
+          "term": "Symptom",
+          "definition": "An observable difference between expected and actual behaviour."
+        },
+        {
+          "term": "Root cause",
+          "definition": "The underlying reason a problem occurs, as opposed to a visible symptom."
+        },
+        {
+          "term": "Log",
+          "definition": "A time-stamped record emitted by the kernel, services or applications."
+        },
+        {
+          "term": "Configuration file",
+          "definition": "A file that controls a service or system component's behaviour, commonly under /etc."
+        },
+        {
+          "term": "Snapshot / backup",
+          "definition": "A saved copy of state or data used for rollback or recovery."
+        },
+        {
+          "term": "Change control",
+          "definition": "A planned process for making, testing, documenting and reversing changes."
+        },
+        {
+          "term": "Rollback",
+          "definition": "Restoring a previous known-good state after an unsuccessful change."
+        },
+        {
+          "term": "Escalation",
+          "definition": "Handing an issue to a more authorised or specialist person when it exceeds scope."
+        },
+        {
+          "term": "Runbook",
+          "definition": "A concise documented procedure with prerequisites, commands, verification and rollback."
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "text": "A useful troubleshooting loop begins with a precise symptom: who or what is affected, what was expected, what happened instead, when it started and what changed recently. Reproduce the issue with the smallest safe observation, gather evidence from logs/status/resources, form a testable hypothesis, make one controlled change and verify the result. If the fix fails, revert or adjust the hypothesis rather than layering more changes that obscure the original state.",
+      "source_ref": "debian-handbook"
+    },
+    {
+      "type": "table",
+      "caption": "Structured troubleshooting loop",
+      "columns": [
+        "Step",
+        "Question to answer",
+        "Example action"
+      ],
+      "rows": [
+        [
+          "Define symptom",
+          "What is observable and what is expected?",
+          "Web service returns errors after a config edit; record time and exact message"
+        ],
+        [
+          "Check scope",
+          "One user, one service, whole system or network?",
+          "Test from localhost and another client; compare with a healthy service"
+        ],
+        [
+          "Gather evidence",
+          "What do logs, status and resources say?",
+          "journalctl -u service, systemctl status, df -h, free -h, ss -ltnp"
+        ],
+        [
+          "Hypothesize",
+          "What single cause best explains evidence?",
+          "Config syntax error, permission denied path or exhausted disk/inodes"
+        ],
+        [
+          "Test one change",
+          "What will confirm or reject hypothesis?",
+          "Back up config, fix the identified line/permission, reload/restart and check logs"
+        ],
+        [
+          "Verify and document",
+          "Is the symptom gone and nothing else broke?",
+          "Repeat original test, check service status, record commands/evidence and rollback note"
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "text": "Use a layered troubleshooting order when the failing layer is unclear: hardware/firmware → boot/kernel → filesystems/storage → services/processes → networking → permissions/security policy → application configuration. You do not need to check every layer for every bug; let evidence choose the next layer. For example, a service that returns permission denied on its web root points to path traversal/ownership/SELinux/AppArmor before reinstall. A service whose configuration was just edited points to logs and syntax validation before hardware."
+    },
+    {
+      "type": "heading",
+      "text": "Logs and evidence"
+    },
+    {
+      "type": "text",
+      "text": "Logs turn a symptom into a timeline. On systemd systems, journalctl shows kernel and service logs with timestamps, priorities and units. Options include -u unit for one service, -b for the current boot, -p err for errors and above, --since for a time window and -n for a line count. Output formats and persistent history vary by distribution and configuration. On systems without journald, inspect files under /var/log such as messages, syslog, auth.log or distribution-specific logs; use tail/less or grep read-only.",
+      "source_ref": "systemd-man"
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "systemctl status example.service --no-pager\njournalctl -u example.service -b -n 60 --no-pager\njournalctl -p err -b --no-pager | tail -40\njournalctl -k -b --no-pager | tail -30"
+    },
+    {
+      "type": "text",
+      "text": "These commands are read-only (example.service must be replaced with an actual unit or you will see a not-found message; that itself is useful evidence). Logs may include passwords, tokens, email addresses or request data, so redact sensitive fields before sharing. Timestamps matter: compare when the failure began with the last configuration change, package update or boot. A log line can show a symptom from one layer while the cause is earlier; follow the sequence rather than stopping at the first error string."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "tail -n 50 /var/log/syslog\nls /var/log\njournalctl --since 'today 09:00' --no-pager | tail -60"
+    },
+    {
+      "type": "text",
+      "text": "On Debian/Ubuntu-like systems /var/log/syslog often exists; on RHEL/Fedora-like systems /var/log/messages or journald may hold general logs. Use the files that actually exist on your distribution and check permissions. Do not delete or truncate logs to hide errors; log rotation exists for size control, and deleting active logs can lose evidence or fail to free space if a process keeps them open."
+    },
+    {
+      "type": "heading",
+      "text": "Resource and service diagnostics"
+    },
+    {
+      "type": "table",
+      "caption": "Useful read-only diagnostic commands",
+      "columns": [
+        "Question",
+        "Command",
+        "How to read it"
+      ],
+      "rows": [
+        [
+          "Is the service running?",
+          "systemctl status unit",
+          "Loaded/Active/Main PID and recent log lines; use init-specific equivalents elsewhere"
+        ],
+        [
+          "What is using CPU/memory?",
+          "top or ps -eo pid,comm,%cpu,%mem,rss",
+          "Sort by column; look for unexpected growth or runaway processes"
+        ],
+        [
+          "Is RAM exhausted?",
+          "free -h",
+          "Check available and swap, not only free"
+        ],
+        [
+          "Is disk space or inode usage full?",
+          "df -h; df -i",
+          "Compare total/used/available per mount and inode capacity"
+        ],
+        [
+          "What is using disk space?",
+          "du -sh directory; du -h --max-depth=1 dir",
+          "Start narrow; permission errors for other users' directories are normal"
+        ],
+        [
+          "Which ports are listening?",
+          "ss -ltnp",
+          "Local listening sockets; PID/process details may require privileges"
+        ],
+        [
+          "What files are open?",
+          "lsof -p PID or lsof +L1",
+          "May require permissions; deleted open files explain df/du mismatch"
+        ],
+        [
+          "What is system load?",
+          "uptime; ps -eo stat,pid,comm | head",
+          "Load average combines CPU and I/O wait pressure; inspect tasks before blaming CPU"
+        ],
+        [
+          "What did the kernel say at boot?",
+          "journalctl -k -b or dmesg",
+          "Kernel ring buffer may require privileges; look for I/O, memory or driver errors"
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "text": "Commands such as ss and lsof reveal process details only for processes your user can inspect; run with appropriate privileges only when necessary and authorised. top is interactive; press q to quit. Some minimal distributions use BusyBox applets with different options, and some tools may not be installed by default. A missing utility is not proof of a problem; read the output of available tools or check distribution documentation before installing new packages."
+    },
+    {
+      "type": "heading",
+      "text": "Common scenarios and first checks"
+    },
+    {
+      "type": "text",
+      "text": "Scenario A: A service does not start after a configuration edit. Check systemctl status and journalctl -u for the last start attempt. If logs mention permission denied, inspect the service user, config path and parent directory traversal permissions. If syntax errors appear, run the service's own configuration test command if it provides one, or inspect the exact line. Restore the backup config if needed, then make one targeted change and verify."
+    },
+    {
+      "type": "text",
+      "text": "Scenario B: A filesystem reports full. Run df -h and df -i to see whether bytes or inodes are exhausted and which mount is full. Use du carefully on directories relevant to the symptom; check for deleted-but-open files with lsof +L1 if permitted. Fix by rotating logs, removing unneeded owned data or extending storage through proper tools—not by deleting random files or lock files. Scenario C: Permission denied on a path. Check id, ls -ld on every component of the path and effective permissions; also consider AppArmor/SELinux denials in logs. Fix the specific ownership/mode or policy, not chmod -R 777."
+    },
+    {
+      "type": "text",
+      "text": "Scenario D: The system feels slow. Check uptime, top, free -h and df -h/df -i. High load average can reflect CPU contention, memory pressure, storage I/O wait or many runnable processes. Inspect which processes and states dominate before deciding. A disk-full or high-swap condition may cause apparent slowness; a single runaway process may be the cause. Record evidence, then choose a safe action such as stopping your own runaway process with SIGTERM or freeing safe space, not rebooting first."
+    },
+    {
+      "type": "callout",
+      "variant": "warning",
+      "title": "Do not troubleshoot destructively",
+      "content": [
+        {
+          "type": "text",
+          "text": "Avoid deleting logs, removing package lock files, running recursive permission changes, disabling security modules, or rebooting before capturing evidence. These actions may erase the cause and make recovery harder. In production, follow change-control procedures, back up configuration and know your rollback before modifying anything."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Configuration and safe change control"
+    },
+    {
+      "type": "text",
+      "text": "Most services read configuration from files under /etc, often with distribution defaults elsewhere and drop-in overrides in a subdirectory. Generated files should not be edited if a tool regenerates them. Before editing a configuration file, copy it to a backup outside the service's active path, note the original checksum or snapshot, and plan a verification command and rollback. Use a text editor carefully, preserve ownership/mode and avoid introducing tabs/spaces or invisible characters that break parsers."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "# Example safe change pattern in a disposable VM;\n# substitute real paths only after verifying them.\ncp -a /etc/example/example.conf \"$HOME/example.conf.bak\"\ngetent passwd exampleuser 2>/dev/null || true\n# Edit configuration with an editor, then run the service's documented syntax check if available."
+    },
+    {
+      "type": "text",
+      "text": "The commented command is a template, not a command to run blindly: /etc/example/example.conf is illustrative. A real backup should be stored somewhere safe with the right permissions, and a service configuration test command depends on the service (for example some network/web servers provide tests, but their names and paths vary). If a change makes things worse, restore the backup, reload/restart in a controlled way and verify logs. For systemd service units, prefer a drop-in override rather than editing vendor unit files under /usr/lib/systemd/system."
+    },
+    {
+      "type": "heading",
+      "text": "Runbooks and escalation"
+    },
+    {
+      "type": "text",
+      "text": "A runbook is a concise operational document that lets another administrator understand and repeat a task or fix. It records the environment/distro, purpose, prerequisites/permissions, exact commands and expected output, verification, rollback, safety warnings and escalation contacts. Keep commands parameterised with clearly named paths/variables, avoid sharing secrets, and state assumptions. During an incident, distinguish confirmed facts from hypotheses; record timestamps and changes so handover is possible."
+    },
+    {
+      "type": "callout",
+      "variant": "tip",
+      "title": "One change at a time",
+      "content": [
+        {
+          "type": "text",
+          "text": "Change one variable, observe the result, and record it. If you make three changes at once and the symptom disappears, you do not know which change fixed it or what side effects the other two introduced. Keep a small evidence log even when working alone."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Safe troubleshooting checklist"
+    },
+    {
+      "type": "steps",
+      "items": [
+        {
+          "title": "Record the symptom and scope",
+          "content": [
+            {
+              "type": "text",
+              "text": "Write the exact error, affected user/service, start time and recent changes. Do not begin by restarting or deleting anything."
+            }
+          ]
+        },
+        {
+          "title": "Gather read-only evidence",
+          "content": [
+            {
+              "type": "text",
+              "text": "Inspect unit status/logs, resource tools and path permissions. Use precise commands and note timestamps; redact secrets before sharing."
+            }
+          ]
+        },
+        {
+          "title": "Choose one hypothesis",
+          "content": [
+            {
+              "type": "text",
+              "text": "State which layer and cause best explain the evidence. Plan a single safe test or fix, with an expected result."
+            }
+          ]
+        },
+        {
+          "title": "Back up and change",
+          "content": [
+            {
+              "type": "text",
+              "text": "In a disposable or authorised environment, back up configuration or take a snapshot, apply one change and run the documented syntax/status check."
+            }
+          ]
+        },
+        {
+          "title": "Verify and document",
+          "content": [
+            {
+              "type": "text",
+              "text": "Repeat the original scenario, check logs for new errors, confirm no related service broke and write the evidence/fix/rollback in the runbook."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Check your understanding"
+    },
+    {
+      "type": "ordering",
+      "prompt": "Put the troubleshooting workflow into a useful order.",
+      "items": [
+        {
+          "id": "verify",
+          "text": "Repeat the original scenario and confirm the fix"
+        },
+        {
+          "id": "symptom",
+          "text": "Record exact symptoms, scope and recent changes"
+        },
+        {
+          "id": "evidence",
+          "text": "Gather logs, status and read-only resource evidence"
+        },
+        {
+          "id": "change",
+          "text": "Apply one safe planned change after a backup"
+        },
+        {
+          "id": "hypothesis",
+          "text": "Form the most likely cause and expected test result"
+        }
+      ],
+      "answer": [
+        "symptom",
+        "evidence",
+        "hypothesis",
+        "change",
+        "verify"
+      ],
+      "explanation": "Start with a precise symptom, gather read-only evidence, form a testable hypothesis, apply one controlled change with a backup and verify the result.",
+      "hint": "Define the problem and gather evidence before choosing a hypothesis and changing anything."
+    },
+    {
+      "type": "choice",
+      "prompt": "A web service returns permission denied after a configuration edit pointed it at a new directory. What should you inspect first?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "The service user's id, each directory's mode/ownership and recent service logs",
+          "feedback": "Correct: trace traversal permissions and confirm the identity running the service before changing modes."
+        },
+        {
+          "id": "b",
+          "text": "The system's kernel version and reinstall the operating system",
+          "feedback": "Kernel version does not explain a path permission failure after a config edit; reinstall is disproportionate."
+        },
+        {
+          "id": "c",
+          "text": "Run chmod -R 777 on the entire new directory tree",
+          "feedback": "That weakens security and may hide the real cause; grant minimum required access to the correct identity/path."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "Permission checks depend on effective UID/GIDs, ownership/modes and traversal on every parent directory, plus optional mandatory policies. Inspect those and the logs, then apply least-privilege changes.",
+      "hint": "Which identity is trying to access which path component?"
+    },
+    {
+      "type": "matching",
+      "prompt": "Match each diagnostic tool with the question it answers.",
+      "pairs": [
+        {
+          "left": "df -h / df -i",
+          "right": "Is filesystem space or inode capacity exhausted?"
+        },
+        {
+          "left": "free -h",
+          "right": "Is physical memory/swap pressure high?"
+        },
+        {
+          "left": "journalctl -u service",
+          "right": "What did a specific systemd service log recently?"
+        },
+        {
+          "left": "ss -ltnp",
+          "right": "Which local ports are listening and which processes own them?"
+        }
+      ],
+      "explanation": "df checks filesystem blocks/inodes; free checks memory/swap; journalctl filters logs by unit; ss lists listening sockets and, with permissions, owning processes.",
+      "hint": "Separate disk capacity, memory pressure, unit logs and listening sockets."
+    },
+    {
+      "type": "text_input",
+      "prompt": "Which df option prints filesystem sizes in human-readable units such as Gi or Mi?",
+      "accept": [
+        "-h",
+        "--human-readable"
+      ],
+      "explanation": "df -h prints filesystem space in human-readable units; df -i shows inode usage. Both are read-only inspection commands.",
+      "compare": "ci",
+      "hint": "The human-readable option abbreviates powers of 1024 with unit letters.",
+      "placeholder": "-h"
+    },
+    {
+      "type": "choice",
+      "prompt": "A package manager reports that another process holds its lock. What is the safest next step?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "Inspect running package-manager processes read-only and wait for it to finish or stop it properly if appropriate",
+          "feedback": "Correct: another manager operation may be legitimately running; deleting lock files risks concurrent database corruption."
+        },
+        {
+          "id": "b",
+          "text": "Delete the lock file immediately and force the install",
+          "feedback": "Deleting a lock held by a running process can corrupt package state; never do this blindly."
+        },
+        {
+          "id": "c",
+          "text": "Kill every process on the machine and reinstall the OS",
+          "feedback": "That is disproportionate and destructive; identify the actual package process first."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "Verify whether a package operation is already running and let it finish; only intervene after understanding ownership/state, preferably in a disposable lab. Never remove lock files or force package databases.",
+      "hint": "A lock exists to prevent two writers from modifying package state at once."
+    },
+    {
+      "type": "choice",
+      "prompt": "Which of these is part of a good change plan before editing a critical service configuration?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "Back up the file or snapshot the VM, know how to verify the config and how to roll back",
+          "feedback": "Correct: safe change control includes a recovery path and verification step."
+        },
+        {
+          "id": "b",
+          "text": "Make several unrelated edits together so one will probably fix the issue",
+          "feedback": "Bundling changes makes cause and rollback unclear and increases risk."
+        },
+        {
+          "id": "c",
+          "text": "Skip backups because logs will explain any failure",
+          "feedback": "Logs help diagnose, but without a backup or snapshot recovery may be slow or impossible."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "A safe change is tested in a controlled environment with a backup/snapshot, a clear verification command and a rollback plan. Make one focused change at a time and document evidence.",
+      "hint": "What lets you recover if the change is wrong?"
+    },
+    {
+      "type": "text_input",
+      "prompt": "Which systemd utility reads structured logs filtered by unit, boot or priority?",
+      "accept": [
+        "journalctl"
+      ],
+      "explanation": "journalctl queries the systemd journal read-only, e.g. journalctl -u unit -n 50 --no-pager. It is not available on systems without systemd-journald logging.",
+      "compare": "ci",
+      "hint": "It pairs with systemd-journald and supports -u, -b and -p options.",
+      "placeholder": "command"
+    },
+    {
+      "type": "heading",
+      "text": "Recap"
+    },
+    {
+      "type": "callout",
+      "variant": "key-points",
+      "title": "Remember these ideas",
+      "content": [
+        {
+          "type": "text",
+          "text": "Troubleshoot with a repeatable loop: define symptom/scope, gather read-only evidence, hypothesize, make one backed-up change and verify."
+        },
+        {
+          "type": "text",
+          "text": "Logs turn symptoms into timelines; use journalctl/unit logs or distribution log files and redact sensitive data before sharing."
+        },
+        {
+          "type": "text",
+          "text": "df, du, free, top, ps, ss and lsof answer different resource/process/network questions; read their columns and permissions limits carefully."
+        },
+        {
+          "type": "text",
+          "text": "Configuration changes need backups/snapshots, syntax checks, least privilege and a rollback plan; avoid destructive shortcuts such as deleting locks or chmod -R 777."
+        },
+        {
+          "type": "text",
+          "text": "A runbook records environment, commands, expected results, evidence, verification, rollback and escalation so another administrator can reproduce the work."
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "content": [
+        "Useful Library references include ",
+        {
+          "type": "link",
+          "text": "Cockpit",
+          "href": "library/cockpit/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "firewalld",
+          "href": "library/firewalld/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "Wireshark",
+          "href": "library/wireshark/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "OpenSSH",
+          "href": "library/openssh/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "systemd",
+          "href": "library/systemd/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "unbound",
+          "href": "library/unbound/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "Debian",
+          "href": "library/debian/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "Ubuntu",
+          "href": "library/ubuntu/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "Fedora",
+          "href": "library/fedora/"
+        },
+        " and ",
+        {
+          "type": "link",
+          "text": "Arch Linux",
+          "href": "library/arch-linux/"
+        },
+        ". Next, the final workshop brings your skills together in a complete Linux workspace administration runbook."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Next: Linux System Workshop"
+    }
+  ],
+  "sources": [
+    {
+      "id": "kernel-docs",
+      "title": "Linux Kernel Documentation",
+      "url": "https://docs.kernel.org/",
+      "publisher": "Linux Kernel Documentation",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "debian-docs",
+      "title": "Debian Documentation",
+      "url": "https://www.debian.org/doc/",
+      "publisher": "Debian Project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "debian-handbook",
+      "title": "Debian Administrator's Handbook",
+      "url": "https://debian-handbook.info/browse/stable/",
+      "publisher": "Debian Project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "systemd-man",
+      "title": "systemd Manual Pages",
+      "url": "https://www.freedesktop.org/software/systemd/man/latest/",
+      "publisher": "systemd project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "man-journalctl",
+      "title": "journalctl(1) — systemd manual page",
+      "url": "https://www.freedesktop.org/software/systemd/man/latest/journalctl.html",
+      "publisher": "systemd project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "man-ps",
+      "title": "ps(1) — Linux manual page",
+      "url": "https://man7.org/linux/man-pages/man1/ps.1.html",
+      "publisher": "Linux man-pages project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "man-top",
+      "title": "top(1) — Linux manual page",
+      "url": "https://man7.org/linux/man-pages/man1/top.1.html",
+      "publisher": "Linux man-pages project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "man-free",
+      "title": "free(1) — Linux manual page",
+      "url": "https://man7.org/linux/man-pages/man1/free.1.html",
+      "publisher": "Linux man-pages project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "man-df",
+      "title": "df(1) — Linux manual page",
+      "url": "https://man7.org/linux/man-pages/man1/df.1.html",
+      "publisher": "Linux man-pages project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "man-du",
+      "title": "du(1) — Linux manual page",
+      "url": "https://man7.org/linux/man-pages/man1/du.1.html",
+      "publisher": "Linux man-pages project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "man-ss",
+      "title": "ss(8) — Linux manual page",
+      "url": "https://man7.org/linux/man-pages/man8/ss.8.html",
+      "publisher": "Linux man-pages project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "man-lsof",
+      "title": "lsof(8) — Linux manual page",
+      "url": "https://man7.org/linux/man-pages/man8/lsof.8.html",
+      "publisher": "Linux man-pages project",
+      "accessed": "2026-12-16"
+    }
+  ]
+}
