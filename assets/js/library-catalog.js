@@ -234,6 +234,8 @@ var LIBRARY_RESOURCES = [
   "openssh",
   "python",
   "bash",
+  "tcp-ip",
+  "dhcp",
   "apparmor",
   "apt",
   "bhyve",

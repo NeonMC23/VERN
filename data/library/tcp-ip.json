@@ -1,0 +1,106 @@
+{
+  "id": "tcp-ip",
+  "name": "TCP/IP",
+  "type": "standard",
+  "category": "Web Technology",
+  "summary": "TCP/IP is the layered Internet protocol suite that carries addressing, routing, transport and application traffic across networks.",
+  "tags": [
+    "networking",
+    "protocol-suite",
+    "tcp",
+    "ip",
+    "internet",
+    "standards"
+  ],
+  "status": "active",
+  "content": {
+    "introduction": "TCP/IP is the practical protocol architecture behind the Internet and most private networks. Rather than one protocol, it is a family of standards organised in layers: IP addresses and routes packets between networks, TCP and UDP deliver data between processes, and application protocols such as HTTP, DNS and TLS use those services.",
+    "what_is_it": "TCP/IP is a layered suite defined by IETF standards and RFCs. The link layer moves frames on a local medium, the internet layer (primarily IPv4 and IPv6) provides logical addressing and best-effort packet forwarding, the transport layer provides UDP datagrams or TCP byte streams, and application-layer protocols define services such as name resolution, web transfer, email and remote login. The four-layer TCP/IP teaching model is a practical simplification; the OSI seven-layer model is a separate conceptual reference.",
+    "how_layers_work": "Sending data follows encapsulation: an application message is passed to TCP or UDP, which adds transport headers such as ports and checksums; IP adds source and destination addresses and forwarding information; the link layer wraps the packet in a frame with link addresses and a checksum. Each layer on the receiving host removes its header and passes the payload upward. Routers normally forward based on the IP header, while switches forward local frames using link-layer addresses.",
+    "core_protocols": "IPv4 and IPv6 provide addressing and packet forwarding. ICMP reports errors and diagnostic conditions; ARP maps IPv4 addresses to link-layer addresses on a local link, while IPv6 uses Neighbor Discovery. UDP offers connectionless datagrams with low overhead, and TCP offers a reliable, ordered byte stream with handshakes, acknowledgements, retransmission and congestion control. Applications use these services through sockets; port numbers identify processes on a host.",
+    "addressing_and_routing": "IP addresses identify interfaces in a logical network and are divided into network and host portions by prefix length or subnet mask. A host compares a destination with its local prefixes: if the destination is local it resolves the link address directly, otherwise it sends the packet to a gateway. Routers choose a next hop using routing tables and longest-prefix match, decreasing TTL at each IPv4 hop (or hop limit in IPv6) to prevent loops.",
+    "advantages": [
+      "Scalable layered design lets applications and link technologies evolve independently",
+      "Open, vendor-neutral standards support interoperability across the Internet",
+      "IP routing connects heterogeneous networks and scales from LANs to global infrastructure",
+      "Wide tooling and documentation make the suite learnable and diagnosable"
+    ],
+    "disadvantages": [
+      "Best-effort IP does not guarantee delivery; applications and TCP must handle loss and delay",
+      "Addressing, routing and security are separate concerns that require careful configuration and monitoring",
+      "The suite is broad: IP, TCP/UDP, DNS, TLS and application protocols each have their own behaviour and failure modes",
+      "Security was not designed into early protocols; TLS, firewalls, segmentation and operational practices must be added deliberately"
+    ],
+    "who_is_it_for": [
+      "Learners building a foundation in networking, systems administration, cloud or cybersecurity",
+      "Engineers who need to trace packets across hosts, routers and applications"
+    ],
+    "who_is_it_not_for": [
+      "Readers looking for a single protocol to solve every communication problem; TCP/IP is a layered suite with different protocols for different tasks"
+    ],
+    "verdict": "TCP/IP is the foundational model for modern internetworking. Understanding its layers, addressing, encapsulation and protocol roles makes subnetting, routing, transport troubleshooting and secure application protocols much easier to reason about."
+  },
+  "links": {
+    "ipv4_spec": "https://www.rfc-editor.org/rfc/rfc791.html",
+    "tcp_spec": "https://www.rfc-editor.org/rfc/rfc9293.html",
+    "ipv6_spec": "https://www.rfc-editor.org/rfc/rfc8200.html"
+  },
+  "relations": [
+    {
+      "id": "http",
+      "name": "HTTP",
+      "relation": "related",
+      "note": "HTTP is an application protocol carried over TCP (or QUIC in newer versions) and IP."
+    },
+    {
+      "id": "dns",
+      "name": "DNS",
+      "relation": "related",
+      "note": "DNS uses UDP and TCP transport over IP to resolve names."
+    },
+    {
+      "id": "tls",
+      "name": "TLS",
+      "relation": "related",
+      "note": "TLS secures application data transported over TCP/IP."
+    }
+  ],
+  "sources": [
+    {
+      "title": "RFC 791 — Internet Protocol",
+      "url": "https://www.rfc-editor.org/rfc/rfc791.html",
+      "type": "standard",
+      "publisher": "Internet Engineering Task Force",
+      "accessed": "2026-12-16"
+    },
+    {
+      "title": "RFC 9293 — Transmission Control Protocol (TCP)",
+      "url": "https://www.rfc-editor.org/rfc/rfc9293.html",
+      "type": "standard",
+      "publisher": "Internet Engineering Task Force",
+      "accessed": "2026-12-16"
+    },
+    {
+      "title": "RFC 768 — User Datagram Protocol",
+      "url": "https://www.rfc-editor.org/rfc/rfc768.html",
+      "type": "standard",
+      "publisher": "Internet Engineering Task Force",
+      "accessed": "2026-12-16"
+    },
+    {
+      "title": "RFC 8200 — Internet Protocol, Version 6 (IPv6) Specification",
+      "url": "https://www.rfc-editor.org/rfc/rfc8200.html",
+      "type": "standard",
+      "publisher": "Internet Engineering Task Force",
+      "accessed": "2026-12-16"
+    },
+    {
+      "title": "RFC 1122 — Requirements for Internet Hosts — Communication Layers",
+      "url": "https://www.rfc-editor.org/rfc/rfc1122.html",
+      "type": "standard",
+      "publisher": "Internet Engineering Task Force",
+      "accessed": "2026-12-16"
+    }
+  ],
+  "last_verified": "2026-12-16"
+}

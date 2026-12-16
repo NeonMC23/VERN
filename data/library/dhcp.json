@@ -1,0 +1,92 @@
+{
+  "id": "dhcp",
+  "name": "DHCP",
+  "type": "protocol",
+  "category": "Web Technology",
+  "summary": "DHCP is the protocol that automatically assigns IP addresses, subnet masks, gateways and other configuration to hosts on a network using leases.",
+  "tags": [
+    "networking",
+    "dhcp",
+    "ipv4",
+    "ipv6",
+    "autoconfiguration",
+    "protocol"
+  ],
+  "status": "active",
+  "content": {
+    "introduction": "A new device joining a network needs an IP address, a subnet mask or prefix, a default gateway and often DNS server addresses. Typing those details manually does not scale, and mobile devices move between networks. DHCP automates that configuration for IPv4 and, with DHCPv6, for IPv6.",
+    "what_is_it": "The Dynamic Host Configuration Protocol is a client-server application protocol. A DHCP client requests configuration from a server, which grants addresses from a configured pool for a bounded lease time. DHCP is defined by IETF RFC 2131 for IPv4 with options in RFC 2132; DHCPv6 is specified separately in RFC 8415. DHCP is separate from DNS: DHCP often tells a client which DNS servers to use, while DNS resolves names.",
+    "how_it_works": "A typical IPv4 exchange uses four messages, remembered as DORA: Discover (client broadcasts looking for a server), Offer (server offers an address and parameters), Request (client requests the offered configuration) and Acknowledge (server confirms lease and options). Because a new client may not yet have an IP address, early messages use limited broadcast or are relayed by a DHCP relay agent on another subnet. The lease records scope, duration, allocation state and options; servers may support dynamic pools, reservations tied to a MAC/client identifier and static assignments.",
+    "address_management": "Administrators define scopes or pools, lease durations and exclusion ranges. Reservations keep a stable address for a known device while still delivering configuration automatically. In IPv6, hosts can use Stateless Address Autoconfiguration (SLAAC) with Router Advertisements, DHCPv6 stateless options for extra settings, or stateful DHCPv6 when central address assignment is desired. Do not assume DHCPv6 is always present just because IPv6 is enabled.",
+    "security_and_limitations": "DHCP has no built-in authentication in classic deployments, so rogue DHCP servers on an untrusted segment can hand out misleading gateways or DNS servers, and exhaustion attacks can consume pools. Managed switches may use DHCP snooping and trusted ports; network access controls and segmentation reduce risk. DHCP is not a routing protocol and does not resolve names or encrypt traffic. Lease times, server availability and relay configuration matter for reliability.",
+    "advantages": [
+      "Automates IP, mask/prefix, gateway and DNS/domain configuration for many devices",
+      "Lease and pool management avoids manual address conflicts in typical client networks",
+      "Reservations provide stable addresses without manual configuration",
+      "Widely supported by clients, routers, servers and enterprise addressing systems"
+    ],
+    "disadvantages": [
+      "Classic DHCP lacks strong authentication; rogue servers and spoofing need switch/network protections",
+      "Requires careful scope, lease and relay planning to avoid exhaustion or stale assignments",
+      "Not used for all IPv6 deployments because SLAAC and static addressing are alternatives",
+      "Depends on server reachability and broadcast/relay design on each segment"
+    ],
+    "who_is_it_for": [
+      "Network administrators and home-lab builders configuring client addressing",
+      "Learners tracing how a host obtains gateway and DNS settings"
+    ],
+    "who_is_it_not_for": [
+      "Readers expecting DHCP to configure routing tables on routers or replace DNS; those are separate protocols"
+    ],
+    "verdict": "DHCP is a practical, widely used convenience that turns address configuration into a managed service. It should be paired with trusted server placement, relay/scope planning and switch-level protections on networks where untrusted devices can connect."
+  },
+  "links": {
+    "rfc2131": "https://www.rfc-editor.org/rfc/rfc2131.html",
+    "rfc8415": "https://www.rfc-editor.org/rfc/rfc8415.html"
+  },
+  "relations": [
+    {
+      "id": "dns",
+      "name": "DNS",
+      "relation": "related",
+      "note": "DHCP commonly supplies DNS server addresses to clients; DNS resolves names to addresses."
+    },
+    {
+      "id": "tcp-ip",
+      "name": "TCP/IP",
+      "relation": "related",
+      "note": "DHCP assigns IPv4/IPv6 configuration used by TCP/IP hosts."
+    }
+  ],
+  "sources": [
+    {
+      "title": "RFC 2131 — Dynamic Host Configuration Protocol",
+      "url": "https://www.rfc-editor.org/rfc/rfc2131.html",
+      "type": "standard",
+      "publisher": "Internet Engineering Task Force",
+      "accessed": "2026-12-16"
+    },
+    {
+      "title": "RFC 2132 — DHCP Options and BOOTP Vendor Extensions",
+      "url": "https://www.rfc-editor.org/rfc/rfc2132.html",
+      "type": "standard",
+      "publisher": "Internet Engineering Task Force",
+      "accessed": "2026-12-16"
+    },
+    {
+      "title": "RFC 8415 — Dynamic Host Configuration Protocol for IPv6 (DHCPv6)",
+      "url": "https://www.rfc-editor.org/rfc/rfc8415.html",
+      "type": "standard",
+      "publisher": "Internet Engineering Task Force",
+      "accessed": "2026-12-16"
+    },
+    {
+      "title": "ISC Kea DHCP Documentation",
+      "url": "https://kea.readthedocs.io/",
+      "type": "official_documentation",
+      "publisher": "Internet Systems Consortium",
+      "accessed": "2026-12-16"
+    }
+  ],
+  "last_verified": "2026-12-16"
+}
