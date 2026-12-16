@@ -1,0 +1,80 @@
+{
+  "id": "bash",
+  "name": "Bash",
+  "type": "application",
+  "category": "Application",
+  "summary": "Bash (the Bourne Again SHell) is a widely used command interpreter and scripting language from the GNU Project, available on Linux, macOS and BSD systems.",
+  "tags": [
+    "bash",
+    "shell",
+    "command-line",
+    "scripting",
+    "gnu",
+    "open-source"
+  ],
+  "status": "active",
+  "platforms": [
+    "Linux",
+    "macOS",
+    "BSD"
+  ],
+  "license": "GPL-3.0-or-later",
+  "content": {
+    "introduction": "Bash is the shell most learners meet first on Linux. It reads commands from a terminal or a script, expands their arguments, launches programs and connects them with pipes, redirection and job control. Beyond interactive use, Bash is also a scripting language for automating routine tasks.",
+    "what_is_it": "Bash is the GNU Project implementation of a Unix shell. It is largely compatible with the POSIX shell specification and the Bourne shell, while adding features such as arrays, [[ ... ]] tests, command substitution forms, programmable completion, history expansion and shell functions. On many Linux systems it is the default interactive login shell; it is also available on macOS and BSD systems, and other shells such as sh, dash and zsh are alternatives.",
+    "how_it_works": "An interactive Bash session prints a prompt, reads a command line and performs expansions such as variable substitution, command substitution, quoting removal, brace and pathname expansion. Shell built-ins execute inside Bash itself; external commands are found through the PATH search and started as separate processes. Bash waits for a foreground command, exposes its exit status through $? and can suspend, resume or background jobs. Scripts follow the same pipeline, reading commands from a file, often starting with a shebang such as #!/usr/bin/env bash.",
+    "language_and_quoting": "Bash has variables, conditionals, loops, functions and exit statuses. Quoting is central: single quotes preserve text literally, double quotes allow variable and command expansion while protecting whitespace and glob characters, and unquoted words undergo word splitting and pathname expansion. A script that works with simple filenames can fail on names containing spaces unless variables are quoted. Interactive Bash expands globs such as *.txt and uses pipes and redirection to combine small programs.",
+    "role_in_linux_administration": "Bash is a primary interface for inspecting and administering a Linux system: navigating files, running package and service tools, filtering logs with pipelines and automating repetitive sequences. On minimal or embedded systems BusyBox provides a smaller ash-compatible shell rather than Bash, and POSIX sh scripts are more portable across Unix-like systems. Bash-specific features should be used deliberately when scripts need to run beyond Bash.",
+    "advantages": [
+      "Interactive command line plus scripting in one familiar tool",
+      "Strong pipeline and redirection support for combining small programs",
+      "Widely available on Linux and common in documentation and examples",
+      "Built-in job control, history and programmable completion"
+    ],
+    "disadvantages": [
+      "Quoting, word splitting and globbing rules are easy to misuse",
+      "Bash extensions are not portable to every POSIX sh or minimal system",
+      "Complex data processing in shell scripts can become brittle; a general-purpose language may fit better",
+      "Scripts need care with untrusted input, destructive commands and error handling"
+    ],
+    "who_is_it_for": [
+      "Linux users learning the command line and basic administration",
+      "Learners writing small automation or inspection scripts",
+      "Anyone reading installation and troubleshooting examples that use Bash"
+    ],
+    "who_is_it_not_for": [
+      "Systems that provide only a minimal POSIX sh or BusyBox ash without Bash",
+      "Applications whose complex logic, structured data or error handling is better expressed in Python or another general-purpose language"
+    ],
+    "verdict": "Bash is a practical, powerful shell for interactive Linux work and small automation tasks. Learners should understand quoting, exit statuses and safe command habits, and recognise when a portable POSIX sh script or a full programming language is a better fit."
+  },
+  "links": {
+    "homepage": "https://www.gnu.org/software/bash/",
+    "manual": "https://www.gnu.org/software/bash/manual/bash.html"
+  },
+  "relations": [
+    {
+      "id": "busybox",
+      "name": "BusyBox",
+      "relation": "related",
+      "note": "BusyBox provides a compact shell and Unix utilities for minimal and embedded Linux environments; Bash is a full-featured GNU shell."
+    }
+  ],
+  "sources": [
+    {
+      "title": "GNU Bash Manual",
+      "url": "https://www.gnu.org/software/bash/manual/bash.html",
+      "type": "official_documentation",
+      "publisher": "GNU Project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "title": "GNU Bash",
+      "url": "https://www.gnu.org/software/bash/",
+      "type": "official_site",
+      "publisher": "GNU Project",
+      "accessed": "2026-12-16"
+    }
+  ],
+  "last_verified": "2026-12-16"
+}

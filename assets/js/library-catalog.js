@@ -233,6 +233,7 @@ var LIBRARY_RESOURCES = [
   "git",
   "openssh",
   "python",
+  "bash",
   "apparmor",
   "apt",
   "bhyve",
