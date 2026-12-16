@@ -1,0 +1,605 @@
+{
+  "schema_version": 1,
+  "id": "filesystems-and-storage",
+  "title": "Filesystems and Storage",
+  "description": "Paths, inodes, links, mounts, Linux filesystem types and safe storage inspection.",
+  "content": [
+    {
+      "type": "text",
+      "text": "RAM is temporary; files and filesystems provide persistence across reboots and allow many users and processes to share stored data. Linux presents storage as one directory tree starting at /, even when files live on several devices and filesystems. This lesson explains paths, inodes, mounts, links, storage inspection and safe storage habits."
+    },
+    {
+      "type": "heading",
+      "text": "Learning objectives"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Explain absolute and relative paths and how Linux resolves a path through mount points.",
+        "Describe how directories map names to inodes and what metadata an inode stores.",
+        "Compare hard links and symbolic links and predict their behaviour after deletion.",
+        "Compare common Linux filesystem types and explain journaling and copy-on-write at a high level.",
+        "Use safe storage inspection commands such as df, du, lsblk and findmnt without confusing them."
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "note",
+      "title": "Before you start",
+      "content": [
+        {
+          "type": "text",
+          "text": "You need the file/process abstractions from lessons 1–2 and ideally the path/permissions preview from Digital Fundamentals. Commands are shown for Linux; exact output varies by distribution, filesystem and installed tools."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Paths and the unified directory tree"
+    },
+    {
+      "type": "text",
+      "text": "Linux organises files in a single inverted tree rooted at / (the root directory). An absolute path starts with / and is resolved from the root, such as /home/ada/notes.txt. A relative path is resolved from the process's current working directory, such as notes.txt or ../shared/report.txt. The . component means the current directory and .. means the parent directory. The shell expands ~ to the current user's home directory in many interactive contexts.",
+      "source_ref": "man-path"
+    },
+    {
+      "type": "text",
+      "text": "A path like /home/ada/project/file.txt is resolved component by component: start at /, locate home, then ada, then project, then file.txt. Each component must exist and be searchable (directory execute permission) by the process. Mount points let the kernel graft one filesystem's directory tree onto a directory in the root filesystem, making separate disks or partitions appear as ordinary subdirectories."
+    },
+    {
+      "type": "table",
+      "caption": "Path forms and examples",
+      "columns": [
+        "Form",
+        "Example",
+        "Resolved from"
+      ],
+      "rows": [
+        [
+          "Absolute path",
+          "/etc/hostname",
+          "Root directory /"
+        ],
+        [
+          "Relative path",
+          "notes.txt",
+          "Current working directory"
+        ],
+        [
+          "Parent traversal",
+          "../logs/app.log",
+          "Parent of current directory"
+        ],
+        [
+          "Home shortcut (shell)",
+          "~/study",
+          "User's home directory in an interactive shell"
+        ],
+        [
+          "Root of filesystem",
+          "/",
+          "Filesystem root"
+        ]
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "tip",
+      "title": "Use pwd and tab completion",
+      "content": [
+        {
+          "type": "text",
+          "text": "Run pwd to see the current working directory before using relative paths. Quote paths that contain spaces. Tab completion in an interactive shell helps avoid typos, but it is a convenience, not proof that a path is safe for a destructive command."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Files, names and inodes"
+    },
+    {
+      "type": "text",
+      "text": "A Linux filesystem stores file metadata in an inode and file contents in data blocks. A directory is a special file mapping names to inode numbers. The inode contains the file type, ownership, permission mode, size, timestamps, link count and pointers to data blocks; it does not contain the filename itself. The same inode can be referenced by more than one directory entry through hard links. You can inspect metadata with stat and inode numbers with ls -li.",
+      "source_ref": "man-fs"
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "stat /etc/hostname\nls -li /etc/hostname"
+    },
+    {
+      "type": "text",
+      "text": "Read-only output looks conceptually like this; numbers and timestamps differ on each system:"
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "  File: /etc/hostname\n  Size: 10          Blocks: 8          IO Block: 4096   regular file\nAccess: (0644/-rw-r--r--)  Uid: (    0/    root)   Gid: (    0/    root)\n  Links: 1\n\n1234567 -rw-r--r-- 1 root root 10 Dec 16 09:00 /etc/hostname"
+    },
+    {
+      "type": "text",
+      "text": "The first column of ls -li is the inode number; Links: 1 means one directory entry references this inode. A directory maps filenames to inodes, so renaming or moving a file within the same filesystem usually changes the directory entry, not the inode. Deleting a name removes a link; when the link count reaches zero and no process keeps the file open, the filesystem can reclaim its blocks."
+    },
+    {
+      "type": "heading",
+      "text": "Hard links and symbolic links"
+    },
+    {
+      "type": "text",
+      "text": "A hard link is another directory entry pointing to the same inode. Both names behave as the same file: modifying through one changes data seen through the other, and deleting one name leaves the other intact because the inode's link count remains above zero. Hard links cannot normally cross filesystem boundaries and cannot normally point to directories, which helps prevent directory cycles."
+    },
+    {
+      "type": "text",
+      "text": "A symbolic link (symlink) is a separate file whose contents are a path to another file. It has its own inode and can point across filesystems or to a directory. Resolving a symlink follows the stored path; if the target is removed or moved, the symlink becomes a dangling link. Commands differ in whether they follow symlinks by default, so inspect before replacing or deleting files.",
+      "source_ref": "man-fs"
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "# In a disposable local sandbox directory:\nprintf 'hello\\n' > original.txt\nln original.txt hardlink.txt\nln -s original.txt symlink.txt\nls -li\ncat hardlink.txt symlink.txt"
+    },
+    {
+      "type": "text",
+      "text": "Example output might show original.txt and hardlink.txt with the same inode and link count 2, while symlink.txt has its own inode and shows an arrow to original.txt:"
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "1234001 -rw-r--r-- 2 learner learner 6 Dec 16 10:00 hardlink.txt\n1234001 -rw-r--r-- 2 learner learner 6 Dec 16 10:00 original.txt\n1234100 lrwxrwxrwx 1 learner learner 9 Dec 16 10:00 symlink.txt -> original.txt"
+    },
+    {
+      "type": "text",
+      "text": "Removing original.txt leaves hardlink.txt still holding the data; symlink.txt would become dangling. These commands create files only inside your chosen sandbox path. To list a symlink itself rather than its target, ls -l shows the arrow; to follow links and display inode metadata for the target, tools vary, so read their documentation."
+    },
+    {
+      "type": "heading",
+      "text": "Mounts, partitions and block devices"
+    },
+    {
+      "type": "text",
+      "text": "A block device provides fixed-size addressable blocks, such as a SATA/SCSI disk (/dev/sda), NVMe drive (/dev/nvme0n1) or partition (an extra digit or p suffix, varying by device naming). A partition divides a device; a filesystem organises blocks within a partition or volume. The kernel mounts a filesystem at a directory (the mount point) to make its root directory appear there. /etc/fstab describes filesystems to mount at boot, but editing it incorrectly can affect boot and requires care.",
+      "source_ref": "man-mount"
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "lsblk -o NAME,SIZE,FSTYPE,MOUNTPOINTS\nfindmnt\nlsblk -f\ndf -hT /"
+    },
+    {
+      "type": "text",
+      "text": "These commands are read-only. lsblk shows block devices and mount points (older util-linux versions use MOUNTPOINT instead of MOUNTPOINTS; check your local command help), findmnt displays mounts, lsblk -f shows filesystem information, and df -hT / shows usage of the root filesystem in human-readable units with filesystem type. The device name and tree layout depend on the machine; never assume a device is safe to format or mount without confirming it."
+    },
+    {
+      "type": "text",
+      "text": "Commands such as mount, umount, mkfs, fdisk/parted and fsck modify or repair storage. A beginner should practice them only on a disposable virtual disk or virtual machine after taking a snapshot or backup. Unmounting fails if a process has files open or a working directory on the filesystem (use lsof or fuser read-only checks to investigate); repairing a filesystem requires understanding its type and state; do not force operations without a backup."
+    },
+    {
+      "type": "callout",
+      "variant": "warning",
+      "title": "Formatting and mounting are high-risk operations",
+      "content": [
+        {
+          "type": "text",
+          "text": "mkfs erases a filesystem; fsck repairs metadata and should not be run on a mounted read-write filesystem; mount changes the system namespace and normally requires privilege. Never run a storage command copied from a tutorial against a device name you have not identified. Use findmnt and lsblk first, confirm the device, and work in a disposable lab."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Common Linux filesystems"
+    },
+    {
+      "type": "table",
+      "caption": "Filesystem families at a glance",
+      "columns": [
+        "Filesystem",
+        "Characteristics",
+        "Good to know"
+      ],
+      "rows": [
+        [
+          "ext4",
+          "Long-standing Linux journaling filesystem with broad tooling support",
+          "Common default on many distributions; reliable general-purpose choice"
+        ],
+        [
+          "XFS",
+          "High-performance journaling filesystem focused on scalability",
+          "Common default on some enterprise distributions; repair and snapshot workflows differ"
+        ],
+        [
+          "Btrfs",
+          "Copy-on-write filesystem with subvolumes, snapshots, checksums and integrated RAID features",
+          "Snapshots are useful; maintenance and RAID profiles need care"
+        ],
+        [
+          "ZFS",
+          "Copy-on-write filesystem and volume manager with pools, snapshots, checksums and RAID-Z",
+          "Powerful storage platform; license/tooling and memory considerations differ from kernel-default filesystems"
+        ],
+        [
+          "FAT32 / exFAT",
+          "Widely compatible filesystems with limited Unix permission/ownership semantics",
+          "Common on removable media; not ideal for Linux system files"
+        ],
+        [
+          "tmpfs",
+          "Memory-backed filesystem for temporary data",
+          "Data disappears at unmount/reboot; used for /run and temporary caches"
+        ],
+        [
+          "proc / sysfs",
+          "Virtual filesystems exposing kernel interfaces",
+          "Not disk files; mostly read-only inspection"
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "text": "Journaling filesystems record intended metadata changes in a log so that after a crash they can recover more reliably from partial updates. Copy-on-write filesystems write new data to new blocks before updating metadata, enabling consistent snapshots and easy rollback while sharing unchanged blocks. These mechanisms do not replace backups: a filesystem bug, administrator mistake or device failure can still lose data. Choose a filesystem for the distribution, workload, recovery tooling and backup strategy.",
+      "source_ref": "kernel-docs"
+    },
+    {
+      "type": "heading",
+      "text": "Inspecting disk space safely"
+    },
+    {
+      "type": "text",
+      "text": "df reports filesystem-level capacity; du reports space used by files or directories by walking them. They can disagree: a deleted file still held open by a process continues to occupy blocks that df counts but du no longer sees; filesystem metadata/reserved blocks and differing mount boundaries also matter. Inodes can run out even when bytes remain, especially with many tiny files in filesystems such as ext4, so df -i is worth checking."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "df -h\ndf -i\ndu -sh \"$HOME/Downloads\"\ndu -h --max-depth=1 \"$HOME\" 2>/dev/null | sort -h | tail"
+    },
+    {
+      "type": "text",
+      "text": "The first two commands are read-only and show space and inode usage. du -sh summarizes one directory; the last command is GNU du syntax to list immediate child directories by size. Output can take time on large homes and may print permission-denied lines for directories you cannot read; that is normal. Use the results to investigate, not to blindly delete files: package caches under /var, logs and user files all have proper management tools."
+    },
+    {
+      "type": "text",
+      "text": "For a deleted-but-open file discrepancy, read-only lsof +L1 can list deleted open files for processes you can inspect, but it may require privileges to see system processes. Log files can grow large; the correct solution is usually log rotation or service configuration, not deleting a currently open log file while a process writes to it. If you must truncate an owned test log, understand what the writer expects and back up anything important first."
+    },
+    {
+      "type": "heading",
+      "text": "Safe storage checklist"
+    },
+    {
+      "type": "steps",
+      "items": [
+        {
+          "title": "Confirm the filesystem",
+          "content": [
+            {
+              "type": "text",
+              "text": "Run findmnt or df -hT on the path. Identify which filesystem and mount point you are inspecting."
+            }
+          ]
+        },
+        {
+          "title": "Check space and inodes",
+          "content": [
+            {
+              "type": "text",
+              "text": "Run df -h and df -i. Note whether space, inode exhaustion or mount boundaries explain the symptom."
+            }
+          ]
+        },
+        {
+          "title": "Find the real consumer",
+          "content": [
+            {
+              "type": "text",
+              "text": "Use du on directories you own, starting narrow and expanding where needed. Avoid scanning the entire filesystem unnecessarily."
+            }
+          ]
+        },
+        {
+          "title": "Verify before modifying",
+          "content": [
+            {
+              "type": "text",
+              "text": "For any mount, unmount, format or repair task, confirm device and mount point with lsblk/findmnt, prefer a disposable VM, and keep a backup. Never run mkfs or fsck on a device you have not identified."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Check your understanding"
+    },
+    {
+      "type": "ordering",
+      "prompt": "Put the steps of resolving /home/ada/project/notes.txt in order.",
+      "items": [
+        {
+          "id": "file",
+          "text": "Resolve notes.txt within the project directory to an inode"
+        },
+        {
+          "id": "root",
+          "text": "Start at the root directory /"
+        },
+        {
+          "id": "home",
+          "text": "Resolve the home directory entry"
+        },
+        {
+          "id": "ada",
+          "text": "Resolve the ada directory entry"
+        },
+        {
+          "id": "project",
+          "text": "Resolve the project directory entry, crossing a mount if one is mounted there"
+        }
+      ],
+      "answer": [
+        "root",
+        "home",
+        "ada",
+        "project",
+        "file"
+      ],
+      "explanation": "Each path component is looked up in the current directory; mount points redirect resolution into the mounted filesystem's root before continuing with the next component.",
+      "hint": "Absolute paths start at / and resolve one component at a time."
+    },
+    {
+      "type": "choice",
+      "prompt": "You create a hard link hard.txt to data.txt, then remove data.txt. What happens to hard.txt?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "hard.txt still refers to the same inode and its data remains accessible",
+          "feedback": "Correct: both names pointed to one inode; deleting one name leaves the other link intact."
+        },
+        {
+          "id": "b",
+          "text": "hard.txt immediately becomes a dangling symlink",
+          "feedback": "hard.txt is a second directory entry for the same inode, not a symbolic link; data remains until all links and open references are gone."
+        },
+        {
+          "id": "c",
+          "text": "hard.txt is automatically deleted with data.txt",
+          "feedback": "Deleting one name does not remove the other hard link to the inode."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "A hard link shares the inode. Removing one directory entry decreases the link count but the other name still resolves to the same file data.",
+      "hint": "Count links to the inode: creating a hard link raises the link count, removing one name lowers it."
+    },
+    {
+      "type": "matching",
+      "prompt": "Match each filesystem or concept with its role or characteristic.",
+      "pairs": [
+        {
+          "left": "ext4",
+          "right": "Widely used journaling Linux filesystem"
+        },
+        {
+          "left": "Btrfs",
+          "right": "Copy-on-write filesystem with subvolumes and snapshots"
+        },
+        {
+          "left": "tmpfs",
+          "right": "Memory-backed temporary filesystem"
+        },
+        {
+          "left": "procfs",
+          "right": "Virtual filesystem exposing process and kernel information"
+        }
+      ],
+      "explanation": "ext4 is a common general-purpose journaling filesystem; Btrfs is copy-on-write with snapshots/subvolumes; tmpfs lives in memory; procfs generates kernel/process information.",
+      "hint": "One is the long-standing general-purpose journaling filesystem, one is copy-on-write, one is RAM-backed and one is virtual kernel information."
+    },
+    {
+      "type": "choice",
+      "prompt": "df reports a filesystem is almost full, but du does not find any large files. Which explanation is plausible?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "A large file was deleted but is still held open by a process",
+          "feedback": "Correct: the blocks remain allocated until the open file is closed, so df sees space used while du sees no directory entry."
+        },
+        {
+          "id": "b",
+          "text": "df always measures RAM instead of disk",
+          "feedback": "df reports mounted filesystems; free reports memory."
+        },
+        {
+          "id": "c",
+          "text": "Inodes are stored in RAM and never consume disk metadata space",
+          "feedback": "Inodes consume filesystem metadata space and can also be exhausted; df -i checks them."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "Deleting a filename removes the directory entry, but an open process keeps the inode and its blocks until closed. df counts allocated blocks; du walks directory entries. lsof +L1 can help investigate if permissions allow.",
+      "hint": "Consider the difference between an inode link being removed and all processes closing the file."
+    },
+    {
+      "type": "text_input",
+      "prompt": "Which read-only command shows mounted filesystems with filesystem types and human-readable sizes for /?",
+      "accept": [
+        "df -hT /",
+        "df -hT"
+      ],
+      "explanation": "df -hT / prints the root filesystem's size/use in human-readable units (-h) and includes the filesystem type (-T). The command is read-only.",
+      "compare": "ci",
+      "hint": "Combine human-readable and type options in df, then give the path /.",
+      "placeholder": "command"
+    },
+    {
+      "type": "choice",
+      "prompt": "What is the main reason hard links are normally not allowed for directories?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "They could create cyclic directory structures, confusing traversal and cleanup",
+          "feedback": "Correct: preventing directory hard links helps preserve a tree-like namespace."
+        },
+        {
+          "id": "b",
+          "text": "Directories have no inodes on Linux",
+          "feedback": "Directories do have inodes; the restriction exists to prevent cycles and maintain filesystem consistency."
+        },
+        {
+          "id": "c",
+          "text": "Hard links only work on FAT32 filesystems",
+          "feedback": "Hard links are a feature of Unix-like filesystems and generally not supported by FAT32."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "Allowing arbitrary hard links to directories would make cycles in the namespace possible, complicating tools and cleanup. Filesystems therefore normally restrict directory hard links.",
+      "hint": "Think about what a link from a directory to an ancestor would do to path traversal."
+    },
+    {
+      "type": "text_input",
+      "prompt": "Which read-only command shows block devices, filesystem types and mount points in a tree-like listing?",
+      "accept": [
+        "lsblk",
+        "lsblk -f"
+      ],
+      "explanation": "lsblk lists block devices; with -f or an appropriate column selection it shows filesystem types and mount points without modifying anything.",
+      "compare": "ci",
+      "hint": "The util-linux tool lists block devices.",
+      "placeholder": "command"
+    },
+    {
+      "type": "heading",
+      "text": "Recap"
+    },
+    {
+      "type": "callout",
+      "variant": "key-points",
+      "title": "Remember these ideas",
+      "content": [
+        {
+          "type": "text",
+          "text": "Linux presents a single directory tree rooted at /; absolute paths start there and mounts attach filesystems at directories."
+        },
+        {
+          "type": "text",
+          "text": "Directories map names to inodes; inodes hold metadata and link counts, while file data lives in blocks."
+        },
+        {
+          "type": "text",
+          "text": "Hard links share an inode; symbolic links are separate files pointing to a path and can dangle or cross filesystems."
+        },
+        {
+          "type": "text",
+          "text": "ext4/XFS journal metadata, Btrfs/ZFS use copy-on-write snapshots; tmpfs is RAM-backed and proc/sysfs are virtual interfaces."
+        },
+        {
+          "type": "text",
+          "text": "Use df, df -i, du, lsblk and findmnt for read-only inspection; never format, mount or repair a device you have not verified."
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "content": [
+        "Explore real filesystems and components in the Library: ",
+        {
+          "type": "link",
+          "text": "Btrfs",
+          "href": "library/btrfs/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "ZFS",
+          "href": "library/zfs/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "Linux kernel",
+          "href": "library/linux-kernel/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "Dracut",
+          "href": "library/dracut/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "Debian",
+          "href": "library/debian/"
+        },
+        " and ",
+        {
+          "type": "link",
+          "text": "Alpine Linux",
+          "href": "library/alpine-linux/"
+        },
+        ". Next, you will control who can read, write or execute those files using users, groups and permissions."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Next: Users, Groups and Permissions"
+    }
+  ],
+  "sources": [
+    {
+      "id": "kernel-docs",
+      "title": "Linux Kernel Documentation",
+      "url": "https://docs.kernel.org/",
+      "publisher": "Linux Kernel Documentation",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "man-fs",
+      "title": "filesystems(5) — Linux manual page",
+      "url": "https://man7.org/linux/man-pages/man5/filesystems.5.html",
+      "publisher": "Linux man-pages project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "man-fstab",
+      "title": "fstab(5) — Linux manual page",
+      "url": "https://man7.org/linux/man-pages/man5/fstab.5.html",
+      "publisher": "Linux man-pages project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "man-mount",
+      "title": "mount(8) — Linux manual page",
+      "url": "https://man7.org/linux/man-pages/man8/mount.8.html",
+      "publisher": "Linux man-pages project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "btrfs-docs",
+      "title": "Btrfs Documentation",
+      "url": "https://btrfs.readthedocs.io/",
+      "publisher": "Btrfs project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "openzfs-docs",
+      "title": "OpenZFS Documentation",
+      "url": "https://openzfs.github.io/openzfs-docs/",
+      "publisher": "OpenZFS project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "man-path",
+      "title": "path_resolution(7) — Linux manual page",
+      "url": "https://man7.org/linux/man-pages/man7/path_resolution.7.html",
+      "publisher": "Linux man-pages project",
+      "accessed": "2026-12-16"
+    }
+  ]
+}

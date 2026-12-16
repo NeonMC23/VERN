@@ -1,0 +1,515 @@
+{
+  "schema_version": 1,
+  "id": "shell-and-command-line",
+  "title": "Shell and Command Line",
+  "description": "Terminals, navigation, quoting, variables, pipes, redirection and safe Bash scripts.",
+  "content": [
+    {
+      "type": "text",
+      "text": "The shell is the main interface to a Linux system: it reads commands, expands arguments, runs programs and connects them with pipelines and redirection. A terminal gives you a text window into a shell session. This lesson builds practical command-line fluency, quoting skills, pipelines and safe scripting habits."
+    },
+    {
+      "type": "heading",
+      "text": "Learning objectives"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Distinguish a terminal, a shell and a command, and explain how the shell finds and executes programs.",
+        "Navigate and inspect files safely with common commands and manual pages.",
+        "Use quoting, variables and globbing correctly to avoid word-splitting and pathname mistakes.",
+        "Connect commands with pipes and redirect standard input, output and error safely.",
+        "Write and run a small Bash script with a shebang, arguments and cautious error handling."
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "note",
+      "title": "Before you start",
+      "content": [
+        {
+          "type": "text",
+          "text": "You should understand files, paths and permissions from lessons 6–7. Programming Foundations is optional related knowledge; this lesson introduces shell syntax from scratch. Practise modifying commands in a sandbox directory such as $HOME/shell-lab, not in system directories."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Terminal, shell, builtins and commands"
+    },
+    {
+      "type": "text",
+      "text": "A terminal emulator is a user-space program that displays text, reads keyboard input and forwards it through a pseudo-terminal to a shell process. The shell (commonly Bash, or another shell such as dash, zsh or BusyBox ash) parses your command line, performs expansions, finds commands and starts processes. The prompt is written by the shell; its exact appearance and symbols vary with configuration and distribution.",
+      "source_ref": "bash-manual"
+    },
+    {
+      "type": "text",
+      "text": "Some commands are builtins executed inside the shell process, such as cd, pwd, export and type. Others are external executable files found by searching directores listed in the PATH environment variable. Use type to see how the shell resolves a name; command -v or the type builtin are more informative than assuming a name is always an external program. Always confirm commands in a disposable environment before trying unfamiliar options."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "echo \"$SHELL\"\nps -p $$ -o pid,comm\ncommand -v bash\ntype cd\nprintf '%s\\n' \"$PATH\""
+    },
+    {
+      "type": "text",
+      "text": "These commands are read-only. Example output on a typical desktop; your shell and PIDs differ:"
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "/bin/bash\n  PID COMMAND\n 2401 bash\n/usr/bin/bash\ncd is a shell builtin\n/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+    },
+    {
+      "type": "text",
+      "text": "The PATH variable is a colon-separated list of directories. The shell searches them in order for an executable file with the requested name. A command in the current directory is not run by typing its name alone unless . is in PATH (usually a bad idea); use ./script.sh to run an executable in the current directory. PATH is a security boundary as well as a convenience: never prepend an untrusted directory and keep permissions on executable directories under your control."
+    },
+    {
+      "type": "heading",
+      "text": "Navigation and read-only inspection"
+    },
+    {
+      "type": "text",
+      "text": "The working directory is the directory relative paths resolve from. pwd prints it; cd changes it (a shell builtin); ls lists directory entries; cat prints file contents; less pages through files; head and tail show beginnings and endings; wc counts lines/words/bytes. These tools are usually read-only when given ordinary options, but some options and output redirection can modify files or run arbitrary external commands via find, so read carefully."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "pwd\nls -la\ncd \"$HOME\"\nls -ld . ..\nhead -n 5 /etc/hostname\nwc -l /etc/hostname\nman ls"
+    },
+    {
+      "type": "text",
+      "text": "Read-only inspection is safe: pwd, ls, head, wc and man do not change your files. man opens a manual page in a pager; use arrow keys or Page Up/Down and press q to quit. If man is not installed on a minimal system, check the distribution's man-db/minimal documentation packages or online official manuals. GNU tools often also support --help, though it is shorter than a manual page."
+    },
+    {
+      "type": "callout",
+      "variant": "tip",
+      "title": "Start every lab with pwd and a sandbox",
+      "content": [
+        {
+          "type": "text",
+          "text": "Before creating or deleting anything, run pwd and confirm you are in a directory you own. Create a dedicated sandbox such as mkdir -p \"$HOME/shell-lab\" and cd into it. This single habit prevents many accidental changes in the wrong directory."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Creating, copying, moving and removing"
+    },
+    {
+      "type": "text",
+      "text": "Commands that modify the filesystem should be treated with care. mkdir creates directories, touch creates an empty file or updates a timestamp, cp copies, mv renames or moves and rm removes names. By default cp and mv can overwrite existing destinations; rm does not use a trash bin and cannot be undone by the shell. Many distributions alias rm/cp/mv to interactive variants for human users, but scripts and other shells may not. Use explicit options and verify paths rather than relying on aliases."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "mkdir -p \"$HOME/shell-lab\"\ncd \"$HOME/shell-lab\"\nprintf 'first line\\nsecond line\\n' > notes.txt\ncp notes.txt copy.txt\nmv copy.txt renamed.txt\nls -l\nrm renamed.txt\nls -l"
+    },
+    {
+      "type": "text",
+      "text": "These commands only create and remove files inside your own shell-lab directory. The redirection > creates or truncates notes.txt; printf writes two lines. cp copies it, mv renames the copy, and rm deletes renamed.txt. Because rm is destructive, you can add -i to prompt before removal on GNU coreutils, but the safest protection is understanding the path and testing in a sandbox. Never use wildcards like rm *.log until you have listed the matches first with printf '%s\\n' *.log or ls."
+    },
+    {
+      "type": "callout",
+      "variant": "warning",
+      "title": "Deletion has no undo",
+      "content": [
+        {
+          "type": "text",
+          "text": "Never run rm -rf on a path you have not verified. In particular, avoid variables that could be empty in commands such as rm -rf \"$DIR/\"; an empty DIR expands to rm -rf /, which can destroy the system. Quote and check variables, use explicit paths, and keep backups or snapshots for important data."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Quoting and variables"
+    },
+    {
+      "type": "text",
+      "text": "Shell quoting controls how characters are interpreted before a command runs. Single quotes preserve everything literally. Double quotes allow variable expansion ($NAME) and command substitution ($(command)) while preventing word splitting and pathname expansion of spaces and glob characters. Unquoted text undergoes word splitting and globbing, which can change arguments unexpectedly, especially with filenames containing spaces. Quoting variables is one of the most important shell safety habits.",
+      "source_ref": "bash-manual"
+    },
+    {
+      "type": "table",
+      "caption": "Quoting examples",
+      "columns": [
+        "Syntax",
+        "Interpretation",
+        "Example result"
+      ],
+      "rows": [
+        [
+          "'$HOME *.txt'",
+          "Literal text; no variable or glob expansion",
+          "$HOME *.txt"
+        ],
+        [
+          "\"$HOME\"",
+          "Expands variable; preserves spaces in the result as one word",
+          "/home/learner"
+        ],
+        [
+          "$HOME",
+          "Expands and may split on whitespace/glob characters",
+          "Usually one path, but unsafe for arbitrary values"
+        ],
+        [
+          "\"$(date +%F)\"",
+          "Expands command output inside double quotes",
+          "2026-12-16"
+        ],
+        [
+          "'literal'",
+          "Single quotes preserve literal characters",
+          "literal"
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "text": "Shell variables are assigned without spaces around =: name=Ada assigns the string Ada; echo \"$name\" prints it. Environment variables are exported to child processes, while unexported shell variables stay local. Do not export secrets or put passwords directly in command lines, because command lines and environment can be visible to other processes and recorded in shell history. For scripts, use lowercase names for local variables and avoid overwriting inherited variables such as PATH carelessly."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "name='Ada Lovelace'\nprintf 'Hello, %s!\\n' \"$name\"\nprintf 'Quoted: %s\\n' 'literal $HOME'\nprintf 'Expanded: %s\\n' \"$HOME\"\nprintf '%s\\n' *.txt"
+    },
+    {
+      "type": "text",
+      "text": "The printf command formats values explicitly, which is safer than echo for arbitrary text because some echo implementations interpret backslashes or options. The final command shows glob expansion of *.txt in the current directory; if no files match and the shell has nullglob disabled, the literal pattern may be passed. Run these examples only in your sandbox or a harmless directory; read the output and notice how quotes change it."
+    },
+    {
+      "type": "heading",
+      "text": "Pipes, redirection and text tools"
+    },
+    {
+      "type": "text",
+      "text": "Every process has standard input (fd 0), standard output (fd 1) and standard error (fd 2). Redirection connects these streams to files or devices: > redirects stdout and overwrites the target, >> appends, < reads stdin from a file, 2> redirects stderr, and 2>&1 merges stderr into stdout. A pipe | connects one command's stdout to the next command's stdin. These small composable tools are a central Unix design idea.",
+      "source_ref": "coreutils-manual"
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "ls -l /etc > /dev/null\nprintf 'one\\n' > sandbox.txt\nprintf 'two\\n' >> sandbox.txt\ncat < sandbox.txt\nwc -l < sandbox.txt\nps -eo comm | sort | uniq -c | sort -nr | head -5"
+    },
+    {
+      "type": "text",
+      "text": "The first command discards stdout, and /dev/null is a special device that discards writes. The redirection examples create and append to sandbox.txt in your current sandbox; cat and wc read it. The pipeline counts process command names, sorts counts numerically in reverse order and displays the top five; it only reads process information (depending on permission, some process details may still be visible while others are hidden). Output resembles:"
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "10 systemd\n4 bash\n3 sshd\n1 sort\n1 uniq"
+    },
+    {
+      "type": "text",
+      "text": "Redirection > overwrites an existing file during shell setup before the command runs. If the command fails, you may have already lost the old contents. Use >> to append when appropriate, and back up important files. Pipes can carry large data without temporary files; remember that several commands in a pipeline run concurrently, so a command that exits early can cause an upstream writer to receive SIGPIPE. Check pipeline behavior when debugging."
+    },
+    {
+      "type": "heading",
+      "text": "Shell scripts"
+    },
+    {
+      "type": "text",
+      "text": "A shell script is a text file containing commands the shell executes. A shebang line starting with #! tells the kernel which interpreter to use, such as #!/usr/bin/env bash. Scripts accept positional arguments $1, $2 and special variables such as $# (argument count) and $? (last exit status). Quote variables, check arguments and use explicit error handling. Bash has extensions beyond POSIX sh, so choose Bash deliberately if you need arrays, [[ ... ]] conditionals or other Bash features.",
+      "source_ref": "bash-manual"
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "#!/usr/bin/env bash\nset -euo pipefail\n\nname=\"${1:-world}\"\nprintf 'Hello, %s!\\n' \"$name\""
+    },
+    {
+      "type": "text",
+      "text": "The script demonstrates several shell features:"
+    },
+    {
+      "type": "list",
+      "items": [
+        "The #!/usr/bin/env bash line selects Bash through the PATH search.",
+        "set -e stops on most unhandled command failures, -u treats unset variables as errors and -o pipefail makes a pipeline fail if any command fails (supported by Bash and some other shells; not guaranteed in every POSIX sh).",
+        "name=\"${1:-world}\" uses the first argument or defaults to world.",
+        "printf prints the formatted result with quotes around the variable."
+      ]
+    },
+    {
+      "type": "text",
+      "text": "These options are useful but not universal; understand their edge cases. In a sandbox, create hello.sh, add this content, chmod u+x hello.sh and run ./hello.sh Ada; the output is Hello, Ada!. Running bash hello.sh Ada also works even without execute permission if the file is readable. VΞRN does not run scripts for you; run them only locally in a disposable directory."
+    },
+    {
+      "type": "heading",
+      "text": "Safe command-line habits"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Start with pwd and ls; know the current directory before modifying files.",
+        "Quote variables and paths (\"$path\") unless you specifically need word splitting or globbing.",
+        "List matches first instead of deleting with broad wildcards; avoid rm -rf on unverified or variable paths.",
+        "Read a command's manual page or --help before using unfamiliar options; prefer read-only commands for exploration.",
+        "Use >> carefully, back up important files and prefer service/package tools for system changes.",
+        "Never pipe an untrusted script directly into a shell or run curl | bash from an unverified source.",
+        "Use shell history thoughtfully; avoid typing passwords or secrets as command arguments.",
+        "For scripts, prefer explicit error handling, check arguments and test in a sandbox before production use."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Check your understanding"
+    },
+    {
+      "type": "choice",
+      "prompt": "Which command prints the current working directory?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "pwd",
+          "feedback": "Correct: pwd stands for print working directory."
+        },
+        {
+          "id": "b",
+          "text": "ls",
+          "feedback": "ls lists directory contents; it does not report the current directory path."
+        },
+        {
+          "id": "c",
+          "text": "cd",
+          "feedback": "cd changes the working directory and usually prints nothing on success."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "pwd prints the current working directory. ls lists entries and cd changes directory.",
+      "hint": "Look for the command whose name abbreviates print working directory."
+    },
+    {
+      "type": "ordering",
+      "prompt": "Put the stages of a shell pipeline in order from input to final output.",
+      "items": [
+        {
+          "id": "print",
+          "text": "The last command prints the final result to stdout"
+        },
+        {
+          "id": "parse",
+          "text": "The shell parses the command line and expands words, variables and globs"
+        },
+        {
+          "id": "pipe",
+          "text": "Stdout of the first command is connected to stdin of the next command"
+        },
+        {
+          "id": "run",
+          "text": "The shell starts the pipeline commands concurrently"
+        },
+        {
+          "id": "filter",
+          "text": "Each command transforms its input and writes to its stdout"
+        }
+      ],
+      "answer": [
+        "parse",
+        "run",
+        "pipe",
+        "filter",
+        "print"
+      ],
+      "explanation": "The shell parses and expands the command line, starts pipeline processes concurrently, connects stdout to the next stdin through the pipe, and each stage filters data until the final command prints results.",
+      "hint": "Parsing and launching happen first; processes run concurrently with streams connected; output is emitted as data flows through."
+    },
+    {
+      "type": "choice",
+      "prompt": "What is the result of printf '%s\\n' 'literal $HOME *.txt'?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "literal $HOME *.txt",
+          "feedback": "Correct: single quotes preserve every character literally; no variable or glob expansion occurs."
+        },
+        {
+          "id": "b",
+          "text": "literal /home/learner somefile.txt",
+          "feedback": "Single quotes prevent variable and wildcard expansion."
+        },
+        {
+          "id": "c",
+          "text": "literal",
+          "feedback": "Single quotes do not truncate at the first space; the whole quoted string is one argument."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "Inside single quotes, $HOME and *.txt are ordinary characters. printf receives one string and prints it literally rather than expanding the variable or matching files.",
+      "hint": "Single quotes disable variable and glob expansion."
+    },
+    {
+      "type": "text_input",
+      "prompt": "Which file name completes the append redirection: printf 'two\\n' >> ______ ?",
+      "accept": [
+        "sandbox.txt",
+        "\"sandbox.txt\"",
+        "'sandbox.txt'"
+      ],
+      "explanation": "The append operator >> adds data to the end of sandbox.txt. A single > would truncate the file before writing.",
+      "compare": "ci",
+      "hint": "Use the file name from the lesson's redirection example.",
+      "placeholder": "filename"
+    },
+    {
+      "type": "matching",
+      "prompt": "Match each shell symbol or concept with its meaning.",
+      "pairs": [
+        {
+          "left": ">",
+          "right": "Redirect stdout and overwrite the target file"
+        },
+        {
+          "left": ">>",
+          "right": "Redirect stdout and append to the target file"
+        },
+        {
+          "left": "|",
+          "right": "Connect one command's stdout to the next command's stdin"
+        },
+        {
+          "left": "2>",
+          "right": "Redirect standard error to a file or device"
+        }
+      ],
+      "explanation": "> overwrites stdout target, >> appends stdout, | pipes stdout to stdin, and 2> redirects standard error.",
+      "hint": "One operator overwrites, one appends, one pipelines and one applies to the error stream."
+    },
+    {
+      "type": "choice",
+      "prompt": "Which statement about running a script named hello.sh in the current directory is correct?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "Typing hello.sh alone often fails because the current directory is not in PATH; use ./hello.sh if it is executable",
+          "feedback": "Correct: PATH search normally excludes the current directory, so the explicit ./ prefix identifies the local file."
+        },
+        {
+          "id": "b",
+          "text": "Typing hello.sh always runs it only if the file has no shebang",
+          "feedback": "The shell does not search the current directory by default; a shebang selects an interpreter only after the file is found."
+        },
+        {
+          "id": "c",
+          "text": "Scripts cannot be run from the command line; they must be compiled",
+          "feedback": "Shell scripts are interpreted text files; Bash/POSIX sh scripts do not require compilation."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "The shell searches PATH for bare command names and normally does not include the current directory. Use ./hello.sh with execute/read permissions or invoke the interpreter, such as bash hello.sh.",
+      "hint": "How does the shell look up a command name?"
+    },
+    {
+      "type": "heading",
+      "text": "Recap"
+    },
+    {
+      "type": "callout",
+      "variant": "key-points",
+      "title": "Remember these ideas",
+      "content": [
+        {
+          "type": "text",
+          "text": "A terminal is the text interface; the shell parses commands, expands words/variables/globs and launches/builtins processes."
+        },
+        {
+          "type": "text",
+          "text": "Use pwd/ls/man and a dedicated sandbox before modifying files; rm and redirection are not easily undone."
+        },
+        {
+          "type": "text",
+          "text": "Single quotes preserve literals; double quotes allow variable/command expansion while protecting whitespace; quote variables."
+        },
+        {
+          "type": "text",
+          "text": "Pipes connect stdout to stdin; > overwrites, >> appends, < reads stdin and 2> redirects errors."
+        },
+        {
+          "type": "text",
+          "text": "Scripts use a shebang, explicit error handling and careful quoting; never pipe untrusted content into a shell."
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "content": [
+        "The Library has a ",
+        {
+          "type": "link",
+          "text": "Bash",
+          "href": "library/bash/"
+        },
+        " reference plus ",
+        {
+          "type": "link",
+          "text": "BusyBox",
+          "href": "library/busybox/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "curl",
+          "href": "library/curl/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "Git",
+          "href": "library/git/"
+        },
+        " and ",
+        {
+          "type": "link",
+          "text": "OpenSSH",
+          "href": "library/openssh/"
+        },
+        " for other command-line tools. Next, you will manage software packages across Linux distributions and understand dependencies, repositories and updates."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Next: Packages and Software Management"
+    }
+  ],
+  "sources": [
+    {
+      "id": "bash-manual",
+      "title": "GNU Bash Manual",
+      "url": "https://www.gnu.org/software/bash/manual/bash.html",
+      "publisher": "GNU Project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "coreutils-manual",
+      "title": "GNU Coreutils Manual",
+      "url": "https://www.gnu.org/software/coreutils/manual/coreutils.html",
+      "publisher": "GNU Project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "man-glob",
+      "title": "glob(7) — Linux manual page",
+      "url": "https://man7.org/linux/man-pages/man7/glob.7.html",
+      "publisher": "Linux man-pages project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "bash-man",
+      "title": "bash(1) — Linux manual page",
+      "url": "https://man7.org/linux/man-pages/man1/bash.1.html",
+      "publisher": "Linux man-pages project",
+      "accessed": "2026-12-16"
+    }
+  ]
+}

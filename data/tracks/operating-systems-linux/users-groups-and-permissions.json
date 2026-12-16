@@ -1,0 +1,524 @@
+{
+  "schema_version": 1,
+  "id": "users-groups-and-permissions",
+  "title": "Users, Groups and Permissions",
+  "description": "Users, groups, mode bits, octal permissions, umask, sudo and least privilege.",
+  "content": [
+    {
+      "type": "text",
+      "text": "Linux is a multi-user system: processes act on behalf of users, files have owners and permissions, and administrative actions require privilege. The permission model is a practical safety mechanism and a core administration skill. This lesson explains users, groups, mode bits, ownership, umask, sudo and least privilege with hands-on safe labs."
+    },
+    {
+      "type": "heading",
+      "text": "Learning objectives"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Explain users, UIDs, groups, GIDs, root and service accounts.",
+        "Read and interpret Linux file mode bits, ownership and octal permissions.",
+        "Predict access outcomes for owner, group and other classes, including directory traversal.",
+        "Use chmod, chown, umask and sudo concepts safely and apply least privilege.",
+        "Describe how AppArmor, SELinux and capabilities add controls beyond basic permissions."
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "note",
+      "title": "Before you start",
+      "content": [
+        {
+          "type": "text",
+          "text": "You need filesystem/inode concepts from lesson 6 and process identity from lesson 3. Run modifications only in a disposable local environment or inside a sandbox directory you own; never experiment with recursive permission changes on system directories."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Users, UIDs and accounts"
+    },
+    {
+      "type": "text",
+      "text": "Every process runs with a user identity (real/effective UID) and group identity (GID). Usernames are human-friendly labels; the kernel primarily checks numeric UIDs and GIDs. The root user has UID 0 and bypasses many permission checks, so administrative commands are powerful and dangerous if misused. Ordinary users should use sudo or a similar mechanism for specific privileged tasks rather than logging in as root continuously.",
+      "source_ref": "man-credentials"
+    },
+    {
+      "type": "text",
+      "text": "/etc/passwd stores local account entries in colon-separated fields: username, password placeholder (usually x), UID, GID of the primary group, comment/gecos, home directory and login shell. Password hashes are kept separately in a shadow file readable only by privileged processes. The exact system databases can also be supplied by NSS (name service switch), so reading /etc/passwd is an overview, not the complete identity source on every machine."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "id\nwhoami\ngetent passwd \"$USER\""
+    },
+    {
+      "type": "text",
+      "text": "These are read-only queries. Example output (the username and IDs depend on your account):"
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "uid=1000(learner) gid=1000(learner) groups=1000(learner),27(sudo),100(users)\nlearner\nlearner:x:1000:1000:Learner:/home/learner:/bin/bash"
+    },
+    {
+      "type": "text",
+      "text": "The id output shows the effective user, primary group and supplementary groups. Root's entry has UID 0 and often a login shell such as /bin/bash, while service accounts may use /usr/sbin/nologin or /bin/false to prevent interactive login. User management commands useradd, usermod, userdel and passwd modify account data and normally require privilege; distro defaults differ. As a beginner, avoid hand-editing /etc/passwd or /etc/shadow, and never store passwords in lesson files or command histories."
+    },
+    {
+      "type": "callout",
+      "variant": "warning",
+      "title": "Root and sudo require restraint",
+      "content": [
+        {
+          "type": "text",
+          "text": "Root can delete system files, expose secrets and compromise the whole machine. Use an ordinary account for daily work. Use sudo only for a specific approved command, read what the command does first, and avoid running a whole shell or editor as root unless there is a clear reason. Configuration such as /etc/sudoers should be edited with visudo, which performs sanity checks."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Groups and shared access"
+    },
+    {
+      "type": "text",
+      "text": "A user has one primary group (shown as GID) and may belong to supplementary groups. A file or directory has an owning user and an owning group. Group permissions allow a set of users to share access without granting it to everyone. The /etc/group database lists groups and supplementary members; NSS may also supply groups from a directory service. Use id or getent group to inspect membership."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "id\ngroups\ngetent group sudo\ngetent group users"
+    },
+    {
+      "type": "text",
+      "text": "Group names like sudo, wheel, admin or users differ by distribution. The groups command may print names slightly differently from id; both are read-only. Administrative commands such as usermod -aG group user modify membership and require privilege. The -a flag is essential: omitting it replaces supplementary groups with only the specified list, which can accidentally remove access. Membership changes normally take effect for new login sessions, not automatically in already-running processes."
+    },
+    {
+      "type": "callout",
+      "variant": "tip",
+      "title": "Service accounts",
+      "content": [
+        {
+          "type": "text",
+          "text": "A service account is a non-login account used by a background service so it runs with only the privileges it needs. Giving a service its own account and restricted file access limits damage if the service is compromised. You will see service accounts when inspecting processes or running services; do not change their permissions casually."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "The Linux permission model"
+    },
+    {
+      "type": "text",
+      "text": "Every file and directory has a mode made of three permission classes: owner (user), group and other. Each class has read, write and execute bits. For regular files, read allows viewing contents, write allows modifying contents and execute allows running the file as a program or script. For directories, read allows listing names, write allows creating/removing/renaming entries and execute (search/traverse) allows entering the directory and accessing named entries inside it.",
+      "source_ref": "man-chmod"
+    },
+    {
+      "type": "table",
+      "caption": "Permission bits on files and directories",
+      "columns": [
+        "Bit",
+        "Value",
+        "On a regular file",
+        "On a directory"
+      ],
+      "rows": [
+        [
+          "r",
+          "4",
+          "Read file contents",
+          "List directory entries"
+        ],
+        [
+          "w",
+          "2",
+          "Modify file contents",
+          "Create, delete or rename entries"
+        ],
+        [
+          "x",
+          "1",
+          "Execute the file",
+          "Traverse/enter and access entries by name"
+        ],
+        [
+          "-",
+          "0",
+          "Permission denied",
+          "Permission denied"
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "text": "A mode string such as -rwxr-x--- describes a regular file (leading -) whose owner can read/write/execute (rwx = 7), whose group can read/execute (r-x = 5) and whose others have no permission (--- = 0). Directory entries start with d, symbolic links with l, and device special files use other letters. Octal notation prints each class as a sum: r=4, w=2, x=1, so 755 means rwxr-xr-x and 640 means rw-r-----."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "ls -l \"$HOME\" | head\nstat -c '%A %a %U:%G %n' /etc/hostname"
+    },
+    {
+      "type": "text",
+      "text": "The ls -l output shows mode, link count, owner, group, size, timestamp and name. stat -c formats selected fields: %A symbolic mode, %a octal mode, %U owner name, %G group name and %n filename. The -c option is GNU coreutils syntax; other systems use a different stat format flag. Both commands are read-only."
+    },
+    {
+      "type": "heading",
+      "text": "Changing modes and ownership safely"
+    },
+    {
+      "type": "text",
+      "text": "chmod changes permission bits. Symbolic mode uses letters such as u (owner), g (group), o (other), a (all) and operators +, -, =, while octal mode sets all three classes directly. chown changes owner and/or group; chgrp changes group. These commands modify metadata and require ownership (for chmod/chgrp within limits) or privilege (for chown). Never use recursive chmod/chown on broad paths without understanding every file affected.",
+      "source_ref": "man-chown"
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "# Safe sandbox inside your home directory:\nmkdir -p \"$HOME/perm-lab\"\ncd \"$HOME/perm-lab\"\nprintf 'private note\\n' > note.txt\nls -l note.txt\nchmod 600 note.txt\nls -l note.txt\nchmod u+x note.txt\nls -l note.txt"
+    },
+    {
+      "type": "text",
+      "text": "The commands create a file inside your own disposable directory and change only that file. Example mode transitions:"
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "-rw-r--r-- 1 learner learner 13 Dec 16 11:00 note.txt\n-rw------- 1 learner learner 13 Dec 16 11:00 note.txt\n-rwx------ 1 learner learner 13 Dec 16 11:00 note.txt"
+    },
+    {
+      "type": "text",
+      "text": "A common set of modes is useful as a starting point: 644 for ordinary non-secret files readable by everyone; 600 for private files readable/writable only by the owner; 755 for directories and executables accessible to all; 700 for private directories and scripts only the owner can use. Avoid 777 (everyone read/write/execute) for ordinary files: it is almost never appropriate and can make scripts or SSH material tamperable. Do not blindly copy permission numbers without asking who needs which access."
+    },
+    {
+      "type": "callout",
+      "variant": "warning",
+      "title": "Never chmod -R 777 or chown -R casually",
+      "content": [
+        {
+          "type": "text",
+          "text": "Recursive changes traverse every file in a tree and can break system security, SSH access, service permissions and boot. A command that fixes one file is not automatically safe with -R. Start with ls -l/stat, decide the minimum required access, and test on a sandbox tree first. Do not change ownership of system directories."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Umask and ACLs"
+    },
+    {
+      "type": "text",
+      "text": "When a process creates a file or directory, the kernel starts from a default request (commonly 666 for files and 777 for directories) and removes bits according to the process's umask. A typical umask of 022 yields 644 for new files and 755 for new directories; umask 077 yields 600 and 700. The umask is a process attribute inherited by child processes; changing it in your shell changes newly created items in that session, not existing files."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "umask\n# In a sandbox shell, see how umask affects a new file:\n(umask 077; touch \"$HOME/perm-lab/private.txt\")\nls -l \"$HOME/perm-lab/private.txt\""
+    },
+    {
+      "type": "text",
+      "text": "The subshell parentheses restrict the umask change to that command, so your main shell is not modified. Running read-only is safe; creating private.txt in your sandbox is also safe. Access control lists (ACLs) provide finer-grained permissions than the three-class model, allowing specific users or groups to have entries on a file or directory. Check with getfacl if installed; setfacl modifies ACLs and requires care. Many beginners can manage well with ownership, groups and mode bits before using ACLs."
+    },
+    {
+      "type": "heading",
+      "text": "Privilege and mandatory access control"
+    },
+    {
+      "type": "text",
+      "text": "Basic Linux permissions are discretionary access control (DAC): owners and privileged users decide access. Security modules add mandatory or finer-grained controls. AppArmor confines programs using path-based profiles; SELinux uses security labels and policy rules. Linux capabilities split root's powers into specific privileges such as binding low-numbered ports or performing network administration, allowing a service to receive only the capability it needs. These tools are covered further in Cybersecurity & Privacy; here, recognise that a process can be denied access even when traditional mode bits seem to allow it."
+    },
+    {
+      "type": "table",
+      "caption": "Permission mechanisms to keep distinct",
+      "columns": [
+        "Mechanism",
+        "Question it answers",
+        "Typical tools"
+      ],
+      "rows": [
+        [
+          "Mode bits",
+          "Can owner/group/other read, write or execute this inode?",
+          "ls -l, stat, chmod, chown"
+        ],
+        [
+          "Groups",
+          "Which users share the owning group's permissions?",
+          "id, groups, /etc/group"
+        ],
+        [
+          "Umask",
+          "Which permission bits are removed when creating new files?",
+          "umask"
+        ],
+        [
+          "ACLs",
+          "Can a specific additional user/group access this file?",
+          "getfacl, setfacl"
+        ],
+        [
+          "Mandatory policy",
+          "Does a security profile/label allow this action?",
+          "AppArmor, SELinux"
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Practical permission scenarios"
+    },
+    {
+      "type": "text",
+      "text": "Scenario 1: A shell script you own will not run with ./backup.sh. Check ls -l; if execute bits are missing for the owner, chmod u+x backup.sh adds exactly that permission. Running bash backup.sh bypasses the execute bit but still requires read permission, which is a diagnostic clue rather than a permanent fix. Scenario 2: A shared directory needs several users to collaborate. Add them to a group, assign group ownership to the directory, allow group read/write/traverse and consider a setgid directory so new files inherit the group. Do not solve collaboration by opening the directory to everyone."
+    },
+    {
+      "type": "text",
+      "text": "Scenario 3: A private SSH directory should usually have 700 permissions and private keys 600, readable only by the owning user. SSH clients often refuse private keys with overly open permissions because another local user could read them. Check ownership and mode with ls -l; fix them only after confirming the path belongs to your account."
+    },
+    {
+      "type": "callout",
+      "variant": "tip",
+      "title": "Check effective identity and path ownership",
+      "content": [
+        {
+          "type": "text",
+          "text": "If permission denied appears, run id and ls -ld on the directory path components. Effective permission depends on the process's UID/GIDs, the owner and group of each directory and the traversal permission on every parent directory. Do not change permissions until you know which identity lacks access and which directory or file is blocking it."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Check your understanding"
+    },
+    {
+      "type": "matching",
+      "prompt": "Match each octal mode with its symbolic meaning.",
+      "pairs": [
+        {
+          "left": "600",
+          "right": "rw-------"
+        },
+        {
+          "left": "644",
+          "right": "rw-r--r--"
+        },
+        {
+          "left": "755",
+          "right": "rwxr-xr-x"
+        },
+        {
+          "left": "700",
+          "right": "rwx------"
+        }
+      ],
+      "explanation": "600 gives owner read/write only; 644 gives owner write and everyone read; 755 gives owner rwx and group/other r-x; 700 gives owner rwx and nothing to others.",
+      "hint": "Compute each class from r=4, w=2, x=1; the first digit is owner."
+    },
+    {
+      "type": "text_input",
+      "prompt": "What octal mode corresponds to rwxr-x---?",
+      "accept": [
+        "750"
+      ],
+      "explanation": "Owner rwx = 4+2+1 = 7, group r-x = 4+0+1 = 5, other --- = 0, giving octal mode 750.",
+      "compare": "numeric",
+      "hint": "Owner rwx = 7; group r-x = 5; other --- = 0.",
+      "placeholder": "e.g. 750",
+      "input": "number"
+    },
+    {
+      "type": "choice",
+      "prompt": "A directory has permissions rwxr-x--- for owner alice, group editors and other. Which action does group member bob need to open an existing file inside by name?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "Execute (traverse) permission on the directory",
+          "feedback": "Correct: directory x/search permission is needed to access entries by name; read alone only lists names."
+        },
+        {
+          "id": "b",
+          "text": "Write permission on the directory",
+          "feedback": "Write allows creating/deleting names, not simply traversing and opening entries."
+        },
+        {
+          "id": "c",
+          "text": "Ownership of the file only",
+          "feedback": "Ownership determines file permission class, but traversing the parent directory still requires directory search permission for the effective user."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "To access a named entry in a directory, the process needs search/traverse (x) permission on that directory; read only permits listing names and write permits changing entries.",
+      "hint": "Which directory bit is called search/traverse permission?"
+    },
+    {
+      "type": "text_input",
+      "prompt": "Which symbolic mode argument lets only the owner execute a script named backup.sh in chmod ______ backup.sh?",
+      "accept": [
+        "u+x"
+      ],
+      "explanation": "chmod u+x backup.sh adds execute permission for the owner only, producing mode 7 for the owner while leaving group/other bits unchanged.",
+      "compare": "ci",
+      "hint": "Use symbolic mode: user class plus execute.",
+      "placeholder": "u+x"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why is chmod -R 777 /srv/shared usually a poor solution to a permissions problem?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "It grants all users write and execute access across the entire tree, weakening integrity and security",
+          "feedback": "Correct: 777 lets any local user modify files and potentially replace executable content."
+        },
+        {
+          "id": "b",
+          "text": "Because recursive chmod does nothing on Linux",
+          "feedback": "Recursive chmod works when permitted; the problem is over-broad access, not lack of effect."
+        },
+        {
+          "id": "c",
+          "text": "Because 777 only applies to directories and never files",
+          "feedback": "777 applies to both files and directories and is generally too permissive."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "777 makes files world-writable and executable. Use ownership, group membership and the minimum permission bits needed instead; diagnose the specific denied path and identity first.",
+      "hint": "Ask what an untrusted local user could do with write access to scripts and configuration."
+    },
+    {
+      "type": "text_input",
+      "prompt": "Which command line utility is recommended to edit /etc/sudoers safely because it checks syntax?",
+      "accept": [
+        "visudo"
+      ],
+      "explanation": "visudo locks and syntax-checks the sudoers configuration, reducing the chance of breaking administrative access. Do not edit /etc/sudoers directly with an ordinary editor.",
+      "compare": "ci",
+      "hint": "It opens the sudoers file in an editor and validates the result before saving.",
+      "placeholder": "command"
+    },
+    {
+      "type": "heading",
+      "text": "Recap"
+    },
+    {
+      "type": "callout",
+      "variant": "key-points",
+      "title": "Remember these ideas",
+      "content": [
+        {
+          "type": "text",
+          "text": "Processes run as a user UID and group GIDs; root (UID 0) is privileged and should not be used casually."
+        },
+        {
+          "type": "text",
+          "text": "Users have primary and supplementary groups; group ownership enables controlled sharing."
+        },
+        {
+          "type": "text",
+          "text": "rwx permissions mean different things on files and directories; octal modes add r=4, w=2, x=1 per class."
+        },
+        {
+          "type": "text",
+          "text": "chmod, chown, chgrp, umask and sudo change security state; use least privilege and never blindly apply recursive broad permissions."
+        },
+        {
+          "type": "text",
+          "text": "ACLs, capabilities, AppArmor and SELinux provide additional controls beyond basic mode bits."
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "content": [
+        "See the Library references for ",
+        {
+          "type": "link",
+          "text": "AppArmor",
+          "href": "library/apparmor/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "SELinux",
+          "href": "library/selinux/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "Debian",
+          "href": "library/debian/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "Fedora",
+          "href": "library/fedora/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "Kicksecure",
+          "href": "library/kicksecure/"
+        },
+        " and ",
+        {
+          "type": "link",
+          "text": "Ubuntu",
+          "href": "library/ubuntu/"
+        },
+        ". Next, you will combine navigation, permissions and process inspection in the Linux shell and command line."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Next: Shell and Command Line"
+    }
+  ],
+  "sources": [
+    {
+      "id": "kernel-docs",
+      "title": "Linux Kernel Documentation",
+      "url": "https://docs.kernel.org/",
+      "publisher": "Linux Kernel Documentation",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "man-credentials",
+      "title": "credentials(7) — Linux manual page",
+      "url": "https://man7.org/linux/man-pages/man7/credentials.7.html",
+      "publisher": "Linux man-pages project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "man-passwd",
+      "title": "passwd(5) — Linux manual page",
+      "url": "https://man7.org/linux/man-pages/man5/passwd.5.html",
+      "publisher": "Linux man-pages project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "man-chmod",
+      "title": "chmod(1) — Linux manual page",
+      "url": "https://man7.org/linux/man-pages/man1/chmod.1.html",
+      "publisher": "Linux man-pages project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "man-chown",
+      "title": "chown(1) — Linux manual page",
+      "url": "https://man7.org/linux/man-pages/man1/chown.1.html",
+      "publisher": "Linux man-pages project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "man-path",
+      "title": "path_resolution(7) — Linux manual page",
+      "url": "https://man7.org/linux/man-pages/man7/path_resolution.7.html",
+      "publisher": "Linux man-pages project",
+      "accessed": "2026-12-16"
+    }
+  ]
+}

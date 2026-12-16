@@ -1,0 +1,588 @@
+{
+  "schema_version": 1,
+  "id": "memory-management",
+  "title": "Memory Management",
+  "description": "Virtual memory, paging, page faults, process address spaces and safe memory inspection.",
+  "content": [
+    {
+      "type": "text",
+      "text": "Each process behaves as if it owns a large private memory space, yet the machine has a fixed amount of physical RAM shared by all processes. Linux creates this illusion with virtual memory and hardware address translation. Understanding that design explains process isolation, page faults, memory pressure and why tools show both virtual and resident memory."
+    },
+    {
+      "type": "heading",
+      "text": "Learning objectives"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Distinguish virtual addresses from physical memory and explain the role of the MMU and page tables.",
+        "Describe paging, demand paging, page faults and swapping in a Linux system.",
+        "Explain the main regions of a process address space: code, data, heap, shared libraries and stack.",
+        "Interpret safe memory-inspection output such as free, ps RSS/VSZ and /proc/meminfo without misreading it.",
+        "Recognise memory leaks, thrashing and out-of-memory pressure and choose safe diagnostic steps."
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "note",
+      "title": "Before you start",
+      "content": [
+        {
+          "type": "text",
+          "text": "You need the process and address-space ideas from lessons 1–3. Computer Architecture & Digital Systems is recommended for a deeper CPU/memory model, but this lesson introduces the translation concepts it uses. No kernel programming is required."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Virtual and physical memory"
+    },
+    {
+      "type": "text",
+      "text": "Physical memory consists of RAM chips addressed by the hardware. A process rarely uses physical addresses directly. Instead, the kernel gives it a virtual address space, and the CPU's memory management unit (MMU) translates each virtual address into a physical address using page tables set up by the kernel. Every process gets its own page tables, so the same virtual address in two processes can map to completely different physical pages—or to no page at all.",
+      "source_ref": "kernel-mm"
+    },
+    {
+      "type": "text",
+      "text": "This indirection provides isolation and flexibility. Isolation means a process cannot read or overwrite another process's memory unless the kernel explicitly maps shared memory. Flexibility means the kernel can place physical pages wherever RAM is free, load code from files on demand, use disk-backed swap and enforce read, write and execute permissions per page."
+    },
+    {
+      "type": "definition",
+      "items": [
+        {
+          "term": "Virtual memory",
+          "definition": "The address space a process sees, translated by the MMU to physical memory and other backing stores."
+        },
+        {
+          "term": "Physical memory",
+          "definition": "Actual RAM frames managed by the kernel."
+        },
+        {
+          "term": "MMU",
+          "definition": "Memory management unit in the CPU that translates virtual addresses and enforces page permissions."
+        },
+        {
+          "term": "Page",
+          "definition": "Fixed-size block of virtual memory, commonly 4 KiB on many systems though the size is architecture-dependent."
+        },
+        {
+          "term": "Frame",
+          "definition": "Fixed-size block of physical memory that can hold one page."
+        },
+        {
+          "term": "Page table",
+          "definition": "Kernel-managed data structure mapping a process's virtual pages to physical frames and permissions."
+        },
+        {
+          "term": "Page fault",
+          "definition": "Exception raised when a virtual address has no valid resident mapping and the kernel must resolve it."
+        },
+        {
+          "term": "Swap",
+          "definition": "Disk-backed space used to hold pages moved out of RAM under memory pressure."
+        },
+        {
+          "term": "RSS",
+          "definition": "Resident Set Size: physical memory currently resident for a process, as reported by tools such as ps."
+        },
+        {
+          "term": "VSZ",
+          "definition": "Virtual memory size: the total virtual address space reserved by a process, much of which may not be in RAM."
+        }
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "tip",
+      "title": "Same address, different data",
+      "content": [
+        {
+          "type": "text",
+          "text": "Two processes can both use virtual address 0x400000 in their own address spaces while seeing completely different contents. The page tables for each process translate that virtual address to different physical frames, and permission bits decide whether the process may read, write or execute the data."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Paging and address translation"
+    },
+    {
+      "type": "text",
+      "text": "Virtual and physical memory are divided into fixed-size pages and frames. A virtual address is split into a page number and an offset within that page. The MMU uses the page table for the current process to translate the page number to a frame number, then combines the frame number with the unchanged offset. If the page is not present or the access violates permissions, the CPU raises a fault and the kernel decides what to do.",
+      "source_ref": "kernel-docs"
+    },
+    {
+      "type": "table",
+      "caption": "Key concepts in address translation",
+      "columns": [
+        "Concept",
+        "Role",
+        "Why it matters"
+      ],
+      "rows": [
+        [
+          "Page number / offset",
+          "Page number selects a translation entry; offset stays within the page",
+          "Translation works at page granularity"
+        ],
+        [
+          "Page table entry",
+          "Frame number plus permission bits such as read/write/execute",
+          "Kernel isolates code, data and stacks"
+        ],
+        [
+          "TLB",
+          "CPU cache of recent translations",
+          "Avoids a page-table walk for every memory access"
+        ],
+        [
+          "Page fault",
+          "Trap when translation cannot complete directly",
+          "Allows demand loading and copy-on-write"
+        ],
+        [
+          "Permission fault",
+          "Access violates read/write/execute rules",
+          "Kernel can deliver SIGSEGV instead of allowing damage"
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "text": "Page size varies by architecture and configuration, but 4 KiB pages are common enough to use in examples. Suppose a system uses 4096-byte pages and a byte address 5000 in page 1 maps to a frame; the offset within the page is 5000 - 4096 = 904. The kernel's page tables are hierarchical in practice, and architectures may use multiple page sizes, but the page-table concept—mapping virtual pages to physical frames with permissions—is the key model."
+    },
+    {
+      "type": "heading",
+      "text": "Demand paging and page faults"
+    },
+    {
+      "type": "text",
+      "text": "The kernel does not normally load a program's entire file into RAM at startup. Pages may be mapped from the executable on disk and loaded only when first accessed. When a process touches an unmapped page, the CPU raises a page fault. The kernel inspects the address, finds or creates the backing page, loads data if needed, updates the page table and returns to the instruction so the process continues transparently."
+    },
+    {
+      "type": "text",
+      "text": "A minor fault often resolves without disk I/O—for example mapping a page already in the page cache or allocating a zero-filled page. A major fault requires reading from storage (or swap) and is slower. If memory becomes scarce, the kernel may evict clean file-backed pages and write dirty pages to swap so frames can be reused. A page fault is a normal mechanism, not automatically an error; permission violations and truly invalid addresses become signals such as SIGSEGV."
+    },
+    {
+      "type": "callout",
+      "variant": "warning",
+      "title": "Swap is not a substitute for RAM",
+      "content": [
+        {
+          "type": "text",
+          "text": "Swap lets the kernel move pages out of RAM to make room, but disk or SSD access is far slower than RAM. Heavy swap use during active work causes thrashing: processes spend most of their time waiting for pages rather than doing useful work. Adding RAM or reducing the workload is usually better than relying on swap for performance."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "A process address space"
+    },
+    {
+      "type": "text",
+      "text": "A typical process address space contains several regions. The executable's code is mapped read-only and executable. Initialised and uninitialised global data occupy data regions. The heap grows dynamically as the program allocates memory with functions such as malloc. Shared libraries and memory-mapped files appear as additional mappings. Each thread has its own stack, holding local variables, function call frames and return addresses. The exact layout, addresses and permissions vary by architecture, kernel settings and whether address-space layout randomisation (ASLR) is enabled."
+    },
+    {
+      "type": "table",
+      "caption": "Common regions in a process address space",
+      "columns": [
+        "Region",
+        "Typical purpose",
+        "Typical permissions"
+      ],
+      "rows": [
+        [
+          "Text/code",
+          "Machine instructions from the executable and shared libraries",
+          "Read + execute, generally not writable"
+        ],
+        [
+          "Data",
+          "Initialised and zero-initialised global/static data",
+          "Read/write"
+        ],
+        [
+          "Heap",
+          "Dynamically allocated memory managed by the program's allocator",
+          "Read/write"
+        ],
+        [
+          "Memory mappings",
+          "Shared libraries, memory-mapped files, anonymous mappings",
+          "Depends: read, write, execute"
+        ],
+        [
+          "Stack",
+          "Per-thread local variables and call frames",
+          "Read/write, non-executable on systems with NX protection"
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "text": "The loader maps the executable and its shared libraries. When the program calls malloc for the first time, the allocator may carve a small region from the heap or ask the kernel for additional pages with brk or mmap. Stack overflow happens when recursion or large local allocations exceed the stack's configured limit; out-of-memory happens when allocation requests cannot be satisfied even after reclaim or swap."
+    },
+    {
+      "type": "heading",
+      "text": "Inspecting memory safely"
+    },
+    {
+      "type": "text",
+      "text": "Several read-only tools show memory use from different perspectives. free summarizes system RAM and swap; top or ps show per-process figures; /proc/meminfo exposes kernel counters. Read the labels carefully: VSZ is virtual address space, which can be huge even when most pages are unused; RSS is resident physical memory currently mapped, though shared pages may be counted in more than one process."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "free -h\nps -eo pid,comm,rss,vsz --sort=-rss | head -8\nless /proc/meminfo"
+    },
+    {
+      "type": "text",
+      "text": "All three commands are read-only; less opens a pager you can leave with q. Example output on a desktop might resemble:"
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "               total        used        free      shared  buff/cache   available\nMem:            15Gi       4.2Gi       1.1Gi       180Mi       10Gi       10Gi\nSwap:          2.0Gi          0B       2.0Gi\n\n  PID COMMAND       RSS    VSZ\n 2140 firefox     820M 3120000\n 1288 bash        3.4M   14800\n\nMemTotal:       16384000 kB\nMemAvailable:   10485760 kB"
+    },
+    {
+      "type": "text",
+      "text": "The exact columns and values differ between distributions and procps versions. On modern Linux, buff/cache uses spare RAM for file caches and can be reclaimed when applications need memory, so the available column is often more useful than free alone for judging whether you are close to running out. RSS is also not a perfect unique measure of total application memory because shared libraries may appear in several process entries."
+    },
+    {
+      "type": "heading",
+      "text": "Memory pressure, leaks and OOM"
+    },
+    {
+      "type": "text",
+      "text": "A memory leak is a program bug where memory is allocated and no longer needed but never released. Over time, the process's RSS grows and system memory pressure increases. A runaway allocation can grow much faster. Under sustained pressure the kernel reclaims cached pages, swaps old pages if enabled and may invoke the out-of-memory (OOM) killer to terminate a process and keep the system usable. OOM decisions use kernel heuristics and can be tuned; container resource limits are a related mechanism covered later in the Cloud Track."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "journalctl -k --grep='Out of memory|oom-kill' --no-pager | tail -20"
+    },
+    {
+      "type": "text",
+      "text": "This read-only journal inspection can reveal whether the kernel recently invoked the OOM killer. On systems using systemd-journald it may require permission to read kernel journal entries; if no entries appear, the system may not use journald or there may simply have been no OOM event. Do not confuse a slow application with an OOM event: check CPU state, disk I/O and logs rather than assuming memory is the cause."
+    },
+    {
+      "type": "callout",
+      "variant": "tip",
+      "title": "Diagnose before terminating",
+      "content": [
+        {
+          "type": "text",
+          "text": "When memory use is high, identify the process using RSS, check whether memory is actually unavailable after cache reclaim, and look for recent growth or errors. If you must stop a process, prefer its service manager or send SIGTERM after verifying you own the process. Avoid killing random high-memory processes; the kernel or a service manager may restart them or lose important state."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Practical memory inspection checklist"
+    },
+    {
+      "type": "steps",
+      "items": [
+        {
+          "title": "Check overall pressure",
+          "content": [
+            {
+              "type": "text",
+              "text": "Run free -h and read the available column as well as swap. Record the output before changing anything."
+            }
+          ]
+        },
+        {
+          "title": "Find large processes",
+          "content": [
+            {
+              "type": "text",
+              "text": "Run ps -eo pid,comm,rss,vsz --sort=-rss | head. Look for familiar processes you launched; RSS shows resident memory in kilobytes on Linux ps."
+            }
+          ]
+        },
+        {
+          "title": "Inspect one process",
+          "content": [
+            {
+              "type": "text",
+              "text": "If you are investigating your own process, check its PID and read /proc/PID/status or ps -p PID -o pid,comm,rss,vsz. Do not assume VSZ indicates real RAM consumption."
+            }
+          ]
+        },
+        {
+          "title": "Check kernel events read-only",
+          "content": [
+            {
+              "type": "text",
+              "text": "If journal access is available, search for out-of-memory events. Record evidence in your notes before making changes."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Check your understanding"
+    },
+    {
+      "type": "matching",
+      "prompt": "Match each memory-management term with its role.",
+      "pairs": [
+        {
+          "left": "MMU",
+          "right": "Translates virtual addresses into physical addresses"
+        },
+        {
+          "left": "Page table",
+          "right": "Maps virtual pages to frames and records permission bits"
+        },
+        {
+          "left": "Page fault",
+          "right": "Trap when the kernel must resolve a memory access"
+        },
+        {
+          "left": "RSS",
+          "right": "Physical memory currently resident for a process"
+        }
+      ],
+      "explanation": "The MMU performs translation with page tables; a page fault asks the kernel to resolve an unavailable or protected access; RSS reports resident physical memory.",
+      "hint": "Separate the hardware translator, the kernel data structure, the exception and the accounting measure."
+    },
+    {
+      "type": "ordering",
+      "prompt": "Put the steps of a typical demand-paging fault in order.",
+      "items": [
+        {
+          "id": "resume",
+          "text": "The kernel returns control and the instruction retries successfully"
+        },
+        {
+          "id": "access",
+          "text": "The process accesses a virtual page that is not currently mapped/resident"
+        },
+        {
+          "id": "fault",
+          "text": "The CPU raises a page fault and enters the kernel"
+        },
+        {
+          "id": "load",
+          "text": "The kernel allocates a frame and loads the page if needed"
+        },
+        {
+          "id": "map",
+          "text": "The kernel updates the page table entry and permissions"
+        }
+      ],
+      "answer": [
+        "access",
+        "fault",
+        "load",
+        "map",
+        "resume"
+      ],
+      "explanation": "Accessing an unavailable page raises a page fault. The kernel supplies a frame and page contents, installs the mapping, then resumes the process so the instruction can retry.",
+      "hint": "The fault happens when the access cannot be translated; then the kernel fixes the mapping before retrying."
+    },
+    {
+      "type": "choice",
+      "prompt": "Two processes both read virtual address 0x2000 and see different data. Why?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "Each process has its own page tables mapping that virtual address to different physical frames",
+          "feedback": "Correct: virtual addresses are per-process and the MMU uses the current process's mappings."
+        },
+        {
+          "id": "b",
+          "text": "Physical RAM is disabled for one of the processes",
+          "feedback": "Both processes use physical RAM; the translation differs."
+        },
+        {
+          "id": "c",
+          "text": "The kernel copies one process's memory into every other process by default",
+          "feedback": "The kernel isolates address spaces by default; explicit shared memory is required for sharing."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "Virtual addresses are interpreted through each process's page tables. The same virtual address can therefore resolve to unrelated physical frames in two processes.",
+      "hint": "Address spaces are per-process views."
+    },
+    {
+      "type": "text_input",
+      "prompt": "A system uses 4096-byte pages. For byte address 5000, what is the offset within its page?",
+      "accept": [
+        "904",
+        "904 bytes"
+      ],
+      "explanation": "5000 = 4096 + 904, so the page number is 1 and the offset inside page 1 is 904 bytes. The offset is preserved during translation.",
+      "compare": "numeric",
+      "hint": "Subtract the largest multiple of 4096 that is less than or equal to 5000.",
+      "placeholder": "number",
+      "input": "number"
+    },
+    {
+      "type": "fill_blank",
+      "prompt": "Complete the sentence about address translation.",
+      "content": [
+        "The CPU's ",
+        {
+          "blank": true,
+          "accept": [
+            "MMU",
+            "memory management unit"
+          ],
+          "size": 6
+        },
+        " translates virtual addresses using kernel-managed page tables."
+      ],
+      "explanation": "The memory management unit (MMU) performs address translation in hardware and checks page permissions with each access.",
+      "hint": "The hardware block is abbreviated as MMU."
+    },
+    {
+      "type": "choice",
+      "prompt": "Why can a process have a large VSZ while using little physical memory?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "VSZ counts reserved virtual address space; only pages actually resident and touched occupy physical RAM (RSS)",
+          "feedback": "Correct: virtual reservations are not all backed by physical frames."
+        },
+        {
+          "id": "b",
+          "text": "VSZ is a typo for RSS and both always mean the same number",
+          "feedback": "VSZ and RSS report different things: virtual address space size versus resident set size."
+        },
+        {
+          "id": "c",
+          "text": "VSZ includes only pages in swap, never virtual mappings",
+          "feedback": "VSZ is the size of the virtual address space; swap usage is a separate concern."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "A process can reserve large virtual mappings that are mostly unused or file-backed on demand. RSS reflects the subset currently resident in physical RAM.",
+      "hint": "Think about reservation versus residency."
+    },
+    {
+      "type": "heading",
+      "text": "Recap"
+    },
+    {
+      "type": "callout",
+      "variant": "key-points",
+      "title": "Remember these ideas",
+      "content": [
+        {
+          "type": "text",
+          "text": "Each process has a virtual address space; the MMU translates through page tables to physical frames with permissions."
+        },
+        {
+          "type": "text",
+          "text": "Pages are loaded on demand; a page fault lets the kernel supply or refine a mapping, while permission violations become signals."
+        },
+        {
+          "type": "text",
+          "text": "A process address space contains code, data, heap, mappings/libraries and per-thread stacks; exact layout varies."
+        },
+        {
+          "type": "text",
+          "text": "free, ps RSS/VSZ, top and /proc/meminfo are read-only views; buff/cache is reclaimable, so check available as well as free."
+        },
+        {
+          "type": "text",
+          "text": "Memory leaks and OOM pressure require evidence from RSS trends and kernel logs; do not kill processes blindly."
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "content": [
+        "For deeper context, see the Library entries for ",
+        {
+          "type": "link",
+          "text": "Linux kernel",
+          "href": "library/linux-kernel/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "glibc",
+          "href": "library/glibc/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "musl",
+          "href": "library/musl/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "Btrfs",
+          "href": "library/btrfs/"
+        },
+        " and ",
+        {
+          "type": "link",
+          "text": "ZFS",
+          "href": "library/zfs/"
+        },
+        ". Next, you will organise persistent data on disks with Linux filesystems, mounts, inodes and links."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Next: Filesystems and Storage"
+    }
+  ],
+  "sources": [
+    {
+      "id": "kernel-docs",
+      "title": "Linux Kernel Documentation",
+      "url": "https://docs.kernel.org/",
+      "publisher": "Linux Kernel Documentation",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "kernel-mm",
+      "title": "Memory Management Guide",
+      "url": "https://docs.kernel.org/admin-guide/mm/index.html",
+      "publisher": "Linux Kernel Documentation",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "kernel-admin",
+      "title": "Linux Kernel Administration Guide",
+      "url": "https://docs.kernel.org/admin-guide/",
+      "publisher": "Linux Kernel Documentation",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "man-proc",
+      "title": "proc(5) — Linux manual page",
+      "url": "https://man7.org/linux/man-pages/man5/proc.5.html",
+      "publisher": "Linux man-pages project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "man-free",
+      "title": "free(1) — Linux manual page",
+      "url": "https://man7.org/linux/man-pages/man1/free.1.html",
+      "publisher": "Linux man-pages project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "man-ps",
+      "title": "ps(1) — Linux manual page",
+      "url": "https://man7.org/linux/man-pages/man1/ps.1.html",
+      "publisher": "Linux man-pages project",
+      "accessed": "2026-12-16"
+    }
+  ]
+}
