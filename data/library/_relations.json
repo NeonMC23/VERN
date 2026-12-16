@@ -16,9 +16,14 @@
     ],
     "address-sanitizer": [
       "heaptrack",
+      "libfuzzer",
       "thread-sanitizer",
       "undefined-behavior-sanitizer",
       "valgrind"
+    ],
+    "aflplusplus": [
+      "libfuzzer",
+      "oss-fuzz"
     ],
     "agama": [
       "opensuse-leap"
@@ -326,8 +331,10 @@
     ],
     "c": [
       "ada",
+      "aflplusplus",
       "assembly-language",
       "cpp",
+      "criterion",
       "d",
       "fortran",
       "go",
@@ -339,6 +346,7 @@
       "zig"
     ],
     "cabal": [
+      "quickcheck",
       "swiftpm"
     ],
     "cachyos": [
@@ -394,9 +402,15 @@
     "cargo": [
       "bundler",
       "cabal",
+      "cargo-nextest",
       "cpan",
       "hex",
       "swiftpm"
+    ],
+    "catch2": [
+      "criterion",
+      "doctest",
+      "googletest"
     ],
     "cef": [
       "electron",
@@ -424,6 +438,7 @@
       "emscripten",
       "go-toolchain",
       "intel-oneapi",
+      "libfuzzer",
       "lldb",
       "msvc",
       "rust-toolchain",
@@ -457,6 +472,7 @@
     "cmake": [
       "bazel",
       "buck2",
+      "catch2",
       "conan",
       "gnu-autotools",
       "gnu-make",
@@ -490,7 +506,8 @@
     "composer": [
       "bundler",
       "cpan",
-      "nuget"
+      "nuget",
+      "phpunit"
     ],
     "conan": [
       "cargo",
@@ -520,9 +537,11 @@
     ],
     "cpp": [
       "ada",
+      "aflplusplus",
       "arduino-ide",
       "assembly-language",
       "c",
+      "catch2",
       "clang-tidy",
       "clion",
       "cmake",
@@ -530,8 +549,11 @@
       "codelite",
       "conan",
       "cppcheck",
+      "criterion",
       "d",
       "dev-cpp",
+      "doctest",
+      "googletest",
       "kdevelop",
       "mojo",
       "objective-c",
@@ -558,7 +580,13 @@
       "pip",
       "pypy",
       "ruby-mri",
+      "unittest",
       "uv"
+    ],
+    "criterion": [
+      "catch2",
+      "doctest",
+      "googletest"
     ],
     "crossbow": [
       "omnios"
@@ -572,13 +600,25 @@
       "fsharp",
       "java",
       "nuget",
+      "nunit",
       "rider",
       "swift",
       "typescript",
-      "visual-studio-debugger"
+      "visual-studio-debugger",
+      "xunit-net"
     ],
     "css": [
       "html"
+    ],
+    "cucumber": [
+      "mocha",
+      "robot-framework"
+    ],
+    "cypress": [
+      "jest",
+      "puppeteer",
+      "selenium",
+      "vitest"
     ],
     "damnsmalllinux": [
       "tiny-core-linux"
@@ -708,6 +748,13 @@
     "docker-podman": [
       "clear-linux"
     ],
+    "doctest": [
+      "cargo-nextest",
+      "catch2",
+      "criterion",
+      "googletest",
+      "unittest"
+    ],
     "dolphin": [
       "kubuntu"
     ],
@@ -715,8 +762,10 @@
       "eclipse-temurin",
       "msbuild",
       "nuget",
+      "nunit",
       "openjdk",
-      "visual-studio-debugger"
+      "visual-studio-debugger",
+      "xunit-net"
     ],
     "dpkg": [
       "apt",
@@ -838,6 +887,10 @@
       "clippy",
       "prettier",
       "rubocop"
+    ],
+    "fast-check": [
+      "hypothesis",
+      "quickcheck"
     ],
     "fdnpkg16": [
       "freedos"
@@ -986,6 +1039,11 @@
     "garuda-linux": [
       "arch-linux",
       "endeavouros"
+    ],
+    "gatling": [
+      "jmeter",
+      "k6",
+      "locust"
     ],
     "gcc": [
       "ada",
@@ -1212,7 +1270,9 @@
       "go-toolchain",
       "goland",
       "java",
+      "k6",
       "rust",
+      "testify",
       "typescript",
       "v"
     ],
@@ -1224,6 +1284,13 @@
     ],
     "goland": [
       "delve"
+    ],
+    "googletest": [
+      "cargo-nextest",
+      "catch2",
+      "criterion",
+      "doctest",
+      "testify"
     ],
     "graalvm": [
       "cpython",
@@ -1252,7 +1319,8 @@
       "debian"
     ],
     "groovy": [
-      "gradle"
+      "gradle",
+      "junit"
     ],
     "grub": [
       "alpine-linux",
@@ -1320,6 +1388,7 @@
       "erlang",
       "fsharp",
       "ocaml",
+      "quickcheck",
       "racket"
     ],
     "heaptrack": [
@@ -1365,6 +1434,11 @@
     ],
     "hurd-servers": [
       "hurd"
+    ],
+    "hypothesis": [
+      "fast-check",
+      "pytest",
+      "quickcheck"
     ],
     "hyprland": [
       "nitrux"
@@ -1453,34 +1527,50 @@
       "clojure",
       "cobol",
       "csharp",
+      "cucumber",
       "eclipse",
       "eclipse-temurin",
+      "gatling",
       "go",
       "gradle",
       "groovy",
       "intellij-idea",
+      "jmeter",
+      "junit",
       "kotlin",
       "maven",
       "openjdk",
       "scala",
-      "sonarqube"
+      "selenium",
+      "sonarqube",
+      "testcontainers",
+      "testng"
     ],
     "javascript": [
       "biome",
       "bun",
       "css",
+      "cucumber",
+      "cypress",
       "dart",
       "eslint",
+      "fast-check",
       "hermes",
       "html",
+      "jest",
+      "k6",
+      "mocha",
       "nodejs",
       "npm",
       "php",
       "pnpm",
       "prettier",
+      "puppeteer",
       "quickjs",
+      "selenium",
       "semgrep",
       "typescript",
+      "vitest",
       "webassembly",
       "webstorm",
       "yarn"
@@ -1490,6 +1580,15 @@
       "quickjs",
       "spidermonkey",
       "v8"
+    ],
+    "jest": [
+      "mocha",
+      "vitest"
+    ],
+    "jmeter": [
+      "gatling",
+      "k6",
+      "locust"
     ],
     "jruby": [
       "cpython",
@@ -1511,9 +1610,22 @@
       "r",
       "sql"
     ],
+    "junit": [
+      "cargo-nextest",
+      "nunit",
+      "phpunit",
+      "rspec",
+      "testng",
+      "xunit-net"
+    ],
     "jwm": [
       "antix",
       "puppy-linux"
+    ],
+    "k6": [
+      "gatling",
+      "jmeter",
+      "locust"
     ],
     "kakoune": [
       "helix",
@@ -1663,6 +1775,7 @@
       "groovy",
       "intellij-idea",
       "java",
+      "junit",
       "scala",
       "swift"
     ],
@@ -1705,6 +1818,10 @@
     ],
     "libcosmic": [
       "pop-os"
+    ],
+    "libfuzzer": [
+      "aflplusplus",
+      "oss-fuzz"
     ],
     "libpamac": [
       "manjaro"
@@ -1814,6 +1931,11 @@
     ],
     "lmde": [
       "linux-mint"
+    ],
+    "locust": [
+      "gatling",
+      "jmeter",
+      "k6"
     ],
     "lomiri": [
       "ubuntu-touch"
@@ -1983,6 +2105,10 @@
       "sailfish-os",
       "ubuntu-touch"
     ],
+    "mocha": [
+      "jest",
+      "vitest"
+    ],
     "mousepad": [
       "xubuntu"
     ],
@@ -2091,8 +2217,11 @@
       "bun",
       "deno",
       "dotnet-sdk",
+      "jest",
+      "mocha",
       "npm",
       "pnpm",
+      "puppeteer",
       "yarn"
     ],
     "notepad-plus-plus": [
@@ -2137,6 +2266,10 @@
       "composer",
       "swiftpm",
       "vcpkg"
+    ],
+    "nunit": [
+      "junit",
+      "xunit-net"
     ],
     "nushell": [
       "gnu-nano"
@@ -2269,6 +2402,10 @@
     "opnsense-vpn-suite": [
       "opnsense"
     ],
+    "oss-fuzz": [
+      "aflplusplus",
+      "libfuzzer"
+    ],
     "overlayfs": [
       "puppy-linux"
     ],
@@ -2396,10 +2533,14 @@
       "perl",
       "php-runtime",
       "phpstorm",
+      "phpunit",
       "ruby"
     ],
     "phpstorm": [
       "apache-netbeans"
+    ],
+    "phpunit": [
+      "rspec"
     ],
     "pikaos-kernel": [
       "pikaos"
@@ -2474,6 +2615,10 @@
       "ios"
     ],
     "playwright": [
+      "cypress",
+      "puppeteer",
+      "selenium",
+      "testcontainers",
       "visual-studio-code"
     ],
     "pluma": [
@@ -2488,7 +2633,8 @@
       "almalinux",
       "hadolint",
       "kubernetes",
-      "rocky-linux"
+      "rocky-linux",
+      "testcontainers"
     ],
     "poetry": [
       "conda",
@@ -2541,12 +2687,19 @@
     "prime-profiles": [
       "vanilla-os"
     ],
+    "prometheus": [
+      "k6"
+    ],
     "proxmox-ve": [
       "openmediavault",
       "truenas"
     ],
     "pulsar": [
       "vscodium"
+    ],
+    "puppeteer": [
+      "cypress",
+      "selenium"
     ],
     "puppy-linux": [
       "antix",
@@ -2595,14 +2748,23 @@
       "luajit",
       "ruby-mri"
     ],
+    "pytest": [
+      "hypothesis",
+      "junit",
+      "robot-framework",
+      "testcontainers",
+      "unittest"
+    ],
     "python": [
       "awk",
       "black",
       "conda",
       "cpython",
       "dvc",
+      "hypothesis",
       "javascript",
       "julia",
+      "locust",
       "lua",
       "matlab",
       "mojo",
@@ -2619,14 +2781,19 @@
       "pycharm",
       "pylint",
       "pypy",
+      "pytest",
       "r",
+      "robot-framework",
       "ruby",
       "ruff",
+      "selenium",
       "semgrep",
       "spyder",
       "sql",
       "tcl",
+      "testcontainers",
       "thonny",
+      "unittest",
       "uv"
     ],
     "qt-creator": [
@@ -2672,6 +2839,10 @@
     ],
     "qubes-sys-usb": [
       "qubes-os"
+    ],
+    "quickcheck": [
+      "fast-check",
+      "hypothesis"
     ],
     "quickjs": [
       "hermes"
@@ -2759,6 +2930,9 @@
     "rider": [
       "visual-studio"
     ],
+    "robot-framework": [
+      "cucumber"
+    ],
     "rocky-linux": [
       "almalinux",
       "rhel",
@@ -2787,18 +2961,24 @@
       "thread-sanitizer",
       "valgrind"
     ],
+    "rspec": [
+      "cucumber",
+      "phpunit"
+    ],
     "rstudio": [
       "positron"
     ],
     "ruby": [
       "bundler",
       "crystal",
+      "cucumber",
       "elixir",
       "javascript",
       "jruby",
       "lua",
       "perl",
       "php",
+      "rspec",
       "rubocop",
       "ruby-mri",
       "rubymine"
@@ -2806,7 +2986,8 @@
     "ruby-mri": [
       "bundler",
       "jruby",
-      "php-runtime"
+      "php-runtime",
+      "rspec"
     ],
     "ruff": [
       "biome",
@@ -2830,6 +3011,7 @@
       "biome",
       "c",
       "cargo",
+      "cargo-nextest",
       "clippy",
       "cpp",
       "crystal",
@@ -2850,6 +3032,7 @@
     ],
     "rust-toolchain": [
       "cargo",
+      "cargo-nextest",
       "clippy",
       "dotnet-sdk",
       "go-toolchain"
@@ -2867,6 +3050,7 @@
       "clojure",
       "erlang",
       "fsharp",
+      "gatling",
       "groovy",
       "java",
       "kotlin",
@@ -2914,6 +3098,12 @@
     ],
     "seedvault": [
       "calyxos"
+    ],
+    "selenium": [
+      "cypress",
+      "puppeteer",
+      "robot-framework",
+      "testng"
     ],
     "selinux": [
       "almalinux",
@@ -3195,6 +3385,9 @@
     "telemetrics": [
       "clear-linux"
     ],
+    "testng": [
+      "junit"
+    ],
     "textmate": [
       "bbedit",
       "nova"
@@ -3293,11 +3486,14 @@
       "dart",
       "deno",
       "eslint",
+      "fast-check",
       "gleam",
       "javascript",
+      "jest",
       "nodejs",
       "npm",
       "prettier",
+      "vitest",
       "webstorm"
     ],
     "ubiquity": [
@@ -3360,6 +3556,9 @@
     ],
     "unicorn": [
       "rhino-linux"
+    ],
+    "unittest": [
+      "pytest"
     ],
     "unity-version-control": [
       "perforce-helix-core"
@@ -3477,6 +3676,11 @@
       "gdb",
       "lldb",
       "windbg"
+    ],
+    "vitest": [
+      "fast-check",
+      "jest",
+      "mocha"
     ],
     "void-linux": [
       "alpine-linux",
@@ -3664,6 +3868,9 @@
       "lubuntu",
       "ubuntu",
       "ubuntu-mate"
+    ],
+    "xunit-net": [
+      "nunit"
     ],
     "yafti": [
       "universal-blue"
