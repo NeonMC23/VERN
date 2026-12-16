@@ -370,7 +370,7 @@
     },
     {
       "type": "code",
-      "language": "python",
+      "language": "bash",
       "code": "# Read-only inspection examples (availability varies by host)\ndf -h\nlsblk -f\nzpool status\nzfs list -t snapshot\nbtrfs filesystem usage /\n\n# Local-lab backup/restore example only: writes to /tmp lab paths; use disposable test data.\n# The SQLite CLI must be installed and app.db must be a test database.\nmkdir -p /tmp/vern-backup-lab/primary /tmp/vern-backup-lab/restore\nsqlite3 /tmp/vern-backup-lab/app.db \".backup '/tmp/vern-backup-lab/primary/app.db'\"\nsha256sum /tmp/vern-backup-lab/primary/app.db\nsqlite3 /tmp/vern-backup-lab/primary/app.db \"PRAGMA integrity_check;\"\nsqlite3 /tmp/vern-backup-lab/primary/app.db \".backup '/tmp/vern-backup-lab/restore/app.db'\"\nls -l /tmp/vern-backup-lab/restore/app.db"
     },
     {

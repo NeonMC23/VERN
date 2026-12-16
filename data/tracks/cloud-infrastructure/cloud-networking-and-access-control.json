@@ -392,7 +392,7 @@
     },
     {
       "type": "code",
-      "language": "python",
+      "language": "yaml",
       "code": "# Illustrative least-privilege role matrix (conceptual, not provider-specific syntax)\nrole: notes-app-workload\nallow:\n  - secret:read:notes/prod/database-password\n  - storage:object:read-write:notes-assets/uploads/*\n  - logs:write:service:notes\n  - metrics:write:service:notes\ndeny_by_default: true\n# Never embed this role's temporary credentials in images, scripts or logs.\n# Use the provider's workload identity/federation and short-lived sessions."
     },
     {
@@ -402,7 +402,7 @@
     },
     {
       "type": "code",
-      "language": "python",
+      "language": "bash",
       "code": "# Read-only client-side checks (use only names/services you own or are permitted to test)\ndig notes.example.test A\ndig notes.example.test AAAA\ncurl -vI https://notes.example.test\nss -ltn          # local listening TCP sockets on your own machine"
     },
     {
