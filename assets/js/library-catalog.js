@@ -421,7 +421,31 @@ var LIBRARY_RESOURCES = [
   "sublime-merge",
   "gitbutler",
   "magit",
-  "tig"
+  "tig",
+  "clang-llvm",
+  "msvc",
+  "intel-oneapi",
+  "rust-toolchain",
+  "go-toolchain",
+  "openjdk",
+  "graalvm",
+  "eclipse-temurin",
+  "dotnet-sdk",
+  "nodejs",
+  "deno",
+  "bun",
+  "cpython",
+  "pypy",
+  "luajit",
+  "php-runtime",
+  "ruby-mri",
+  "jruby",
+  "wasmtime",
+  "wasmer",
+  "wasmedge",
+  "emscripten",
+  "quickjs",
+  "hermes"
 ];
 
 (function () {
