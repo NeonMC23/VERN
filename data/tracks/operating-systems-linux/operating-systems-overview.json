@@ -1,0 +1,508 @@
+{
+  "schema_version": 1,
+  "id": "operating-systems-overview",
+  "title": "Operating Systems Overview",
+  "description": "What an operating system does, kernel versus user space, distributions and the boot-to-app path.",
+  "content": [
+    {
+      "type": "text",
+      "text": "Every computer from a phone to a cloud server relies on an operating system to turn hardware into a usable environment. Before learning Linux commands, you need a clear model of what the operating system does, where the kernel and user space sit, and why there are many Linux distributions."
+    },
+    {
+      "type": "heading",
+      "text": "Learning objectives"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Explain the main responsibilities of an operating system and where it sits between applications and hardware.",
+        "Distinguish kernel space from user space and describe the roles of processes, files and devices as abstractions.",
+        "Describe common operating-system families and why Linux distributions differ.",
+        "Trace a simplified boot-to-login and application-launch path.",
+        "Follow safe practice when exploring a Linux system, distinguishing inspection from modifying commands."
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "note",
+      "title": "Before you start",
+      "content": [
+        {
+          "type": "text",
+          "text": "No Linux experience is required. The Digital Fundamentals lesson on operating systems is helpful background, but every term you need is introduced here. You can read and follow this Track without installing Linux; local practice is more valuable if you use a disposable virtual machine, WSL, container or live session."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "The operating system as a layer"
+    },
+    {
+      "type": "text",
+      "text": "Hardware provides processors, memory, storage, screens, keyboards and network interfaces, but applications should not have to manage every device directly. An operating system is the system software layer that coordinates hardware, provides abstractions to programs and manages users and resources. It turns raw hardware into processes, files, network connections and a controllable interface."
+    },
+    {
+      "type": "text",
+      "text": "The operating system is usually split into two contexts. The kernel is the privileged core that runs with direct access to hardware and enforces protection. User space is where ordinary applications, shells and many background services run with limited privileges. An application asks the kernel for services through a system call; the kernel checks permissions and performs the protected operation on the application's behalf.",
+      "source_ref": "kernel-docs"
+    },
+    {
+      "type": "definition",
+      "items": [
+        {
+          "term": "Operating system",
+          "definition": "System software that manages hardware, provides abstractions and coordinates applications and users."
+        },
+        {
+          "term": "Kernel",
+          "definition": "The privileged core of the OS that manages processes, memory, devices, filesystems and protection."
+        },
+        {
+          "term": "User space",
+          "definition": "The environment where ordinary programs run without direct hardware privileges."
+        },
+        {
+          "term": "Process",
+          "definition": "A running instance of a program with its own memory and execution state."
+        },
+        {
+          "term": "File",
+          "definition": "A named source or destination for data managed by the filesystem."
+        },
+        {
+          "term": "Device",
+          "definition": "Hardware exposed to software through a controlled interface or device node."
+        },
+        {
+          "term": "System call",
+          "definition": "A controlled request from a program to the kernel for a privileged service."
+        },
+        {
+          "term": "Shell",
+          "definition": "A program that reads commands, interprets them and asks the OS to run other programs."
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "caption": "Core operating-system responsibilities",
+      "columns": [
+        "Responsibility",
+        "What it manages",
+        "Everyday example"
+      ],
+      "rows": [
+        [
+          "Processes and CPU",
+          "Starts programs, schedules execution, isolates running processes",
+          "Several apps remain responsive at once"
+        ],
+        [
+          "Memory",
+          "Allocates physical/virtual memory and protects each process",
+          "One app cannot silently read another app's data"
+        ],
+        [
+          "Filesystems",
+          "Organises persistent files, directories, metadata and access",
+          "Saving a document and finding it after reboot"
+        ],
+        [
+          "Devices",
+          "Communicates with hardware through drivers and interfaces",
+          "Keyboard input and screen output work for many programs"
+        ],
+        [
+          "Users and permissions",
+          "Identifies users and controls access to resources",
+          "A standard user cannot modify system files without authorisation"
+        ],
+        [
+          "Networking",
+          "Provides sockets, interfaces and protocol services",
+          "A browser communicates with a web server"
+        ],
+        [
+          "Services and boot",
+          "Starts the system and manages background daemons",
+          "A login screen and network service start automatically"
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Kernel space and user space in practice"
+    },
+    {
+      "type": "text",
+      "text": "When you launch an application, the shell or desktop session asks the kernel to create a process and execute the program's instructions. The application runs in user mode and calls library functions such as file operations or networking. Those libraries ultimately make system calls, which switch briefly into kernel mode so the kernel can validate the request and interact with hardware. Then control returns to the application.",
+      "source_ref": "kernel-docs"
+    },
+    {
+      "type": "text",
+      "text": "This boundary is a security and stability mechanism. A buggy program should be able to crash its own process without crashing the entire machine or writing directly over another process's memory. The kernel enforces those rules; hardware assistance such as virtual memory and privilege modes makes enforcement efficient. Later lessons examine system calls, processes, memory and filesystems in turn."
+    },
+    {
+      "type": "callout",
+      "variant": "key-points",
+      "title": "A useful mental model",
+      "content": [
+        {
+          "type": "text",
+          "text": "Applications describe what they want—open a file, start a process, send data. The kernel decides whether the request is permitted and how the hardware performs it. The shell is a user-space program that makes it easier to ask the kernel to run other programs."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Operating-system families"
+    },
+    {
+      "type": "text",
+      "text": "Many operating systems share the same core ideas but differ in kernel, userland, licensing and design goals. Linux is a family of Unix-like systems built around the Linux kernel and a collection of user-space tools; distributions package that kernel with libraries, utilities, package management, installers and defaults. BSD systems such as FreeBSD share Unix heritage with a different kernel and userland lineage. Windows and macOS use their own kernels and system architectures, while mobile systems such as Android and iOS are built around Linux/Unix-based foundations with different application frameworks."
+    },
+    {
+      "type": "table",
+      "caption": "Examples of operating systems and distributions",
+      "columns": [
+        "System",
+        "Nature",
+        "What to notice"
+      ],
+      "rows": [
+        [
+          "Debian",
+          "Linux distribution",
+          "Community governance, long release cycles and the APT/dpkg package ecosystem"
+        ],
+        [
+          "Ubuntu",
+          "Linux distribution derived from Debian",
+          "Regular release cadence, its own tooling and supported editions"
+        ],
+        [
+          "Fedora",
+          "Linux distribution",
+          "Upstream community distribution using the DNF/RPM ecosystem"
+        ],
+        [
+          "Arch Linux",
+          "Linux distribution",
+          "Rolling release and a minimal base with pacman"
+        ],
+        [
+          "Alpine Linux",
+          "Linux distribution",
+          "Small footprint, musl C library and BusyBox utilities"
+        ],
+        [
+          "openSUSE",
+          "Linux distribution",
+          "RPM-based ecosystem with Zypper/YaST tooling"
+        ],
+        [
+          "FreeBSD",
+          "BSD operating system",
+          "Different kernel and userland from Linux; ports/packages ecosystem"
+        ],
+        [
+          "Windows / macOS",
+          "Other OS families",
+          "Different kernels, permissions, shells and software ecosystems"
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "text": "A distribution is not a different kind of computer science; it is an assembled system with choices about packaging, security defaults, release cadence and support. Commands in this Track are chosen to be broadly compatible with Linux. Where tools differ by distribution—especially package managers and init systems—the lesson names the relevant systems explicitly."
+    },
+    {
+      "type": "heading",
+      "text": "From power-on to an application"
+    },
+    {
+      "type": "text",
+      "text": "A simplified Linux boot path looks like this: firmware (UEFI or legacy BIOS) finds a boot loader; the boot loader loads the kernel and an initial RAM filesystem; the kernel initialises hardware and mounts the real root filesystem; an init system starts user-space services and reaches a login or graphical target. Lesson 10 traces this path in detail. For now, notice that each stage hands control to a more capable layer."
+    },
+    {
+      "type": "text",
+      "text": "Launching an application after login is another layered path: the desktop or shell launches a program; the kernel creates a process; the program's libraries and interpreter load; the program makes system calls to draw a window, read a file or use the network; the kernel coordinates access to hardware and returns results. A simple terminal launch looks like this:"
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "uname -r\ncat /etc/os-release\npwd"
+    },
+    {
+      "type": "text",
+      "text": "The first command asks the kernel which release is running; the second prints a distribution identification file supplied by user space; the third prints the shell's current working directory. Output varies by system, for example:"
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "6.8.0-45-generic\nPRETTY_NAME=\"Ubuntu 24.04.1 LTS\"\nNAME=\"Ubuntu\"\nID=ubuntu\n/home/learner"
+    },
+    {
+      "type": "text",
+      "text": "These are read-only inspection commands. You can run them in a local Linux environment, but VΞRN displays examples and does not execute commands for you. Do not worry if a distribution shows a different kernel version or styling; the concepts are the same."
+    },
+    {
+      "type": "heading",
+      "text": "Safe exploration habits"
+    },
+    {
+      "type": "text",
+      "text": "Linux commands range from harmless inspection to changes that can delete data or disrupt a system. In this Track, modifying commands are clearly marked and should be run only in a disposable local environment that you control. Never copy a command containing sudo, rm, dd, mkfs, chmod or systemctl blindly from a lesson or website without understanding its target. In particular, never run recursive deletion on / or a system directory."
+    },
+    {
+      "type": "callout",
+      "variant": "warning",
+      "title": "Inspect before changing",
+      "content": [
+        {
+          "type": "text",
+          "text": "Safe practice starts with observation: pwd, ls, cat, df, free, ps and similar read-only commands answer questions without changing state. Before a modifying command, read its manual page with man and confirm the exact path, user or service it affects. Use a virtual machine, WSL, container or live USB for practice."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Check your understanding"
+    },
+    {
+      "type": "matching",
+      "prompt": "Match each operating-system responsibility with its main job.",
+      "pairs": [
+        {
+          "left": "Process scheduling",
+          "right": "Chooses which runnable process uses the CPU next"
+        },
+        {
+          "left": "Memory protection",
+          "right": "Prevents one process from reading another process's memory"
+        },
+        {
+          "left": "Filesystem",
+          "right": "Organises persistent files and directories"
+        },
+        {
+          "left": "Device driver",
+          "right": "Lets the kernel communicate with a hardware device"
+        }
+      ],
+      "explanation": "The kernel scheduler manages CPU time, memory protection isolates address spaces, filesystems organise persistent data and drivers translate kernel requests into hardware operations.",
+      "hint": "Ask what resource or abstraction each responsibility manages."
+    },
+    {
+      "type": "choice",
+      "prompt": "Which task normally happens in user space rather than kernel space?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "Editing a file with a text editor",
+          "feedback": "Correct: the editor is an ordinary application. It asks the kernel to read and write through system calls."
+        },
+        {
+          "id": "b",
+          "text": "Handling a page fault for a process",
+          "feedback": "Page-fault handling is a kernel memory-management operation."
+        },
+        {
+          "id": "c",
+          "text": "Scheduling a runnable process onto a CPU",
+          "feedback": "The kernel scheduler makes this decision."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "A text editor runs in user space and requests file services from the kernel. Page-fault handling and scheduling are privileged kernel responsibilities.",
+      "hint": "Which option is a normal application interacting with the OS rather than managing hardware or protection?"
+    },
+    {
+      "type": "ordering",
+      "prompt": "Put the simplified startup path in order from power-on to a running application.",
+      "items": [
+        {
+          "id": "app",
+          "text": "The desktop or shell launches an application process"
+        },
+        {
+          "id": "firmware",
+          "text": "Firmware locates and starts a boot loader"
+        },
+        {
+          "id": "kernel",
+          "text": "The boot loader loads the kernel and initial RAM filesystem"
+        },
+        {
+          "id": "init",
+          "text": "An init system starts services and reaches a login target"
+        },
+        {
+          "id": "fs",
+          "text": "The kernel initialises hardware and mounts the root filesystem"
+        }
+      ],
+      "answer": [
+        "firmware",
+        "kernel",
+        "fs",
+        "init",
+        "app"
+      ],
+      "explanation": "Firmware starts the boot loader, which loads the kernel and initramfs. The kernel initialises hardware and mounts the root filesystem, then init starts user-space services; finally the user launches an application.",
+      "hint": "Firmware starts the boot loader; the kernel then brings up the system before user-space services and login."
+    },
+    {
+      "type": "choice",
+      "prompt": "What is the main difference between Linux and a Linux distribution?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "A distribution combines the Linux kernel with user-space tools, packaging and defaults",
+          "feedback": "Correct. Linux names the kernel; a distribution assembles the complete system around it."
+        },
+        {
+          "id": "b",
+          "text": "A distribution uses a different kind of CPU from Linux",
+          "feedback": "Distributions normally run the same Linux kernel on supported architectures."
+        },
+        {
+          "id": "c",
+          "text": "Linux is only for servers while distributions are only for desktops",
+          "feedback": "Linux systems run on servers, desktops, phones, embedded devices and more; distributions target many use cases."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "The Linux kernel is the core; distributions package it with libraries, utilities, installers, package management, defaults and support policies.",
+      "hint": "Separate the kernel from the packaged user environment."
+    },
+    {
+      "type": "text_input",
+      "prompt": "Which command prints the kernel release name on Linux?",
+      "accept": [
+        "uname -r",
+        "uname --kernel-release"
+      ],
+      "explanation": "uname -r prints the kernel release. uname -a shows more information. This is a read-only inspection command.",
+      "compare": "ci",
+      "hint": "The uname utility prints system information; -r selects the kernel release.",
+      "placeholder": "command"
+    },
+    {
+      "type": "fill_blank",
+      "prompt": "Complete the statement about the protection boundary: applications run in ______ space and request kernel services through system calls.",
+      "content": [
+        {
+          "blank": true,
+          "accept": [
+            "user"
+          ],
+          "size": 5
+        },
+        " space"
+      ],
+      "explanation": "Ordinary applications run in user space. They request privileged operations such as file access through system calls handled by the kernel.",
+      "hint": "The privileged core is kernel space; ordinary applications run in the other space."
+    },
+    {
+      "type": "heading",
+      "text": "Recap"
+    },
+    {
+      "type": "callout",
+      "variant": "key-points",
+      "title": "Remember these ideas",
+      "content": [
+        {
+          "type": "text",
+          "text": "The operating system coordinates hardware, provides abstractions and enforces protection between users and processes."
+        },
+        {
+          "type": "text",
+          "text": "The kernel is the privileged core; user-space applications and shells run with restricted privileges."
+        },
+        {
+          "type": "text",
+          "text": "Linux is a kernel; a distribution packages the kernel with user-space tools, package management and defaults."
+        },
+        {
+          "type": "text",
+          "text": "Booting moves from firmware to boot loader, kernel/initramfs, init/services and login; launching an app crosses into the kernel through system calls."
+        },
+        {
+          "type": "text",
+          "text": "Start with read-only inspection commands and practise changes only in a disposable environment you control."
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "content": [
+        "For real systems to explore later, see the Library references for ",
+        {
+          "type": "link",
+          "text": "Debian",
+          "href": "library/debian/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "Ubuntu",
+          "href": "library/ubuntu/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "Fedora",
+          "href": "library/fedora/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "Alpine Linux",
+          "href": "library/alpine-linux/"
+        },
+        " and ",
+        {
+          "type": "link",
+          "text": "FreeBSD",
+          "href": "library/freebsd/"
+        },
+        ". Next, you will look closely at the boundary where user-space programs ask the kernel for services."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Next: Kernel and System Calls"
+    }
+  ],
+  "sources": [
+    {
+      "id": "kernel-docs",
+      "title": "Linux Kernel Documentation",
+      "url": "https://docs.kernel.org/",
+      "publisher": "Linux Kernel Documentation",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "man-pages",
+      "title": "Linux man-pages project",
+      "url": "https://man7.org/linux/man-pages/",
+      "publisher": "Linux man-pages project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "debian-handbook",
+      "title": "Debian Administrator's Handbook",
+      "url": "https://debian-handbook.info/browse/stable/",
+      "publisher": "Debian Project",
+      "accessed": "2026-12-16"
+    }
+  ]
+}

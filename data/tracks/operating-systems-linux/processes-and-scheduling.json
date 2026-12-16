@@ -1,0 +1,577 @@
+{
+  "schema_version": 1,
+  "id": "processes-and-scheduling",
+  "title": "Processes and Scheduling",
+  "description": "Process states, scheduler basics, signals, jobs and safe process inspection.",
+  "content": [
+    {
+      "type": "text",
+      "text": "A program on disk is passive; a process is a running instance with an identity, memory, open resources and a lifecycle. Linux systems constantly create, pause, schedule and finish processes. This lesson explains process creation, states, scheduling and how to inspect and control processes safely."
+    },
+    {
+      "type": "heading",
+      "text": "Learning objectives"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Distinguish a program from a process and identify PID, parent/child relationships and exit status.",
+        "Describe a simplified process state model and how a scheduler shares CPU time.",
+        "Use safe read-only commands to inspect processes and interpret PID, PPID and state columns.",
+        "Explain signals, foreground/background jobs and the difference between SIGTERM and SIGKILL.",
+        "Recognise zombies, orphans and priority/nice concepts without managing system processes carelessly."
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "note",
+      "title": "Before you start",
+      "content": [
+        {
+          "type": "text",
+          "text": "You should understand the kernel/user boundary and system calls from lesson 2. No prior process-management commands are assumed. All process experiments should use your own harmless processes in a local environment."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Programs become processes"
+    },
+    {
+      "type": "text",
+      "text": "An executable file such as /bin/sleep contains instructions and data, but it does nothing until the kernel creates a process and loads it. A process is the running instance: it has a process ID (PID), a parent process ID (PPID), an address space, open file descriptors, credentials and execution state. Running the same program twice creates two distinct processes with separate PIDs and memory.",
+      "source_ref": "kernel-docs"
+    },
+    {
+      "type": "text",
+      "text": "On Unix-like systems, a process typically creates another process with fork (or a modern variant such as clone), the child inherits resources, and then the child calls execve to replace its program image with the desired command. The parent can wait for the child to finish and receive its exit status. The shell itself is a process; when you run a command in the foreground, the shell creates a child and waits for it."
+    },
+    {
+      "type": "definition",
+      "items": [
+        {
+          "term": "Program",
+          "definition": "A stored set of instructions and data, such as an executable file."
+        },
+        {
+          "term": "Process",
+          "definition": "A running instance of a program with a PID, address space and resources."
+        },
+        {
+          "term": "PID",
+          "definition": "Process identifier assigned by the kernel."
+        },
+        {
+          "term": "PPID",
+          "definition": "Parent process identifier; the process that created or adopted this process."
+        },
+        {
+          "term": "Address space",
+          "definition": "The virtual memory layout belonging to a process, including code, data, heap and stack."
+        },
+        {
+          "term": "Context switch",
+          "definition": "Saving one task's CPU state and restoring another so they can share a CPU."
+        },
+        {
+          "term": "Scheduler",
+          "definition": "Kernel component that decides which runnable process runs next."
+        },
+        {
+          "term": "Signal",
+          "definition": "An asynchronous notification or control message delivered to a process."
+        },
+        {
+          "term": "Exit status",
+          "definition": "A small integer returned to the parent when a process exits; 0 conventionally means success."
+        }
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "tip",
+      "title": "See the shell's child process",
+      "content": [
+        {
+          "type": "text",
+          "text": "When you run a command, your shell usually forks a child and waits for it. That is why a long command blocks the shell until it finishes, while adding & in the shell starts the job in the background and returns the prompt. The shell itself remains the parent process."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Process states and context switching"
+    },
+    {
+      "type": "text",
+      "text": "A process does not run continuously. It is often waiting for input, disk or another event, or waiting for its turn on a CPU. A useful teaching model uses states such as new, ready, running, blocked and terminated. These are conceptual states for learning; the kernel's actual state names and accounting are more detailed."
+    },
+    {
+      "type": "table",
+      "caption": "Simplified process state model",
+      "columns": [
+        "State",
+        "Meaning",
+        "Example transition"
+      ],
+      "rows": [
+        [
+          "New",
+          "Process is being created and its initial resources prepared",
+          "New → ready after creation"
+        ],
+        [
+          "Ready",
+          "Runnable but waiting for a CPU time slot",
+          "Ready → running when scheduled"
+        ],
+        [
+          "Running",
+          "Executing instructions on a CPU",
+          "Running → blocked when waiting for I/O; running → ready when time slice ends"
+        ],
+        [
+          "Blocked",
+          "Waiting for an event such as disk, input or a timer",
+          "Blocked → ready when the event completes"
+        ],
+        [
+          "Terminated",
+          "Execution finished or was killed; resources are released",
+          "Running → terminated on exit"
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "text": "A single CPU can run only one task at a time, yet a desktop appears to run many programs simultaneously. The scheduler switches rapidly between runnable processes. During a context switch, the kernel saves the current task's registers and CPU state and restores another task's state. A time slice is the amount of CPU time a runnable task may receive before the scheduler considers switching to another task. On systems with multiple CPUs or cores, several tasks can run in parallel."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "ps -eo pid,ppid,stat,comm --sort=pid | head -20"
+    },
+    {
+      "type": "text",
+      "text": "This read-only command lists the first processes sorted by PID with PID, PPID, state (STAT) and command name. Output looks similar to this:"
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "  PID  PPID STAT COMMAND\n    1     0 Ss   systemd\n  412     1 Ss   systemd-journal\n  521     1 Ss   sshd\n 1204  1050 Ss   bash\n 1288  1204 R+   ps"
+    },
+    {
+      "type": "text",
+      "text": "Exact process names and PIDs differ by distribution, container and session. In the state column, letters have meanings: R means running or runnable, S means interruptible sleep (often waiting for an event), T means stopped, Z means zombie; suffixes such as s indicate a session leader and + often marks a foreground process group. Do not memorise every flag now; learn to read the columns and consult ps --help or man ps when needed."
+    },
+    {
+      "type": "heading",
+      "text": "Scheduling fairness and priorities"
+    },
+    {
+      "type": "text",
+      "text": "Desktop systems try to keep programs responsive while sharing CPU time. A scheduler balances fairness, responsiveness and throughput: a compiler may need long CPU bursts, while an interactive editor should wake quickly after a keypress. I/O-bound processes often sleep waiting for devices and then run briefly; CPU-bound processes consume their full time slice. Switching too often wastes time; switching too rarely hurts responsiveness.",
+      "source_ref": "kernel-admin"
+    },
+    {
+      "type": "text",
+      "text": "Linux uses priority values to influence scheduling. Nice values usually range from -20 (highest priority) to 19 (lowest priority); normal processes start at 0, and increasing a process's nice value makes it more polite to others. Only a privileged user can lower a nice value below 0 or reduce another user's nice value. Ordinary users can usually increase the nice value of their own processes."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "nice -n 10 sleep 5"
+    },
+    {
+      "type": "text",
+      "text": "This launches a harmless sleep process with nice value 10 and then returns when it exits. It does not change any other process. Global tools such as renice modify a running process and are an administrative action; use them only on processes you own and understand."
+    },
+    {
+      "type": "heading",
+      "text": "Foreground, background and signals"
+    },
+    {
+      "type": "text",
+      "text": "The shell's job control lets you run a command in the foreground or background. A foreground process has access to the terminal and the shell waits for it. A background process started with & keeps running while you get the prompt back. Interactive shells track jobs with numbers, shown by jobs; fg and bg move jobs between foreground and background."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "# In a disposable local environment:\nsleep 60 &\njobs\nkill %1"
+    },
+    {
+      "type": "text",
+      "text": "These commands start a harmless sleep process in the background, display the jobs table and send a termination signal to job 1. The comment reminds you to use a disposable environment; the commands only affect the sleep process created in that shell. You can also use a PID shown by jobs or ps instead of a job number."
+    },
+    {
+      "type": "text",
+      "text": "Signals are asynchronous notifications sent to processes. A user pressing Ctrl-C in a terminal normally sends SIGINT to the foreground process group; Ctrl-Z sends SIGTSTP to stop (suspend) it, and fg can resume it. The kill command sends a signal by PID or job specification; it is not limited to terminating processes. The kernel delivers the signal unless the process has arranged to catch or ignore it."
+    },
+    {
+      "type": "table",
+      "caption": "Common signals and practical meaning",
+      "columns": [
+        "Signal",
+        "Typical trigger / meaning",
+        "Notes"
+      ],
+      "rows": [
+        [
+          "SIGINT",
+          "Ctrl-C from a terminal",
+          "Often used for a polite interrupt; most programs terminate or clean up"
+        ],
+        [
+          "SIGTERM",
+          "Default signal sent by kill without a signal option",
+          "Requests termination and gives a process a chance to clean up"
+        ],
+        [
+          "SIGKILL",
+          "kill -9 or kill -KILL",
+          "Cannot be caught or ignored; immediate forced termination and possible data loss"
+        ],
+        [
+          "SIGSTOP / SIGCONT",
+          "Ctrl-Z often sends SIGTSTP (stoppable); kill -STOP / -CONT for explicit control",
+          "Stop a process or continue a stopped process"
+        ],
+        [
+          "SIGHUP",
+          "Historically hang-up; often used by daemons to reload configuration",
+          "Meaning is program-defined"
+        ]
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "warning",
+      "title": "Stop or terminate carefully",
+      "content": [
+        {
+          "type": "text",
+          "text": "Before sending a signal, confirm the PID belongs to your own intended process using ps -p PID -o pid,ppid,user,stat,comm. Prefer SIGTERM first so a program can save data and clean up. SIGKILL is a last resort when a process is unresponsive and you accept that unsaved data may be lost. Never kill PID 1 or unfamiliar system processes to experiment."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Parents, children, zombies and orphans"
+    },
+    {
+      "type": "text",
+      "text": "When a process forks a child, the parent becomes responsible for collecting the child's exit status with wait. Until the parent waits, the kernel keeps a small entry for a terminated child: this is a zombie process (state Z). A zombie is not still using CPU or memory; it is waiting for its parent to acknowledge its exit. If a parent does not reap children promptly, zombies can accumulate, which is a bug in the parent program."
+    },
+    {
+      "type": "text",
+      "text": "If a parent exits before its child, the child becomes an orphan. On Linux, an orphan is traditionally adopted by PID 1 or a designated subreaper, which takes responsibility for reaping it. On current systems, systemd often acts as a subreaper for user services. Seeing a short-lived zombie or an orphan in ps is not automatically a crisis; investigate persistent zombies by finding their parent process."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "ps -eo pid,ppid,stat,comm | grep ' Z'"
+    },
+    {
+      "type": "text",
+      "text": "This read-only command filters for processes in zombie state. The grep step matches lines containing ' Z'; because process names or headings could contain similar text, interpret the output carefully. If no zombies appear, the command produces no lines; that is normal."
+    },
+    {
+      "type": "heading",
+      "text": "Reading process output in context"
+    },
+    {
+      "type": "text",
+      "text": "Process commands vary slightly between procps-ng (common on Linux distributions) and BSD-style tools. When you interpret output, ask three questions: which process is this (PID and command), who launched it (PPID and user), and what is it doing (state, CPU/memory columns)? For example, a stopped process (T) will not make progress until it receives SIGCONT, while an interruptible-sleep process (S) may simply be waiting for network or keyboard input."
+    },
+    {
+      "type": "table",
+      "caption": "Useful read-only process inspection commands",
+      "columns": [
+        "Command",
+        "What it shows",
+        "Typical use"
+      ],
+      "rows": [
+        [
+          "ps -ef",
+          "All processes with user, PID, PPID, start time and command",
+          "Overview and parent-child relationships"
+        ],
+        [
+          "ps -eo pid,ppid,stat,comm",
+          "Selected columns only",
+          "Compact process state list"
+        ],
+        [
+          "ps -p PID -o pid,ppid,user,stat,comm",
+          "Details for one PID",
+          "Verify a process before signalling it"
+        ],
+        [
+          "pgrep -a name",
+          "PIDs and command lines matching a name",
+          "Find your own program; may show other users' processes"
+        ],
+        [
+          "top",
+          "Live interactive view of CPU and memory use",
+          "Observe active processes; press q to quit"
+        ],
+        [
+          "/proc/PID/status",
+          "Kernel-generated status fields for a process",
+          "Read-only detail when you have permission"
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Check your understanding"
+    },
+    {
+      "type": "ordering",
+      "prompt": "Put a simple process lifecycle in order from creation to termination.",
+      "items": [
+        {
+          "id": "run",
+          "text": "The process runs on a CPU"
+        },
+        {
+          "id": "new",
+          "text": "A parent creates a new process"
+        },
+        {
+          "id": "exit",
+          "text": "The process exits and returns an exit status"
+        },
+        {
+          "id": "block",
+          "text": "The process waits for I/O or another event, then becomes ready again"
+        },
+        {
+          "id": "ready",
+          "text": "The process is runnable and waits for a CPU time slice"
+        }
+      ],
+      "answer": [
+        "new",
+        "ready",
+        "run",
+        "block",
+        "exit"
+      ],
+      "explanation": "The simplified model is new → ready → running; a running process may block and later become ready again before termination. Actual scheduling is more detailed, but this captures the core flow.",
+      "hint": "A process must exist and be runnable before it runs; blocking returns it to ready later; exit ends it."
+    },
+    {
+      "type": "choice",
+      "prompt": "What is the difference between a program and a process?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "A process is a running instance of a program with its own PID, memory and resources",
+          "feedback": "Correct: the executable file is passive; the process is the active execution context."
+        },
+        {
+          "id": "b",
+          "text": "A program is only for windows; a process is only for servers",
+          "feedback": "Both concepts apply to all user programs and services."
+        },
+        {
+          "id": "c",
+          "text": "A process is a file on disk that contains source code",
+          "feedback": "That describes a source file, not a running process."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "A program is stored code and data. A process is an executing instance with a PID, address space, file descriptors and state.",
+      "hint": "Which one has a PID and an address space?"
+    },
+    {
+      "type": "matching",
+      "prompt": "Match each command, path or signal with its role.",
+      "pairs": [
+        {
+          "left": "ps -eo pid,ppid,stat,comm",
+          "right": "Inspect process IDs, parents and states"
+        },
+        {
+          "left": "kill -TERM PID",
+          "right": "Ask a process to terminate cleanly"
+        },
+        {
+          "left": "kill -KILL PID",
+          "right": "Force termination without cleanup"
+        },
+        {
+          "left": "/proc/PID/status",
+          "right": "Read kernel-generated status for a process"
+        }
+      ],
+      "explanation": "ps inspects processes, SIGTERM requests termination with cleanup, SIGKILL forces immediate termination, and /proc/PID/status exposes read-only process information.",
+      "hint": "One entry is a read-only /proc path; the signal options differ in cleanup opportunity."
+    },
+    {
+      "type": "fill_blank",
+      "prompt": "Complete the sentence: a process waiting for disk or input is in a blocked state, while a runnable process waiting for a CPU is in the ______ state.",
+      "content": [
+        {
+          "blank": true,
+          "accept": [
+            "ready"
+          ],
+          "size": 6
+        },
+        " state"
+      ],
+      "explanation": "Ready processes are runnable but not currently executing on a CPU. Blocked processes wait for an event; when it completes they become ready again.",
+      "hint": "The scheduler chooses among processes in this state when a CPU becomes available."
+    },
+    {
+      "type": "choice",
+      "prompt": "Why should you prefer SIGTERM over SIGKILL when stopping a misbehaving application?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "SIGTERM gives the process a chance to save data and clean up before exiting",
+          "feedback": "Correct. SIGKILL cannot be caught and may lose unsaved work."
+        },
+        {
+          "id": "b",
+          "text": "SIGKILL is only allowed for system processes",
+          "feedback": "Any user who owns a process can send SIGKILL to it; it is not limited to system processes."
+        },
+        {
+          "id": "c",
+          "text": "SIGTERM automatically restarts the process",
+          "feedback": "SIGTERM requests termination; restart behaviour depends on a service manager or application and is not automatic in general."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "SIGTERM requests termination so the process can handle shutdown. SIGKILL cannot be caught, blocked or ignored, so the process stops immediately, potentially losing data.",
+      "hint": "Which signal is catchable and allows cleanup?"
+    },
+    {
+      "type": "text_input",
+      "prompt": "What signal does Ctrl-C in a terminal normally send to the foreground process group?",
+      "accept": [
+        "SIGINT",
+        "sigint"
+      ],
+      "explanation": "Ctrl-C normally sends SIGINT to the foreground process group. Programs can handle or ignore it, though many terminate cleanly.",
+      "compare": "ci",
+      "hint": "It stands for interrupt.",
+      "placeholder": "signal name"
+    },
+    {
+      "type": "heading",
+      "text": "Recap"
+    },
+    {
+      "type": "callout",
+      "variant": "key-points",
+      "title": "Remember these ideas",
+      "content": [
+        {
+          "type": "text",
+          "text": "A program is passive code; a process is a running instance with a PID, PPID, address space and resources."
+        },
+        {
+          "type": "text",
+          "text": "The simplified lifecycle is new → ready → running → blocked/ready → terminated; the scheduler shares CPU time using context switches and priorities."
+        },
+        {
+          "type": "text",
+          "text": "Signals deliver asynchronous notifications; SIGTERM is polite, SIGKILL is forced and last-resort, and Ctrl-C sends SIGINT."
+        },
+        {
+          "type": "text",
+          "text": "Use read-only ps and /proc inspection first; verify a PID before sending any signal."
+        },
+        {
+          "type": "text",
+          "text": "Zombies wait for a parent to reap them; orphans are adopted by init/subreaper; priority/nice influences scheduling."
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "content": [
+        "For real implementations and examples, see ",
+        {
+          "type": "link",
+          "text": "Linux kernel",
+          "href": "library/linux-kernel/"
+        },
+        " and ",
+        {
+          "type": "link",
+          "text": "systemd",
+          "href": "library/systemd/"
+        },
+        ". Next, you will see how one process can contain multiple threads sharing memory and other resources."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Next: Threads and Concurrency"
+    }
+  ],
+  "sources": [
+    {
+      "id": "kernel-docs",
+      "title": "Linux Kernel Documentation",
+      "url": "https://docs.kernel.org/",
+      "publisher": "Linux Kernel Documentation",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "kernel-admin",
+      "title": "Linux Kernel Administration Guide",
+      "url": "https://docs.kernel.org/admin-guide/",
+      "publisher": "Linux Kernel Documentation",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "man-fork",
+      "title": "fork(2) — Linux manual page",
+      "url": "https://man7.org/linux/man-pages/man2/fork.2.html",
+      "publisher": "Linux man-pages project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "man-exec",
+      "title": "execve(2) — Linux manual page",
+      "url": "https://man7.org/linux/man-pages/man2/execve.2.html",
+      "publisher": "Linux man-pages project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "man-signal",
+      "title": "signal(7) — Linux manual page",
+      "url": "https://man7.org/linux/man-pages/man7/signal.7.html",
+      "publisher": "Linux man-pages project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "man-ps",
+      "title": "ps(1) — Linux manual page",
+      "url": "https://man7.org/linux/man-pages/man1/ps.1.html",
+      "publisher": "Linux man-pages project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "man-nice",
+      "title": "nice(1) — Linux manual page",
+      "url": "https://man7.org/linux/man-pages/man1/nice.1.html",
+      "publisher": "Linux man-pages project",
+      "accessed": "2026-12-16"
+    }
+  ]
+}

@@ -1,0 +1,538 @@
+{
+  "schema_version": 1,
+  "id": "kernel-and-system-calls",
+  "title": "Kernel and System Calls",
+  "description": "User and kernel modes, system calls, libraries, drivers and safe inspection of kernel interfaces.",
+  "content": [
+    {
+      "type": "text",
+      "text": "An application cannot read a disk, allocate memory or start another program by touching hardware directly. It must cross a controlled boundary into the kernel. This lesson explains user and kernel modes, system calls, libraries and drivers, and how to inspect that boundary safely on Linux."
+    },
+    {
+      "type": "heading",
+      "text": "Learning objectives"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Explain why CPUs provide user mode and kernel mode and how a system call switches between them.",
+        "Describe how applications, C libraries and the kernel cooperate to perform file and process operations.",
+        "Explain the roles of drivers, kernel modules, /proc and /sys as inspection interfaces.",
+        "Trace a simple command such as cat through open, read, write and close operations.",
+        "Use read-only inspection commands and optional tracing safely without modifying the system."
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "note",
+      "title": "Before you start",
+      "content": [
+        {
+          "type": "text",
+          "text": "You need the kernel/user-space model from the previous lesson. No C programming or kernel development experience is assumed; system calls are described conceptually, with examples from Unix-like systems."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Two modes of execution"
+    },
+    {
+      "type": "text",
+      "text": "Modern CPUs support at least two privilege levels. User mode restricts direct access to privileged instructions and hardware; kernel mode allows the operating system to control memory protection, devices, interrupts and other critical resources. A program running in user mode cannot simply write to a disk controller or change another process's memory. The CPU raises a fault if it attempts a privileged operation outside the allowed interface.",
+      "source_ref": "kernel-docs"
+    },
+    {
+      "type": "text",
+      "text": "A system call is the controlled doorway between these modes. The process places a request code and arguments in registers, executes a special trap or system-call instruction, and the CPU switches into kernel mode at a defined entry point. The kernel validates the arguments, performs the operation under its own protection rules, places a result or error code in a register and returns control to user mode. Libraries hide the architecture-specific mechanics behind ordinary function calls."
+    },
+    {
+      "type": "definition",
+      "items": [
+        {
+          "term": "User mode",
+          "definition": "A restricted CPU execution mode for applications, with no direct privileged hardware access."
+        },
+        {
+          "term": "Kernel mode",
+          "definition": "A privileged CPU execution mode used by the kernel to manage hardware and enforce protection."
+        },
+        {
+          "term": "System call",
+          "definition": "A program's request to the kernel for a service such as file I/O or process creation."
+        },
+        {
+          "term": "System call interface",
+          "definition": "The kernel's architecture-specific table of call numbers, arguments and return conventions."
+        },
+        {
+          "term": "Library wrapper",
+          "definition": "A user-space function such as open or read that prepares arguments and invokes the matching system call."
+        },
+        {
+          "term": "Driver",
+          "definition": "Kernel code that translates generic requests into operations for a particular device."
+        },
+        {
+          "term": "Kernel module",
+          "definition": "Loadable kernel code that can add drivers or features without rebuilding the whole kernel."
+        },
+        {
+          "term": "Protection fault",
+          "definition": "A hardware/kernel exception raised when an operation violates access or privilege rules."
+        }
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "warning",
+      "title": "User mode is not a limitation on usefulness",
+      "content": [
+        {
+          "type": "text",
+          "text": "A user-space program can still be powerful through well-defined requests. The restriction prevents one buggy or malicious process from directly overwriting another process's memory or commanding hardware. The kernel checks every request against permissions and memory mappings."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "From command to system calls"
+    },
+    {
+      "type": "text",
+      "text": "Consider the command cat /etc/hostname. The shell finds the cat executable, the kernel creates a process and runs it, and cat asks the kernel to open /etc/hostname, read its contents and write them to the terminal. The names openat, read, write and close correspond to system calls on Linux (the exact call for opening a file is often openat in modern tracing output). The program then exits, and the parent shell receives an exit status."
+    },
+    {
+      "type": "table",
+      "caption": "A simple cat operation mapped to kernel services",
+      "columns": [
+        "Step",
+        "Request",
+        "What the kernel does"
+      ],
+      "rows": [
+        [
+          "Start",
+          "execve",
+          "Replaces the shell child process image with cat"
+        ],
+        [
+          "Open",
+          "openat",
+          "Resolves the path, checks read permission and returns a file descriptor"
+        ],
+        [
+          "Read",
+          "read",
+          "Copies bytes from the file into the process's buffer"
+        ],
+        [
+          "Write",
+          "write",
+          "Copies bytes from the buffer to the terminal device or its pipeline"
+        ],
+        [
+          "Close",
+          "close",
+          "Releases the file descriptor"
+        ],
+        [
+          "Exit",
+          "exit_group",
+          "Ends the process and returns an exit status to the shell"
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "text": "A file descriptor is a small non-negative integer that refers to an open file, pipe, socket or device in that process. Standard input, standard output and standard error conventionally use descriptors 0, 1 and 2. The command does not need to know which filesystem or disk device holds /etc/hostname; the kernel's virtual filesystem layer resolves the path and chooses the right filesystem driver."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "strace -e trace=openat,read,write,close cat /etc/hostname"
+    },
+    {
+      "type": "text",
+      "text": "If strace is installed locally, this read-only trace shows the system calls cat makes. The output is verbose and depends on the runtime library; abbreviated example:"
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "openat(AT_FDCWD, \"/etc/hostname\", O_RDONLY) = 3\nread(3, \"study-vm\\n\", 131072) = 9\nwrite(1, \"study-vm\\n\", 9) = 9\nclose(3) = 0\n+++ exited with 0 +++"
+    },
+    {
+      "type": "text",
+      "text": "The call returned descriptor 3, read nine bytes from it, wrote nine bytes to descriptor 1 (standard output), closed descriptor 3 and exited with status 0. The exact number of calls can vary. Tracing another user's process usually requires elevated privileges or is blocked by security policy; trace your own harmless commands only."
+    },
+    {
+      "type": "heading",
+      "text": "Libraries are part of the contract"
+    },
+    {
+      "type": "text",
+      "text": "Most programs do not issue raw system-call instructions directly. They call a C standard library such as glibc or musl, which provides functions like fopen, malloc, printf and pthread_create. Some library functions are thin wrappers around a system call; others work mainly in user space or combine several calls. For example, printf formats text in user space and eventually uses write; malloc often manages memory arenas in user space and asks the kernel for more pages only when needed."
+    },
+    {
+      "type": "text",
+      "text": "This layering means the kernel exposes a stable system-call interface while distributions can choose different C libraries. glibc is common on desktop and server distributions; musl is common on Alpine Linux and some compact systems. A program compiled against one library or linked to particular shared objects must have compatible runtime libraries available. This is one reason a binary built for one distribution may not run unchanged on another."
+    },
+    {
+      "type": "table",
+      "caption": "Three layers to keep distinct",
+      "columns": [
+        "Layer",
+        "Example",
+        "Who implements it"
+      ],
+      "rows": [
+        [
+          "Shell command",
+          "ls, cat, ps",
+          "User-space utility programs"
+        ],
+        [
+          "Library function",
+          "fopen, read, malloc, printf",
+          "C library (glibc, musl and others)"
+        ],
+        [
+          "System call",
+          "openat, read, write, mmap, clone",
+          "Linux kernel interface"
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Kernel subsystems and drivers"
+    },
+    {
+      "type": "text",
+      "text": "Inside the kernel, several subsystems cooperate. Process management creates tasks and schedules them; memory management maps virtual addresses to physical pages and enforces protection; the virtual filesystem layer routes file operations to filesystem drivers; the networking stack handles sockets and protocol processing; device subsystems communicate with hardware through drivers. Drivers are kernel code because only kernel mode can program device registers and handle interrupts safely.",
+      "source_ref": "kernel-admin"
+    },
+    {
+      "type": "text",
+      "text": "Many drivers are loadable kernel modules: files loaded into the running kernel to add support for a device, filesystem or feature without rebooting. Commands such as lsmod and modinfo inspect modules, while modprobe can load or unload them and therefore modifies kernel state. In this lesson, treat module management as an advanced administrative action rather than a beginner experiment. A wrong module operation can disable hardware or make a system unstable."
+    },
+    {
+      "type": "text",
+      "text": "Linux exposes kernel and device information through virtual files under /proc and /sys. Reading these files asks the kernel to generate information on demand; they are not ordinary documents stored on disk. Most files are read-only inspection points, but some accept configuration writes and must not be changed casually."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "uname -a\ncat /proc/version\ncat /proc/meminfo | head\nls /sys/class"
+    },
+    {
+      "type": "text",
+      "text": "These read-only commands show the kernel release, kernel build information, a summary of memory counters and device classes. The exact output differs by architecture and configuration. On some architectures /proc/cpuinfo or certain /sys entries vary; that is normal because these interfaces reflect the running kernel and hardware."
+    },
+    {
+      "type": "heading",
+      "text": "Protection faults and isolation"
+    },
+    {
+      "type": "text",
+      "text": "Suppose a buggy program dereferences an invalid pointer. The CPU's memory-management unit looks up the virtual address, finds no valid mapping or a permission violation, and raises a page fault. The kernel checks whether the access can be satisfied (for example by loading a valid page from disk); if not, it sends the process a segmentation fault signal (SIGSEGV). The process terminates or handles the signal, but other processes and the kernel continue."
+    },
+    {
+      "type": "text",
+      "text": "This is why a crash in a browser tab does not corrupt your password manager's memory. The kernel controls address spaces and privilege transitions; hardware enforces page permissions. When a program requests an operation that is legal in user space but requires a privileged resource, it uses a system call rather than performing the operation directly. You will see how memory mappings and page faults work in detail in lesson 5."
+    },
+    {
+      "type": "heading",
+      "text": "Read-only inspection checklist"
+    },
+    {
+      "type": "steps",
+      "items": [
+        {
+          "title": "Identify the system",
+          "content": [
+            {
+              "type": "text",
+              "text": "Run uname -a or cat /etc/os-release to identify kernel and distribution. These commands only read and print information."
+            }
+          ]
+        },
+        {
+          "title": "Inspect a virtual file",
+          "content": [
+            {
+              "type": "text",
+              "text": "Read a safe file such as /proc/version or the first lines of /proc/meminfo. Use a pager such as less if the output is long; press q to quit."
+            }
+          ]
+        },
+        {
+          "title": "Observe your own command",
+          "content": [
+            {
+              "type": "text",
+              "text": "If strace is installed, trace a harmless command you own, such as cat /etc/hostname. Expect library and startup calls as well as the main file operation; do not expect identical output on every distribution."
+            }
+          ]
+        },
+        {
+          "title": "Avoid changing the boundary",
+          "content": [
+            {
+              "type": "text",
+              "text": "Do not write to /proc or /sys, load kernel modules, or trace processes you do not own as a beginner. Inspection builds understanding without risking the system."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Check your understanding"
+    },
+    {
+      "type": "ordering",
+      "prompt": "Put the request path in order from a shell command to a hardware device.",
+      "items": [
+        {
+          "id": "device",
+          "text": "The device driver or filesystem code talks to the hardware"
+        },
+        {
+          "id": "app",
+          "text": "A user-space program calls a library function such as read"
+        },
+        {
+          "id": "kernel",
+          "text": "The kernel validates the request and performs the operation"
+        },
+        {
+          "id": "syscall",
+          "text": "The library wrapper invokes a system call and switches to kernel mode"
+        },
+        {
+          "id": "return",
+          "text": "The result returns to the process in user space"
+        }
+      ],
+      "answer": [
+        "app",
+        "syscall",
+        "kernel",
+        "device",
+        "return"
+      ],
+      "explanation": "The application calls a library function, which invokes a system call. The kernel validates the request, performs it through a subsystem or driver, then returns the result or error to user space.",
+      "hint": "User-space code cannot directly touch the device; it crosses the boundary through a system call."
+    },
+    {
+      "type": "choice",
+      "prompt": "Which statement best describes a system call?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "A controlled request from a user-space process to the kernel for a privileged service",
+          "feedback": "Correct: the CPU switches to kernel mode so the kernel can enforce rules and access hardware."
+        },
+        {
+          "id": "b",
+          "text": "A shell command such as cat or ls",
+          "feedback": "cat and ls are user-space programs that may make system calls; they are not the kernel interface itself."
+        },
+        {
+          "id": "c",
+          "text": "A programming language function that always executes entirely in user space",
+          "feedback": "Many library functions call system calls, while others like malloc may manage memory in user space first."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "A system call is the kernel's controlled entry point for services such as file I/O, memory mapping and process creation.",
+      "hint": "Look for the term that names the kernel entry boundary rather than an application program."
+    },
+    {
+      "type": "matching",
+      "prompt": "Match each system call or interface with its role.",
+      "pairs": [
+        {
+          "left": "openat",
+          "right": "Opens a file and returns a file descriptor"
+        },
+        {
+          "left": "read",
+          "right": "Copies bytes from an open descriptor into memory"
+        },
+        {
+          "left": "execve",
+          "right": "Replaces the current process image with another program"
+        },
+        {
+          "left": "/proc",
+          "right": "Virtual filesystem exposing kernel and process information"
+        }
+      ],
+      "explanation": "openat opens a path, read retrieves bytes, execve starts a new program image in the same process, and /proc provides generated kernel/process inspection files.",
+      "hint": "Think about the cat example and where kernel status information is exposed."
+    },
+    {
+      "type": "fill_blank",
+      "prompt": "Complete the boundary description: the CPU switches from user mode to ______ mode when a system call trap is executed.",
+      "content": [
+        {
+          "blank": true,
+          "accept": [
+            "kernel"
+          ],
+          "size": 6
+        },
+        " mode"
+      ],
+      "explanation": "System calls switch the CPU into kernel mode so the kernel can validate the request and perform privileged operations before returning to user mode.",
+      "hint": "Which execution mode has permission to access hardware and protected memory?"
+    },
+    {
+      "type": "choice",
+      "prompt": "A program dereferences an invalid pointer and receives SIGSEGV. What normally happens?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "The process is terminated or handles the signal; other processes and the kernel continue",
+          "feedback": "Correct: memory protection isolates the failing process."
+        },
+        {
+          "id": "b",
+          "text": "The entire kernel crashes immediately",
+          "feedback": "A user-space memory fault is contained by the kernel and reported as a signal to the process."
+        },
+        {
+          "id": "c",
+          "text": "The kernel silently gives the process another process's memory",
+          "feedback": "The kernel never bypasses memory protection; that would break isolation."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "The kernel delivers SIGSEGV to the faulting process. Depending on the program, it may terminate or handle the signal; the system remains protected.",
+      "hint": "Protection should contain a buggy user-space program."
+    },
+    {
+      "type": "text_input",
+      "prompt": "Which kernel-provided virtual filesystem exposes process and kernel information such as /proc/version?",
+      "accept": [
+        "/proc",
+        "proc",
+        "procfs"
+      ],
+      "explanation": "/proc is the proc filesystem. Reading files there generates information from the kernel rather than reading ordinary disk documents.",
+      "compare": "ci",
+      "hint": "It is usually mounted at a short path beginning with a slash.",
+      "placeholder": "/path"
+    },
+    {
+      "type": "heading",
+      "text": "Recap"
+    },
+    {
+      "type": "callout",
+      "variant": "key-points",
+      "title": "Remember these ideas",
+      "content": [
+        {
+          "type": "text",
+          "text": "The CPU has user and kernel modes; privileged operations are performed only by the kernel."
+        },
+        {
+          "type": "text",
+          "text": "A system call is the controlled boundary through which a process requests kernel services."
+        },
+        {
+          "type": "text",
+          "text": "C libraries such as glibc and musl wrap or combine system calls and are part of a program's runtime environment."
+        },
+        {
+          "type": "text",
+          "text": "Drivers and loadable kernel modules live in kernel space; /proc and /sys provide mostly read-only inspection views."
+        },
+        {
+          "type": "text",
+          "text": "Protection faults are delivered to the offending process as signals rather than crashing the kernel."
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "content": [
+        "To see components and systems in context, explore the Library pages for ",
+        {
+          "type": "link",
+          "text": "Linux kernel",
+          "href": "library/linux-kernel/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "glibc",
+          "href": "library/glibc/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "musl",
+          "href": "library/musl/"
+        },
+        " and ",
+        {
+          "type": "link",
+          "text": "BusyBox",
+          "href": "library/busybox/"
+        },
+        ". Next, you will follow running programs as processes that the kernel creates, schedules and terminates."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Next: Processes and Scheduling"
+    }
+  ],
+  "sources": [
+    {
+      "id": "kernel-docs",
+      "title": "Linux Kernel Documentation",
+      "url": "https://docs.kernel.org/",
+      "publisher": "Linux Kernel Documentation",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "kernel-admin",
+      "title": "Linux Kernel Administration Guide",
+      "url": "https://docs.kernel.org/admin-guide/",
+      "publisher": "Linux Kernel Documentation",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "man-syscall",
+      "title": "syscall(2) — Linux manual page",
+      "url": "https://man7.org/linux/man-pages/man2/syscall.2.html",
+      "publisher": "Linux man-pages project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "man-proc",
+      "title": "proc(5) — Linux manual page",
+      "url": "https://man7.org/linux/man-pages/man5/proc.5.html",
+      "publisher": "Linux man-pages project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "man-pages",
+      "title": "Linux man-pages project",
+      "url": "https://man7.org/linux/man-pages/",
+      "publisher": "Linux man-pages project",
+      "accessed": "2026-12-16"
+    }
+  ]
+}

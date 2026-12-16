@@ -1,0 +1,546 @@
+{
+  "schema_version": 1,
+  "id": "threads-and-concurrency",
+  "title": "Threads and Concurrency",
+  "description": "Processes versus threads, race conditions, mutexes, deadlocks and safe thread inspection.",
+  "content": [
+    {
+      "type": "text",
+      "text": "Processes are isolated, but a single program often needs to do several things at once: a server handles many clients, an editor saves while you type, and a browser renders a page while loading resources. Threads let one process contain multiple execution paths. Sharing memory makes threads fast, but it also introduces race conditions and deadlocks."
+    },
+    {
+      "type": "heading",
+      "text": "Learning objectives"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Distinguish threads from processes and explain what threads share and keep separate.",
+        "Explain the difference between concurrency and parallelism with examples.",
+        "Identify a race condition in an interleaving of shared read-modify-write operations.",
+        "Describe how a mutex protects a critical section and how improper locking can cause deadlock.",
+        "Inspect threads on Linux safely and recognise concurrency issues in system services."
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "note",
+      "title": "Before you start",
+      "content": [
+        {
+          "type": "text",
+          "text": "You need the process and scheduler concepts from lesson 3. No multithreaded programming experience is required; examples use conceptual interleavings rather than requiring you to compile code."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "A process with multiple execution paths"
+    },
+    {
+      "type": "text",
+      "text": "A thread is a schedulable flow of execution inside a process. Each thread has its own thread identifier, register state, stack and program counter, while threads in the same process share the address space, open file descriptors, credentials and most process resources. Because threads share memory, passing data between them is fast, but one thread can corrupt data another thread is using if they access it carelessly.",
+      "source_ref": "man-pthreads"
+    },
+    {
+      "type": "table",
+      "caption": "Processes and threads compared",
+      "columns": [
+        "Aspect",
+        "Process",
+        "Thread"
+      ],
+      "rows": [
+        [
+          "Address space",
+          "Its own protected virtual address space",
+          "Shared with sibling threads in the same process"
+        ],
+        [
+          "Creation cost",
+          "Higher, with separate memory map and resources",
+          "Lower, because address space is shared"
+        ],
+        [
+          "Fault isolation",
+          "A crashed process normally does not corrupt another process",
+          "A bad thread can corrupt the whole process's memory"
+        ],
+        [
+          "Communication",
+          "System calls, pipes, sockets, shared memory",
+          "Direct access to shared variables and objects"
+        ],
+        [
+          "File descriptors",
+          "Separate descriptor table per process",
+          "Shared descriptor table within the process"
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "text": "On Linux, threads are scheduled as tasks by the kernel. You can see them as separate entries in /proc/PID/task/ for a multithreaded process. A process containing threads still has one process ID; commands such as ps -eLf or ps -T -p PID show thread-level entries. Not every program uses multiple threads; some use multiple processes, asynchronous I/O or a combination."
+    },
+    {
+      "type": "callout",
+      "variant": "tip",
+      "title": "Separate concepts from implementation",
+      "content": [
+        {
+          "type": "text",
+          "text": "Concurrency is about multiple activities making progress during overlapping time periods. Parallelism is about activities executing simultaneously on different CPU cores. One core can interleave threads concurrently; multiple cores can run threads in parallel. This lesson focuses on the shared-state hazards of concurrency, which apply in both cases."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Concurrency and parallelism"
+    },
+    {
+      "type": "text",
+      "text": "On a single CPU core, the scheduler can run thread A for a few milliseconds, save its state and switch to thread B. The threads are concurrent: their executions overlap in time from the outside, even though only one instruction runs at any instant. On a multi-core CPU, thread A and thread B can execute on two cores simultaneously—that is parallelism. The scheduler still manages both."
+    },
+    {
+      "type": "text",
+      "text": "Concurrency also appears without threads. A web server can use non-blocking I/O or events so one thread initiates many requests and processes completions as they arrive; a shell can run background jobs concurrently. These designs choose different trade-offs. More threads can hide I/O waits and use multiple cores, but they also consume stacks, scheduling overhead and lock complexity."
+    },
+    {
+      "type": "heading",
+      "text": "Race conditions"
+    },
+    {
+      "type": "text",
+      "text": "A race condition occurs when the correctness of a program depends on the timing or interleaving of concurrent activities. Consider a shared balance variable initially 50. Two threads each add 10 using three operations: read the current balance, add 10, write the result back. The expected final result is 70. An unfortunate interleaving can lose one update:"
+    },
+    {
+      "type": "table",
+      "caption": "Bad interleaving for shared balance = 50",
+      "columns": [
+        "Step",
+        "Thread A",
+        "Thread B",
+        "Shared balance"
+      ],
+      "rows": [
+        [
+          "1",
+          "read balance → 50",
+          "—",
+          "50"
+        ],
+        [
+          "2",
+          "—",
+          "read balance → 50",
+          "50"
+        ],
+        [
+          "3",
+          "write 50 + 10",
+          "—",
+          "60"
+        ],
+        [
+          "4",
+          "—",
+          "write 50 + 10",
+          "60"
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "text": "Both threads computed 60 from the stale value 50, so the final balance is 60 instead of 70. The read-modify-write sequence was not atomic: another thread could observe and act on an intermediate state. Race conditions can be intermittent, appear only under load or disappear when you print debug statements, which makes them hard to reproduce."
+    },
+    {
+      "type": "definition",
+      "items": [
+        {
+          "term": "Thread",
+          "definition": "A schedulable execution path inside a process sharing the process's memory and resources."
+        },
+        {
+          "term": "Concurrency",
+          "definition": "Multiple activities making progress over overlapping time by interleaving or parallel execution."
+        },
+        {
+          "term": "Parallelism",
+          "definition": "Multiple activities executing simultaneously on separate CPU cores or processors."
+        },
+        {
+          "term": "Race condition",
+          "definition": "A bug where timing or interleaving of concurrent operations makes results unpredictable or wrong."
+        },
+        {
+          "term": "Critical section",
+          "definition": "Code that accesses shared state and must not be executed by two threads at the same time."
+        },
+        {
+          "term": "Atomicity",
+          "definition": "The property that an operation appears indivisible to other threads."
+        },
+        {
+          "term": "Mutex",
+          "definition": "A mutual-exclusion lock that allows only one thread at a time to enter a critical section."
+        },
+        {
+          "term": "Deadlock",
+          "definition": "A state where two or more threads each wait forever for a lock or resource held by another."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Locks protect critical sections"
+    },
+    {
+      "type": "text",
+      "text": "A mutex (mutual exclusion lock) protects a critical section. A thread acquires the lock before accessing shared state and releases it afterwards. If another thread tries to acquire the lock while it is held, that thread waits until the owner releases it. With a correctly used lock, the two increment operations can no longer interleave inside the protected read-modify-write sequence."
+    },
+    {
+      "type": "table",
+      "caption": "Serialised interleaving with a mutex",
+      "columns": [
+        "Step",
+        "Thread A",
+        "Thread B",
+        "Shared balance"
+      ],
+      "rows": [
+        [
+          "1",
+          "acquire lock",
+          "—",
+          "50"
+        ],
+        [
+          "2",
+          "read 50, add 10, write 60",
+          "—",
+          "60"
+        ],
+        [
+          "3",
+          "release lock",
+          "—",
+          "60"
+        ],
+        [
+          "4",
+          "—",
+          "acquire lock, read 60, add 10, write 70, release",
+          "70"
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "text": "Locks solve a specific problem but require discipline. A thread must release a lock on every exit path, including errors. Locks also serialise work: protecting too much code removes the concurrency benefit. Holding a lock while doing slow I/O or waiting for user input can block many threads. Simplest is often best: avoid shared mutable state where possible, keep critical sections short and use well-tested concurrency primitives rather than inventing protocols."
+    },
+    {
+      "type": "heading",
+      "text": "Deadlocks and lock ordering"
+    },
+    {
+      "type": "text",
+      "text": "Suppose thread A holds lock 1 and waits for lock 2, while thread B holds lock 2 and waits for lock 1. Neither can release its held lock because each is waiting for the other. This is a deadlock. A common prevention technique is a global lock ordering: every thread acquires lock 1 before lock 2, so a cycle cannot form. Other approaches include try-lock with timeouts, lock-free data structures and keeping shared state in one thread."
+    },
+    {
+      "type": "text",
+      "text": "A livelock or starvation is related: threads may keep retrying without making progress, or a high-priority/aggressively retrying thread may starve another. The kernel scheduler and well-designed libraries reduce some starvation risk, but application-level locks can still create it. Concurrency bugs are not merely theoretical; they can leave a service stuck until restarted, which is why timeouts, logging and careful review matter in administration and software engineering."
+    },
+    {
+      "type": "heading",
+      "text": "Seeing threads on Linux"
+    },
+    {
+      "type": "text",
+      "text": "Most processes have one thread. Multithreaded processes—such as a database server, desktop browser or Java/Python runtime—show extra thread entries under /proc/PID/task/. The kernel treats these entries as schedulable tasks. The process still owns the shared memory space, file descriptors and credentials."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "ps -eLf | head -20\nps -T -p $$ | head -20\nls /proc/$$/task | head"
+    },
+    {
+      "type": "text",
+      "text": "The first command lists thread entries in a format supported by procps on many Linux systems; the second and third inspect threads of your current shell process using $$ (the shell expands it to its PID). A typical output might show a small number of tasks; a single-threaded shell may show one. Commands and flags vary slightly across Unix-like systems, so check man ps locally if an option is unavailable."
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "  UID    PID   LWP NLWP CMD\n 1000   1204  1204    1 bash"
+    },
+    {
+      "type": "text",
+      "text": "Here PID is the process ID and LWP is the thread/task identifier; NLWP is the number of threads in the process. The exact columns depend on the ps implementation. Read-only inspection is safe. To observe another process's threads, you still need permission to inspect its details; do not attempt to attach debuggers to system services."
+    },
+    {
+      "type": "heading",
+      "text": "Concurrency in system administration"
+    },
+    {
+      "type": "text",
+      "text": "Concurrency affects administration even when you are not writing multithreaded code. Package managers use locks so two installations cannot modify the package database at the same time. Two shell scripts updating the same configuration file can race if one reads, modifies and writes while the other does the same; the last writer may erase the first change. Background backup jobs and log rotation need coordination so files are not modified while being archived."
+    },
+    {
+      "type": "text",
+      "text": "Filesystems and tools offer advisory locks such as flock, atomic rename, and service managers that enforce one running instance. A safe administrative workflow serialises changes, uses a version control or backup copy, checks for other operations and verifies results. If a package tool reports that another process holds the lock, wait for it to finish or verify no package operation is running; do not delete lock files manually."
+    },
+    {
+      "type": "callout",
+      "variant": "warning",
+      "title": "Do not remove lock files casually",
+      "content": [
+        {
+          "type": "text",
+          "text": "A lock file or database lock exists to prevent simultaneous writers from corrupting state. Deleting it while another process holds it can cause overlapping package installs or damaged data. Investigate the owning process with read-only tools and wait or stop it properly."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Avoiding race conditions"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Prefer immutable data or single-threaded ownership when practical; share as little mutable state as possible.",
+        "Protect every shared read-modify-write sequence with a lock or atomic primitive, and keep critical sections short.",
+        "Use a consistent lock order and release locks on all paths, including exceptions.",
+        "Do not hold locks while waiting on network, disk or user input if you can avoid it.",
+        "Test with concurrency stress, logging and timeouts, and remember a successful run does not prove absence of races."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Check your understanding"
+    },
+    {
+      "type": "choice",
+      "prompt": "Which statement correctly distinguishes a process from a thread?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "Threads in one process share an address space; processes have separate address spaces",
+          "feedback": "Correct. Sharing memory makes threads fast but introduces shared-state hazards."
+        },
+        {
+          "id": "b",
+          "text": "A thread always has its own separate virtual address space",
+          "feedback": "Threads within a process share the process address space; each thread has its own stack and register state."
+        },
+        {
+          "id": "c",
+          "text": "A process cannot contain more than one thread",
+          "feedback": "A process can contain one or many threads; a single-threaded process is just a common case."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "Processes are isolated from one another by separate address spaces. Threads belong to one process and share its memory and resources.",
+      "hint": "Which objects share memory and which are isolated by the kernel?"
+    },
+    {
+      "type": "ordering",
+      "prompt": "Put the steps of the bad shared-balance interleaving in the order that causes a lost update.",
+      "items": [
+        {
+          "id": "a_write",
+          "text": "Thread A writes 60 based on 50 + 10"
+        },
+        {
+          "id": "a_read",
+          "text": "Thread A reads balance as 50"
+        },
+        {
+          "id": "b_write",
+          "text": "Thread B writes 60 based on 50 + 10"
+        },
+        {
+          "id": "b_read",
+          "text": "Thread B reads balance as 50"
+        }
+      ],
+      "answer": [
+        "a_read",
+        "b_read",
+        "a_write",
+        "b_write"
+      ],
+      "explanation": "Both threads read 50 before either writes. A writes 60, then B overwrites it with its own 60 computed from stale 50, so one increment is lost.",
+      "hint": "Both threads must read the same old value before either writes the new value."
+    },
+    {
+      "type": "matching",
+      "prompt": "Match each concurrency term with its meaning.",
+      "pairs": [
+        {
+          "left": "Race condition",
+          "right": "Result depends on timing or interleaving of shared operations"
+        },
+        {
+          "left": "Critical section",
+          "right": "Code accessing shared state that must not run concurrently"
+        },
+        {
+          "left": "Mutex",
+          "right": "Lock allowing one thread at a time into a critical section"
+        },
+        {
+          "left": "Deadlock",
+          "right": "Threads wait forever for locks or resources held by each other"
+        }
+      ],
+      "explanation": "A race condition is timing-dependent wrong behaviour; a critical section is the code that needs protection; a mutex provides exclusion; a deadlock is circular waiting that prevents progress.",
+      "hint": "Focus on the failure, the protected code, the lock and the stuck state."
+    },
+    {
+      "type": "fill_blank",
+      "prompt": "Complete the sentence: a thread must acquire a mutex before entering a critical section and ______ it when leaving.",
+      "content": [
+        {
+          "blank": true,
+          "accept": [
+            "release",
+            "unlock"
+          ],
+          "size": 8
+        },
+        " it"
+      ],
+      "explanation": "A thread releases or unlocks the mutex when it leaves the critical section so another waiting thread can acquire it. Forgetting to release it can block progress or contribute to deadlock.",
+      "hint": "What operation is the opposite of acquiring a lock?"
+    },
+    {
+      "type": "choice",
+      "prompt": "What is the main problem with holding a mutex while waiting for slow network I/O?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "Other threads needing the lock are blocked for a long time, reducing concurrency",
+          "feedback": "Correct: critical sections should stay short; move slow I/O outside the lock when possible."
+        },
+        {
+          "id": "b",
+          "text": "The kernel automatically deletes the mutex",
+          "feedback": "Locks are user-space or kernel objects that remain until properly managed; the kernel does not delete your mutex because of I/O."
+        },
+        {
+          "id": "c",
+          "text": "It converts the thread into a separate process",
+          "feedback": "Threads and processes are distinct scheduling/isolation units; holding a lock does not change process membership."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "A mutex serialises access. Holding it during a slow wait prevents other threads from entering the critical section, hurting responsiveness and possibly creating deadlocks if lock order is inconsistent.",
+      "hint": "What happens to other threads that need the same lock?"
+    },
+    {
+      "type": "text_input",
+      "prompt": "What is the term for the state where two threads each hold one lock and wait forever for the lock held by the other?",
+      "accept": [
+        "deadlock"
+      ],
+      "explanation": "A deadlock occurs when threads wait in a cycle for locks or resources held by each other. Consistent lock ordering and timeouts help prevent it.",
+      "compare": "ci",
+      "hint": "It is a circular wait for resources.",
+      "placeholder": "one word"
+    },
+    {
+      "type": "heading",
+      "text": "Recap"
+    },
+    {
+      "type": "callout",
+      "variant": "key-points",
+      "title": "Remember these ideas",
+      "content": [
+        {
+          "type": "text",
+          "text": "Threads are schedulable execution paths inside a process; they share memory and file descriptors but have separate stacks and register state."
+        },
+        {
+          "type": "text",
+          "text": "Concurrency interleaves activities over time; parallelism runs them simultaneously on multiple cores."
+        },
+        {
+          "type": "text",
+          "text": "Shared read-modify-write operations can race and lose updates unless protected as critical sections."
+        },
+        {
+          "type": "text",
+          "text": "Mutexes provide mutual exclusion; keep critical sections short, release locks reliably and avoid circular waiting that causes deadlock."
+        },
+        {
+          "type": "text",
+          "text": "On Linux, inspect thread tasks safely through tools such as ps -T and /proc/PID/task; never delete package/service locks manually."
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "content": [
+        "For further context, see ",
+        {
+          "type": "link",
+          "text": "Linux kernel",
+          "href": "library/linux-kernel/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "systemd",
+          "href": "library/systemd/"
+        },
+        " and ",
+        {
+          "type": "link",
+          "text": "Podman",
+          "href": "library/podman/"
+        },
+        ". Next, you will examine how each process gets an isolated virtual memory space and how Linux manages physical memory."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Next: Memory Management"
+    }
+  ],
+  "sources": [
+    {
+      "id": "kernel-docs",
+      "title": "Linux Kernel Documentation",
+      "url": "https://docs.kernel.org/",
+      "publisher": "Linux Kernel Documentation",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "man-pthreads",
+      "title": "pthreads(7) — Linux manual page",
+      "url": "https://man7.org/linux/man-pages/man7/pthreads.7.html",
+      "publisher": "Linux man-pages project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "man-proc",
+      "title": "proc(5) — Linux manual page",
+      "url": "https://man7.org/linux/man-pages/man5/proc.5.html",
+      "publisher": "Linux man-pages project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "pthreads-guide",
+      "title": "POSIX Threads Programming",
+      "url": "https://hpc-tutorials.llnl.gov/posix/",
+      "publisher": "Lawrence Livermore National Laboratory",
+      "accessed": "2026-12-16"
+    }
+  ]
+}
