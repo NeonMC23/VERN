@@ -549,7 +549,27 @@ var LIBRARY_RESOURCES = [
   "cucumber",
   "testify",
   "gatling",
-  "testcontainers"
+  "testcontainers",
+  "postman",
+  "insomnia",
+  "bruno",
+  "hoppscotch",
+  "httpie",
+  "swagger-ui",
+  "swagger-editor",
+  "stoplight",
+  "scalar",
+  "apidog",
+  "graphiql",
+  "grpcurl",
+  "dbeaver",
+  "beekeeper-studio",
+  "tableplus",
+  "pgadmin",
+  "grpcui",
+  "db-browser-for-sqlite",
+  "heidisql",
+  "adminer"
 ];
 
 (function () {
