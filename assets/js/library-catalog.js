@@ -596,7 +596,30 @@ var LIBRARY_RESOURCES = [
   "pkg-go-dev",
   "doxygen",
   "mdbook",
-  "typedoc"
+  "typedoc",
+  "jira",
+  "linear",
+  "github-issues",
+  "gitlab-issues",
+  "youtrack",
+  "plane",
+  "openproject",
+  "taiga",
+  "redmine",
+  "phabricator",
+  "phorge",
+  "trello",
+  "asana",
+  "clickup",
+  "notion",
+  "obsidian",
+  "mattermost",
+  "zulip",
+  "slack",
+  "discord",
+  "element",
+  "bugzilla",
+  "mantisbt"
 ];
 
 (function () {
