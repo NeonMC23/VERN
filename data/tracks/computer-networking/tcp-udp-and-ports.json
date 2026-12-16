@@ -1,0 +1,641 @@
+{
+  "schema_version": 1,
+  "id": "tcp-udp-and-ports",
+  "title": "TCP, UDP and Ports",
+  "description": "Transport-layer ports, sockets, TCP handshake/reliability, UDP datagrams and transport diagnostics.",
+  "content": [
+    {
+      "type": "text",
+      "text": "IP delivers packets between interfaces, but applications do not exchange data directly as hosts. A process on one machine must reach a specific process on another, possibly many at once. The transport layer provides that process-to-process service with TCP and UDP, using port numbers and sockets. This lesson compares reliability and datagram trade-offs and shows how to inspect ports safely."
+    },
+    {
+      "type": "heading",
+      "text": "Learning objectives"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Explain ports, sockets, process-to-process delivery and the 4-tuple identifying a conversation.",
+        "Describe the TCP three-way handshake, reliable byte stream, sequence/acknowledgement, retransmission, flow control and congestion control.",
+        "Explain UDP's connectionless datagram behaviour and when applications choose it instead of TCP.",
+        "Compare TCP and UDP for realistic application scenarios without absolutist myths.",
+        "Use read-only socket and service inspection commands and understand how TLS/HTTP/QUIC relate to transport."
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "note",
+      "title": "Before you start",
+      "content": [
+        {
+          "type": "text",
+          "text": "You need IP addressing/routing (lessons 4–6) and the layered-encapsulation model (lesson 1). Commands use read-only Linux tools; packet captures, if you try them, only on your own machine or an authorised lab."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Ports, sockets and process delivery"
+    },
+    {
+      "type": "text",
+      "text": "An IP address identifies an interface on a host; a transport port number identifies a process/service endpoint on that host. Ports are 16-bit values from 0 through 65535. IANA divides the space into well-known/system ports (0–1023), registered ports (1024–49151) and dynamic/private ports (49152–65535), though operating systems choose ephemeral client ports from configurable ranges that may not exactly match the IANA range and many services can be configured on non-standard ports. Port numbers are conventions, not security guarantees: a service on 443 is not automatically HTTPS.",
+      "source_ref": "rfc6335"
+    },
+    {
+      "type": "text",
+      "text": "A socket is the programming endpoint combining an IP address, transport protocol and port. A TCP or UDP conversation is commonly identified by a 4-tuple: protocol, source IP, source port, destination IP and destination port (plus address family). A server binds/listens on a local address/port; a client chooses an ephemeral source port and connects to the server's address/port. The server's listening socket accepts a connection, creating a connected socket for each client while the listener remains available. Multiple clients can connect to the same server port because each conversation has a different client source port/IP."
+    },
+    {
+      "type": "definition",
+      "items": [
+        {
+          "term": "TCP",
+          "definition": "Transmission Control Protocol: connection-oriented, reliable, ordered byte-stream transport."
+        },
+        {
+          "term": "UDP",
+          "definition": "User Datagram Protocol: connectionless datagram transport with minimal overhead."
+        },
+        {
+          "term": "Port",
+          "definition": "16-bit transport-layer identifier for a service/process endpoint (0–65535)."
+        },
+        {
+          "term": "Socket",
+          "definition": "Communication endpoint associated with IP address, protocol and port; also the programming API abstraction."
+        },
+        {
+          "term": "4-tuple",
+          "definition": "Protocol plus source IP/port and destination IP/port identifying a transport flow."
+        },
+        {
+          "term": "Well-known / registered / dynamic ports",
+          "definition": "IANA port ranges 0–1023, 1024–49151, 49152–65535; actual OS conventions vary."
+        },
+        {
+          "term": "Ephemeral port",
+          "definition": "Temporary source port chosen by a client/OS for an outgoing connection, usually in a dynamic range."
+        },
+        {
+          "term": "Segment / datagram",
+          "definition": "TCP protocol data unit / UDP protocol data unit carrying transport headers and payload."
+        },
+        {
+          "term": "Three-way handshake",
+          "definition": "TCP SYN → SYN-ACK → ACK sequence establishing connection state and sequence numbers."
+        },
+        {
+          "term": "Reliability",
+          "definition": "TCP's mechanisms for retransmitting lost data and ordering bytes into a stream; not a guarantee that a connection or application will always succeed."
+        },
+        {
+          "term": "Sequence / acknowledgement",
+          "definition": "TCP numbers bytes and acknowledges received data so gaps can be detected and retransmitted."
+        },
+        {
+          "term": "Flow control",
+          "definition": "Receiver-driven window limiting how much unacknowledged data a sender may have in flight."
+        },
+        {
+          "term": "Congestion control",
+          "definition": "Sender/network mechanisms that adapt sending rate to avoid overwhelming paths."
+        },
+        {
+          "term": "QUIC",
+          "definition": "A modern transport protocol over UDP that adds multiplexing, reliability and TLS encryption (used by HTTP/3)."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "TCP: reliable, ordered byte stream"
+    },
+    {
+      "type": "text",
+      "text": "TCP establishes a connection and provides a reliable, ordered byte stream between two endpoints. A client sends SYN with an initial sequence number; the server replies SYN-ACK with its sequence number and acknowledgement; the client sends ACK. Data bytes are then numbered. The receiver acknowledges contiguous received data; if a segment is missing, the sender can detect the gap via duplicate acknowledgements/timeouts and retransmit. The receiver advertises a window (flow control), and the sender also adapts its rate to network congestion using congestion-control algorithms whose details evolve over time.",
+      "source_ref": "rfc9293"
+    },
+    {
+      "type": "table",
+      "caption": "TCP connection phases",
+      "columns": [
+        "Phase",
+        "Key messages / mechanisms",
+        "What it accomplishes"
+      ],
+      "rows": [
+        [
+          "Establish",
+          "SYN, SYN-ACK, ACK; sequence number exchange",
+          "Both sides agree to communicate, initialise sequence numbers and state"
+        ],
+        [
+          "Transfer",
+          "Data segments with sequence numbers, ACKs, receive window; retransmission on loss",
+          "Delivers an ordered reliable byte stream to the application"
+        ],
+        [
+          "Flow control",
+          "Receiver advertised window",
+          "Prevents a fast sender from overwhelming a slower receiver's buffer"
+        ],
+        [
+          "Congestion control",
+          "Congestion window, slow start, loss detection, recovery",
+          "Adapts sending rate to path capacity and avoids collapse"
+        ],
+        [
+          "Close",
+          "FIN/ACK in each direction (or RST for abort/reset)",
+          "Gracefully closes each direction; state moves through FIN-WAIT/CLOSE-WAIT/TIME-WAIT etc."
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "text": "TCP is a byte stream, not a message stream: if an application sends two writes, TCP may segment/coalesce bytes differently; the receiver must frame its own application messages (for example HTTP headers/content length or length-prefixed protocols). TCP reliability does not mean an application is reliable or secure: retransmissions can time out, the remote process may crash, and TCP itself does not encrypt data. TLS runs on top of TCP to provide encryption/authentication for protocols such as HTTPS; HTTP/3 instead uses QUIC over UDP, with QUIC providing reliability and TLS integration itself."
+    },
+    {
+      "type": "heading",
+      "text": "UDP: connectionless datagrams"
+    },
+    {
+      "type": "text",
+      "text": "UDP sends independent datagrams with source/destination ports, length and checksum. It has no handshake, sequence numbers, acknowledgements, retransmission, ordering or congestion control built into the protocol. Packets may be lost, duplicated or reordered, and each datagram is delivered as a unit if it arrives. Applications using UDP either tolerate loss/reordering (real-time voice/video, some games, telemetry) or add their own reliability/ordering/retry/encryption mechanisms (DNS retries, QUIC). UDP supports multicast/broadcast and has less per-packet overhead than TCP, but “faster” depends on workload, path and application logic.",
+      "source_ref": "rfc768"
+    },
+    {
+      "type": "table",
+      "caption": "TCP versus UDP trade-offs",
+      "columns": [
+        "Property",
+        "TCP",
+        "UDP"
+      ],
+      "rows": [
+        [
+          "Connection",
+          "Handshake and connection state",
+          "No connection/handshake at UDP layer"
+        ],
+        [
+          "Delivery semantics",
+          "Reliable ordered byte stream with retransmission",
+          "Best-effort independent datagrams; app handles loss/order if needed"
+        ],
+        [
+          "Flow/congestion control",
+          "Built-in windows and congestion control",
+          "None built in at UDP layer; app/protocol must manage sending"
+        ],
+        [
+          "Header overhead",
+          "20+ bytes base header",
+          "8-byte header"
+        ],
+        [
+          "Multicast/broadcast",
+          "Not supported as a native multicast transport",
+          "Supports multicast/broadcast"
+        ],
+        [
+          "Typical uses",
+          "HTTP(S) classic, SSH, SMTP, file transfer, databases",
+          "DNS queries, DHCP, NTP, real-time media/games, QUIC/HTTP/3"
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "text": "Avoid myths such as “UDP is always faster” or “TCP guarantees delivery end-to-end to the user”. TCP retransmits within a connection, but if the peer disappears the application still times out; a real-time UDP stream may prefer a lost frame to a delayed retransmitted one. DNS normally uses UDP for small queries and falls back to TCP for large responses or zone transfers; HTTPS traditionally uses TCP port 443, while HTTP/3 uses UDP port 443 with QUIC. The port number alone does not prove which protocol/application is safe or running."
+    },
+    {
+      "type": "heading",
+      "text": "Sockets and service ports in practice"
+    },
+    {
+      "type": "table",
+      "caption": "Common service port conventions (not security guarantees)",
+      "columns": [
+        "Service",
+        "Default port/protocol",
+        "Note"
+      ],
+      "rows": [
+        [
+          "SSH",
+          "22/TCP",
+          "Encrypted remote login/file transfer; can be reconfigured"
+        ],
+        [
+          "DNS",
+          "53/UDP and 53/TCP",
+          "UDP for ordinary queries, TCP for larger/zone operations"
+        ],
+        [
+          "DHCPv4",
+          "67/UDP server, 68/UDP client",
+          "Broadcast/relay discovery exchange"
+        ],
+        [
+          "HTTP",
+          "80/TCP (and QUIC/443 UDP in HTTP/3 contexts)",
+          "Plain HTTP often redirected to HTTPS"
+        ],
+        [
+          "HTTPS",
+          "443/TCP (or 443/UDP with HTTP/3/QUIC)",
+          "TLS protects application data; port is a convention"
+        ],
+        [
+          "SMTP submission",
+          "25/TCP server relay, 587/TCP submission often",
+          "Mail architecture has many variants"
+        ],
+        [
+          "NTP",
+          "123/UDP",
+          "Time synchronisation; used for logs/TLS validity awareness"
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "text": "Read-only Linux commands show local sockets and listening services. ss (socket statistics) replaces the older netstat for many tasks; flags combine numeric output (-n), listening (-l), TCP (-t), UDP (-u) and process info (-p, often requires permission for other users' processes). Example:"
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "ss -ltn\nss -lun\nss -tan | head -20\nss -tnp | head -20"
+    },
+    {
+      "type": "text",
+      "text": "Sample output for listening TCP sockets:"
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "State   Recv-Q Send-Q Local Address:Port  Peer Address:Port\nLISTEN  0      128    0.0.0.0:22          0.0.0.0:*\nLISTEN  0      511    127.0.0.1:5432      0.0.0.0:*\nLISTEN  0      511    0.0.0.0:443         0.0.0.0:*"
+    },
+    {
+      "type": "text",
+      "text": "Local Address:Port 0.0.0.0:22 means listen on all IPv4 interfaces port 22; 127.0.0.1:5432 is reachable only locally on loopback; ESTABLISHED entries show active flows with local/peer tuples. ss state names vary between formatting modes; use man ss or ss --help for exact columns. curl -I https://example.org creates an outbound TCP 443/TLS/HTTP request and shows response headers; it does not prove a remote service is healthy beyond that request. For an authorised lab, Wireshark can display-filter tcp.port == 443 or tcp.flags.syn == 1 to observe your own handshake; capture only your traffic."
+    },
+    {
+      "type": "heading",
+      "text": "Layering: where TLS, HTTP and QUIC sit"
+    },
+    {
+      "type": "text",
+      "text": "HTTP is an application protocol describing requests/responses; TLS is a security sublayer that provides encryption, integrity and endpoint authentication for an application data stream; TCP is the reliable byte-stream transport beneath classic HTTPS; IP routes packets; Ethernet/Wi-Fi frames carry them locally. These are distinct layers/protocols: HTTPS is HTTP over TLS, not a synonym for TCP or TLS alone. With HTTP/3, HTTP runs over QUIC, which is itself over UDP and integrates TLS 1.3, multiplexing and reliability. Lesson 10 examines TLS and secure connections in detail; for now keep the layering straight when explaining ports and captures."
+    },
+    {
+      "type": "callout",
+      "variant": "tip",
+      "title": "Read connection tuples carefully",
+      "content": [
+        {
+          "type": "text",
+          "text": "A server listening on 0.0.0.0:443 is not one connection; it is a listening socket. Each established client connection has a distinct 4-tuple involving the client's ephemeral port. If connections hang, check the actual peer/local addresses/ports in ss/tool output rather than assuming a port number is unique across all hosts."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Safe socket inspection checklist"
+    },
+    {
+      "type": "steps",
+      "items": [
+        {
+          "title": "Check listening services",
+          "content": [
+            {
+              "type": "text",
+              "text": "Run ss -ltn and ss -lun on your own host to see listening TCP/UDP ports. Do not change firewall or service configuration to probe beyond your machine."
+            }
+          ]
+        },
+        {
+          "title": "Inspect established flows",
+          "content": [
+            {
+              "type": "text",
+              "text": "Use ss -tan or ss -tnp (process names may need privilege) to see active local/peer tuples and states. Do not attempt to inspect other users' private traffic or capture on networks you do not own."
+            }
+          ]
+        },
+        {
+          "title": "Test one application flow",
+          "content": [
+            {
+              "type": "text",
+              "text": "curl -I to a permitted destination or your own lab service shows whether DNS/transport/TLS/HTTP complete; read headers and errors rather than assuming the whole network is down from one failure."
+            }
+          ]
+        },
+        {
+          "title": "Optional lab capture",
+          "content": [
+            {
+              "type": "text",
+              "text": "On your own machine/isolated lab, a short Wireshark capture with a display filter on your lab TCP port can show SYN/SYN-ACK/ACK and teardown. Stop capture promptly and treat packet captures as sensitive data."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Check your understanding"
+    },
+    {
+      "type": "ordering",
+      "prompt": "Put the TCP three-way handshake messages in order.",
+      "items": [
+        {
+          "id": "ack",
+          "text": "Client sends ACK; connection becomes established"
+        },
+        {
+          "id": "synack",
+          "text": "Server replies SYN-ACK with its initial sequence number and acknowledgement"
+        },
+        {
+          "id": "syn",
+          "text": "Client sends SYN with its initial sequence number"
+        }
+      ],
+      "answer": [
+        "syn",
+        "synack",
+        "ack"
+      ],
+      "explanation": "TCP establishes a connection with client SYN, server SYN-ACK and client ACK. Sequence numbers are exchanged so each side can track bytes and acknowledge reliably.",
+      "hint": "SYN from client, SYN-ACK from server, then final ACK from client."
+    },
+    {
+      "type": "choice",
+      "prompt": "Why might a voice/video application choose UDP instead of TCP for real-time media?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "It often prefers timeliness over retransmitting delayed packets: a late packet may be useless, while small loss can be tolerated or concealed",
+          "feedback": "Correct: real-time media often tolerates loss rather than head-of-line delay from retransmission."
+        },
+        {
+          "id": "b",
+          "text": "UDP guarantees packet delivery and ordering",
+          "feedback": "UDP provides neither guarantee; applications or upper protocols must handle loss/reordering if needed."
+        },
+        {
+          "id": "c",
+          "text": "UDP encrypts traffic automatically while TCP cannot",
+          "feedback": "UDP has no built-in encryption; application protocols (including QUIC) add security themselves."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "TCP's reliable ordered delivery can introduce delay while a lost segment is retransmitted. Real-time media often prefers UDP's timeliness and tolerates some loss. This is a trade-off, not a rule that UDP is always better.",
+      "hint": "Think about what happens in TCP when one segment is delayed or lost: later bytes wait in order."
+    },
+    {
+      "type": "matching",
+      "prompt": "Match each service or use with its conventional transport/port.",
+      "pairs": [
+        {
+          "left": "SSH",
+          "right": "TCP port 22"
+        },
+        {
+          "left": "DNS ordinary queries",
+          "right": "UDP port 53 (with TCP fallback for larger cases)"
+        },
+        {
+          "left": "HTTPS classic TCP",
+          "right": "TCP port 443"
+        },
+        {
+          "left": "DHCPv4 server",
+          "right": "UDP port 67"
+        }
+      ],
+      "explanation": "SSH conventionally uses TCP 22; DNS uses UDP 53 for ordinary queries and TCP 53 for larger/zone operations; HTTPS classically uses TCP 443; DHCPv4 server listens on UDP 67 (client UDP 68). Ports are conventions and can be reconfigured.",
+      "hint": "One is encrypted remote login, one name query mostly UDP, one HTTPS TCP and one address assignment server."
+    },
+    {
+      "type": "text_input",
+      "prompt": "Which final message completes TCP's three-way handshake after SYN and SYN-ACK?",
+      "accept": [
+        "ACK"
+      ],
+      "explanation": "The client sends SYN, the server replies SYN-ACK, and the client sends ACK. After that, connection state is established and data can flow bidirectionally.",
+      "compare": "ci",
+      "hint": "The final handshake message acknowledges the server's SYN.",
+      "placeholder": "message"
+    },
+    {
+      "type": "text_input",
+      "prompt": "Which transport protocol provides a reliable, ordered byte stream with its own handshake and retransmission?",
+      "accept": [
+        "TCP"
+      ],
+      "explanation": "TCP provides a connection-oriented, reliable, ordered byte stream with handshake, acknowledgements, retransmission, flow and congestion control. UDP is connectionless datagrams.",
+      "compare": "ci",
+      "hint": "The protocol with SYN/SYN-ACK/ACK.",
+      "placeholder": "TCP or UDP"
+    },
+    {
+      "type": "choice",
+      "prompt": "What does TLS provide when used with HTTPS?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "Encryption, integrity and endpoint authentication for application data; it is not the same protocol as TCP or HTTP",
+          "feedback": "Correct: HTTPS is HTTP running over a TLS-secured connection, which itself uses a transport such as TCP (or QUIC in HTTP/3)."
+        },
+        {
+          "id": "b",
+          "text": "A replacement for IP addressing and routing",
+          "feedback": "TLS runs above a transport protocol; it does not assign addresses or route packets."
+        },
+        {
+          "id": "c",
+          "text": "A guarantee that a website's content is true or free of malware",
+          "feedback": "TLS protects the channel and authenticates the server certificate; it does not guarantee content truthfulness or app security."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "TLS authenticates the endpoint and protects confidentiality/integrity of the data stream. HTTPS is HTTP over TLS; TCP/QUIC provides transport below TLS, and TLS does not guarantee trustworthy content.",
+      "hint": "Separate channel security from transport, routing and content trust."
+    },
+    {
+      "type": "choice",
+      "prompt": "Two clients connect to the same HTTPS server at 203.0.113.10:443. Why can the server distinguish their connections even though both use port 443?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "Each connection has a different client IP/port 4-tuple entry; the server maps accepted sockets per connection",
+          "feedback": "Correct: server port 443 is shared/listening, while each flow uses a unique source tuple."
+        },
+        {
+          "id": "b",
+          "text": "TCP assigns each client a different server port automatically, one of which is not 443",
+          "feedback": "Clients connect to the same server destination port 443; the distinction comes from client source IP/port and connection state."
+        },
+        {
+          "id": "c",
+          "text": "Only one TCP connection can ever exist to a server port at a time",
+          "feedback": "A listening socket accepts many connections; each established connection has its own tuple/state."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "The server's destination port 443 is shared, but each established flow includes a different client source IP/port (4-tuple) and a separate accepted socket/state, so many clients can use the service concurrently.",
+      "hint": "A listening socket accepts multiple connections; what makes each flow unique?"
+    },
+    {
+      "type": "heading",
+      "text": "Recap"
+    },
+    {
+      "type": "callout",
+      "variant": "key-points",
+      "title": "Remember these ideas",
+      "content": [
+        {
+          "type": "text",
+          "text": "IP delivers between hosts; TCP/UDP port numbers identify process endpoints and sockets, and a flow is identified by protocol plus source/destination IPs and ports."
+        },
+        {
+          "type": "text",
+          "text": "TCP uses a SYN/SYN-ACK/ACK handshake and provides a reliable ordered byte stream with sequence numbers, acknowledgements, retransmission, flow control and congestion control; it still does not encrypt or guarantee application success."
+        },
+        {
+          "type": "text",
+          "text": "UDP is connectionless datagram transport with minimal overhead, no built-in reliability/ordering/congestion control; applications choose it for DNS, DHCP, real-time media, QUIC and other trade-offs."
+        },
+        {
+          "type": "text",
+          "text": "Port numbers are conventions (SSH 22, DNS 53, HTTPS 443, DHCP 67/68) and can be reconfigured; TLS protects application data but is not TCP or HTTP, and HTTP/3 runs over QUIC/UDP with integrated TLS/reliability."
+        },
+        {
+          "type": "text",
+          "text": "Use ss read-only for local sockets and curl/Wireshark only on permitted/owned traffic; treat captures as sensitive."
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "content": [
+        "Library entries for protocols and tools include ",
+        {
+          "type": "link",
+          "text": "TCP/IP",
+          "href": "library/tcp-ip/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "HTTP",
+          "href": "library/http/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "TLS",
+          "href": "library/tls/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "curl",
+          "href": "library/curl/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "OpenSSH",
+          "href": "library/openssh/"
+        },
+        " and ",
+        {
+          "type": "link",
+          "text": "Wireshark",
+          "href": "library/wireshark/"
+        },
+        ". Next, you will map human-readable names to IP addresses with DNS and understand caching, record types and resolvers."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Next: DNS and Naming"
+    }
+  ],
+  "sources": [
+    {
+      "id": "rfc9293",
+      "title": "RFC 9293 — Transmission Control Protocol (TCP)",
+      "url": "https://www.rfc-editor.org/rfc/rfc9293.html",
+      "publisher": "Internet Engineering Task Force",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "rfc768",
+      "title": "RFC 768 — User Datagram Protocol",
+      "url": "https://www.rfc-editor.org/rfc/rfc768.html",
+      "publisher": "Internet Engineering Task Force",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "rfc6335",
+      "title": "RFC 6335 — IANA Guidelines for Service Name and Port Number Registry",
+      "url": "https://www.rfc-editor.org/rfc/rfc6335.html",
+      "publisher": "Internet Engineering Task Force",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "rfc9000",
+      "title": "RFC 9000 — QUIC: A UDP-Based Multiplexed and Secure Transport",
+      "url": "https://www.rfc-editor.org/rfc/rfc9000.html",
+      "publisher": "Internet Engineering Task Force",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "ss-man",
+      "title": "ss(8) — Linux manual page",
+      "url": "https://man7.org/linux/man-pages/man8/ss.8.html",
+      "publisher": "Linux man-pages project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "curl-man",
+      "title": "curl(1) — Linux manual page",
+      "url": "https://man7.org/linux/man-pages/man1/curl.1.html",
+      "publisher": "Linux man-pages project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "iana-ports",
+      "title": "Service Name and Transport Protocol Port Number Registry",
+      "url": "https://www.iana.org/assignments/service-names-port-numbers/",
+      "publisher": "Internet Assigned Numbers Authority",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "wireshark-docs",
+      "title": "Wireshark User's Guide",
+      "url": "https://www.wireshark.org/docs/wsug_html_chunked/",
+      "publisher": "Wireshark project",
+      "accessed": "2026-12-16"
+    }
+  ]
+}

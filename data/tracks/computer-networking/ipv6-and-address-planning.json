@@ -1,0 +1,592 @@
+{
+  "schema_version": 1,
+  "id": "ipv6-and-address-planning",
+  "title": "IPv6 and Address Planning",
+  "description": "IPv6 notation, address types, /64 subnet planning, NDP/SLAAC/DHCPv6 and IPv4 coexistence.",
+  "content": [
+    {
+      "type": "text",
+      "text": "IPv4 provides about 4.3 billion addresses, which is far fewer than the number of networked devices and interfaces in use today. IPv6 expands addresses to 128 bits, simplifies the header and changes how local-link discovery works. This lesson teaches IPv6 notation, address types, planning with /64 prefixes, Neighbor Discovery and coexistence with IPv4."
+    },
+    {
+      "type": "heading",
+      "text": "Learning objectives"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Read and write 128-bit IPv6 addresses and apply valid zero-compression rules.",
+        "Identify global unicast, link-local, unique-local, multicast, loopback and unspecified IPv6 addresses.",
+        "Plan IPv6 subnet prefixes using the common /48-to-/64 model and assign site subnets.",
+        "Explain Neighbor Discovery, SLAAC and DHCPv6 roles without assuming DHCPv6 is always used.",
+        "Explain dual-stack coexistence with IPv4 and use read-only IPv6 inspection commands safely."
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "note",
+      "title": "Before you start",
+      "content": [
+        {
+          "type": "text",
+          "text": "You need IPv4 binary/prefix thinking from lesson 4. IPv6 uses hexadecimal, which is introduced here; no prior IPv6 experience is required. Commands are read-only inspection examples for your own machine or an authorised lab."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "128-bit structure and hexadecimal notation"
+    },
+    {
+      "type": "text",
+      "text": "An IPv6 address is 128 bits long, written as eight groups of 16 bits called hextets, separated by colons. Each hextet is displayed in hexadecimal (base 16) using digits 0–9 and letters a–f, representing 0000 through ffff. Leading zeros within a hextet may be omitted. One contiguous run of all-zero hextets may be compressed to :: exactly once; a second :: in the same address would be ambiguous.",
+      "source_ref": "rfc4291"
+    },
+    {
+      "type": "table",
+      "caption": "IPv6 notation examples",
+      "columns": [
+        "Written form",
+        "Expansion / note"
+      ],
+      "rows": [
+        [
+          "2001:db8::1",
+          "2001:0db8:0000:0000:0000:0000:0000:0001"
+        ],
+        [
+          "fe80::1",
+          "fe80:0000:0000:0000:0000:0000:0000:0001"
+        ],
+        [
+          "2001:db8:abcd:10::/64",
+          "Prefix 2001:0db8:abcd:0010::/64; typical /64 subnet"
+        ],
+        [
+          "::1",
+          "Loopback address (all zeros except the final 1)"
+        ],
+        [
+          "::",
+          "Unspecified address; not assignable to an ordinary interface"
+        ],
+        [
+          "2001:db8::1::2",
+          "Invalid: two :: compressions"
+        ],
+        [
+          "2001:db8:0:0:1:0:0:1",
+          "Compressing both zero runs is invalid; correctly 2001:db8::1:0:0:1 (one run only)"
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "text": "A 128-bit address can be abbreviated in one place only: for example, 2001:0db8:0000:0000:0000:0000:0000:0001 compresses to 2001:db8::1. An interface typically has multiple IPv6 addresses in normal operation—for example a link-local address plus one or more global or temporary privacy addresses. Addresses are written with a prefix length such as /64, which usually defines the subnet and the 64-bit interface identifier within it."
+    },
+    {
+      "type": "definition",
+      "items": [
+        {
+          "term": "IPv6",
+          "definition": "The 128-bit Internet Protocol addressing and packet standard defined in RFC 8200."
+        },
+        {
+          "term": "Hextet",
+          "definition": "A 16-bit group of an IPv6 address written as four hexadecimal digits (leading zeros optional)."
+        },
+        {
+          "term": "Prefix",
+          "definition": "The leading bits of an address written with /length; /64 is the common LAN subnet size."
+        },
+        {
+          "term": "Global unicast",
+          "definition": "A globally routable unicast IPv6 address range (2000::/3 is the current global unicast allocation block; documentation uses 2001:db8::/32)."
+        },
+        {
+          "term": "Link-local",
+          "definition": "An address in fe80::/10 valid only on a single link, used for neighbor discovery and local services; often needs a zone/scope suffix."
+        },
+        {
+          "term": "Unique-local",
+          "definition": "An address in fc00::/7 intended for private/local routing, not globally routed on the Internet."
+        },
+        {
+          "term": "Multicast",
+          "definition": "An address in ff00::/8 delivered to a group; IPv6 has no broadcast addresses."
+        },
+        {
+          "term": "Loopback / unspecified",
+          "definition": "::1 is the local loopback address; :: is the unspecified address used when no address is assigned/known."
+        },
+        {
+          "term": "SLAAC",
+          "definition": "Stateless Address Autoconfiguration: a host builds addresses from a prefix advertised by a local router plus an interface identifier."
+        },
+        {
+          "term": "NDP",
+          "definition": "Neighbor Discovery Protocol: ICMPv6 messages for router discovery, address resolution and duplicate-address detection."
+        },
+        {
+          "term": "Dual stack",
+          "definition": "Running IPv4 and IPv6 on the same host/network, with applications using either family."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "IPv6 address types"
+    },
+    {
+      "type": "table",
+      "caption": "IPv6 address types to recognise",
+      "columns": [
+        "Range / notation",
+        "Type",
+        "Scope and use"
+      ],
+      "rows": [
+        [
+          "2000::/3 (docs: 2001:db8::/32)",
+          "Global unicast",
+          "Routable Internet addresses (allocated by RIRs/ISPs); documentation examples do not belong to real networks"
+        ],
+        [
+          "fe80::/10",
+          "Link-local unicast",
+          "Automatic on every IPv6-enabled interface; valid only on one link; used for NDP and link services"
+        ],
+        [
+          "fc00::/7",
+          "Unique local",
+          "Similar in spirit to private space; not globally routed; each network chooses a local prefix"
+        ],
+        [
+          "ff00::/8",
+          "Multicast",
+          "One-to-many groups; ff02::1 all-nodes link-local, ff02::2 all-routers link-local examples"
+        ],
+        [
+          "::1/128",
+          "Loopback",
+          "Tests the local IPv6 stack (equivalent role to IPv4 127.0.0.1)"
+        ],
+        [
+          "::/128",
+          "Unspecified",
+          "Used as a source when no address is available; not assigned to a normal interface"
+        ],
+        [
+          "::ffff:192.0.2.1",
+          "IPv4-mapped form",
+          "API/internal representation mapping IPv4 addresses in IPv6 sockets; not a normal IPv6 host address for routing"
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "text": "IPv6 has no broadcast address. Functions that used IPv4 broadcast are carried by multicast groups or other mechanisms under IPv6, and link-local Neighbor Discovery uses multicast solicited-node addresses. Because IPv6 hosts normally have multiple addresses, seeing several entries in a status command is expected rather than a sign of a misconfiguration."
+    },
+    {
+      "type": "heading",
+      "text": "Planning with /64 subnets"
+    },
+    {
+      "type": "text",
+      "text": "A common site allocation is a /48 (or /56 from an ISP) with 16 bits reserved for site subnets, giving a /64 per subnet. A /64 contains 2^64 interface identifiers—vastly more than any LAN needs—and is the standard for SLAAC because common SLAAC deployments expect a 64-bit interface ID. Plan subnets logically (for example by VLAN, office, guest, servers, IoT, management) rather than assigning arbitrary random prefixes.",
+      "source_ref": "rfc4291"
+    },
+    {
+      "type": "table",
+      "caption": "Example IPv6 subnet plan for documentation prefix 2001:db8:abcd::/48",
+      "columns": [
+        "VLAN / purpose",
+        "Prefix",
+        "Notes"
+      ],
+      "rows": [
+        [
+          "Workstations",
+          "2001:db8:abcd:10::/64",
+          "Routers commonly advertise this prefix; hosts use SLAAC or DHCPv6"
+        ],
+        [
+          "Servers",
+          "2001:db8:abcd:20::/64",
+          "Static or controlled addressing; firewall policy can distinguish subnet"
+        ],
+        [
+          "Guest",
+          "2001:db8:abcd:30::/64",
+          "Separate broadcast/routing domain with restrictive policy"
+        ],
+        [
+          "IoT / lab",
+          "2001:db8:abcd:40::/64",
+          "Segment devices that need limited access to other networks"
+        ],
+        [
+          "Management",
+          "2001:db8:abcd:50::/64",
+          "Restricted administrative access"
+        ],
+        [
+          "Reserved growth",
+          "2001:db8:abcd:100::/64 onwards",
+          "Keep structured gaps for future sites/segments"
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "text": "Use documentation prefixes such as 2001:db8::/32 in lessons, labs and diagrams so examples do not collide with real Internet address space. Do not use multicast, loopback, unspecified, link-local or global unicast ranges as ordinary subnet plans unless you understand their semantics. A gateway is often assigned ::1 within a /64 by convention, though any valid interface address works if hosts receive it correctly; do not assign the all-zeros subnet-router anycast address casually."
+    },
+    {
+      "type": "heading",
+      "text": "Neighbor Discovery, SLAAC and DHCPv6"
+    },
+    {
+      "type": "text",
+      "text": "IPv6 hosts use Neighbor Discovery Protocol (NDP) over ICMPv6. Router Solicitation/Router Advertisement messages let a host discover local routers, default routes and advertised prefixes. For address resolution, a host sends Neighbor Solicitation for the target IPv6 address and the target replies with Neighbor Advertisement, analogous to ARP but using ICMPv6 multicast/unicast messages. Duplicate Address Detection (DAD) helps a host check that a tentative address is not already in use on the link; DAD is not perfect on all networks and should not be treated as a security authorization mechanism.",
+      "source_ref": "rfc4861"
+    },
+    {
+      "type": "text",
+      "text": "With Stateless Address Autoconfiguration (SLAAC), a host combines an advertised /64 prefix with a self-generated interface identifier (often randomised for privacy rather than derived from a MAC). It also learns default route/gateway information from the Router Advertisement, and may learn DNS server addresses through Recursive DNS Server options or DHCPv6. Stateful DHCPv6 can assign addresses and options from a server when the network chooses managed addressing; stateless DHCPv6 supplies extra options without assigning addresses. SLAAC, DHCPv6 and static addressing can coexist, so follow the actual Router Advertisement flags and network documentation rather than assuming one model."
+    },
+    {
+      "type": "callout",
+      "variant": "tip",
+      "title": "Link-local scope matters",
+      "content": [
+        {
+          "type": "text",
+          "text": "A link-local address like fe80::1 is only meaningful on one interface. On the command line it is often written with a zone/scope suffix such as fe80::1%eth0 or fe80::1%3, and ping/tools need the zone to know which link to use. The same fe80::1 can exist on every link and refer to different neighbors."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Coexistence with IPv4"
+    },
+    {
+      "type": "text",
+      "text": "Most networks and hosts run dual stack: IPv4 and IPv6 operate in parallel on interfaces, routers advertise both families, and DNS returns A records for IPv4 and AAAA records for IPv6. Applications try addresses using mechanisms such as Happy Eyeballs so an unreachable family does not stall a connection indefinitely. Pure IPv6-only networks exist, often with NAT64/DNS64 or other translation to reach IPv4-only destinations, but IPv4 is still widespread and many learners will troubleshoot both."
+    },
+    {
+      "type": "table",
+      "caption": "IPv4 versus IPv6 quick comparison",
+      "columns": [
+        "Aspect",
+        "IPv4",
+        "IPv6"
+      ],
+      "rows": [
+        [
+          "Address length",
+          "32 bits (4 bytes)",
+          "128 bits (16 bytes)"
+        ],
+        [
+          "Notation",
+          "Dotted decimal + prefix",
+          "Eight hexadecimal hextets + /prefix"
+        ],
+        [
+          "Typical LAN subnet",
+          "/24 or variable VLSM",
+          "Usually /64 per LAN"
+        ],
+        [
+          "Address resolution",
+          "ARP",
+          "Neighbor Discovery Protocol (ICMPv6)"
+        ],
+        [
+          "Broadcast",
+          "Broadcast address exists",
+          "No broadcast; multicast/NDP mechanisms instead"
+        ],
+        [
+          "Configuration",
+          "DHCPv4, static",
+          "SLAAC, DHCPv6, static, combination"
+        ],
+        [
+          "Header",
+          "Variable options; checksum",
+          "Simplified fixed header; extension headers"
+        ],
+        [
+          "Private/local addressing",
+          "RFC 1918 + NAT commonly used",
+          "Unique local fc00::/7 for local; global addresses common; no NAT required conceptually"
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Inspecting IPv6 read-only"
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "ip -6 -brief address\nip -6 route\nping -6 -c 3 ::1"
+    },
+    {
+      "type": "text",
+      "text": "These commands are read-only/local network tests on Linux. The ping to ::1 tests the local IPv6 loopback and does not leave your host. Example output concepts:"
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "lo               UNKNOWN        127.0.0.1/8 ::1/128\nenp3s0           UP             192.168.1.25/24 2001:db8:abcd:10::25/64 fe80::211:22ff:fe33:4455/64\n\n::1 dev lo proto kernel metric 256 pref medium\n2001:db8:abcd:10::/64 dev enp3s0 proto kernel metric 256 pref medium\nfe80::/64 dev enp3s0 proto kernel metric 256 pref medium\ndefault via fe80::1 dev enp3s0 proto ra metric 1024 pref medium"
+    },
+    {
+      "type": "text",
+      "text": "Notice multiple addresses per interface: a global or site address, a link-local fe80 address and a loopback on lo. A route may use a link-local next-hop gateway (common for IPv6 Router Advertisements); NDP resolves the gateway's link-layer address on the link. Output varies by distribution, interface and configuration, and prefixes in examples are documentation-only. Configuration changes such as adding addresses or routes with ip, nmcli, netplan or router settings modify state; run them only in a virtual/authorised lab."
+    },
+    {
+      "type": "callout",
+      "variant": "warning",
+      "title": "Do not copy IPv6 prefixes blindly",
+      "content": [
+        {
+          "type": "text",
+          "text": "Documentation examples use 2001:db8::/32 on purpose. Never configure a documentation prefix, someone else's prefix or a random global prefix on a real network. Planning and routing mistakes among overlapping IPv6 prefixes are difficult to debug."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Check your understanding"
+    },
+    {
+      "type": "text_input",
+      "prompt": "Compress the address 2001:0db8:0000:0000:0000:0000:0000:0001 using :: once.",
+      "accept": [
+        "2001:db8::1"
+      ],
+      "explanation": "2001:0db8 becomes 2001:db8 and the five zero hextets between it and 0001 compress to ::, yielding 2001:db8::1.",
+      "compare": "ci",
+      "hint": "Remove leading zeros in each hextet and replace the longest run of all-zero hextets with ::.",
+      "placeholder": "compressed IPv6 address"
+    },
+    {
+      "type": "choice",
+      "prompt": "Which IPv6 address is a link-local address?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "fe80::1",
+          "feedback": "Correct: fe80::/10 is the link-local unicast range, valid on one link."
+        },
+        {
+          "id": "b",
+          "text": "2001:db8::1",
+          "feedback": "That is in the documentation/global unicast range, not link-local."
+        },
+        {
+          "id": "c",
+          "text": "ff02::1",
+          "feedback": "That is a link-local multicast group (all nodes), not a unicast link-local address."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "fe80::1 is in fe80::/10, the IPv6 link-local unicast range. 2001:db8::1 is a documentation/global unicast example; ff02::1 is multicast.",
+      "hint": "Link-local unicast uses the fe80::/10 prefix."
+    },
+    {
+      "type": "choice",
+      "prompt": "Which compressed IPv6 notation is valid?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "2001:db8::1",
+          "feedback": "Correct: one run of zero hextets is compressed."
+        },
+        {
+          "id": "b",
+          "text": "2001:db8::1::2",
+          "feedback": "Invalid: :: appears twice."
+        },
+        {
+          "id": "c",
+          "text": "2001:db8:0:0:1:0:0:1 -> 2001:db8::1::1",
+          "feedback": "Invalid: compressing two separate zero runs is ambiguous."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "IPv6 permits at most one :: per address. 2001:db8::1 has a single valid compression; double :: or compressing two separate zero runs is invalid.",
+      "hint": "Only one contiguous run of zeros may be replaced by ::."
+    },
+    {
+      "type": "matching",
+      "prompt": "Match each IPv6 address or prefix with its type or purpose.",
+      "pairs": [
+        {
+          "left": "::1",
+          "right": "Loopback address"
+        },
+        {
+          "left": "2001:db8:abcd:10::/64",
+          "right": "Documentation /64 LAN subnet"
+        },
+        {
+          "left": "fc00::/7",
+          "right": "Unique-local addresses"
+        },
+        {
+          "left": "ff02::1",
+          "right": "All-nodes link-local multicast"
+        }
+      ],
+      "explanation": "::1 is loopback; 2001:db8:abcd:10::/64 is a documentation /64 subnet; fc00::/7 is unique-local; ff02::1 is the all-nodes link-local multicast group.",
+      "hint": "Identify loopback, documentation subnet, locally routed prefix and multicast group."
+    },
+    {
+      "type": "text_input",
+      "prompt": "Which symbol replaces at most one contiguous run of zero hextets in an IPv6 address?",
+      "accept": [
+        "::"
+      ],
+      "explanation": ":: may replace one contiguous run of one or more all-zero hextets. It cannot appear more than once in an address.",
+      "compare": "ci",
+      "hint": "The compression symbol is two colons.",
+      "placeholder": "symbol"
+    },
+    {
+      "type": "text_input",
+      "prompt": "How many interface identifier bits remain in a standard /64 IPv6 subnet? Enter just the number.",
+      "accept": [
+        "64"
+      ],
+      "explanation": "128 total bits - 64 prefix bits = 64 bits for the interface identifier within the /64 subnet, which is why /64 is standard for SLAAC.",
+      "compare": "numeric",
+      "hint": "An IPv6 address has 128 bits total.",
+      "placeholder": "number",
+      "input": "number"
+    },
+    {
+      "type": "heading",
+      "text": "Recap"
+    },
+    {
+      "type": "callout",
+      "variant": "key-points",
+      "title": "Remember these ideas",
+      "content": [
+        {
+          "type": "text",
+          "text": "IPv6 uses 128-bit addresses written as eight hexadecimal hextets; leading zeros in a hextet may be omitted and one run of zero hextets may be compressed to :: once."
+        },
+        {
+          "type": "text",
+          "text": "Global unicast, link-local fe80::/10, unique-local fc00::/7, multicast ff00::/8, loopback ::1 and unspecified :: have distinct scopes; there is no broadcast address."
+        },
+        {
+          "type": "text",
+          "text": "A /64 is the standard LAN subnet size, commonly carved from a /48 or /56 site allocation; use documentation prefixes and structured subnet plans."
+        },
+        {
+          "type": "text",
+          "text": "Neighbor Discovery handles router discovery and address resolution; SLAAC, stateless/stateful DHCPv6 and static configuration can coexist."
+        },
+        {
+          "type": "text",
+          "text": "Most networks are dual stack with DNS A/AAAA records; IPv4-mapped forms are API internal forms, not ordinary routed IPv6 addresses. Use read-only inspection first."
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "content": [
+        "Library references include ",
+        {
+          "type": "link",
+          "text": "DNS",
+          "href": "library/dns/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "Cloudflare 1.1.1.1",
+          "href": "library/cloudflare-1-1-1-1/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "Google Public DNS",
+          "href": "library/google-public-dns/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "Quad9",
+          "href": "library/quad9/"
+        },
+        " and ",
+        {
+          "type": "link",
+          "text": "TCP/IP",
+          "href": "library/tcp-ip/"
+        },
+        ". Next, you will see how routers choose paths between networks using routing tables and gateways."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Next: Routing and Gateways"
+    }
+  ],
+  "sources": [
+    {
+      "id": "rfc8200",
+      "title": "RFC 8200 — Internet Protocol, Version 6 (IPv6)",
+      "url": "https://www.rfc-editor.org/rfc/rfc8200.html",
+      "publisher": "Internet Engineering Task Force",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "rfc4291",
+      "title": "RFC 4291 — IP Version 6 Addressing Architecture",
+      "url": "https://www.rfc-editor.org/rfc/rfc4291.html",
+      "publisher": "Internet Engineering Task Force",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "rfc4861",
+      "title": "RFC 4861 — Neighbor Discovery for IP version 6 (IPv6)",
+      "url": "https://www.rfc-editor.org/rfc/rfc4861.html",
+      "publisher": "Internet Engineering Task Force",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "rfc4193",
+      "title": "RFC 4193 — Unique Local IPv6 Unicast Addresses",
+      "url": "https://www.rfc-editor.org/rfc/rfc4193.html",
+      "publisher": "Internet Engineering Task Force",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "ip-man",
+      "title": "ip(8) — Linux manual page",
+      "url": "https://man7.org/linux/man-pages/man8/ip.8.html",
+      "publisher": "Linux man-pages project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "linux-net",
+      "title": "Linux Kernel Networking Documentation",
+      "url": "https://docs.kernel.org/networking/index.html",
+      "publisher": "Linux Kernel Documentation",
+      "accessed": "2026-12-16"
+    }
+  ]
+}

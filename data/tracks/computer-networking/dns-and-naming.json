@@ -1,0 +1,635 @@
+{
+  "schema_version": 1,
+  "id": "dns-and-naming",
+  "title": "DNS and Naming",
+  "description": "DNS hierarchy, recursive resolution, record types, caching/TTL, DNSSEC, DoH/DoT and read-only diagnostics.",
+  "content": [
+    {
+      "type": "text",
+      "text": "People remember names such as example.org, while IP packets use addresses such as 203.0.113.50 or 2001:db8::50. The Domain Name System is a distributed, hierarchical database that translates names into addresses and other records. This lesson explains DNS hierarchy, resolvers, caching, record types, privacy and safe troubleshooting."
+    },
+    {
+      "type": "heading",
+      "text": "Learning objectives"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Explain the DNS hierarchy of root, TLDs, domains, zones and authoritative servers.",
+        "Distinguish recursive resolvers from authoritative servers and trace a recursive resolution with caching.",
+        "Interpret common record types (A, AAAA, CNAME, MX, NS, TXT, SOA) and TTL caching behaviour.",
+        "Explain DNSSEC and encrypted DNS (DoH/DoT) accurately, including what they do and do not protect.",
+        "Use read-only dig/nslookup/getent diagnostics and recognize common failure modes."
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "note",
+      "title": "Before you start",
+      "content": [
+        {
+          "type": "text",
+          "text": "You need IP addressing, routing and transport basics from lessons 4–7. DNS queries are normally read-only network operations, but use normal permitted resolvers and your own domains/lab for any focused testing; never perform zone transfer or traffic-flood tests without authorization."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Names, hierarchies and zones"
+    },
+    {
+      "type": "text",
+      "text": "DNS names form a tree from the root (often written as a trailing dot). A fully qualified name such as www.example.org. is read right-to-left: root, top-level domain org, second-level domain example, and subdomain/host www. Each label is normally up to 63 octets and the full wire name is limited; labels are case-insensitive in DNS comparisons though applications may preserve case for display. A zone is a contiguous portion of the DNS tree administered by one organisation/authoritative name server set. For example, the org TLD zone delegates example.org to Example's name servers, which are authoritative for the example.org zone and any subdomains not separately delegated.",
+      "source_ref": "rfc1034"
+    },
+    {
+      "type": "text",
+      "text": "Authoritative servers hold the real zone data and answer queries for names in their zone. They do not normally perform recursive lookups for arbitrary Internet names on behalf of clients. Recursive resolvers (also called caching resolvers) accept queries from stub resolvers in operating systems/applications and do the work of finding the answer, caching it according to TTL. Stub resolvers simply forward a query to configured recursive resolvers. /etc/hosts and NSS modules can supply local name mappings before or alongside DNS depending on system configuration; mDNS/DNS-SD handle local-link .local names separately from global DNS."
+    },
+    {
+      "type": "definition",
+      "items": [
+        {
+          "term": "DNS",
+          "definition": "Domain Name System: distributed hierarchical database of domain names and resource records."
+        },
+        {
+          "term": "Domain name",
+          "definition": "A hierarchical label sequence such as www.example.org; fully qualified names can end with a dot."
+        },
+        {
+          "term": "Root / TLD",
+          "definition": "The unnamed root zone at the top of DNS; top-level domains such as .org, .com, .uk below it."
+        },
+        {
+          "term": "Zone",
+          "definition": "A portion of the DNS tree administered together with authoritative name servers and a SOA record."
+        },
+        {
+          "term": "Authoritative server",
+          "definition": "Server holding authoritative records for a zone and answering queries for those names."
+        },
+        {
+          "term": "Recursive resolver",
+          "definition": "Server that resolves a client's query by querying other servers and caching results."
+        },
+        {
+          "term": "Stub resolver",
+          "definition": "Client-side component that sends a query to a configured recursive resolver."
+        },
+        {
+          "term": "Record",
+          "definition": "A DNS data entry such as A, AAAA, CNAME, MX, TXT, NS or SOA."
+        },
+        {
+          "term": "TTL",
+          "definition": "Time To Live in seconds on a DNS record/response controlling how long resolvers may cache it."
+        },
+        {
+          "term": "Cache",
+          "definition": "Temporary stored answers used to avoid repeated lookup; authoritative changes are delayed by caching TTL."
+        },
+        {
+          "term": "NXDOMAIN / SERVFAIL",
+          "definition": "DNS response codes: name does not exist / server failed to resolve (may be DNSSEC/servfail/other issue)."
+        },
+        {
+          "term": "DNSSEC",
+          "definition": "DNS Security Extensions: cryptographic signatures and chain of trust for authenticity/integrity of DNS data, not encryption."
+        },
+        {
+          "term": "DoH / DoT",
+          "definition": "DNS over HTTPS / DNS over TLS: encrypt DNS queries between client and resolver, not all traffic or anonymity."
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "caption": "Common DNS record types",
+      "columns": [
+        "Record",
+        "Purpose",
+        "Example value shape"
+      ],
+      "rows": [
+        [
+          "A",
+          "Maps a name to an IPv4 address",
+          "www.example.org. 300 IN A 203.0.113.10"
+        ],
+        [
+          "AAAA",
+          "Maps a name to an IPv6 address",
+          "www.example.org. 300 IN AAAA 2001:db8::10"
+        ],
+        [
+          "CNAME",
+          "Aliases one name to another canonical name",
+          "blog.example.org. IN CNAME example.org."
+        ],
+        [
+          "MX",
+          "Specifies mail exchanger host(s) and preference",
+          "example.org. IN MX 10 mail.example.org."
+        ],
+        [
+          "TXT",
+          "Arbitrary text for verification, SPF, DKIM, DMARC metadata",
+          "v=spf1 ..."
+        ],
+        [
+          "NS",
+          "Delegates a zone to authoritative name servers",
+          "example.org. IN NS ns1.example.net."
+        ],
+        [
+          "SOA",
+          "Zone start of authority, primary server, serial, refresh/retry/expiry/negative TTL",
+          "ns1... hostmaster... serial ..."
+        ],
+        [
+          "PTR",
+          "Reverse DNS mapping an IP address to a name (in reverse zones)",
+          "10.2.0.192.in-addr.arpa. PTR ..."
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "text": "A name commonly has A and/or AAAA records (or a CNAME alias to a name that does). Having multiple A/AAAA records allows client selection/load distribution but is not health-aware by itself. CNAME records cannot coexist with other data at the same owner name (with minor DNSSEC exceptions), so apex/root names usually use direct A/AAAA/other records rather than a CNAME; provider-specific alias types exist but are not standard DNS CNAME."
+    },
+    {
+      "type": "heading",
+      "text": "How recursive resolution works"
+    },
+    {
+      "type": "text",
+      "text": "Suppose a browser asks for www.example.org and no cached answer exists. The OS stub resolver sends a recursive query (RD flag set) to its configured resolver, such as an ISP resolver, systemd-resolved forwarding to an upstream resolver, or a public resolver like 1.1.1.1 or 8.8.8.8. The recursive resolver checks its cache; on a miss, it queries a root server for org, is referred to the org TLD servers, queries them for example.org and is referred to Example's authoritative servers, then queries those for www.example.org to obtain the A/AAAA records. It returns the answer to the stub resolver and caches records for their TTL during the process.",
+      "source_ref": "rfc1034"
+    },
+    {
+      "type": "table",
+      "caption": "Recursive resolution flow (simplified)",
+      "columns": [
+        "Step",
+        "Query/response",
+        "Caching effect"
+      ],
+      "rows": [
+        [
+          "1",
+          "Client stub → recursive resolver: www.example.org A?",
+          "Resolver checks local cache first"
+        ],
+        [
+          "2",
+          "Resolver → root server: query for org/example.org/www",
+          "Root may return referral to org TLD servers (cached)"
+        ],
+        [
+          "3",
+          "Resolver → org TLD servers → referral to example.org NS",
+          "Referral cached according to TTL"
+        ],
+        [
+          "4",
+          "Resolver → example.org authoritative NS → A/AAAA answer",
+          "Authoritative answer cached for its record TTL"
+        ],
+        [
+          "5",
+          "Resolver returns answer to client",
+          "OS/browser may cache briefly; subsequent queries faster"
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "text": "Recursive and authoritative roles are often implemented by different server software; a resolver does not make up authoritative data, and an authoritative server does not need to walk the whole tree for each client. DNS normally uses UDP port 53 for small queries; TCP port 53 is used when a response is too large, for zone transfers (AXFR/IXFR), or by modern clients/resolvers for robustness. The server-side resolver-to-authoritative queries are iterative referrals internally even though the client sees one recursive answer."
+    },
+    {
+      "type": "heading",
+      "text": "Caching, TTL and propagation"
+    },
+    {
+      "type": "text",
+      "text": "Every cached DNS record has a TTL in seconds. A resolver may reuse it until the TTL expires, decrementing the remaining TTL it returns. When an administrator changes an A record, recursive resolvers and clients with the old record cached may continue returning the old address until the old TTL expires. This is why DNS changes are often planned ahead: lower TTL before a migration, wait at least the old TTL, then change the address; raising TTL again afterward reduces query load. Negative answers (for example NXDOMAIN) may also be cached using SOA negative TTL; a typo or empty zone can appear persistent even after fixing if caches/TTLs delay the update."
+    },
+    {
+      "type": "text",
+      "text": "Caching improves performance and resilience but makes troubleshooting time-dependent: two clients using different resolvers or cache states may get different answers. A resolver seeing a cached answer will show a decremented TTL; querying authoritative servers directly (when appropriate/permitted) can reveal the published values. Avoid advising “wait for propagation” as an explanation without checking TTLs, which resolver clients use, and whether the authoritative zone actually contains the expected records."
+    },
+    {
+      "type": "heading",
+      "text": "DNS privacy and DNSSEC"
+    },
+    {
+      "type": "text",
+      "text": "Classic DNS queries and responses are plaintext UDP/TCP on port 53, so observers on the network path can see names being queried and may spoof/corrupt unauthenticated answers. DNS over TLS (DoT) wraps DNS in TLS on port 853, and DNS over HTTPS (DoH) sends DNS queries over HTTPS (often port 443), encrypting the client-to-resolver hop. These protect queries from local network eavesdropping/manipulation between client and resolver, but the chosen resolver still sees your queries, and destination IP connections reveal the servers you contact. They do not make a user anonymous or encrypt subsequent HTTP/TLS traffic.",
+      "source_ref": "rfc8484"
+    },
+    {
+      "type": "text",
+      "text": "DNSSEC adds digital signatures to DNS records so validating resolvers can verify that data came from the zone and was not altered in transit, preventing many cache-poisoning/spoofing attacks. DNSSEC does not encrypt names/queries and does not make a domain trustworthy in a business sense; a validly signed record can still point to a malicious site. DoH/DoT and DNSSEC are complementary: one protects the query path between client and resolver, the other validates data authenticity end-to-end through the DNS hierarchy. Both add operational complexity (key rollover, resolver support, validation issues) and vary by system."
+    },
+    {
+      "type": "heading",
+      "text": "Safe DNS troubleshooting"
+    },
+    {
+      "type": "text",
+      "text": "dig is a standard command-line DNS query tool included in BIND/dnsutils/bind-utils packages on many Linux systems; nslookup is also common. Both send DNS queries and print responses; they are read-only with respect to your system and remote zones unless used with dynamic update/zone transfer options, which are administrative and must not be run against domains you do not own. On minimal systems commands may be absent; getent hosts uses the system's NSS path (including /etc/hosts and resolver configuration) and is a useful check of what applications using libc would resolve."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "dig example.org A\ndig example.org AAAA\ndig example.org MX\ndig +short example.org\ngetent ahosts example.org\nnslookup example.org"
+    },
+    {
+      "type": "text",
+      "text": "Example dig output excerpt (documentation-style; actual answers differ):"
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": ";; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 12345\n;; flags: qr rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 0\n;; QUESTION SECTION:\n;example.org.                   IN      A\n;; ANSWER SECTION:\nexample.org.            300     IN      A       203.0.113.10"
+    },
+    {
+      "type": "text",
+      "text": "Read the status (NOERROR success, NXDOMAIN name does not exist, SERVFAIL resolver failure, timeout no response), response flags (rd recursively desired, ra recursion available, ad authenticated data when DNSSEC validation), TTL (300 seconds in the example), name/class/type and data. dig queries DNS directly and does not normally read /etc/hosts; getent ahosts goes through NSS and may return a hosts-file entry. Test a local hosts-file entry with getent, not dig, if comparing application behaviour. Verify with dig @192.0.2.53 example.org only against a resolver you are authorized to query."
+    },
+    {
+      "type": "callout",
+      "variant": "tip",
+      "title": "Match the tool to the question",
+      "content": [
+        {
+          "type": "text",
+          "text": "To check what the system resolver gives applications, use getent hosts/ahosts (or resolvectl query where systemd-resolved is installed). To inspect DNS records and TTL at a resolver, use dig/nslookup. To check address/routing, use ip route. To check HTTPS/TLS, use curl. A failure in one layer does not automatically mean DNS is broken."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Common DNS failure patterns"
+    },
+    {
+      "type": "table",
+      "caption": "Symptom and plausible cause",
+      "columns": [
+        "Symptom",
+        "What to inspect"
+      ],
+      "rows": [
+        [
+          "NXDOMAIN for a name that should exist",
+          "Typo, wrong domain, missing record at authoritative zone, delegation/NS problems, negative cache"
+        ],
+        [
+          "SERVFAIL",
+          "Resolver failure, validating resolver DNSSEC failure, authoritative timeout, misconfiguration; query another resolver in your lab or inspect logs on your resolver"
+        ],
+        [
+          "Timeout / no answer",
+          "Network/firewall blocking UDP/TCP 53 to resolver, resolver unreachable, or resolver overloaded"
+        ],
+        [
+          "Works with an IP but not a name",
+          "DNS resolution issue; check dig/getent, configured resolver, /etc/hosts, search domains"
+        ],
+        [
+          "Old IP returned after change",
+          "TTL caching in resolver/OS/browser or incorrect zone update at authoritative server"
+        ],
+        [
+          "Some devices get one answer, others another",
+          "Different resolvers/caches, anycast/load-balanced records, split-horizon DNS, or TTL timing"
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "text": "DNS privacy-sensitive troubleshooting: do not paste sensitive internal names or resolver query logs into public sites. On systems using systemd-resolved, resolvectl status/query can show configured per-link DNS and resolution results; availability varies and non-systemd systems use other tools. Do not disable DNSSEC/TLS or edit /etc/resolv.conf blindly in a troubleshooting panic—change resolver configuration only in an authorised lab or with understanding of who manages the file (NetworkManager, systemd-resolved, cloud-init)."
+    },
+    {
+      "type": "callout",
+      "variant": "warning",
+      "title": "Authorized DNS tests only",
+      "content": [
+        {
+          "type": "text",
+          "text": "Querying public records through ordinary resolvers is normal; querying arbitrary zone transfers (AXFR), flooding resolvers or spoofing responses is not authorized testing. Do not modify DNS settings on networks you do not manage. VΞRN displays examples and never executes queries on your behalf."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Check your understanding"
+    },
+    {
+      "type": "ordering",
+      "prompt": "Put a simplified uncached recursive resolution of www.example.org in order.",
+      "items": [
+        {
+          "id": "answer",
+          "text": "Authoritative servers for example.org return the A/AAAA answer; resolver caches and returns it to the client"
+        },
+        {
+          "id": "client",
+          "text": "The client stub resolver asks its configured recursive resolver for www.example.org"
+        },
+        {
+          "id": "root",
+          "text": "The recursive resolver queries a root server and is referred to the org TLD servers"
+        },
+        {
+          "id": "ns",
+          "text": "The resolver queries the returned NS/referral chain for the example.org zone"
+        },
+        {
+          "id": "tld",
+          "text": "The recursive resolver queries the org TLD servers and is referred to example.org's authoritative name servers"
+        }
+      ],
+      "answer": [
+        "client",
+        "root",
+        "tld",
+        "ns",
+        "answer"
+      ],
+      "explanation": "The stub asks its recursive resolver; the resolver queries a root server, follows a referral to the TLD servers, follows a referral to the authoritative servers for example.org, obtains the answer and caches/returns it.",
+      "hint": "Start from the stub resolver, then follow root → TLD → authoritative delegation to the answer."
+    },
+    {
+      "type": "matching",
+      "prompt": "Match each DNS record type with its role.",
+      "pairs": [
+        {
+          "left": "AAAA",
+          "right": "Maps a name to an IPv6 address"
+        },
+        {
+          "left": "MX",
+          "right": "Specifies mail exchanger host(s) and preference"
+        },
+        {
+          "left": "CNAME",
+          "right": "Creates an alias to another canonical name"
+        },
+        {
+          "left": "NS",
+          "right": "Delegates a zone to authoritative name servers"
+        }
+      ],
+      "explanation": "AAAA maps to IPv6; MX names mail exchangers with preference values; CNAME aliases a name to another canonical name; NS records specify authoritative name servers for a zone.",
+      "hint": "One maps IPv6, one routes mail, one aliases a name and one delegates authority."
+    },
+    {
+      "type": "choice",
+      "prompt": "A DNS administrator changes an A record from an old IP to a new IP but some clients keep reaching the old address. What is the most likely explanation?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "Resolvers/clients are using cached old records until the old TTL expires",
+          "feedback": "Correct: TTL controls cache lifetime; different caches may expire at different times."
+        },
+        {
+          "id": "b",
+          "text": "DNS records are broadcast to every device at the same instant",
+          "feedback": "DNS is a query/response hierarchical system with caching, not a global broadcast update."
+        },
+        {
+          "id": "c",
+          "text": "A CNAME record always forces all queries back to the old IP permanently",
+          "feedback": "CNAME is an alias mechanism; caching/TTL is the usual reason old answers persist, not CNAME permanence."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "Cached DNS answers remain valid until their TTL expires. During migration, lower the TTL beforehand, wait for old caches, update the authoritative records, and account for TTL timing across resolvers/clients.",
+      "hint": "What controls how long a resolver may reuse a DNS answer?"
+    },
+    {
+      "type": "choice",
+      "prompt": "Which statement accurately distinguishes DNSSEC from DNS over HTTPS (DoH)?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "DNSSEC cryptographically validates DNS data authenticity/integrity; DoH encrypts DNS queries between client and resolver",
+          "feedback": "Correct: they solve different problems and can be complementary."
+        },
+        {
+          "id": "b",
+          "text": "DNSSEC encrypts all web traffic after a domain lookup",
+          "feedback": "DNSSEC signs DNS data; it does not encrypt web traffic."
+        },
+        {
+          "id": "c",
+          "text": "DoH guarantees that a domain's content is trustworthy and anonymous",
+          "feedback": "DoH encrypts client-resolver communication; the resolver still sees queries, and trustworthiness/anonymity involve other factors."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "DNSSEC uses signatures for authenticity/integrity of DNS records; DoH protects the query path from client to resolver via HTTPS. Neither guarantees trustworthy website content or anonymity on its own.",
+      "hint": "Separate data authenticity from encrypting client-to-resolver transport."
+    },
+    {
+      "type": "fill_blank",
+      "prompt": "Complete the sentence: a client stub resolver sends a recursive query to a caching ______, which performs or caches the lookup for the requested name.",
+      "content": [
+        {
+          "blank": true,
+          "accept": [
+            "resolver",
+            "recursive resolver"
+          ],
+          "size": 8
+        },
+        "."
+      ],
+      "explanation": "A recursive resolver accepts client queries, follows referrals to authoritative servers as needed, caches answers according to TTL and returns them to the stub resolver.",
+      "hint": "The server that resolves names on behalf of clients."
+    },
+    {
+      "type": "text_input",
+      "prompt": "Which DNS record type maps a hostname to an IPv6 address?",
+      "accept": [
+        "AAAA"
+      ],
+      "explanation": "An AAAA record maps a domain name to an IPv6 address. A maps to IPv4; MX handles mail; CNAME aliases names; NS delegates zones.",
+      "compare": "ci",
+      "hint": "IPv4 uses A; IPv6 uses four A characters.",
+      "placeholder": "record type"
+    },
+    {
+      "type": "text_input",
+      "prompt": "Which command-line DNS query utility from BIND/dnsutils is commonly used with options such as +short and @server to inspect A/AAAA records, TTLs and response status?",
+      "accept": [
+        "dig"
+      ],
+      "explanation": "dig queries DNS servers directly and shows question/answer sections, response status, flags, TTLs and record data. nslookup is another common tool; both differ from getent, which follows the system NSS path.",
+      "compare": "ci",
+      "hint": "A short command that can also use +short and @server options.",
+      "placeholder": "command"
+    },
+    {
+      "type": "heading",
+      "text": "Recap"
+    },
+    {
+      "type": "callout",
+      "variant": "key-points",
+      "title": "Remember these ideas",
+      "content": [
+        {
+          "type": "text",
+          "text": "DNS is a distributed hierarchical database with root, TLDs, domains and zones; authoritative servers hold zone data and recursive resolvers answer client queries with caching."
+        },
+        {
+          "type": "text",
+          "text": "A/AAAA map names to IPv4/IPv6, CNAME aliases names, MX routes mail, TXT carries text metadata, NS delegates zones and SOA describes zone authority/serial/refresh data."
+        },
+        {
+          "type": "text",
+          "text": "TTL caching makes lookups fast and makes changes gradual; different caches/clients can see old answers until TTLs expire."
+        },
+        {
+          "type": "text",
+          "text": "DNSSEC signs DNS data for authenticity/integrity; DoH/DoT encrypt client-to-resolver queries. Neither makes DNS data inherently trustworthy or users anonymous."
+        },
+        {
+          "type": "text",
+          "text": "Use dig/nslookup to inspect DNS and getent to see what the system resolves for applications; test only owned/authorised domains and normal resolvers, and avoid changing resolver config blindly."
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "content": [
+        "Library pages for DNS and tooling include ",
+        {
+          "type": "link",
+          "text": "DNS",
+          "href": "library/dns/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "Unbound",
+          "href": "library/unbound/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "BIND 9",
+          "href": "library/bind-9/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "Pi-hole",
+          "href": "library/pi-hole/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "NextDNS",
+          "href": "library/nextdns/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "Cloudflare 1.1.1.1",
+          "href": "library/cloudflare-1-1-1-1/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "Mullvad DNS",
+          "href": "library/mullvad-dns/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "AdGuard DNS",
+          "href": "library/adguard-dns/"
+        },
+        " and ",
+        {
+          "type": "link",
+          "text": "TCP/IP",
+          "href": "library/tcp-ip/"
+        },
+        ". Next, you will see how clients obtain IP configurations automatically with DHCP and how NAT and network services fit into a small network."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Next: DHCP, NAT and Network Services"
+    }
+  ],
+  "sources": [
+    {
+      "id": "rfc1034",
+      "title": "RFC 1034 — Domain Names: Concepts and Facilities",
+      "url": "https://www.rfc-editor.org/rfc/rfc1034.html",
+      "publisher": "Internet Engineering Task Force",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "rfc1035",
+      "title": "RFC 1035 — Domain Names: Implementation and Specification",
+      "url": "https://www.rfc-editor.org/rfc/rfc1035.html",
+      "publisher": "Internet Engineering Task Force",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "rfc8499",
+      "title": "RFC 8499 — DNS Terminology",
+      "url": "https://www.rfc-editor.org/rfc/rfc8499.html",
+      "publisher": "Internet Engineering Task Force",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "rfc4033",
+      "title": "RFC 4033 — DNS Security Introduction and Requirements",
+      "url": "https://www.rfc-editor.org/rfc/rfc4033.html",
+      "publisher": "Internet Engineering Task Force",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "rfc8484",
+      "title": "RFC 8484 — DNS Queries over HTTPS (DoH)",
+      "url": "https://www.rfc-editor.org/rfc/rfc8484.html",
+      "publisher": "Internet Engineering Task Force",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "bind-docs",
+      "title": "BIND 9 Documentation",
+      "url": "https://bind9.readthedocs.io/",
+      "publisher": "Internet Systems Consortium",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "cloudflare-dns",
+      "title": "What is DNS? — Cloudflare Learning",
+      "url": "https://www.cloudflare.com/learning/dns/what-is-dns/",
+      "publisher": "Cloudflare",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "dig-man",
+      "title": "dig(1) — BIND 9 manual page",
+      "url": "https://bind9.readthedocs.io/en/latest/manpages.html",
+      "publisher": "Internet Systems Consortium",
+      "accessed": "2026-12-16"
+    }
+  ]
+}

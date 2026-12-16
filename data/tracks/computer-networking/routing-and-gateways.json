@@ -1,0 +1,609 @@
+{
+  "schema_version": 1,
+  "id": "routing-and-gateways",
+  "title": "Routing and Gateways",
+  "description": "Routing tables, longest-prefix matching, gateways, TTL/hop limits, static routes and IGP/BGP roles.",
+  "content": [
+    {
+      "type": "text",
+      "text": "A host can reach local peers directly, but reaching another network requires forwarding. Routers connect networks and choose a next hop for each packet using routing tables. This lesson explains longest-prefix forwarding, default gateways, TTL/hop limits, static and dynamic routing protocols, and how to trace a path without changing router configuration."
+    },
+    {
+      "type": "heading",
+      "text": "Learning objectives"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Explain the difference between a router's control plane (learning routes) and data plane (forwarding packets).",
+        "Read a routing table and select the next hop using longest-prefix match and metrics.",
+        "Trace a packet hop by hop, including link-header replacement, TTL/hop-limit decrement and gateway roles.",
+        "Compare static routes with RIP, OSPF and BGP at a conceptual level.",
+        "Use read-only route and trace commands safely and distinguish routing from NAT/routing changes."
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "note",
+      "title": "Before you start",
+      "content": [
+        {
+          "type": "text",
+          "text": "You need IPv4/IPv6 addressing (lessons 4–5) and Ethernet/ARP (lesson 3). No router configuration is required; commands shown for inspection are read-only on your own machine or authorised lab."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Forwarding and routing"
+    },
+    {
+      "type": "text",
+      "text": "Forwarding is the per-packet data-plane decision: when a packet arrives, a router looks up the destination in its forwarding table, picks a next hop/outgoing interface and sends it. Routing is the control-plane process that builds those tables: directly connected prefixes come from interface configuration, static routes are configured manually, and dynamic routing protocols exchange reachability information between routers. A route table entry usually contains a destination prefix, next-hop address or outgoing interface, a metric/preference and the source/protocol that installed it.",
+      "source_ref": "rfc1812"
+    },
+    {
+      "type": "text",
+      "text": "Routers forward hop by hop. Each router makes the best decision it can for the destination; it does not know the complete end-to-end path for every packet, and forward/reverse paths can be asymmetric. The original IP source and destination addresses normally stay the same from source to destination (unless NAT changes them), while the link-layer source and destination change at every hop because each link has its own frame addressing."
+    },
+    {
+      "type": "definition",
+      "items": [
+        {
+          "term": "Router",
+          "definition": "A network device that forwards IP packets between interfaces/networks using a routing table."
+        },
+        {
+          "term": "Routing table",
+          "definition": "A set of destination prefixes with next hops, output interfaces, metrics and route sources."
+        },
+        {
+          "term": "Next hop",
+          "definition": "The neighbouring router/interface to which a packet is forwarded for a route."
+        },
+        {
+          "term": "Connected route",
+          "definition": "A route for a prefix directly attached to one of the router's interfaces."
+        },
+        {
+          "term": "Default route",
+          "definition": "A route for 0.0.0.0/0 (IPv4) or ::/0 (IPv6), used when no more specific prefix matches."
+        },
+        {
+          "term": "Longest-prefix match",
+          "definition": "The rule that a destination uses the most specific matching route (longest prefix length)."
+        },
+        {
+          "term": "Hop",
+          "definition": "One link traversal from one router/device to the next."
+        },
+        {
+          "term": "TTL / hop limit",
+          "definition": "IPv4 Time To Live / IPv6 hop limit: decremented at each forwarding router; expiry drops the packet and may trigger ICMP Time Exceeded."
+        },
+        {
+          "term": "Static route",
+          "definition": "A manually configured route that does not adapt automatically to topology changes."
+        },
+        {
+          "term": "Dynamic routing",
+          "definition": "Protocols that exchange routing information so routers can calculate/update routes automatically."
+        },
+        {
+          "term": "IGP / OSPF",
+          "definition": "Interior Gateway Protocols operate within an autonomous system; OSPF is a link-state interior protocol used in many organisations."
+        },
+        {
+          "term": "BGP",
+          "definition": "Border Gateway Protocol exchanges routes between autonomous systems on the Internet using path attributes and policy."
+        },
+        {
+          "term": "Metric",
+          "definition": "A value used to compare routes to the same prefix (for example hop count or cost) depending on protocol."
+        },
+        {
+          "term": "Traceroute",
+          "definition": "A diagnostic technique that sends probes with increasing TTL/hop limit to reveal router hops or where packets stop."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Reading a routing table"
+    },
+    {
+      "type": "text",
+      "text": "On Linux, ip route (IPv4) and ip -6 route (IPv6) show the host's routing table. A host usually has a connected route for its local prefix, a default route via its gateway, and possibly more specific static/VPN routes. Linux may display routes by prefix or in compact format depending on version; columns/field order vary, so read the keywords as well as the numbers."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "ip route\nip -6 route\nip route get 203.0.113.50"
+    },
+    {
+      "type": "text",
+      "text": "Example IPv4 output for a host:"
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "default via 192.168.10.1 dev enp3s0 proto dhcp metric 100\n192.168.10.0/24 dev enp3s0 proto kernel scope link src 192.168.10.37\n192.168.20.0/24 via 192.168.10.1 dev enp3s0 metric 50"
+    },
+    {
+      "type": "table",
+      "caption": "Route selection examples from that table",
+      "columns": [
+        "Destination",
+        "Best matching route",
+        "Next hop / behaviour"
+      ],
+      "rows": [
+        [
+          "192.168.10.55",
+          "192.168.10.0/24 (connected)",
+          "Directly connected on enp3s0; host ARPs for destination if local"
+        ],
+        [
+          "192.168.20.9",
+          "192.168.20.0/24 via 192.168.10.1",
+          "A more specific /24 beats the default; send to gateway 192.168.10.1"
+        ],
+        [
+          "203.0.113.50",
+          "default 0.0.0.0/0 via 192.168.10.1",
+          "No specific prefix matches; use default gateway"
+        ],
+        [
+          "198.51.100.0/25 inside a route table vs /25",
+          "Longest-prefix rule",
+          "If both /24 and /25 match a destination, the /25 wins regardless of metric"
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "text": "Longest-prefix match is the primary rule among routes in the same routing instance; if multiple routes have exactly the same prefix length, metrics/administrative preference and tie-breakers choose one. A default route is simply the least specific prefix (length 0) and is used only when no more specific route matches. Connected/local subnet routes usually win for local hosts because they are more specific and directly attached. ip route get DEST shows the kernel's chosen route for a destination without sending application data; it is a safe read-only check on your machine."
+    },
+    {
+      "type": "heading",
+      "text": "Hop-by-hop forwarding and TTL"
+    },
+    {
+      "type": "text",
+      "text": "Suppose a host 192.168.10.37/24 wants to reach 203.0.113.50. It sees the destination is remote, chooses its default gateway 192.168.10.1 and sends an Ethernet frame to the gateway's MAC with the IP packet still addressed to 203.0.113.50. The router receives the frame, strips the link header, looks up 203.0.113.50, chooses a next hop toward its provider and creates a new frame for that link. Each router repeats the process. Routers decrement the IPv4 TTL field (or IPv6 hop limit) by at least 1 when forwarding; if it reaches 0, the packet is dropped and a router may send ICMP Time Exceeded to the sender.",
+      "source_ref": "rfc791"
+    },
+    {
+      "type": "table",
+      "caption": "What changes across hops",
+      "columns": [
+        "Item",
+        "Source host → router 1",
+        "Router 1 → router 2",
+        "Final router → destination network"
+      ],
+      "rows": [
+        [
+          "Source/destination IP",
+          "192.168.10.37 → 203.0.113.50",
+          "Same (unless NAT)",
+          "Same (unless NAT)"
+        ],
+        [
+          "TTL / hop limit",
+          "Initially e.g. 64",
+          "Decremented, e.g. 63",
+          "Decremented again, e.g. 62"
+        ],
+        [
+          "Link header",
+          "Ethernet to router 1 MAC",
+          "New link header to router 2",
+          "New frame to destination or last router"
+        ],
+        [
+          "Forwarding authority",
+          "Host chooses default gateway",
+          "Router 1 routing table",
+          "Router 2 and onward routing tables"
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "text": "TTL/hop limit prevents a packet from looping forever if routing tables temporarily disagree. A routing loop causes TTL to expire at some router; that router typically returns ICMP Time Exceeded, and diagnostics such as traceroute exploit this behaviour. IPv6 routers decrement the hop-limit field in the fixed IPv6 header; IPv4 decrements its TTL byte. Never confuse TTL in the IP header with a DNS record TTL—they are unrelated concepts."
+    },
+    {
+      "type": "heading",
+      "text": "Static routes and dynamic protocols"
+    },
+    {
+      "type": "text",
+      "text": "Static routes are manually entered and do not react to failures. They are simple and deterministic for small stable networks, stub sites or default paths—for example, a branch router might have a static default route to its provider or head office. They require change management and can cause outages/black holes if a link fails without a backup route. Dynamic routing protocols exchange reachability so routers can converge on new paths, at the cost of protocol traffic, configuration and complexity."
+    },
+    {
+      "type": "table",
+      "caption": "Routing protocol families at a glance",
+      "columns": [
+        "Protocol",
+        "Scope / typical use",
+        "How it works conceptually",
+        "Operational notes"
+      ],
+      "rows": [
+        [
+          "RIP",
+          "Small/legacy interior networks",
+          "Distance-vector: advertises hop counts to neighbours; max 15 hops",
+          "Simple but limited scale/slow convergence; rarely the best modern choice"
+        ],
+        [
+          "OSPF",
+          "Interior Gateway Protocol (IGP) within one organisation/area",
+          "Link-state: routers flood topology info, compute shortest paths",
+          "Common enterprise IGP; areas/redundancy need design"
+        ],
+        [
+          "EIGRP",
+          "Interior, mostly Cisco environments",
+          "Advanced distance-vector/DUAL algorithm",
+          "Vendor-oriented; not universal"
+        ],
+        [
+          "IS-IS",
+          "Interior, large service-provider/enterprise networks",
+          "Link-state",
+          "Similar role to OSPF in different ecosystems"
+        ],
+        [
+          "BGP",
+          "Exterior Gateway Protocol between autonomous systems on the Internet",
+          "Path-vector: advertises reachable prefixes with path/policy attributes",
+          "Connects organisations to ISPs; policy-driven, security-sensitive"
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "text": "A small home router usually has a connected LAN prefix and a default route learned via DHCP/PPP/static ISP configuration; it advertises itself as the LAN's default gateway to hosts (often via DHCP). A campus or enterprise uses an IGP such as OSPF internally and BGP at the Internet edge between autonomous systems. BGP is not simply “the Internet routing table” inside a LAN; it is the inter-domain protocol that ISPs and large networks use to exchange routes. Advanced BGP/MPLS traffic engineering is outside this Track's scope."
+    },
+    {
+      "type": "heading",
+      "text": "Gateways, NAT and firewall roles"
+    },
+    {
+      "type": "text",
+      "text": "A default gateway is just the router interface a host uses for off-subnet destinations. The gateway itself does not have to be the destination; it forwards. Many home gateways also perform NAT, translating private LAN source addresses to a public WAN address/port so IPv4 devices can share an ISP connection. NAT is a separate function from routing, although both happen in the same box. A firewall filters traffic using rules/state and may block or allow flows independently of whether a route exists. Later lesson 9 examines NAT and layer-3+ services; for now remember that “ping fails” or “no route” is not automatically a firewall or NAT problem, and vice versa."
+    },
+    {
+      "type": "heading",
+      "text": "Diagnosing paths safely with traceroute"
+    },
+    {
+      "type": "text",
+      "text": "traceroute/tracepath help reveal routers along a path. They send probes with increasing TTL/hop limit; each router that decrements to zero may return ICMP Time Exceeded, revealing its address. When a probe reaches the destination, the destination returns a response (ICMP or transport response depending on tool/mode). Asterisks * often mean a router did not reply (filtering/rate limits) rather than proof the path is broken—packets may still pass. Different tools/protocols may show different paths or hide hops; private addresses and firewalls can produce non-obvious output.",
+      "source_ref": "traceroute-man"
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "traceroute 203.0.113.50\n# or where installed:\ntracepath 203.0.113.50"
+    },
+    {
+      "type": "text",
+      "text": "Example output concept (documentation/example addresses; your path will differ):"
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "traceroute to 203.0.113.50, 30 hops max, 60 byte packets\n 1  gateway (192.168.10.1)  1.2 ms  1.1 ms\n 2  * * *\n 3  isp-router.example (198.51.100.1)  12.4 ms  12.8 ms\n 4  dest.example (203.0.113.50)  24.0 ms"
+    },
+    {
+      "type": "text",
+      "text": "Hop 2 does not reply, but hop 3/4 do, so forwarding likely continued. Probe filtering may hide intermediate hops; never conclude a single lost ICMP reply means a network outage. Use traceroute only to your own systems, an authorised lab or normal permitted destinations; do not use repeated probes to scan/harass networks. Commands vary: Windows uses tracert, macOS traceroute, and options/protocols differ; some modes need elevated privileges."
+    },
+    {
+      "type": "callout",
+      "variant": "warning",
+      "title": "Routing and forwarding configuration belongs in a lab",
+      "content": [
+        {
+          "type": "text",
+          "text": "Commands such as ip route add/del, sysctl net.ipv4.ip_forward=1, iptables/nftables policy routing, FRRouting/VyOS/OpenWrt configuration and BGP changes can disconnect systems or leak routes. Read tables with ip route/ip route get and console adapters first; change routing only on a virtual/authorised lab network with a console or rollback plan."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Check your understanding"
+    },
+    {
+      "type": "ordering",
+      "prompt": "Put the steps of a router forwarding a packet in order.",
+      "items": [
+        {
+          "id": "send",
+          "text": "Transmit the new frame out the chosen interface"
+        },
+        {
+          "id": "receive",
+          "text": "Receive frame, verify it and remove the link header"
+        },
+        {
+          "id": "lookup",
+          "text": "Look up destination IP using longest-prefix match"
+        },
+        {
+          "id": "frame",
+          "text": "Build a new link-layer frame for the next hop"
+        },
+        {
+          "id": "decrement",
+          "text": "Decrement TTL/hop limit, dropping the packet if it expires"
+        }
+      ],
+      "answer": [
+        "receive",
+        "lookup",
+        "decrement",
+        "frame",
+        "send"
+      ],
+      "explanation": "The router receives and decapsulates the frame, looks up the destination IP, decrements TTL/hop limit (dropping on expiry), builds a new link-layer frame for the next hop and sends it out.",
+      "hint": "Decapsulate the link frame, choose a route, update TTL/hop limit, then build and send a new frame."
+    },
+    {
+      "type": "choice",
+      "prompt": "A host routing table contains 0.0.0.0/0 via 192.168.10.1, 192.168.10.0/24 connected, and 192.168.20.0/24 via 192.168.10.1. Which next hop is used for destination 192.168.20.5?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "Next hop 192.168.10.1 via the more specific 192.168.20.0/24 route",
+          "feedback": "Correct: the /24 route is more specific than the default route and matches the destination."
+        },
+        {
+          "id": "b",
+          "text": "The destination is considered local because 192.168.20.5 is a private address",
+          "feedback": "The host is connected to 192.168.10.0/24, not 192.168.20.0/24; private-range status does not make it local."
+        },
+        {
+          "id": "c",
+          "text": "No route applies because the default route is only for public addresses",
+          "feedback": "A default route 0.0.0.0/0 matches any IPv4 address with no more specific route, including private destinations."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "192.168.20.0/24 matches 192.168.20.5 with a longer prefix than the default route, so the packet is sent via 192.168.10.1 on the connected LAN. Private address ranges do not prevent routing.",
+      "hint": "Apply longest-prefix match: /24 is more specific than /0."
+    },
+    {
+      "type": "matching",
+      "prompt": "Match each routing concept with its role or scope.",
+      "pairs": [
+        {
+          "left": "OSPF",
+          "right": "Interior link-state routing protocol within an organisation/area"
+        },
+        {
+          "left": "BGP",
+          "right": "Path-vector protocol exchanging routes between autonomous systems"
+        },
+        {
+          "left": "Default route",
+          "right": "Prefix 0.0.0.0/0 or ::/0 used when no more specific route matches"
+        },
+        {
+          "left": "TTL / hop limit",
+          "right": "Counter decremented at routers; expiry prevents endless loops"
+        }
+      ],
+      "explanation": "OSPF is a common IGP; BGP is the inter-domain path-vector protocol; a default route is the /0 fallback; TTL/hop limit prevents packets from looping forever by expiring after hops.",
+      "hint": "Separate internal IGP, inter-domain EGP, least-specific fallback and loop prevention."
+    },
+    {
+      "type": "fill_blank",
+      "prompt": "Complete the sentence: a host sends packets for remote networks to its default ______, which is a router interface on the local subnet.",
+      "content": [
+        {
+          "blank": true,
+          "accept": [
+            "gateway",
+            "router"
+          ],
+          "size": 8
+        },
+        "."
+      ],
+      "explanation": "The default gateway is the router interface on the host's local subnet used when a destination does not match a more specific local or static route.",
+      "hint": "The device that forwards traffic out of the local subnet."
+    },
+    {
+      "type": "text_input",
+      "prompt": "An IPv4 packet starts with TTL 64 and is forwarded by 3 routers before reaching the destination host. What TTL value does the destination receive? Enter just the number.",
+      "accept": [
+        "61"
+      ],
+      "explanation": "64 - 3 = 61. Each forwarding router decrements TTL by at least one (normally exactly one); the destination host receives the packet with TTL 61 before any upper-layer processing.",
+      "compare": "numeric",
+      "hint": "Each of the 3 forwarding routers decrements TTL by at least 1.",
+      "placeholder": "number",
+      "input": "number"
+    },
+    {
+      "type": "choice",
+      "prompt": "Which statement best describes a static route compared with a dynamic routing protocol?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "It is manually configured and does not automatically adapt when a link fails",
+          "feedback": "Correct: static routes are simple/predictable but need manual changes or backup design to survive failures."
+        },
+        {
+          "id": "b",
+          "text": "It automatically advertises itself to all Internet routers using BGP",
+          "feedback": "Static routes are not advertised by BGP unless explicitly redistributed; they are local/manual configuration."
+        },
+        {
+          "id": "c",
+          "text": "It never requires a destination prefix or next hop",
+          "feedback": "A route needs a destination prefix and either a next hop/outgoing interface; it cannot be empty."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "Static routes are entered manually. They are useful for simple stable paths and defaults but do not converge automatically when topology changes unless a backup mechanism exists.",
+      "hint": "Static means no automatic protocol message updates."
+    },
+    {
+      "type": "text_input",
+      "prompt": "Which IPv4 prefix and length represents the default route?",
+      "accept": [
+        "0.0.0.0/0"
+      ],
+      "explanation": "0.0.0.0/0 matches every IPv4 address as the least specific route; a host/router uses it when no more specific prefix matches. The IPv6 equivalent is ::/0.",
+      "compare": "ci",
+      "hint": "All zero bits with a zero-length prefix.",
+      "placeholder": "prefix/length"
+    },
+    {
+      "type": "heading",
+      "text": "Recap"
+    },
+    {
+      "type": "callout",
+      "variant": "key-points",
+      "title": "Remember these ideas",
+      "content": [
+        {
+          "type": "text",
+          "text": "Routers forward packets hop by hop using a routing table; the control plane (static/dynamic protocols) builds routes and the data plane forwards per packet."
+        },
+        {
+          "type": "text",
+          "text": "Longest-prefix match selects the most specific route; default routes 0.0.0.0/0 or ::/0 are fallback paths; metrics/prefix length decide ties."
+        },
+        {
+          "type": "text",
+          "text": "IP addresses usually stay end-to-end while link headers change each hop; TTL/hop limit is decremented by forwarding routers and prevents loops."
+        },
+        {
+          "type": "text",
+          "text": "Static routes are manual/simple; RIP is legacy hop-count IGP; OSPF/IS-IS are link-state IGPs; BGP exchanges routes between autonomous systems with policy."
+        },
+        {
+          "type": "text",
+          "text": "traceroute/tracepath reveal hops using TTL/hop-limit expiry but filtered hops/* are not proof of failure; keep route/NAT/firewall concepts distinct and use read-only checks first."
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "content": [
+        "Library references include ",
+        {
+          "type": "link",
+          "text": "VyOS",
+          "href": "library/vyos/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "OpenWrt",
+          "href": "library/openwrt/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "OPNsense",
+          "href": "library/opnsense/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "pfSense",
+          "href": "library/pfsense/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "Cloudflare 1.1.1.1",
+          "href": "library/cloudflare-1-1-1-1/"
+        },
+        " and ",
+        {
+          "type": "link",
+          "text": "TCP/IP",
+          "href": "library/tcp-ip/"
+        },
+        ". Next, you will examine the transport layer: TCP, UDP, ports, sockets and application delivery."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Next: TCP, UDP and Ports"
+    }
+  ],
+  "sources": [
+    {
+      "id": "rfc791",
+      "title": "RFC 791 — Internet Protocol",
+      "url": "https://www.rfc-editor.org/rfc/rfc791.html",
+      "publisher": "Internet Engineering Task Force",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "rfc8200",
+      "title": "RFC 8200 — Internet Protocol, Version 6 (IPv6)",
+      "url": "https://www.rfc-editor.org/rfc/rfc8200.html",
+      "publisher": "Internet Engineering Task Force",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "rfc1812",
+      "title": "RFC 1812 — Requirements for IPv4 Routers",
+      "url": "https://www.rfc-editor.org/rfc/rfc1812.html",
+      "publisher": "Internet Engineering Task Force",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "rfc4271",
+      "title": "RFC 4271 — A Border Gateway Protocol 4 (BGP-4)",
+      "url": "https://www.rfc-editor.org/rfc/rfc4271.html",
+      "publisher": "Internet Engineering Task Force",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "ip-man",
+      "title": "ip(8) — Linux manual page",
+      "url": "https://man7.org/linux/man-pages/man8/ip.8.html",
+      "publisher": "Linux man-pages project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "traceroute-man",
+      "title": "traceroute(8) — Linux manual page",
+      "url": "https://man7.org/linux/man-pages/man8/traceroute.8.html",
+      "publisher": "Linux man-pages project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "tracepath-man",
+      "title": "tracepath(8) — Linux manual page",
+      "url": "https://man7.org/linux/man-pages/man8/tracepath.8.html",
+      "publisher": "Linux man-pages project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "linux-net",
+      "title": "Linux Kernel Networking Documentation",
+      "url": "https://docs.kernel.org/networking/index.html",
+      "publisher": "Linux Kernel Documentation",
+      "accessed": "2026-12-16"
+    }
+  ]
+}
