@@ -1,0 +1,618 @@
+{
+  "schema_version": 1,
+  "id": "ipv4-addressing-and-subnets",
+  "title": "IPv4 Addressing and Subnets",
+  "description": "IPv4 binary addresses, masks/CIDR, network/broadcast ranges, subnet planning and VLSM.",
+  "content": [
+    {
+      "type": "text",
+      "text": "A host needs an address that identifies its logical network and interface, and a way to decide whether another host is local or reachable through a router. IPv4 addresses, subnet masks and CIDR prefixes provide that structure. Subnetting is a skill best learned with binary arithmetic and worked examples, so this lesson builds it step by step."
+    },
+    {
+      "type": "heading",
+      "text": "Learning objectives"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Convert IPv4 dotted-decimal addresses and prefix masks to binary and back.",
+        "Identify network, broadcast and usable host ranges for an IPv4 prefix using binary math.",
+        "Explain private, public, loopback and other special IPv4 ranges and the role of a default gateway.",
+        "Subdivide a /24 into smaller subnets and describe VLSM address planning.",
+        "Decide whether two hosts are on the same subnet and use read-only Linux commands to inspect addressing."
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "note",
+      "title": "Before you start",
+      "content": [
+        {
+          "type": "text",
+          "text": "You need the local-link/ARP distinction from lesson 3. Binary and hexadecimal arithmetic is introduced here with worked examples; no prior subnetting knowledge is required. Use a sandbox/VM for any address changes—read-only inspection is safe."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "IPv4 address structure"
+    },
+    {
+      "type": "text",
+      "text": "IPv4 uses 32-bit addresses written as four decimal octets separated by dots, such as 192.168.10.37. Each octet is 8 bits and ranges from 0 to 255. Binary place values in an octet are 128, 64, 32, 16, 8, 4, 2 and 1, so 192 = 128 + 64 = 11000000, 168 = 128 + 32 + 8 = 10101000, and 10 = 00001010.",
+      "source_ref": "rfc791"
+    },
+    {
+      "type": "table",
+      "caption": "IPv4 address components",
+      "columns": [
+        "Concept",
+        "Meaning",
+        "Example"
+      ],
+      "rows": [
+        [
+          "32-bit address",
+          "Four 8-bit octets; each octet is 0–255",
+          "192.168.10.37 = 11000000.10101000.00001010.00100101"
+        ],
+        [
+          "Prefix / mask",
+          "Number of leading network bits (CIDR) or equivalent dotted mask",
+          "/24 = 255.255.255.0"
+        ],
+        [
+          "Network portion",
+          "Leading bits selected by the prefix; identifies the subnet",
+          "192.168.10.37/24 network = 192.168.10.0"
+        ],
+        [
+          "Host portion",
+          "Remaining bits; identifies an interface within the subnet",
+          "37/24 in the example above"
+        ],
+        [
+          "Network address",
+          "All host bits 0; identifies the subnet itself",
+          "192.168.10.0/24"
+        ],
+        [
+          "Broadcast address",
+          "All host bits 1 (for ordinary subnets); reaches every host in the subnet",
+          "192.168.10.255/24"
+        ],
+        [
+          "Usable host address",
+          "Address between network and broadcast addresses (normally)",
+          "192.168.10.1–192.168.10.254 for /24"
+        ],
+        [
+          "Default gateway",
+          "Router address on the local subnet used for off-subnet destinations",
+          "Often 192.168.10.1 by convention, but any usable host address can be chosen"
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "text": "Classful A/B/C addressing was the early design; modern IPv4 uses classless inter-domain routing (CIDR) and arbitrary prefix lengths. Do not rely on class A/B/C rules to solve modern subnetting. Special-purpose ranges include private addresses from RFC 1918 (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16), loopback 127.0.0.0/8, link-local 169.254.0.0/16, multicast 224.0.0.0/4 and documentation ranges such as 192.0.2.0/24, 198.51.100.0/24 and 203.0.113.0/24. Private addresses are not globally routable on the public Internet and are often translated by NAT at an edge router."
+    },
+    {
+      "type": "definition",
+      "items": [
+        {
+          "term": "IPv4",
+          "definition": "A 32-bit Internet Protocol addressing and packet format standard."
+        },
+        {
+          "term": "Octet",
+          "definition": "One 8-bit group of an IPv4 address, displayed in decimal 0–255."
+        },
+        {
+          "term": "Subnet mask",
+          "definition": "A 32-bit mask with continuous leading 1s selecting network bits and trailing 0s selecting host bits."
+        },
+        {
+          "term": "CIDR",
+          "definition": "Classless Inter-Domain Routing: prefix notation such as /26 specifying network bits."
+        },
+        {
+          "term": "Network address",
+          "definition": "The address with all host bits zero; identifies the prefix/network."
+        },
+        {
+          "term": "Broadcast address",
+          "definition": "The address with all host bits one for a conventional subnet; delivered to all hosts in it."
+        },
+        {
+          "term": "Usable host address",
+          "definition": "An address in the subnet that can be assigned to an interface; excludes network and broadcast for typical prefixes."
+        },
+        {
+          "term": "Private address",
+          "definition": "One of the RFC 1918 ranges not routed on the public Internet without translation."
+        },
+        {
+          "term": "Public address",
+          "definition": "An address globally routable on the public Internet under allocation rules."
+        },
+        {
+          "term": "Default gateway",
+          "definition": "The local router interface used to reach destinations outside the host's local prefixes."
+        },
+        {
+          "term": "VLSM",
+          "definition": "Variable-length subnet masking: using different prefix lengths for requirements of different sizes."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Masks, prefixes and host ranges"
+    },
+    {
+      "type": "text",
+      "text": "A subnet mask is a run of leading 1 bits followed by 0 bits. Prefix /24 means 24 network bits and 8 host bits; its dotted mask is 255.255.255.0. To find the network address, perform a bitwise AND of the address with the mask (equivalently, set all host bits to 0). The broadcast address sets all host bits to 1. For an ordinary IPv4 subnet with h host bits (h = 32 - prefix, h ≥ 2), usable hosts are 2^h - 2 because the network and broadcast addresses cannot be assigned to ordinary interfaces. /31 point-to-point links and /32 host routes have special cases; they are outside basic subnet planning.",
+      "source_ref": "rfc791"
+    },
+    {
+      "type": "table",
+      "caption": "Useful IPv4 prefix sizes",
+      "columns": [
+        "Prefix",
+        "Mask",
+        "Addresses",
+        "Usable hosts",
+        "Example use"
+      ],
+      "rows": [
+        [
+          "/24",
+          "255.255.255.0",
+          "256",
+          "254",
+          "Large LAN/small office"
+        ],
+        [
+          "/25",
+          "255.255.255.128",
+          "128",
+          "126",
+          "Half of a /24"
+        ],
+        [
+          "/26",
+          "255.255.255.192",
+          "64",
+          "62",
+          "Department or lab segment"
+        ],
+        [
+          "/27",
+          "255.255.255.224",
+          "32",
+          "30",
+          "Small team segment"
+        ],
+        [
+          "/28",
+          "255.255.255.240",
+          "16",
+          "14",
+          "Very small isolated segment"
+        ],
+        [
+          "/29",
+          "255.255.255.248",
+          "8",
+          "6",
+          "Tiny lab / point-to-point-like link"
+        ],
+        [
+          "/30",
+          "255.255.255.252",
+          "4",
+          "2",
+          "Classic point-to-point link"
+        ],
+        [
+          "/31",
+          "255.255.255.254",
+          "2",
+          "2*",
+          "Point-to-point per RFC 3021 special case"
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Worked example: 192.168.10.37/26"
+    },
+    {
+      "type": "steps",
+      "items": [
+        {
+          "title": "Write address and prefix",
+          "content": [
+            {
+              "type": "text",
+              "text": "Address: 192.168.10.37. Prefix /26 means mask 255.255.255.192, because the last octet has 26 - 24 = 2 network bits: 11000000 binary = 192."
+            }
+          ]
+        },
+        {
+          "title": "Find the block size",
+          "content": [
+            {
+              "type": "text",
+              "text": "With 6 host bits in the last octet, the block size is 2^6 = 64 addresses. The last octet of networks aligns to multiples of 64: 0, 64, 128, 192."
+            }
+          ]
+        },
+        {
+          "title": "Find network and broadcast",
+          "content": [
+            {
+              "type": "text",
+              "text": "37 lies in the block 0–63, so network = 192.168.10.0, broadcast = 192.168.10.63, usable hosts = 192.168.10.1–192.168.10.62. 192.168.10.37 is a usable host in that subnet."
+            }
+          ]
+        },
+        {
+          "title": "Check host count",
+          "content": [
+            {
+              "type": "text",
+              "text": "A /26 has 2^6 = 64 addresses total and 64 - 2 = 62 usable host addresses. Assigning a host .64 would belong to the next subnet 192.168.10.64/26, not this one."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "text": "A second check: 192.168.10.130/26. Last octet 130 lies in the 128–191 block, so network = 192.168.10.128, broadcast = 192.168.10.191, usable = .129–.190. The host 192.168.10.130 can communicate directly with .140 because both share network 192.168.10.128/26. It needs the router to reach a host at .70, which belongs to 192.168.10.64/26."
+    },
+    {
+      "type": "heading",
+      "text": "Subdividing a /24 and VLSM"
+    },
+    {
+      "type": "text",
+      "text": "Suppose an organisation has 192.168.10.0/24 and needs four separate departments of up to 50 hosts each. We need four subnets, so borrow 2 host bits for subnetting: the prefix becomes /26, leaving 6 host bits (62 usable hosts each). The four equal subnets are:"
+    },
+    {
+      "type": "table",
+      "caption": "Four /26 subnets from 192.168.10.0/24",
+      "columns": [
+        "Subnet",
+        "Network address",
+        "Usable host range",
+        "Broadcast"
+      ],
+      "rows": [
+        [
+          "1",
+          "192.168.10.0/26",
+          "192.168.10.1 – 192.168.10.62",
+          "192.168.10.63"
+        ],
+        [
+          "2",
+          "192.168.10.64/26",
+          "192.168.10.65 – 192.168.10.126",
+          "192.168.10.127"
+        ],
+        [
+          "3",
+          "192.168.10.128/26",
+          "192.168.10.129 – 192.168.10.190",
+          "192.168.10.191"
+        ],
+        [
+          "4",
+          "192.168.10.192/26",
+          "192.168.10.193 – 192.168.10.254",
+          "192.168.10.255"
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "text": "VLSM (variable-length subnet masking) uses different prefix sizes when needs differ. For example, from a /24 you could allocate a /25 (126 hosts) to a busy department, a /26 (62 hosts) to another, a /27 (30 hosts) to a small lab and a /30 (2 hosts) to a router-to-router link. Allocate large blocks first in aligned ranges, avoid overlap, leave growth space, and document gateway addresses by convention (often first usable address, though any usable address assigned to the router works if hosts know it)."
+    },
+    {
+      "type": "heading",
+      "text": "Same subnet or router?"
+    },
+    {
+      "type": "text",
+      "text": "A host applies its mask to its own address and the destination address. If the resulting network addresses match, the destination is directly reachable on the local link; the host resolves the destination's MAC via ARP and sends a frame directly. If the network addresses differ, the host sends the packet to its default gateway, using the gateway's MAC in the frame, and the router forwards it. This is why a wrong subnet mask or gateway breaks communication even when cable lights look fine."
+    },
+    {
+      "type": "text",
+      "text": "Example: with mask /26 (block 64), host 192.168.10.37 (network .0) considers .62 local and .64 remote. Host .62 is the last usable address in .0/26; .63 is its broadcast and .64 starts the next subnet. If a host has been assigned .63 as an interface address, it conflicts with the broadcast address of .0/26 and will behave unpredictably."
+    },
+    {
+      "type": "heading",
+      "text": "Inspecting IPv4 configuration read-only"
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "ip -brief address\nip route\nip -4 route show\ningress=$(ip route get 192.168.10.64 2>/dev/null | head -1) && printf '%s\\n' \"$ingress\""
+    },
+    {
+      "type": "text",
+      "text": "The first three commands are standard read-only inspection; ip route get shows which route the kernel would choose for a destination. On Linux the same information is available from ip addr and ip route; Windows uses ipconfig and route print, while macOS uses ifconfig/netstat variants. Example output for a host with LAN /24 and a default gateway:"
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "2: enp3s0    inet 192.168.10.37/24 brd 192.168.10.255 scope global dynamic enp3s0\n\ndefault via 192.168.10.1 dev enp3s0\n192.168.10.0/24 dev enp3s0 proto kernel scope link src 192.168.10.37\n192.168.10.64 via 192.168.10.1 dev enp3s0"
+    },
+    {
+      "type": "text",
+      "text": "In this fictitious output the interface is /24, so .37 and .64 are in the same local network. If the interface were configured /26, .64 would require the gateway route. Modifying addresses with ip addr add/del, ip link set, netplan, NetworkManager/nmcli or distribution files changes network state; do that only in a virtual lab or authorized environment and keep a console/recovery path."
+    },
+    {
+      "type": "callout",
+      "variant": "tip",
+      "title": "Subnetting checklist",
+      "content": [
+        {
+          "type": "text",
+          "text": "Always write the prefix with the address (for example 192.168.10.37/26). Convert the dotted mask to a block size, find network and broadcast, verify usable range and count, then check whether the peer is in the same network before troubleshooting cables or DNS."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Check your understanding"
+    },
+    {
+      "type": "text_input",
+      "prompt": "How many usable host addresses does an IPv4 /26 subnet have?",
+      "accept": [
+        "62"
+      ],
+      "explanation": "A /26 has 6 host bits, so 2^6 = 64 addresses. The all-zeros network and all-ones broadcast addresses are not assignable to ordinary hosts, leaving 64 - 2 = 62 usable hosts.",
+      "compare": "numeric",
+      "hint": "A /26 has 6 host bits; 2^6 = 64 total addresses; subtract network and broadcast.",
+      "placeholder": "number",
+      "input": "number"
+    },
+    {
+      "type": "text_input",
+      "prompt": "For host 192.168.10.37/26, what is the network address?",
+      "accept": [
+        "192.168.10.0"
+      ],
+      "explanation": "The /26 mask in the last octet is 192 (two network bits), giving blocks of 64: .0, .64, .128, .192. Address .37 lies in .0–.63, so the network address is 192.168.10.0.",
+      "compare": "ci",
+      "hint": "/26 mask is 255.255.255.192; the last-octet block size is 64.",
+      "placeholder": "x.x.x.x"
+    },
+    {
+      "type": "text_input",
+      "prompt": "For host 192.168.10.37/26, what is the broadcast address?",
+      "accept": [
+        "192.168.10.63"
+      ],
+      "explanation": "The subnet 192.168.10.0/26 has host bits from .0 to .63. The last address .63 has all host bits set to 1, so it is the directed broadcast address.",
+      "compare": "ci",
+      "hint": "The subnet spans .0 through the address before the next block begins at .64.",
+      "placeholder": "x.x.x.x"
+    },
+    {
+      "type": "choice",
+      "prompt": "Both hosts are configured with /26. Which pair can communicate directly on the same local link without a router?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "192.168.10.37 and 192.168.10.62",
+          "feedback": "Correct: both lie in the subnet 192.168.10.0/26 (.0–.63 usable .1–.62)."
+        },
+        {
+          "id": "b",
+          "text": "192.168.10.37 and 192.168.10.65",
+          "feedback": "37 is in .0/26 and 65 is in .64/26, so the router is required."
+        },
+        {
+          "id": "c",
+          "text": "192.168.10.62 and 192.168.10.63",
+          "feedback": ".63 is the broadcast address of .0/26 and cannot be an ordinary host interface."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": ".37 and .62 both fall within 192.168.10.0/26 (network .0, broadcast .63). .65 is in the next /26 .64–.127; .63 is a broadcast address, not a usable host.",
+      "hint": "With mask /26, split the last octet into blocks of 64 addresses."
+    },
+    {
+      "type": "matching",
+      "prompt": "Match each IPv4 address range with its purpose.",
+      "pairs": [
+        {
+          "left": "127.0.0.0/8",
+          "right": "Loopback addresses for local host testing"
+        },
+        {
+          "left": "192.168.0.0/16",
+          "right": "Private addresses from RFC 1918"
+        },
+        {
+          "left": "169.254.0.0/16",
+          "right": "Link-local APIPA addresses"
+        },
+        {
+          "left": "224.0.0.0/4",
+          "right": "IPv4 multicast addresses"
+        }
+      ],
+      "explanation": "127/8 is loopback, 192.168/16 is a private block, 169.254/16 is link-local APIPA, and 224/4 is IPv4 multicast. Private addresses need translation/routing policy to reach the Internet.",
+      "hint": "One is loopback, one is one of the three RFC 1918 private blocks, one is link-local and one is multicast."
+    },
+    {
+      "type": "fill_blank",
+      "prompt": "Complete the sentence: a /26 IPv4 prefix corresponds to the dotted-decimal mask 255.255.255.______ .",
+      "content": [
+        {
+          "blank": true,
+          "accept": [
+            "192"
+          ],
+          "size": 3
+        },
+        "."
+      ],
+      "explanation": "Two network bits in the last octet give binary 11000000 = 192. The /26 mask is 255.255.255.192, leaving 6 host bits.",
+      "hint": "26 - 24 = 2 network bits in the last octet: 11000000 in binary."
+    },
+    {
+      "type": "ordering",
+      "prompt": "Put the steps for finding an IPv4 subnet's range in a sensible order.",
+      "items": [
+        {
+          "id": "check",
+          "text": "Check peers/gateway membership and assign usable addresses"
+        },
+        {
+          "id": "mask",
+          "text": "Convert the prefix to a dotted mask and find host-bit count"
+        },
+        {
+          "id": "network",
+          "text": "Find the network address (all host bits 0)"
+        },
+        {
+          "id": "block",
+          "text": "Calculate the block size in the relevant octet"
+        },
+        {
+          "id": "broadcast",
+          "text": "Find the broadcast address (all host bits 1)"
+        }
+      ],
+      "answer": [
+        "mask",
+        "block",
+        "network",
+        "broadcast",
+        "check"
+      ],
+      "explanation": "Converting the prefix to a mask and host-bit count lets you calculate the block size, identify the network and broadcast addresses, then check membership and assign usable host addresses.",
+      "hint": "Start from the prefix/mask, compute block size, then identify network and broadcast before assigning hosts."
+    },
+    {
+      "type": "heading",
+      "text": "Recap"
+    },
+    {
+      "type": "callout",
+      "variant": "key-points",
+      "title": "Remember these ideas",
+      "content": [
+        {
+          "type": "text",
+          "text": "IPv4 uses 32 bits written as four decimal octets; CIDR prefix length specifies network bits and a dotted mask can represent the same split."
+        },
+        {
+          "type": "text",
+          "text": "For ordinary subnets, the network address has all host bits 0, broadcast has all host bits 1, and usable hosts are 2^h - 2."
+        },
+        {
+          "type": "text",
+          "text": "A /24 mask 255.255.255.0 gives one block of 256; /26 mask 255.255.255.192 gives blocks of 64 with 62 usable hosts, and /26 example 192.168.10.37 is in .0–.63."
+        },
+        {
+          "type": "text",
+          "text": "Private RFC 1918 ranges are not Internet-routable without NAT/proxy; loopback, link-local and multicast ranges have special roles."
+        },
+        {
+          "type": "text",
+          "text": "Hosts compare masked addresses to decide local delivery versus default gateway; VLSM allocates different prefix sizes to match needs without overlap."
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "content": [
+        "Library references for addressing-related services and tools include ",
+        {
+          "type": "link",
+          "text": "DNS",
+          "href": "library/dns/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "curl",
+          "href": "library/curl/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "OpenWrt",
+          "href": "library/openwrt/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "OPNsense",
+          "href": "library/opnsense/"
+        },
+        " and ",
+        {
+          "type": "link",
+          "text": "TCP/IP",
+          "href": "library/tcp-ip/"
+        },
+        ". Next, you will meet IPv6, its notation, address types and how it coexists with IPv4."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Next: IPv6 and Address Planning"
+    }
+  ],
+  "sources": [
+    {
+      "id": "rfc791",
+      "title": "RFC 791 — Internet Protocol",
+      "url": "https://www.rfc-editor.org/rfc/rfc791.html",
+      "publisher": "Internet Engineering Task Force",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "rfc1918",
+      "title": "RFC 1918 — Address Allocation for Private Internets",
+      "url": "https://www.rfc-editor.org/rfc/rfc1918.html",
+      "publisher": "Internet Engineering Task Force",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "rfc1122",
+      "title": "RFC 1122 — Requirements for Internet Hosts",
+      "url": "https://www.rfc-editor.org/rfc/rfc1122.html",
+      "publisher": "Internet Engineering Task Force",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "ip-man",
+      "title": "ip(8) — Linux manual page",
+      "url": "https://man7.org/linux/man-pages/man8/ip.8.html",
+      "publisher": "Linux man-pages project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "linux-net",
+      "title": "Linux Kernel Networking Documentation",
+      "url": "https://docs.kernel.org/networking/index.html",
+      "publisher": "Linux Kernel Documentation",
+      "accessed": "2026-12-16"
+    }
+  ]
+}

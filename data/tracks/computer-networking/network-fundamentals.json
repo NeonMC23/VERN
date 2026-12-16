@@ -1,0 +1,599 @@
+{
+  "schema_version": 1,
+  "id": "network-fundamentals",
+  "title": "Network Fundamentals",
+  "description": "Networks, protocols, layered models, encapsulation and latency versus throughput.",
+  "content": [
+    {
+      "type": "text",
+      "text": "Networks connect devices so they can exchange data: a laptop loads a web page from a server, a phone talks to a wireless access point, and a bank transfers records between data centres. This lesson builds the layered mental model you will use throughout the Track, from a local cable to a global Internet request."
+    },
+    {
+      "type": "heading",
+      "text": "Learning objectives"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Define a network, host, link, LAN, WAN and the Internet, and distinguish client/server from peer-to-peer communication.",
+        "Explain what a protocol and a layer are and why layered models help design and troubleshoot networks.",
+        "Compare the OSI seven-layer teaching model with the practical TCP/IP model.",
+        "Trace encapsulation and decapsulation from application data to bits and back.",
+        "Distinguish latency, bandwidth, throughput and jitter, and use read-only commands to start inspecting a host's network."
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "note",
+      "title": "Before you start",
+      "content": [
+        {
+          "type": "text",
+          "text": "No prior networking experience is assumed. Digital Fundamentals (Internet/DNS/Web overview) and Operating Systems & Linux are helpful background, but every term is introduced here. Commands are read-only inspection examples; run any local experiments only on your own machine or an authorised lab."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "What is a network?"
+    },
+    {
+      "type": "text",
+      "text": "A network is a set of devices connected by links so they can exchange data. A host or end device is a machine that sends or receives traffic, such as a laptop, phone, server or printer. A link is the communication path between neighbouring devices, such as an Ethernet cable, Wi-Fi radio link or fibre connection. A local area network (LAN) covers a limited area such as a home, classroom or office; a wide area network (WAN) connects sites over longer distances, often through a service provider. The Internet is the global network of interconnected networks using the TCP/IP suite."
+    },
+    {
+      "type": "text",
+      "text": "Communication patterns vary. In client/server communication, a client initiates requests to a service such as a web server or DNS resolver. In peer-to-peer systems, participants may both request and provide data to each other. Most everyday services are layered combinations rather than one pure pattern. A home network may use a router to reach the Internet while devices exchange files directly over the LAN."
+    },
+    {
+      "type": "definition",
+      "items": [
+        {
+          "term": "Network",
+          "definition": "Two or more devices connected to exchange data using agreed rules."
+        },
+        {
+          "term": "Host",
+          "definition": "An end device that sends, receives or runs networked applications."
+        },
+        {
+          "term": "Link",
+          "definition": "A connection between neighbouring network devices, wired or wireless."
+        },
+        {
+          "term": "LAN / WAN",
+          "definition": "A local-area network within a limited site; a wide-area network spanning sites or distance."
+        },
+        {
+          "term": "Protocol",
+          "definition": "An agreed set of rules for message format, order, addressing and error handling."
+        },
+        {
+          "term": "Layer",
+          "definition": "A level of the network design that provides a specific service and hides lower details."
+        },
+        {
+          "term": "Encapsulation",
+          "definition": "Wrapping data with protocol headers (and sometimes trailers) as it moves down the stack."
+        },
+        {
+          "term": "Decapsulation",
+          "definition": "Removing protocol headers as data moves up the receiving stack."
+        },
+        {
+          "term": "Packet / frame / segment",
+          "definition": "Protocol data units at internet, link and TCP transport layers respectively; 'packet' is also used generically."
+        },
+        {
+          "term": "Latency",
+          "definition": "Time delay for data to travel from sender to receiver and back (round-trip) or one-way."
+        },
+        {
+          "term": "Bandwidth",
+          "definition": "Maximum data-carrying capacity of a link or path, often measured in bits per second."
+        },
+        {
+          "term": "Throughput",
+          "definition": "Actual data rate achieved after overhead, protocol limits and network conditions."
+        }
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "tip",
+      "title": "Bandwidth is not speed of light",
+      "content": [
+        {
+          "type": "text",
+          "text": "Increasing bandwidth is like widening a road: more data can move per second. It does not make the road shorter. Adding bandwidth may not reduce propagation latency, though it can reduce queueing delay when a link was congested."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Protocols and layered models"
+    },
+    {
+      "type": "text",
+      "text": "A protocol defines how two systems communicate: message formats, field order, addressing, sequencing and what happens on errors. If every application had to implement Wi-Fi, Ethernet, IP and TCP itself, networks would be brittle and duplicated. Layering gives each layer a focused responsibility and a clean service interface to the layer above. You can replace Ethernet with Wi-Fi below IP without rewriting HTTP.",
+      "source_ref": "rfc1122"
+    },
+    {
+      "type": "text",
+      "text": "The OSI seven-layer model is a conceptual reference used widely in education and standards discussions. The TCP/IP model is a more practical description of the Internet suite. The layers do not map one-to-one in every textbook, but a useful working comparison is:"
+    },
+    {
+      "type": "table",
+      "caption": "OSI reference model and practical TCP/IP mapping",
+      "columns": [
+        "OSI layer",
+        "Main responsibility",
+        "Typical TCP/IP context"
+      ],
+      "rows": [
+        [
+          "7 Application",
+          "Networked application protocols and syntax",
+          "HTTP, DNS, TLS, SMTP (part of TCP/IP Application)"
+        ],
+        [
+          "6 Presentation",
+          "Data representation and encoding concepts",
+          "Often handled by application libraries/formats"
+        ],
+        [
+          "5 Session",
+          "Dialogue and session management concepts",
+          "Often handled by application protocols"
+        ],
+        [
+          "4 Transport",
+          "End-to-end process delivery, reliability/recovery",
+          "TCP, UDP, QUIC"
+        ],
+        [
+          "3 Network",
+          "Logical addressing and routing between networks",
+          "IP (IPv4/IPv6), ICMP"
+        ],
+        [
+          "2 Data Link",
+          "Local link framing, MAC addressing, access",
+          "Ethernet, Wi-Fi, PPP"
+        ],
+        [
+          "1 Physical",
+          "Bits on media, voltage/light/radio signalling",
+          "Cabling, radio, transceivers"
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "text": "Do not treat OSI and TCP/IP as competing truths. OSI provides shared vocabulary and a detailed conceptual model; TCP/IP describes the protocols actually deployed on the Internet. When someone says “layer 2 switch” or “layer 3 router”, they usually use OSI layer numbers as shorthand. When tracing a web request, the practical TCP/IP layers—application, transport, internet and link—are often clearer."
+    },
+    {
+      "type": "heading",
+      "text": "Encapsulation and decapsulation"
+    },
+    {
+      "type": "text",
+      "text": "When an application sends data, each layer adds information the receiving peer or intermediate device needs. At the sender: the application creates data; TCP wraps it in a segment with port numbers and control flags, or UDP wraps it in a datagram; IP adds source/destination IP addresses and creates a packet; the link layer adds source/destination link addresses and error detection to create a frame; finally bits are transmitted on the medium. At each hop, lower layers examine and may replace their headers, while the receiver strips headers in reverse order and delivers the payload upward.",
+      "source_ref": "rfc791"
+    },
+    {
+      "type": "table",
+      "caption": "A useful encapsulation vocabulary",
+      "columns": [
+        "Data unit",
+        "Typical layer",
+        "Key addressing/control",
+        "Scope"
+      ],
+      "rows": [
+        [
+          "Application data",
+          "Application",
+          "Protocol-specific fields, hostnames, URLs, queries",
+          "End application"
+        ],
+        [
+          "TCP segment",
+          "Transport",
+          "Source/destination port, sequence, ACK, flags, checksum",
+          "End host processes"
+        ],
+        [
+          "UDP datagram",
+          "Transport",
+          "Source/destination port, length, checksum",
+          "End host processes"
+        ],
+        [
+          "IP packet",
+          "Internet",
+          "Source/destination IP addresses, TTL/hop limit, protocol number",
+          "Between networks/hosts"
+        ],
+        [
+          "Link frame",
+          "Link/Physical",
+          "Source/destination MAC or link headers, EtherType, FCS",
+          "Local link only"
+        ],
+        [
+          "Bits/signals",
+          "Physical",
+          "Voltage, light, radio symbols, timing",
+          "Physical medium"
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "text": "The postal analogy helps at first: a letter's contents are the application data, an envelope with a recipient process address is transport, a postal address is IP, and the local delivery truck route is the link. Remember it is an analogy: real protocols multiplex packets, fragment, retransmit, encrypt and change link headers at every hop. Avoid saying that one layer's address is used by another; each layer uses its own identifiers for its own scope."
+    },
+    {
+      "type": "callout",
+      "variant": "key-points",
+      "title": "Encapsulation in one sentence",
+      "content": [
+        {
+          "type": "text",
+          "text": "Sender side: data → segment/datagram → IP packet → link frame → signals. Receiver side: signals → frame → packet → segment/datagram → application data. Routers forward IP packets between links; switches forward link frames within a local network."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "A first packet journey"
+    },
+    {
+      "type": "text",
+      "text": "Suppose you open https://example.org in a browser. The browser and operating system first resolve the name through DNS (if not cached), establish a transport connection (typically TCP to port 443, with TLS negotiation inside it), then send an HTTP request. The IP layer chooses whether the destination is local or reachable via a default gateway, and the link layer builds frames for the next hop. Each router forwards the packet toward the destination using its routing table; the destination host reverses the encapsulation and returns a response. Later lessons unpack each stage."
+    },
+    {
+      "type": "text",
+      "text": "You can inspect basic network configuration with read-only commands on Linux. Interface names like eth0, enp3s0, wlan0 or lo differ between machines and distributions; exact output varies:"
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "ip -brief address\nip route\nping -c 3 127.0.0.1"
+    },
+    {
+      "type": "text",
+      "text": "Sample output for illustration:"
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "lo               UNKNOWN        127.0.0.1/8 ::1/128\nenp3s0           UP             192.168.1.25/24\nwlan0            DOWN\n\ndefault via 192.168.1.1 dev enp3s0 proto dhcp metric 100\n192.168.1.0/24 dev enp3s0 proto kernel scope link src 192.168.1.25\n\nPING 127.0.0.1 (127.0.0.1) 56(84) bytes of data.\n64 bytes from 127.0.0.1: icmp_seq=1 ttl=64 time=0.03 ms"
+    },
+    {
+      "type": "text",
+      "text": "ip -brief address shows interfaces and assigned IP addresses; ip route displays the routing table including the default route; ping to 127.0.0.1 tests the local loopback stack and sends only to your own machine. On Windows and macOS command syntax differs; this Track uses Linux examples and explains concepts independently of the tool. VΞRN displays commands but never executes them on your machine."
+    },
+    {
+      "type": "heading",
+      "text": "Latency, bandwidth, throughput and loss"
+    },
+    {
+      "type": "table",
+      "caption": "Common performance measures",
+      "columns": [
+        "Measure",
+        "Meaning",
+        "Example / caveat"
+      ],
+      "rows": [
+        [
+          "Bandwidth",
+          "Capacity of a link or path (bits per second)",
+          "A 1 Gbps Ethernet link can theoretically carry 1 billion bits per second, less after overhead"
+        ],
+        [
+          "Throughput",
+          "Actual useful data rate delivered",
+          "A 100 Mbps path may carry far less due to distance, contention, protocol overhead or server limits"
+        ],
+        [
+          "Latency / delay",
+          "Time for data to cross the network",
+          "Propagation (distance), transmission/serialisation, queueing and processing delays add together"
+        ],
+        [
+          "RTT",
+          "Round-trip time between two endpoints",
+          "TCP handshakes and request-response protocols depend on RTT"
+        ],
+        [
+          "Jitter",
+          "Variation in delay between packets",
+          "Affects real-time voice, video and games more than bulk downloads"
+        ],
+        [
+          "Packet loss",
+          "Some packets never arrive or are dropped",
+          "Causes retransmission in TCP and visible gaps/degradation in real-time UDP streams"
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "text": "As a simple calculation, sending an 8 MB file over an ideal 100 Mbps link takes roughly 8 × 8 = 64 megabits / 100 megabits per second ≈ 0.64 seconds of serialisation time, before protocol overhead, distance, congestion or retransmissions. The 8 factor converts bytes to bits. Real-world throughput is usually lower than the advertised link rate. A satellite link may have high bandwidth yet high propagation latency; a congested local link may have low latency when idle but high queueing delay under heavy load."
+    },
+    {
+      "type": "heading",
+      "text": "Safe network inspection habits"
+    },
+    {
+      "type": "text",
+      "text": "Network tools range from harmless local inspection to packet capture and configuration changes. In this Track, read-only inspection commands are labelled and configuration changes are shown as conceptual/model commands for an authorised lab. Do not scan, intercept or disrupt networks you do not own or have permission to test. Capture only traffic on your own machine or an authorised lab network, and remember that packet captures can contain personal data and credentials even when encrypted traffic hides payloads."
+    },
+    {
+      "type": "callout",
+      "variant": "warning",
+      "title": "Own your lab",
+      "content": [
+        {
+          "type": "text",
+          "text": "Port scanning, packet capture, Wi-Fi monitoring and injecting traffic can violate privacy and law when used on networks you do not control. All practical exercises in this Track are designed for your own local machine or an isolated, explicitly authorised lab. VΞRN cannot verify where you run a command; you are responsible for choosing a lawful, safe environment."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Check your understanding"
+    },
+    {
+      "type": "ordering",
+      "prompt": "Put the sender-side encapsulation steps in order from application data to transmitted bits.",
+      "items": [
+        {
+          "id": "link",
+          "text": "Link layer wraps the packet in a frame with link addresses and FCS"
+        },
+        {
+          "id": "app",
+          "text": "Application creates data for the network service"
+        },
+        {
+          "id": "bits",
+          "text": "Physical layer transmits bits/signals on the medium"
+        },
+        {
+          "id": "transport",
+          "text": "TCP or UDP adds ports and transport headers"
+        },
+        {
+          "id": "ip",
+          "text": "IP adds source and destination addresses and forms a packet"
+        }
+      ],
+      "answer": [
+        "app",
+        "transport",
+        "ip",
+        "link",
+        "bits"
+      ],
+      "explanation": "Application data becomes a transport segment/datagram, then an IP packet, then a link frame, and finally physical signals. The receiver reverses the process.",
+      "hint": "Each lower layer takes the data unit from the layer above as its payload."
+    },
+    {
+      "type": "matching",
+      "prompt": "Match each protocol layer or data unit with its main role.",
+      "pairs": [
+        {
+          "left": "Transport layer",
+          "right": "Delivers data between processes using ports and TCP/UDP"
+        },
+        {
+          "left": "Internet layer",
+          "right": "Addresses and routes packets between networks using IP"
+        },
+        {
+          "left": "Link layer",
+          "right": "Moves frames across a local link using MAC/link addressing"
+        },
+        {
+          "left": "Frame",
+          "right": "Data unit at the link layer, carrying an IP packet as payload"
+        }
+      ],
+      "explanation": "Transport handles process delivery, internet handles logical addressing/routing, link handles local frame delivery, and a frame is the link-layer data unit.",
+      "hint": "Separate process-to-process, host/network-to-network, local link and link data unit."
+    },
+    {
+      "type": "choice",
+      "prompt": "Which statement best describes a protocol?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "An agreed set of rules for message format, addressing, sequencing and error handling",
+          "feedback": "Correct: protocols let independent systems interoperate."
+        },
+        {
+          "id": "b",
+          "text": "A physical cable connecting two computers",
+          "feedback": "A cable is a medium; protocols are the rules communicated over it."
+        },
+        {
+          "id": "c",
+          "text": "Any device that forwards Ethernet frames",
+          "feedback": "That describes a switch, not the rules themselves."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "A protocol is the agreement on how messages are formatted and handled. Devices and media carry the resulting signals and frames.",
+      "hint": "Think about what two systems must agree on before exchanging meaningful messages."
+    },
+    {
+      "type": "fill_blank",
+      "prompt": "Complete the statement: a ______ is a set of rules that defines how devices format, address and exchange messages.",
+      "content": [
+        {
+          "blank": true,
+          "accept": [
+            "protocol"
+          ],
+          "size": 8
+        },
+        " defines how devices format, address and exchange messages."
+      ],
+      "explanation": "A protocol is an agreed set of communication rules. HTTP, DNS, TCP, IP and Ethernet are all protocols at different layers.",
+      "hint": "The same word appears in law, medicine and networking for agreed procedures."
+    },
+    {
+      "type": "text_input",
+      "prompt": "How many megabits are in 10 megabytes? Enter just the number.",
+      "accept": [
+        "80"
+      ],
+      "explanation": "10 megabytes × 8 bits per byte = 80 megabits. Link rates are usually stated in bits per second, so unit conversion matters when estimating transfer time.",
+      "compare": "numeric",
+      "hint": "One byte is 8 bits.",
+      "placeholder": "number",
+      "input": "number"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why is layering useful when troubleshooting a network?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "You can check one layer's evidence at a time and narrow where communication fails",
+          "feedback": "Correct: link/cabling, IP routing, transport/ports and application behaviour can be tested separately."
+        },
+        {
+          "id": "b",
+          "text": "It guarantees that packets never get lost",
+          "feedback": "Layering organises services; it does not eliminate loss or guarantee delivery at every layer."
+        },
+        {
+          "id": "c",
+          "text": "It makes all network devices operate at the physical layer",
+          "feedback": "Devices operate at different layers; switches use link frames and routers use IP packets."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "Layering separates concerns. A structured troubleshooting approach checks local link/interface first, then IP/gateway, then DNS/transport/application, gathering evidence rather than guessing.",
+      "hint": "How do layered models help isolate a fault such as 'the website does not load'?"
+    },
+    {
+      "type": "heading",
+      "text": "Recap"
+    },
+    {
+      "type": "callout",
+      "variant": "key-points",
+      "title": "Remember these ideas",
+      "content": [
+        {
+          "type": "text",
+          "text": "A network connects hosts via links; LANs cover a local site, WANs connect sites and the Internet connects networks."
+        },
+        {
+          "type": "text",
+          "text": "Protocols define communication rules; layers organise responsibilities and let technologies evolve independently."
+        },
+        {
+          "type": "text",
+          "text": "OSI is a conceptual seven-layer reference; TCP/IP is the practical four-layer Internet suite (application, transport, internet, link)."
+        },
+        {
+          "type": "text",
+          "text": "Sender encapsulation wraps application data in transport segment/datagram, IP packet and link frame; the receiver decapsulates in reverse."
+        },
+        {
+          "type": "text",
+          "text": "Latency, bandwidth, throughput, jitter and packet loss are different measures. Use read-only commands on your own machine/lab and respect authorization boundaries."
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "content": [
+        "Library references for protocols and tools include ",
+        {
+          "type": "link",
+          "text": "TCP/IP",
+          "href": "library/tcp-ip/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "HTTP",
+          "href": "library/http/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "TLS",
+          "href": "library/tls/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "DNS",
+          "href": "library/dns/"
+        },
+        " and ",
+        {
+          "type": "link",
+          "text": "curl",
+          "href": "library/curl/"
+        },
+        ". Next, you will survey physical and logical topologies, media and the devices that connect them."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Next: Topologies, Devices and Media"
+    }
+  ],
+  "sources": [
+    {
+      "id": "rfc1122",
+      "title": "RFC 1122 — Requirements for Internet Hosts",
+      "url": "https://www.rfc-editor.org/rfc/rfc1122.html",
+      "publisher": "Internet Engineering Task Force",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "rfc791",
+      "title": "RFC 791 — Internet Protocol",
+      "url": "https://www.rfc-editor.org/rfc/rfc791.html",
+      "publisher": "Internet Engineering Task Force",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "linux-net",
+      "title": "Linux Kernel Networking Documentation",
+      "url": "https://docs.kernel.org/networking/index.html",
+      "publisher": "Linux Kernel Documentation",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "ip-man",
+      "title": "ip(8) — Linux manual page",
+      "url": "https://man7.org/linux/man-pages/man8/ip.8.html",
+      "publisher": "Linux man-pages project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "ping-man",
+      "title": "ping(8) — Linux manual page",
+      "url": "https://man7.org/linux/man-pages/man8/ping.8.html",
+      "publisher": "Linux man-pages project",
+      "accessed": "2026-12-16"
+    }
+  ]
+}

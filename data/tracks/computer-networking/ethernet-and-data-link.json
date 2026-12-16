@@ -1,0 +1,509 @@
+{
+  "schema_version": 1,
+  "id": "ethernet-and-data-link",
+  "title": "Ethernet and Data Link",
+  "description": "Ethernet frames, MAC addresses, switching, ARP, error detection, MTU and local versus remote delivery.",
+  "content": [
+    {
+      "type": "text",
+      "text": "IP can route packets between networks, but on a local Ethernet or Wi-Fi segment something must deliver frames to the right interface. The data-link layer adds local addressing and frame boundaries, detects transmission errors and coordinates access to the medium. Ethernet and ARP are the most common examples you will meet on wired LANs."
+    },
+    {
+      "type": "heading",
+      "text": "Learning objectives"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Describe an Ethernet frame's main fields and explain what MAC addresses identify.",
+        "Explain unicast, broadcast and multicast destination addresses and how a switch learns/forwards frames.",
+        "Trace ARP resolution for local delivery and explain why remote destinations use the gateway's MAC address.",
+        "Explain error detection with FCS/CRC, MTU and the difference between a collision domain and modern switched Ethernet.",
+        "Use read-only commands and controlled captures to inspect link-layer state safely."
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "note",
+      "title": "Before you start",
+      "content": [
+        {
+          "type": "text",
+          "text": "You need the layer model and device roles from lessons 1–2. Packet capture is optional and only for your own machine or an authorised isolated lab; do not capture other people's traffic."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Frames and MAC addresses"
+    },
+    {
+      "type": "text",
+      "text": "Ethernet is a family of IEEE 802.3 link-layer standards ubiquitous on wired LANs. The data-link layer takes an IP packet (or another network-layer payload) and wraps it in a frame that can be sent across one link. A frame provides link-level source and destination addresses, identifies the payload protocol (EtherType), carries the payload and includes a Frame Check Sequence for error detection. It does not survive end-to-end across routers; each link hop builds a new frame.",
+      "source_ref": "linux-net"
+    },
+    {
+      "type": "table",
+      "caption": "Simplified Ethernet II frame fields",
+      "columns": [
+        "Field",
+        "Typical size",
+        "Purpose"
+      ],
+      "rows": [
+        [
+          "Destination MAC",
+          "6 bytes",
+          "Link address of the next-hop interface on this local link"
+        ],
+        [
+          "Source MAC",
+          "6 bytes",
+          "Link address of the sending interface"
+        ],
+        [
+          "EtherType / VLAN tag",
+          "2 bytes (+ optional 4-byte 802.1Q tag)",
+          "Identifies the payload protocol (for example IPv4 or IPv6); VLAN tag adds VLAN ID/priority"
+        ],
+        [
+          "Payload",
+          "0–1500 bytes typical",
+          "Usually an IP packet; MTU is the maximum payload size, commonly 1500 bytes"
+        ],
+        [
+          "Frame Check Sequence (FCS)",
+          "4 bytes",
+          "CRC-based check for accidental bit errors during transmission"
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "text": "A MAC address is normally a 48-bit value written as six hexadecimal octets, such as 02:1a:2b:3c:4d:5e. The first bit of the first octet distinguishes unicast (0) from multicast (1); the all-ones address FF:FF:FF:FF:FF:FF is broadcast. Some addresses are locally administered or randomised by operating systems, so a MAC address is a link-local identifier, not a global proof of a device's identity or manufacturer. MAC addresses identify interfaces on a link; IP addresses identify hosts/interfaces logically across networks; ports identify processes at transport layer."
+    },
+    {
+      "type": "definition",
+      "items": [
+        {
+          "term": "Frame",
+          "definition": "Data-link layer protocol data unit containing link headers, payload and FCS."
+        },
+        {
+          "term": "MAC address",
+          "definition": "48-bit link-layer address used to deliver frames on a local Ethernet link."
+        },
+        {
+          "term": "Unicast",
+          "definition": "Frame addressed to one destination MAC address."
+        },
+        {
+          "term": "Broadcast",
+          "definition": "Frame addressed to all interfaces in the LAN broadcast domain (FF:FF:FF:FF:FF:FF on Ethernet)."
+        },
+        {
+          "term": "Multicast",
+          "definition": "Frame addressed to a group of interested receivers using a multicast MAC/address."
+        },
+        {
+          "term": "Switch table",
+          "definition": "A switch's learned mapping from MAC addresses to ports, aged over time."
+        },
+        {
+          "term": "ARP",
+          "definition": "Address Resolution Protocol mapping an IPv4 address to a link-layer MAC address on a local network."
+        },
+        {
+          "term": "VLAN",
+          "definition": "A logical layer-2 partition of a switch/bridged network that separates broadcast domains."
+        },
+        {
+          "term": "CRC",
+          "definition": "Cyclic redundancy check used in an FCS to detect accidental bit errors."
+        },
+        {
+          "term": "MTU",
+          "definition": "Maximum transmission unit: largest IP packet payload a link can carry without fragmentation (for example 1500 bytes on standard Ethernet)."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Switching: learning and forwarding"
+    },
+    {
+      "type": "text",
+      "text": "A switch forwards frames between its ports at layer 2. When a frame arrives, the switch reads the source MAC and records “this MAC was seen on port N” in its MAC address table, updating the entry. It then looks up the destination MAC: if the destination is known on another port, it forwards the frame only to that port; if the destination is unknown, it floods the frame to all other ports in the VLAN; if the destination is broadcast or a multicast address not constrained by snooping, it floods appropriately. The switch also filters frames: it does not send a unicast frame back out the port it arrived on unless the destination is on that port in a hub-like topology.",
+      "source_ref": "rfc826"
+    },
+    {
+      "type": "text",
+      "text": "For example, suppose PC A, PC B and a router are connected to switch ports 1, 2 and 3. The switch starts with an empty table. When A sends a frame to B, the switch floods it out ports 2 and 3 (not knowing B yet), but learns A→port 1 from the source MAC. When B replies, the switch learns B→port 2 and forwards directly to port 1. Future frames to B go only to port 2. Entries age out so stale mappings disappear when devices move or are replaced."
+    },
+    {
+      "type": "text",
+      "text": "A VLAN (IEEE 802.1Q) logically partitions a switch into separate layer-2 broadcast domains. Devices in different VLANs cannot exchange frames directly even if plugged into the same switch, and frames on trunk links carry a VLAN tag. VLANs improve segmentation and security hygiene when configured correctly, but they are not a substitute for routing/firewall policy or for properly securing physical ports."
+    },
+    {
+      "type": "heading",
+      "text": "ARP: mapping IPv4 to MAC on the local link"
+    },
+    {
+      "type": "text",
+      "text": "An IPv4 host needs a destination MAC address to build a frame. If the destination IP is on the local subnet, the host checks its ARP cache; if it does not know the MAC, it broadcasts an ARP request asking who has the destination IP address. The target replies with a unicast ARP reply containing its MAC. The sender caches the mapping temporarily. ARP is defined for IPv4; IPv6 uses Neighbor Discovery Protocol (NDP) messages over ICMPv6 instead.",
+      "source_ref": "rfc826"
+    },
+    {
+      "type": "table",
+      "caption": "ARP request and reply trip",
+      "columns": [
+        "Step",
+        "Message",
+        "Destination at layer 2",
+        "Purpose"
+      ],
+      "rows": [
+        [
+          "1",
+          "Host A needs MAC for 192.168.1.20",
+          "ARP request broadcast FF:FF:FF:FF:FF:FF",
+          "Ask local link who owns the IP"
+        ],
+        [
+          "2",
+          "Switch floods request to local LAN",
+          "Frame flooded within VLAN",
+          "ARPs are meant to reach the local segment, not routers"
+        ],
+        [
+          "3",
+          "Host B recognises its IP",
+          "ARP reply unicast to Host A's MAC",
+          "Provide Host B's MAC address"
+        ],
+        [
+          "4",
+          "Host A caches mapping",
+          "Subsequent unicast frame to B's MAC",
+          "Send IP packet directly on local link"
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "text": "If Host A wants to reach a remote destination outside its subnet, it does not ARP for the remote IP. It ARPs for its default gateway's IP, then sends the frame to the gateway's MAC while the IP packet still contains the remote destination IP. The router receives the frame, strips the link header, looks up the IP packet and builds a new frame for the next hop. This is a crucial distinction: IP addresses stay end-to-end (except when NAT changes them); link-layer addresses change hop by hop."
+    },
+    {
+      "type": "callout",
+      "variant": "tip",
+      "title": "MAC addresses are local",
+      "content": [
+        {
+          "type": "text",
+          "text": "A router interface has different MAC addresses on different links, and each hop builds a new frame. Seeing a frame's destination MAC tells you the next hop on that link, not the final destination host across the Internet. ARP itself is local and is not routed between subnets."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Error detection, MTU and collisions"
+    },
+    {
+      "type": "text",
+      "text": "The FCS uses a CRC over frame bits so the receiver can detect many accidental transmission errors; a corrupted frame is discarded, and upper protocols may retransmit if reliable delivery is needed. FCS does not provide authentication or encryption against an attacker who can modify frames. An MTU is the maximum IP packet size a link can carry as payload; standard Ethernet is usually 1500 bytes, though some links use jumbo frames when all devices along the path agree. IP may fragment IPv4 packets if a link is too small, while IPv6 relies on path MTU discovery and source fragmentation rules; unnecessary fragmentation hurts performance."
+    },
+    {
+      "type": "text",
+      "text": "Early shared Ethernet used hubs and half-duplex links where all devices competed in one collision domain using CSMA/CD. Modern switched Ethernet uses full-duplex point-to-point links between switch and host, eliminating collisions in normal operation, so collision counters are usually zero on healthy wired ports. A duplex mismatch or a hub reintroduced into a lab can cause collisions, late collisions and poor throughput. A broadcast storm or layer-2 loop (for example plugging two ports of a switch together without loop prevention) can overwhelm a VLAN; managed switches use Spanning Tree Protocol or similar features to block loops."
+    },
+    {
+      "type": "heading",
+      "text": "Frame path: local versus remote"
+    },
+    {
+      "type": "text",
+      "text": "Suppose Host A (192.168.1.10/24) sends to Host B (192.168.1.20/24). A compares network portions, sees B is local, ARPs for B's MAC and sends a frame directly through the switch to B. The switch forwards the frame using its MAC table; the router is not involved. If A instead sends to 203.0.113.50 (a remote address outside its /24), A sends the packet to its default gateway (for example 192.168.1.1), so the frame's destination MAC is the router's LAN interface. The router forwards the IP packet to the next hop and builds a new frame for that link; the destination host receives the packet after routers deliver it to its network."
+    },
+    {
+      "type": "callout",
+      "variant": "warning",
+      "title": "Safe link inspection and capture",
+      "content": [
+        {
+          "type": "text",
+          "text": "Read-only commands such as ip neigh, ip link and ip -s link inspect your own host. Packet capture tools can expose sensitive data; use Wireshark/tcpdump only on your own machine or an explicitly authorised isolated lab, never on shared or third-party networks. Display filters limit what you read but do not make captured data public-safe; treat captures as sensitive."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Inspecting the link layer safely"
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "ip -brief link\nip neigh\nip -s link show\n# On some systems:\n# arp -n\n# ethtool <interface>   (availability/permissions vary)"
+    },
+    {
+      "type": "text",
+      "text": "Read-only output concepts:"
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "2: enp3s0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc fq_codel state UP\n    link/ether 02:1a:2b:3c:4d:5e brd ff:ff:ff:ff:ff:ff\n192.168.1.1 dev enp3s0 lladdr 02:aa:bb:cc:dd:ee REACHABLE\n192.168.1.20 dev enp3s0 lladdr 02:11:22:33:44:55 STALE\n\nRX: packets ... errors 0 dropped 0 ...\nTX: packets ... errors 0 dropped 0 ..."
+    },
+    {
+      "type": "text",
+      "text": "ip -brief link shows interface state and MTU; ip neigh shows ARP/neighbor cache entries (IPv4 and IPv6); ip -s link shows interface counters including errors/drops. Output format varies across tools and systems. High errors might point to a cable/duplex/interface problem, while empty neighbor entries can be normal before communication. On an authorised Linux lab you can start a local capture with Wireshark and apply a display filter such as arp or eth.addr == <your-lab-mac>; keep captures short and only capture your lab traffic."
+    },
+    {
+      "type": "heading",
+      "text": "Check your understanding"
+    },
+    {
+      "type": "ordering",
+      "prompt": "Put local delivery of an IPv4 packet from Host A to Host B on the same /24 through a switch in order.",
+      "items": [
+        {
+          "id": "forward",
+          "text": "Switch forwards the frame to Host B's port"
+        },
+        {
+          "id": "arp",
+          "text": "Host A broadcasts an ARP request for Host B's IP because the MAC is not cached"
+        },
+        {
+          "id": "frame",
+          "text": "Host A builds a frame with destination MAC = Host B"
+        },
+        {
+          "id": "reply",
+          "text": "Host B sends a unicast ARP reply with its MAC"
+        },
+        {
+          "id": "deliver",
+          "text": "Host B receives the frame, decapsulates the IP packet and processes it"
+        }
+      ],
+      "answer": [
+        "arp",
+        "reply",
+        "frame",
+        "forward",
+        "deliver"
+      ],
+      "explanation": "Host A resolves Host B's MAC via ARP request/reply, builds a unicast Ethernet frame addressed to Host B, the switch forwards it using its MAC table, and Host B decapsulates the packet.",
+      "hint": "First resolve the local IP to a MAC if unknown, then build and switch the frame."
+    },
+    {
+      "type": "choice",
+      "prompt": "A switch receives a unicast frame whose destination MAC is not yet in its MAC table. What does it normally do?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "Learns the source MAC/port and floods the frame to all other ports in the VLAN",
+          "feedback": "Correct: unknown unicast is flooded while the switch learns from the source."
+        },
+        {
+          "id": "b",
+          "text": "Sends the frame back out the incoming port only",
+          "feedback": "The switch filters source-port forwarding for normal unicast; unknown destination is flooded to other ports in the VLAN."
+        },
+        {
+          "id": "c",
+          "text": "Sends the frame to a router to resolve the MAC",
+          "feedback": "Switches flood unknown unicast themselves; routers are not used for ordinary layer-2 MAC learning."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "The switch learns the source MAC on the ingress port. Since the destination MAC is unknown, it floods the frame to all other ports in the same VLAN; later replies allow learning the destination.",
+      "hint": "What information does the switch gain from the frame's source address, and what is missing about the destination?"
+    },
+    {
+      "type": "matching",
+      "prompt": "Match each term with its correct scope or meaning.",
+      "pairs": [
+        {
+          "left": "IP address",
+          "right": "Logical source/destination address used across networks"
+        },
+        {
+          "left": "MAC address",
+          "right": "Link-local interface address used in Ethernet frames"
+        },
+        {
+          "left": "ARP",
+          "right": "Resolves an IPv4 address to a MAC address on a local link"
+        },
+        {
+          "left": "MTU",
+          "right": "Maximum IP packet payload a link can carry without fragmentation"
+        }
+      ],
+      "explanation": "IP addresses are logical network addresses; MAC addresses identify link interfaces; ARP maps local IPv4 to MAC; MTU limits IP packet payload size on a link.",
+      "hint": "Separate logical end-to-end addressing, local frame addressing, IPv4 local resolution and size limit."
+    },
+    {
+      "type": "fill_blank",
+      "prompt": "Complete the sentence: when Host A sends to a remote IP outside its subnet, its Ethernet frame is addressed to the MAC of its default ______, not the remote host.",
+      "content": [
+        {
+          "blank": true,
+          "accept": [
+            "gateway",
+            "router"
+          ],
+          "size": 8
+        },
+        " and the IP packet still contains the remote destination IP."
+      ],
+      "explanation": "Host A sends the frame to its default gateway/router's MAC address on the local link. The IP packet keeps the remote destination IP; routers forward it hop by hop.",
+      "hint": "Which local device forwards traffic out of the subnet?"
+    },
+    {
+      "type": "text_input",
+      "prompt": "Ignoring preamble/start-frame delimiter, a standard Ethernet frame has a 14-byte header and 4-byte FCS. If the IP packet payload is 1500 bytes, what is the total frame size in bytes?",
+      "accept": [
+        "1518"
+      ],
+      "explanation": "14-byte Ethernet header + 1500-byte payload + 4-byte FCS = 1518 bytes, excluding the physical-layer preamble/SFD. VLAN tagging adds 4 bytes if present.",
+      "compare": "numeric",
+      "hint": "Add the header, payload and FCS: 14 + 1500 + 4.",
+      "placeholder": "number",
+      "input": "number"
+    },
+    {
+      "type": "choice",
+      "prompt": "What destination MAC address does Host A use when sending to a host on a different IP subnet?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "The MAC address of its default gateway/router interface on A's local subnet",
+          "feedback": "Correct: the local link frame goes to the gateway, which forwards the IP packet onward."
+        },
+        {
+          "id": "b",
+          "text": "The remote host's MAC address across the Internet",
+          "feedback": "A's host cannot ARP for a remote subnet host; link addresses are local to each hop."
+        },
+        {
+          "id": "c",
+          "text": "The broadcast MAC FF:FF:FF:FF:FF:FF for every remote packet",
+          "feedback": "Broadcast is not used for ordinary remote unicast traffic; A resolves and sends to the gateway's MAC."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "Host A sends to the default gateway's MAC on its local link. The IP packet retains the remote destination IP; the router builds a new frame for the next hop.",
+      "hint": "ARP is local; which device must receive the frame first?"
+    },
+    {
+      "type": "heading",
+      "text": "Recap"
+    },
+    {
+      "type": "callout",
+      "variant": "key-points",
+      "title": "Remember these ideas",
+      "content": [
+        {
+          "type": "text",
+          "text": "Ethernet frames carry link-layer source/destination MAC addresses, EtherType/payload and an FCS; MAC addresses are local identifiers, not global identity proof."
+        },
+        {
+          "type": "text",
+          "text": "Switches learn source MAC/port mappings and forward known unicast selectively, flood unknown unicast/broadcast within a VLAN and filter source ports."
+        },
+        {
+          "type": "text",
+          "text": "ARP resolves local IPv4 addresses to MAC addresses via broadcast request and unicast reply; remote traffic is sent to the default gateway's MAC."
+        },
+        {
+          "type": "text",
+          "text": "FCS/CRC detects accidental transmission errors; MTU limits IP payload (commonly 1500 bytes on Ethernet); modern switched full-duplex links largely avoid collisions, but loops/duplex issues still matter."
+        },
+        {
+          "type": "text",
+          "text": "Only inspect/capture your own machine or authorised lab traffic; read-only ip/neigh/link counters are a safe starting point."
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "content": [
+        "Library pages for capture/link tooling and components include ",
+        {
+          "type": "link",
+          "text": "Wireshark",
+          "href": "library/wireshark/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "Linux kernel",
+          "href": "library/linux-kernel/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "OpenWrt",
+          "href": "library/openwrt/"
+        },
+        " and ",
+        {
+          "type": "link",
+          "text": "TCP/IP",
+          "href": "library/tcp-ip/"
+        },
+        ". Next, you will scale addressing beyond one local link with IPv4 addresses, masks and subnets."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Next: IPv4 Addressing and Subnets"
+    }
+  ],
+  "sources": [
+    {
+      "id": "rfc826",
+      "title": "RFC 826 — Ethernet Address Resolution Protocol",
+      "url": "https://www.rfc-editor.org/rfc/rfc826.html",
+      "publisher": "Internet Engineering Task Force",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "linux-net",
+      "title": "Linux Kernel Networking Documentation",
+      "url": "https://docs.kernel.org/networking/index.html",
+      "publisher": "Linux Kernel Documentation",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "ip-man",
+      "title": "ip(8) — Linux manual page",
+      "url": "https://man7.org/linux/man-pages/man8/ip.8.html",
+      "publisher": "Linux man-pages project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "wireshark-docs",
+      "title": "Wireshark User's Guide",
+      "url": "https://www.wireshark.org/docs/wsug_html_chunked/",
+      "publisher": "Wireshark project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "linux-ip",
+      "title": "Linux Advanced Routing & Traffic Control / ip tool docs",
+      "url": "https://man7.org/linux/man-pages/man8/ip.8.html",
+      "publisher": "Linux man-pages project",
+      "accessed": "2026-12-16"
+    }
+  ]
+}

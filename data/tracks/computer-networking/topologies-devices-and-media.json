@@ -1,0 +1,616 @@
+{
+  "schema_version": 1,
+  "id": "topologies-devices-and-media",
+  "title": "Topologies, Devices and Media",
+  "description": "Topologies, copper/fibre/wireless media, forwarding devices, collision and broadcast domains.",
+  "content": [
+    {
+      "type": "text",
+      "text": "A network diagram is more than boxes and lines. Its topology describes how devices connect, its media determine distance and reliability, and its forwarding devices decide where traffic goes. This lesson compares common topologies, media and network devices so you can choose components and map a real home or small-office network."
+    },
+    {
+      "type": "heading",
+      "text": "Learning objectives"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Compare star, bus, ring and mesh topologies and distinguish physical from logical topology.",
+        "Compare twisted-pair copper, fibre, coaxial and wireless media in terms of distance, interference and cost.",
+        "Explain the roles of a hub, switch, router, access point, modem, firewall, client and server.",
+        "Distinguish collision domains from broadcast domains and predict where traffic is forwarded.",
+        "Choose suitable media and devices for small-network scenarios and document a read-only home/office topology."
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "note",
+      "title": "Before you start",
+      "content": [
+        {
+          "type": "text",
+          "text": "You need the host, link, LAN and layered-model concepts from lesson 1. No hardware purchase is required; examples use general device classes and Linux read-only interface inspection."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Topologies"
+    },
+    {
+      "type": "text",
+      "text": "Physical topology describes how devices are physically cabled or connected; logical topology describes how traffic flows or how devices appear to connect at a layer, which may differ. A modern Ethernet office is usually wired as a physical star from each device to a central switch, while at the IP layer it may look like one shared subnet whose hosts communicate through the switch.",
+      "source_ref": "linux-net"
+    },
+    {
+      "type": "table",
+      "caption": "Common topologies",
+      "columns": [
+        "Topology",
+        "Structure",
+        "Strengths",
+        "Limits"
+      ],
+      "rows": [
+        [
+          "Star",
+          "Each device connects to a central switch/access point",
+          "Easy adds and faults; one failed device cable affects one host; central device can be managed",
+          "Central device is a potential single point of failure; more cabling"
+        ],
+        [
+          "Bus",
+          "Devices share one backbone cable",
+          "Simple and low cabling for legacy small networks",
+          "Shared collisions, hard faults, single cable break takes down segment; largely historic in Ethernet"
+        ],
+        [
+          "Ring",
+          "Devices form a closed loop",
+          "Deterministic passing order in some legacy designs",
+          "A break or faulty node can disrupt the ring unless dual/redundant; uncommon in modern Ethernet access"
+        ],
+        [
+          "Mesh",
+          "Devices have multiple paths between them",
+          "Redundancy: multiple routes can survive a link failure",
+          "More links and management complexity/cost; wireless mesh shares radio capacity"
+        ],
+        [
+          "Hybrid",
+          "Combination of star/mesh/wireless/backbone",
+          "Fits requirements at each site/scale",
+          "Must document and avoid accidental loops without protocol support"
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "text": "Wireless access points create a shared radio medium for clients, while enterprise and home mesh systems may use a star-like wired backhaul or wireless mesh links between access points. Redundancy costs money and management effort; a home with one router does not need redundant links, while a small office may justify a second WAN path or dual-homed switch for a critical service."
+    },
+    {
+      "type": "definition",
+      "items": [
+        {
+          "term": "Topology",
+          "definition": "The physical or logical layout of links and devices in a network."
+        },
+        {
+          "term": "Medium",
+          "definition": "The physical channel carrying signals: copper, fibre, coaxial cable or radio."
+        },
+        {
+          "term": "Hub",
+          "definition": "A legacy layer-1 device that repeats incoming signals to all other ports, sharing one collision domain."
+        },
+        {
+          "term": "Switch",
+          "definition": "A layer-2 device that forwards Ethernet frames between ports based on MAC addresses and maintains a switching table."
+        },
+        {
+          "term": "Router",
+          "definition": "A layer-3 device that forwards IP packets between different IP networks using routing tables."
+        },
+        {
+          "term": "Access point",
+          "definition": "A device that bridges wireless clients into a wired network at layer 2, often integrated into a home router."
+        },
+        {
+          "term": "Modem",
+          "definition": "A device that converts between a service provider's physical medium/signalling (for example DSL, cable or fibre ONT) and an Ethernet handoff; home gateways often combine functions."
+        },
+        {
+          "term": "Firewall",
+          "definition": "A filtering device or software policy that permits or denies traffic according to rules/state."
+        },
+        {
+          "term": "Broadcast domain",
+          "definition": "The scope in which a layer-2 broadcast reaches devices; normally bounded by routers or VLANs."
+        },
+        {
+          "term": "Collision domain",
+          "definition": "A segment where multiple devices could contend on a shared half-duplex medium; modern switched full-duplex ports usually isolate one host per collision domain."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Media: copper, fibre, coaxial and wireless"
+    },
+    {
+      "type": "table",
+      "caption": "Comparing network media at a high level",
+      "columns": [
+        "Medium",
+        "Typical use",
+        "Strengths",
+        "Trade-offs"
+      ],
+      "rows": [
+        [
+          "Twisted-pair copper (Ethernet)",
+          "Desktop, server, access point uplinks up to around 100 m per cable category",
+          "Low cost, familiar connectors, Power over Ethernet on supported equipment",
+          "Distance limited; interference/grounding considerations; cable category and link speeds matter"
+        ],
+        [
+          "Fibre optic",
+          "Long-distance links, buildings, campuses, high-capacity data-centre/service-provider backbones",
+          "Very long reach, high bandwidth, immune to electrical interference",
+          "More expensive transceivers/termination, careful handling and cleaning, link budget planning"
+        ],
+        [
+          "Coaxial cable",
+          "Legacy LANs and cable-provider access networks",
+          "Can carry high-frequency broadband signals over shared provider infrastructure",
+          "Shared medium in cable access, older LAN standards largely replaced by Ethernet; grounding concerns"
+        ],
+        [
+          "Wireless (Wi-Fi etc.)",
+          "Phones, laptops, Internet of Things, temporary/mobile clients",
+          "No cabling to endpoints, convenient mobility",
+          "Shared radio medium, interference/range/walls, security and channel planning; generally less predictable than wired Ethernet"
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "text": "Choose media by requirements, not by slogans. A desktop doing large backups benefits from a wired Ethernet link; a phone needs Wi-Fi mobility; a long fibre run avoids Ethernet's ~100 m copper distance limit; an industrial or noisy environment may require proper shielding or fibre. Each medium also has its own standards and physical limits, and link speeds depend on the negotiated standard, not just the device label."
+    },
+    {
+      "type": "callout",
+      "variant": "tip",
+      "title": "Topology is not the same as IP subnet",
+      "content": [
+        {
+          "type": "text",
+          "text": "Devices wired to one switch can still be divided into multiple IP subnets with VLANs, and a mesh of links can carry many VLANs. Physical topology tells you which cable or radio path exists; logical IP/VLAN/routing configuration tells you how traffic is forwarded."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Devices and the layers they forward"
+    },
+    {
+      "type": "text",
+      "text": "A hub is a legacy physical-layer repeater: it sends incoming bits out every other port, so all connected devices share one collision domain and contend under half-duplex rules. Hubs are obsolete for modern Ethernet. A switch is a layer-2 device that learns which MAC addresses are on which port and forwards frames selectively; each full-duplex port normally forms its own collision domain. A router operates at layer 3, examines destination IP addresses and forwards packets between networks; it does not forward ordinary Ethernet broadcasts."
+    },
+    {
+      "type": "text",
+      "text": "Wireless access points bridge wireless clients at layer 2 into the wired LAN and coordinate shared radio access. Consumer devices often combine a router, switch, access point, DHCP server, firewall/NAT and sometimes modem/ONT into one home gateway, so calling the box simply “the router” hides several functions. Servers are hosts providing services (web, DNS, file storage); clients are hosts consuming them; many hosts act as both."
+    },
+    {
+      "type": "table",
+      "caption": "Forwarding device summary",
+      "columns": [
+        "Device",
+        "Layer",
+        "What it forwards by",
+        "Separates?"
+      ],
+      "rows": [
+        [
+          "Hub",
+          "1 (physical)",
+          "Repeats bits to all other ports",
+          "No collision or broadcast separation"
+        ],
+        [
+          "Switch",
+          "2 (data link)",
+          "Destination MAC address; learns source MAC/port",
+          "Separates collision domains per port; one broadcast domain per VLAN"
+        ],
+        [
+          "Access point",
+          "2 (bridging)",
+          "Bridges wireless and wired frames; MAC/association",
+          "Segments radio contention; VLANs can separate broadcast domains"
+        ],
+        [
+          "Router",
+          "3 (network)",
+          "Destination IP address and routing table",
+          "Separates broadcast domains between interfaces; connects IP networks"
+        ],
+        [
+          "Firewall",
+          "3–7 depending on product",
+          "Rules/state on packets and sometimes application data",
+          "Enforces policy; often combined with a router"
+        ],
+        [
+          "Modem / ONT",
+          "1/2 access handoff",
+          "Converts provider physical signalling to Ethernet/fibre handoff",
+          "Depends on provider; handles WAN access"
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Collision and broadcast domains"
+    },
+    {
+      "type": "text",
+      "text": "A collision domain is the set of devices sharing a half-duplex medium where transmissions could collide. A hub creates one collision domain for all ports. Modern switched full-duplex Ethernet gives each port a point-to-point link, so collisions are rare and each port is its own collision domain; duplex mismatches or a hub reintroduced into a lab can bring collisions back. CSMA/CD was the classic shared-Ethernet access method, largely historical in switched full-duplex LANs."
+    },
+    {
+      "type": "text",
+      "text": "A broadcast domain is the set of layer-2 devices reached by an Ethernet broadcast such as FF:FF:FF:FF:FF:FF, used by ARP requests and some discovery protocols. A switch forwards broadcasts to all ports in the same VLAN; a router does not forward ordinary LAN broadcasts between interfaces. VLANs logically split one physical switch into multiple broadcast domains, and a router or layer-3 switch routes between them. Excessive broadcasts or a layer-2 loop can cause a broadcast storm; loop-prevention protocols such as Spanning Tree exist for redundant switched topologies."
+    },
+    {
+      "type": "heading",
+      "text": "A home/small-office walkthrough"
+    },
+    {
+      "type": "text",
+      "text": "A typical fibre or cable home connection might look like this: provider fibre/cable → ONT or modem → router/firewall → integrated switch/access point → wired desktops, wireless laptops/phones and possibly a guest network. In a small office, there may be a separate switch for wired desks, one or more access points for Wi-Fi, a server/NAS on a wired VLAN, and an isolated guest/IoT network. ISP uplinks are often a WAN interface with a public IPv4/IPv6 address; private LAN devices share connectivity through the router and often NAT for IPv4."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "ip -brief link\nip -brief address\nip route\n# On an authorised Linux lab, wireless/interface tools vary:\n# iw dev\n# bridge link show"
+    },
+    {
+      "type": "text",
+      "text": "These commands are read-only where available. ip -brief link lists interfaces and state; ip -brief address shows assigned addresses; ip route shows the default gateway and local routes. A sample Linux device might show an Ethernet interface UP and a wireless interface DOWN, meaning the wireless radio is disabled or not connected. Exact names and command availability differ across Linux, Windows, macOS and network appliances. VΞRN never runs these commands."
+    },
+    {
+      "type": "heading",
+      "text": "Choosing topology, media and devices"
+    },
+    {
+      "type": "text",
+      "text": "Start with requirements: how many users/devices, expected growth, reliability needs, coverage, budget and security boundaries. A single home router with star Ethernet and Wi-Fi is usually adequate for a flat trusted LAN plus a guest SSID. A small office may use a wired star backbone with central switch(es), access points on wired ports, a router/firewall with separate guest/IoT VLANs, and a wired server or NAS. A lab can practise a simulated topology before changing real hardware."
+    },
+    {
+      "type": "table",
+      "caption": "Scenario choices to reason about",
+      "columns": [
+        "Scenario",
+        "Good starting choice",
+        "Why"
+      ],
+      "rows": [
+        [
+          "Desktop needing reliable high-throughput access",
+          "Wired Ethernet to a switch",
+          "Predictable full-duplex bandwidth, lower latency and no shared radio contention"
+        ],
+        [
+          "Phone and laptop moving around a home",
+          "Wi-Fi access points with secure WPA2/WPA3",
+          "Mobility and convenience matter; plan coverage and strong authentication"
+        ],
+        [
+          "Connecting two buildings 500 m apart",
+          "Fibre link with appropriate transceivers",
+          "Ethernet twisted pair is limited to ~100 m; fibre supports long distance and high bandwidth"
+        ],
+        [
+          "Single small flat with a few devices",
+          "One home gateway (router + switch + AP)",
+          "Combines functions at low cost; document admin password and update firmware"
+        ],
+        [
+          "Separating guests/Internet-of-Things from work devices",
+          "Guest SSID/VLAN with firewall policy or separate router segment",
+          "Limits lateral access if an untrusted device is compromised; requires correct router/VLAN/firewall configuration"
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Safe network inspection checklist"
+    },
+    {
+      "type": "steps",
+      "items": [
+        {
+          "title": "Draw what exists",
+          "content": [
+            {
+              "type": "text",
+              "text": "List devices (modem/ONT, router, switch, access points, hosts, servers) and physical links. Mark which box combines multiple functions so you do not assume a separate switch or firewall exists."
+            }
+          ]
+        },
+        {
+          "title": "Inspect interfaces read-only",
+          "content": [
+            {
+              "type": "text",
+              "text": "On Linux run ip -brief link, ip -brief address and ip route. On other systems use their equivalent status commands. Do not run commands that change interface state or configuration."
+            }
+          ]
+        },
+        {
+          "title": "Map logical networks on paper",
+          "content": [
+            {
+              "type": "text",
+              "text": "Note which interfaces are LAN versus WAN, which devices share a broadcast domain and where a router separates networks. Subnets and DHCP come in later lessons; leave placeholders if unknown."
+            }
+          ]
+        },
+        {
+          "title": "Document trade-offs",
+          "content": [
+            {
+              "type": "text",
+              "text": "Record why a medium/device choice fits the requirements and where a single point of failure exists. Keep the diagram updated; undocumented cabling and daisy-chained consumer switches create confusing loops and outages."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Check your understanding"
+    },
+    {
+      "type": "matching",
+      "prompt": "Match each device with its main forwarding role.",
+      "pairs": [
+        {
+          "left": "Switch",
+          "right": "Forwards Ethernet frames using a learned MAC/port table"
+        },
+        {
+          "left": "Router",
+          "right": "Forwards IP packets between different networks using routes"
+        },
+        {
+          "left": "Access point",
+          "right": "Bridges wireless clients into a wired layer-2 network"
+        },
+        {
+          "left": "Hub",
+          "right": "Repeats incoming bits to all other ports, creating one collision domain"
+        }
+      ],
+      "explanation": "A switch forwards frames at layer 2, a router forwards IP packets at layer 3, an access point bridges wireless/wired frames, and a legacy hub repeats bits across a shared collision domain.",
+      "hint": "Separate layer-2 frame forwarding, layer-3 packet forwarding, wireless bridging and legacy bit repeating."
+    },
+    {
+      "type": "choice",
+      "prompt": "Which medium is the most appropriate starting choice for a reliable 500 m link between two buildings?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "Fibre optic cable",
+          "feedback": "Correct: twisted-pair Ethernet is normally limited to about 100 m per run; fibre supports far greater distance."
+        },
+        {
+          "id": "b",
+          "text": "A standard 100 m Ethernet patch lead",
+          "feedback": "Copper Ethernet runs are distance-limited (~100 m per standard category design), far short of 500 m."
+        },
+        {
+          "id": "c",
+          "text": "A USB cable between two computers",
+          "feedback": "USB is not a network building link over that distance; it has short cable limits."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "Standard twisted-pair Ethernet is designed for runs up to about 100 m. Fibre is the usual choice for longer building-to-building links, with appropriate transceivers and installation.",
+      "hint": "Compare the distance limit of standard twisted-pair Ethernet with inter-building requirements."
+    },
+    {
+      "type": "ordering",
+      "prompt": "Put a simple provider-to-host path in order for a home network using separate devices.",
+      "items": [
+        {
+          "id": "host",
+          "text": "A wired or wireless host reaches the local network"
+        },
+        {
+          "id": "isp",
+          "text": "The provider service reaches the premises"
+        },
+        {
+          "id": "switch",
+          "text": "A switch or access point connects local devices"
+        },
+        {
+          "id": "router",
+          "text": "The router/firewall separates the LAN from the WAN and forwards traffic"
+        },
+        {
+          "id": "modem",
+          "text": "A modem/ONT converts provider signalling to an Ethernet handoff"
+        }
+      ],
+      "answer": [
+        "isp",
+        "modem",
+        "router",
+        "switch",
+        "host"
+      ],
+      "explanation": "Provider service reaches the modem/ONT, which hands off to the router/firewall; the router connects the WAN to the LAN, where a switch/access point reaches the host.",
+      "hint": "Follow the traffic from outside the building toward an end host."
+    },
+    {
+      "type": "fill_blank",
+      "prompt": "Complete the sentence: a ______ isolates collision domains by forwarding Ethernet frames per port, while a router separates IP networks and broadcast domains.",
+      "content": [
+        {
+          "blank": true,
+          "accept": [
+            "switch"
+          ],
+          "size": 6
+        },
+        " isolates collision domains"
+      ],
+      "explanation": "A switch forwards frames between ports based on MAC addresses; each full-duplex port is normally its own collision domain. A router forwards IP packets between networks and separates broadcast domains.",
+      "hint": "Which layer-2 device uses a MAC address table and offers dedicated full-duplex ports?"
+    },
+    {
+      "type": "choice",
+      "prompt": "Which statement about broadcast domains is correct for a typical small network?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "A router does not forward ordinary Ethernet broadcasts between its LAN and WAN interfaces; VLANs can split a switch into separate broadcast domains",
+          "feedback": "Correct: broadcasts stay within a layer-2 broadcast domain/VLAN unless specially relayed."
+        },
+        {
+          "id": "b",
+          "text": "Every switch port is always its own broadcast domain regardless of VLAN configuration",
+          "feedback": "A switch forwards broadcasts within a VLAN; full-duplex ports separate collision domains, not broadcast domains by default."
+        },
+        {
+          "id": "c",
+          "text": "Wi-Fi access points broadcast to every network on the Internet",
+          "feedback": "Access points bridge local wireless/wired frames locally; routers isolate LAN broadcast domains from WANs."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "Routers normally do not forward Ethernet broadcasts between IP interfaces. VLANs logically partition a switch into multiple broadcast domains; bridges/access points remain within a layer-2 domain.",
+      "hint": "Which device is a layer-3 boundary, and how do VLANs affect layer-2 broadcast scope?"
+    },
+    {
+      "type": "text_input",
+      "prompt": "Which network device forwards IP packets between different IP networks using a routing table?",
+      "accept": [
+        "router",
+        "a router"
+      ],
+      "explanation": "A router operates at the internet/network layer, examines destination IP addresses and forwards packets between networks using routing tables.",
+      "compare": "ci",
+      "hint": "It operates at layer 3 and connects LAN to WAN or between subnets.",
+      "placeholder": "device"
+    },
+    {
+      "type": "heading",
+      "text": "Recap"
+    },
+    {
+      "type": "callout",
+      "variant": "key-points",
+      "title": "Remember these ideas",
+      "content": [
+        {
+          "type": "text",
+          "text": "Topology can be physical or logical; star is common for wired LANs, mesh adds redundancy at cost/complexity, and wireless is a shared radio medium."
+        },
+        {
+          "type": "text",
+          "text": "Copper twisted pair is cheap and common but distance-limited; fibre reaches far with high bandwidth; coaxial is largely legacy/provider access; Wi-Fi offers mobility with interference trade-offs."
+        },
+        {
+          "type": "text",
+          "text": "Hubs repeat bits (legacy); switches forward frames by MAC and separate collision domains; routers forward IP packets between networks and separate broadcast domains; access points bridge wireless to wired."
+        },
+        {
+          "type": "text",
+          "text": "A home gateway often combines modem/ONT, router, switch, access point, DHCP and firewall functions; document which functions exist."
+        },
+        {
+          "type": "text",
+          "text": "Read-only interface inspection and a clear topology diagram are safer than changing hardware or interfaces without a plan."
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "content": [
+        "Library entries for router platforms and tools include ",
+        {
+          "type": "link",
+          "text": "OpenWrt",
+          "href": "library/openwrt/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "OPNsense",
+          "href": "library/opnsense/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "pfSense",
+          "href": "library/pfsense/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "VyOS",
+          "href": "library/vyos/"
+        },
+        " and ",
+        {
+          "type": "link",
+          "text": "Pi-hole",
+          "href": "library/pi-hole/"
+        },
+        ". Next, you will examine how Ethernet frames, MAC addresses and ARP deliver data across one local link."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Next: Ethernet and the Data Link Layer"
+    }
+  ],
+  "sources": [
+    {
+      "id": "linux-net",
+      "title": "Linux Kernel Networking Documentation",
+      "url": "https://docs.kernel.org/networking/index.html",
+      "publisher": "Linux Kernel Documentation",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "rfc1122",
+      "title": "RFC 1122 — Requirements for Internet Hosts",
+      "url": "https://www.rfc-editor.org/rfc/rfc1122.html",
+      "publisher": "Internet Engineering Task Force",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "openwrt-docs",
+      "title": "OpenWrt Documentation",
+      "url": "https://openwrt.org/docs/start",
+      "publisher": "OpenWrt project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "wireshark-docs",
+      "title": "Wireshark User's Guide",
+      "url": "https://www.wireshark.org/docs/wsug_html_chunked/",
+      "publisher": "Wireshark project",
+      "accessed": "2026-12-16"
+    }
+  ]
+}
