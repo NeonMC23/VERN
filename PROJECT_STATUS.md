@@ -1,9 +1,9 @@
 # VΞRN — Project Status
 
-**Snapshot:** 2026-12-15 (after M6 Tracks cleanup and Programming Foundations)
-**Branch / HEAD:** `main` — M6 Tracks cleanup and Programming Foundations commits on top of M5
+**Snapshot:** 2026-12-16 (after Phase 2 Operating Systems & Linux)
+**Branch / HEAD:** `main` — Phase 2 Operating Systems & Linux commits on top of M6
 **Upstream:** `origin/main` at `https://github.com/NeonMC23/VERN.git`
-**Working tree:** clean after the final M6 commit
+**Working tree:** clean after the final Phase 2 commit
 **Primary deployment target:** GitHub Pages project page (`https://neonmc23.github.io/VERN/`)
 
 This document describes what exists in the repository, not what is planned. It is intentionally
@@ -14,14 +14,15 @@ blunt: the purpose is to make the next decision obvious.
 ## 1. One-paragraph summary
 
 VΞRN is a vanilla, static, JSON-driven technology knowledge base. Its **Library is mature**:
-262 catalogued entries (208 resources and 54 technical components), a generic renderer, a
+263 catalogued entries (209 resources and 54 technical components), a generic renderer, a
 searchable/filterable catalog with separate category/type axes, component pages with backlinks,
-reusable validation tooling and a passing language guard. **Digital Fundamentals** is a complete
-six-lesson course and **Programming Foundations** is a complete twelve-lesson Python course ending
-in the Study Session Log project. Both have learning objectives, explanations, examples, multiple
-exercise types, recaps and transitions. The Tracks engine remains general-purpose and dependency-free.
-The definitive curriculum (four families, thirteen Tracks, 144 lesson specifications) is documented
-in `TRACKS-CURRICULUM.md`: 18 lessons across two Tracks are implemented and eleven Tracks are planned;
+reusable validation tooling and a passing language guard. **Digital Fundamentals** (six lessons),
+**Programming Foundations** (twelve lessons ending in the Study Session Log project) and
+**Operating Systems & Linux** (twelve lessons ending in a workspace administration runbook) are
+complete public courses with learning objectives, explanations, examples, multiple exercise types,
+recaps and transitions. The Tracks engine remains general-purpose and dependency-free. The
+definitive curriculum (four families, thirteen Tracks, 144 lesson specifications) is documented in
+`TRACKS-CURRICULUM.md`: 30 lessons across three Tracks are implemented and ten Tracks are planned;
 no planned Track is published in the manifest yet.
 
 M4 redesigned the public interface: shared shell and navigation, complete dark/light tokens, compact
@@ -39,9 +40,9 @@ validation and reference debt.
 
 ### Library
 
-- 262 catalogued entries in `data/library/`: 208 resources and 54 technical components.
-- 262 IDs listed in `LIBRARY_RESOURCES`; no duplicate, missing or unlisted non-test file.
-- 269 JSON files in `data/library/` (262 catalogued + 6 `test-*` development fixtures + generated
+- 263 catalogued entries in `data/library/`: 209 resources and 54 technical components.
+- 263 IDs listed in `LIBRARY_RESOURCES`; no duplicate, missing or unlisted non-test file.
+- 270 JSON files in `data/library/` (263 catalogued + 6 `test-*` development fixtures + generated
   `_relations.json`).
 - Categories (`Operating System`, `Application`, `Browser`, `Extension`, `Website`, `Web Service`,
   `Web Tool`, `Web Technology`, `Component`) and technical types are separate controlled
@@ -79,8 +80,8 @@ validation and reference debt.
   reference aliases to existing IDs.
 - Added 46 curated technical component entries, converted 8 pre-existing component-like entries to
   the component model, and added 5 foundational protocol/tool entries (`http`, `tls`, `dns`, `git`,
-  `openssh`). The catalog held 261 entries at that point; a later M6 commit added the sourced `python`
-  reference, bringing the current total to 262.
+  `openssh`). The catalog held 261 entries at that point; M6 added the sourced `python` reference and
+  Phase 2 added the sourced GNU `bash` reference, bringing the current total to 263.
 - Added `component_type`, a Type filter, separate category/type labels in catalog rows and resource
   metadata, and a Component category colour.
 - Added component-page backlinks from generated `_relations.json` and related-component links for
@@ -90,12 +91,17 @@ validation and reference debt.
 
 ### Tracks
 
+- Phase 2 Operating Systems & Linux (2026-12-16): complete 12-lesson Track (76 exercises across all
+  five supported types) with official sources, safe command-lab distinctions, final workshop runbook
+  project and a sourced GNU `bash` Library reference. Existing Track IDs/routes and renderer contracts
+  were preserved.
 - Curriculum architecture (2026-12-15): `TRACKS-CURRICULUM.md` defines 13 Tracks across
   Foundations, Systems & Infrastructure, Software & Data, and Specialized Domains (144 lessons
-  total: 18 implemented across Digital Fundamentals and Programming Foundations, 126 planned lesson
-  specifications). It includes explicit prerequisites, cross-Track relationships, shared concept
-  ownership, exercise standards compatible with the five frozen exercise types, final projects and
-  verified Library reference anchors. Only implemented Tracks appear in the public manifest.
+  total: 30 implemented across Digital Fundamentals, Programming Foundations and Operating Systems &
+  Linux; 114 planned lesson specifications). It includes explicit prerequisites, cross-Track
+  relationships, shared concept ownership, exercise standards compatible with the five frozen
+  exercise types, final projects and verified Library reference anchors. Only implemented Tracks
+  appear in the public manifest.
 - M6 foundation cleanup (2026-12-15): fixed 13 silently dropped Digital Fundamentals text blocks;
   rendered missing prompts for `matching`/`ordering`; kept ordering keyboard focus on an enabled
   control after moving items; implemented the frozen D5 lesson provenance (`sources`/`source_ref`)
@@ -162,6 +168,29 @@ Every lesson has objectives, prerequisite reminders, worked examples, valid Pyth
 practice, recap and next-lesson transition. The final project is a local standard-library Python
 program stored in a local JSON file; VΞRN does not execute or store learner code or project files.
 
+#### Operating Systems & Linux course
+
+Twelve public lessons under stable Track ID `operating-systems-linux`:
+
+1. **Operating Systems Overview** — OS responsibilities, kernel/user space, OS families, distributions and boot-to-app path.
+2. **Kernel and System Calls** — privilege modes, system calls, libraries, drivers, `/proc` and safe inspection.
+3. **Processes and Scheduling** — process lifecycle, states, scheduling, signals, jobs and safe process control.
+4. **Threads and Concurrency** — threads versus processes, races, mutexes, deadlocks and thread inspection.
+5. **Memory Management** — virtual/physical memory, MMU/page tables, paging, page faults, address space and memory tools.
+6. **Filesystems and Storage** — paths, inodes, hard/symbolic links, mounts, ext4/Btrfs/ZFS and storage inspection.
+7. **Users, Groups and Permissions** — UIDs/GIDs, mode bits, octal permissions, umask, sudo, ACLs and least privilege.
+8. **Shell and Command Line** — terminals, navigation, quoting, variables, pipelines, redirection and safe Bash scripts.
+9. **Packages and Software Management** — package/repository trust, APT/dpkg, DNF/RPM/Zypper, pacman, apk, Flatpak/Snap/rpm-ostree and safe audits.
+10. **Services and Boot** — firmware, boot loaders, initramfs, init systems, systemd units, journals and safe service changes.
+11. **Administration and Troubleshooting** — evidence-based diagnosis, logs, resource tools, config change control, runbooks and escalation.
+12. **Linux System Workshop** — complete workspace administration runbook project with requirements, safe command examples, expected results, validation, rubric and extensions.
+
+Exercise coverage across the Track: **76 exercises** (`choice` 29, `text_input` 19, `matching` 12,
+`ordering` 11, `fill_blank` 5) with explanatory feedback and hints. All lessons include objectives,
+prerequisite reminders, definitions, progressive explanations, accurate Linux examples, official
+sources, recap and transition. The project is intended for a disposable VM/container/live session or
+a clearly documented conceptual workspace; VΞRN does not execute commands or store runbooks.
+
 ### Site chrome and infrastructure
 
 - Shared header/footer generated by `scripts/build-pages.py`.
@@ -212,7 +241,7 @@ program stored in a local JSON file; VΞRN does not execute or store learner cod
 
 | Area | What exists | What is missing |
 | --- | --- | --- |
-| Tracks content | Digital Fundamentals complete: 6 lessons; Programming Foundations complete: 12 lessons with 65 exercises and final project; definitive 13-Track curriculum documented | 11 Tracks are specified in `TRACKS-CURRICULUM.md` but not yet authored or published. No progress or completion state is stored. |
+| Tracks content | Digital Fundamentals complete: 6 lessons; Programming Foundations complete: 12 lessons with 65 exercises and final project; Operating Systems & Linux complete: 12 lessons with 76 exercises and workshop runbook project; definitive 13-Track curriculum documented | 10 Tracks are specified in `TRACKS-CURRICULUM.md` but not yet authored or published. No progress or completion state is stored. |
 | Tracks discovery | Track list, track page, lesson page | No progress indicator, no completion state, no recommended next lesson, no cross-links from Library. |
 | Library discovery | Strong catalog | No topic landing pages, no curated entry points, no relation graph, no "start here" guidance. |
 | About | Implemented introduction: purpose, philosophy, accessibility, privacy, current scope | No formal contribution guide or team/history page (deliberately not invented). |
@@ -234,7 +263,7 @@ program stored in a local JSON file; VΞRN does not execute or store learner cod
 - A license file (`LICENSE`) and a formal contribution guide.
 - GitHub Actions or any automated deployment/validation pipeline.
 - A “Tools” feature of any kind.
-- A content index or compact catalog payload to avoid fetching 262 full JSON files.
+- A content index or compact catalog payload to avoid fetching 263 full JSON files.
 
 ---
 
@@ -288,7 +317,7 @@ program stored in a local JSON file; VΞRN does not execute or store learner cod
 
 ### Performance and architecture
 
-12. **The catalog fetches 262 full JSON documents on load.** The catalogued corpus is about 3.8 MB
+12. **The catalog fetches 263 full JSON documents on load.** The catalogued corpus is about 3.8 MB
     (before compression); search deliberately indexes full content, but there is no compact index.
 13. **GitHub Pages serves Library routes with HTTP 404.** The page renders correctly but crawlers do not
     index it. This is a documented platform trade-off.
@@ -299,7 +328,7 @@ program stored in a local JSON file; VΞRN does not execute or store learner cod
 
 ### Interface
 
-- **The full 262-row catalog still needs a real-browser interaction pass.** Logic was exercised with a
+- **The full 263-row catalog still needs a real-browser interaction pass.** Logic was exercised with a
   full-dataset Node DOM harness, and the visual states with serialized previews using production CSS.
 - **The tag filter has 818 values.** It is scrollable and has styled scrollbars, but has no in-filter
   search yet; finding a rare tag still takes scrolling.
@@ -310,7 +339,7 @@ program stored in a local JSON file; VΞRN does not execute or store learner cod
 - **Light theme now needs a full-page pass**, including Tracks exercises and filter panels, not only
   the homepage.
 - **Google Fonts remains the only third-party runtime service.**
-- **The catalog still fetches all 262 JSON documents** on load.
+- **The catalog still fetches all 263 JSON documents** on load.
 
 ### Process
 
@@ -329,26 +358,26 @@ program stored in a local JSON file; VΞRN does not execute or store learner cod
 
 | Check | Result |
 | --- | --- |
-| JSON parse, all 262 catalogued Library files | Pass |
-| Required fields, all 262 catalogued files | Pass |
-| ID ↔ filename consistency, all 262 catalogued files | Pass |
-| Catalog list ↔ files | 262 listed, 262 present, no duplicates |
+| JSON parse, all 263 catalogued Library files | Pass |
+| Required fields, all 263 catalogued files | Pass |
+| ID ↔ filename consistency, all 263 catalogued files | Pass |
+| Catalog list ↔ files | 263 listed, 263 present, no duplicates |
 | Reverse index freshness | Pass — `_relations.json` matches canonical relationships |
 | Library validation (`scripts/validate-library.py`) | Pass — 0 errors; unresolved targets reported as warnings (strict mode fails on them) |
-| Track manifest ↔ lesson files | 2 public tracks / 18 lessons; 1 development fixture hidden |
-| Tracks validation (`scripts/validate-tracks.py`) | Pass — 0 errors, 0 warnings; manifest, IDs/order, blocks, exercises, provenance and media validated |
+| Track manifest ↔ lesson files | 3 public tracks / 30 lessons; 1 development fixture hidden |
+| Tracks validation (`scripts/validate-tracks.py`) | Pass — 0 errors, 0 warnings over 3 public tracks / 30 lessons plus hidden lab |
 | `node --check`, all JS | Pass |
 | `python3 -m py_compile`, all scripts | Pass |
-| `node scripts/check-language.js --titles` | `CONFORME` — 262/262 rendered, 0 detections |
-| Curriculum documentation validation | Pass — 13 Tracks, 144 unique lesson IDs, required lesson fields, required prerequisite graph acyclic, all Library anchors resolve; Programming Foundations implemented with 12 lessons |
+| `node scripts/check-language.js --titles` | `CONFORME` — 263/263 rendered, 0 detections |
+| Curriculum documentation validation | Pass — 13 Tracks, 144 unique lesson IDs, required lesson fields, required prerequisite graph acyclic, all Library anchors resolve; 30 lessons implemented across 3 Tracks |
 | Generated shells reproducible | `build-pages.py` reproduces all six shells byte-for-byte |
-| Catalog DOM harness | 262 rows render; 54 Component rows and 208 resources; Type filter works (browser 21, browser OR protocol 24); search, active chips, clear-all and empty state pass |
+| Catalog DOM harness | 263 rows render; 54 Component rows and 209 resources; Type filter works (browser 21, browser OR protocol 24); search, active chips, clear-all and empty state pass |
 | Resource builder harness | Component (systemd/gecko) and resource pages render metadata, related links and backlinks; category/status presentation attributes present |
-| Tracks renderer harness | All 18 public lessons render; 82 exercises with visible prompts; position/pager present; all five exercise types evaluate correctly; hidden widget lab isolated |
+| Tracks renderer harness | All 30 public lessons render; 158 exercises with visible prompts; position/pager present; all five exercise types evaluate correctly; hidden widget lab isolated |
 | Discord scan | All public occurrences use `VAK8RP43a9`; no obsolete invitation remains |
 | CSS syntax balance | 530 opening / 530 closing braces |
 | Automated unit/integration tests | Ad-hoc Node DOM harness for catalog/builder; no committed test framework |
-| Working tree | Clean after the final M6 commit |
+| Working tree | Clean after the final Phase 2 commit |
 
 The codebase remains small and readable: a single stylesheet, a handful of vanilla JavaScript
 modules, generated HTML shells and Python authoring tools. There is no runtime dependency graph to
@@ -358,7 +387,7 @@ manage and no build artifact to drift.
 
 ## 7. Current technical debt, ranked
 
-1. **Remaining content debt** — Digital Fundamentals (6 lessons) and Programming Foundations (12 lessons) are complete. The 13-Track/144-lesson curriculum and phased delivery plan are documented in `TRACKS-CURRICULUM.md` and `ROADMAP.md` §1.1; eleven Tracks remain planned (Phase 2 Operating Systems & Linux is next).
+1. **Remaining content debt** — Digital Fundamentals (6 lessons), Programming Foundations (12 lessons) and Operating Systems & Linux (12 lessons) are complete. The 13-Track/144-lesson curriculum and phased delivery plan are documented in `TRACKS-CURRICULUM.md` and `ROADMAP.md` §1.1; ten Tracks remain planned (Phase 3 Computer Networking is next).
 2. **Reference debt** — 393 undocumented component/relation targets remain inert (core components documented).
 3. **Discovery debt** — no progress, no curated paths, weak cross-linking between Tracks and Library;
    the 818-value tag filter still needs scrolling rather than search.
@@ -372,6 +401,7 @@ manage and no build artifact to drift.
 
 ## 8. Document history
 
+- **2026-12-16** — Phase 2 Operating Systems & Linux completed: 12 lessons, 76 exercises, safe Linux command labs, official lesson sources and Linux System Workshop workspace runbook project; sourced GNU Bash Library reference added, raising the catalog to 263 entries / 30 public lessons. Existing Tracks, renderer contracts and D5/D6 behaviour preserved.
 - **2026-12-15** — M6 completed: Tracks foundation cleanup (prompts, focus, provenance/schema-version contract, restored Digital Fundamentals blocks, Tracks validator) and Programming Foundations implemented with 12 lessons, 65 exercises, Study Session Log project and sourced Python Library entry. Generated shells refreshed to 262 Library entries / 18 lessons.
 - **2026-12-15** — Tracks curriculum architecture documented (`TRACKS-CURRICULUM.md`): 13 Tracks, 144 lesson specifications, prerequisite/relationship model, final projects and Library mapping; `ROADMAP.md` gained the phased delivery plan. Existing Tracks data/renderer unchanged.
 

@@ -3,7 +3,7 @@
 **Purpose:** record the checks that matter for the public surface and the checks that still need a
 real browser session. This is not an automated test suite.
 
-**Last updated:** 2026-12-15 (M6 Tracks cleanup and Programming Foundations)
+**Last updated:** 2026-12-16 (Phase 2 Operating Systems & Linux)
 
 ---
 
@@ -32,11 +32,11 @@ python3 scripts/build-pages.py
 git diff --check
 ```
 
-Expected current language-guard result: **262/262 entries rendered, 0 render errors, 0 detections,
+Expected current language-guard result: **263/263 entries rendered, 0 render errors, 0 detections,
 exit 0**. Expected library validation: **0 errors**, warnings for 32 HTTP source URLs, 11
 descriptive-only relations and 393 undocumented reference targets. `--strict-refs` intentionally
 fails while any target remains undocumented. Expected Tracks validation: **0 errors, 0 warnings**,
-3 total tracks (2 public / 18 lessons, plus the hidden widget laboratory).
+4 total tracks (3 public / 30 lessons, plus the hidden widget laboratory).
 
 ---
 
@@ -210,12 +210,32 @@ change was required for this documentation mission.
 
 Manual checks still required are recorded in §3 (real browser, screen-reader and visual review).
 
+### Phase 2 Operating Systems & Linux validation (2026-12-16)
+
+| Check | Result |
+| --- | --- |
+| Track manifest and identifiers | Pass — track ID `operating-systems-linux`, 12 unique contiguous lessons 1–12, files resolve; existing Digital Fundamentals and Programming Foundations entries/IDs unchanged |
+| Lesson completeness | Pass — every lesson has learning objectives, prerequisite reminder, definition blocks, progressive explanations, accurate Linux command or conceptual examples, official sources, exercises, recap and next transition |
+| Final project | Pass — lesson 12 contains workspace administration runbook brief, objectives, R1–R7 requirements, staged implementation plan, relevant commands/explanations, expected results, validation/troubleshooting guidance, rubric and optional extensions |
+| Exercise schema and coverage | Pass — 76 exercises: 29 `choice`, 19 `text_input`, 12 `matching`, 11 `ordering`, 5 `fill_blank`; all validate against existing schemas and evaluate correct answers in renderer harness |
+| Provenance and source refs | Pass — official Linux/kernel/man-pages/systemd/distribution/GNU sources resolve; all `source_ref` values match lesson source ids |
+| Library integration | Pass — existing Linux/distribution/component references resolve; sourced `data/library/bash.json` added, catalog now 263 entries / 54 components; Library validator 0 errors |
+| Real renderer harness | Pass — all 30 public lessons (158 exercises total) render, all prompts visible, all correct-answer checks pass; D5/D6 contract still passes |
+| Existing Tracks regression | Pass — Digital Fundamentals (6) and Programming Foundations (12) still render with all IDs/routes and exercise counts intact |
+| Hidden fixture isolation | Pass — manifest/data-layer harness confirms 3 public tracks with 6+12+12 lessons; `widget-lab` appears only on localhost with `?dev=1` |
+| Language guard | Pass — `CONFORME`, 263/263 Library entries rendered, 0 detections; Tracks data scanned |
+| Generated shells | Pass — reproducible; dynamic counts 263 Library entries / 3 public Tracks / 30 lessons, with updated copy |
+| JS syntax, Python compile, `git diff --check` | Pass |
+| No storage, tracking, backend, engine rewrite or runtime dependency | Pass |
+
+Manual checks still required are listed in §3.
+
 ### Known visual-check limits
 
-The full 262-row catalog was **not** rendered in a browser screenshot: the asynchronous catalog
+The full 263-row catalog was **not** rendered in a browser screenshot: the asynchronous catalog
 shows its loading state at first paint. Its complete row markup and filter states were serialized
 from the real renderer into static previews, and its search/filter/sort logic was exercised against
-all 262 documents in a Node DOM harness. A real-browser pass over the full dataset, filter panel,
+all 263 documents in a Node DOM harness. A real-browser pass over the full dataset, filter panel,
 tag scrolling, theme toggling, component backlink layout and exercise feedback states remains in the
 manual list below.
 
@@ -228,25 +248,30 @@ These were not automated. They should be checked manually after deployment or be
 
 1. **Home call to action:** clicking “Start with Digital Fundamentals” opens the Digital Fundamentals
    track and the first lesson can be opened.
-2. **Library catalog:** all 262 rows render after loading; search, every filter group (including
+2. **Library catalog:** all 263 rows render after loading; search, every filter group (including
    Type), every sort mode, active-filter removal, Clear filters, Clear all filters, the filter panel
    open/close state and the empty state behave correctly.
 3. **Tag filter:** scroll the 818-value list, select/remove a tag, and confirm the long licence chips’
    tooltips reveal their full value.
 4. **Library heading outline:** catalog rows are `h2` and the filter controls do not introduce a
    skipped heading.
-5. **Tracks list:** exactly two public tracks appear; Digital Fundamentals shows six lessons and
-   Programming Foundations shows twelve; the widget laboratory is absent.
-6. **Lesson navigation:** opening all 18 public lessons, using Back/Forward, returning to the track,
+5. **Tracks list:** exactly three public tracks appear; Digital Fundamentals shows six lessons,
+   Programming Foundations shows twelve and Operating Systems & Linux shows twelve; the widget
+   laboratory is absent.
+6. **Lesson navigation:** opening all 30 public lessons, using Back/Forward, returning to the track,
    moving between lessons, and following previous/next pager links work; “Lesson X of Y” is correct
-   (for example Programming lesson 12 of 12 and Digital Fundamentals lesson 2 of 6).
+   (for example Programming lesson 12 of 12, Operating Systems & Linux lesson 12 of 12 and Digital
+   Fundamentals lesson 2 of 6).
 7. **Exercise interaction:** every exercise type renders with its prompt, accepts input, reports
    correct and incorrect answers, shows hints and displays explanations on both outcomes; matching
    and ordering prompts are visible; ordering Up/Down buttons preserve keyboard focus after a move;
    feedback states are backed by text and remain distinguishable in both themes.
-7a. **Lesson provenance:** on a lesson with sources (for example Programming Foundations lesson 1),
-    superscript source markers link to the Sources list without changing the hash route; long source
-    titles wrap cleanly at desktop and mobile widths.
+7a. **Lesson provenance:** on a lesson with sources (for example Programming Foundations lesson 1 or
+    Operating Systems & Linux lesson 1), superscript source markers link to the Sources list without
+    changing the hash route; long source titles wrap cleanly at desktop and mobile widths.
+7b. **Operating Systems & Linux readability:** command blocks and tables in all 12 lessons wrap or
+    scroll without horizontal page overflow at 390 px; read-only versus modifying-command warnings
+    and the lesson 12 runbook rubric are clear; no example encourages unsafe execution.
 8. **Keyboard-only pass:** skip link, desktop and mobile navigation, theme toggle, mobile menu (Escape
    closes and restores focus), catalog search/filters, lesson tabs/accordion/steps and exercise controls.
 9. **Header and footer:** active navigation states are correct; the Discord link keeps an accessible
@@ -287,5 +312,5 @@ These were not automated. They should be checked manually after deployment or be
 - Automated unit or integration tests.
 - External citation link checking.
 - Full screen-reader certification.
-- Performance measurement of the 262-document catalog fetch.
+- Performance measurement of the 263-document catalog fetch.
 - Progress persistence or completion tracking.

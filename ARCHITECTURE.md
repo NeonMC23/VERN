@@ -21,7 +21,7 @@ development.
 │      ├── assets/css/vern.css        design system               │
 │      ├── assets/js/vern-ui.js       nav, theme, header          │
 │      │                                                          │
-│      ├── Library page ──► library-catalog.js ──► 262 JSON entries │
+│      ├── Library page ──► library-catalog.js ──► 263 JSON entries │
 │      ├── Library route ─► library-builder.js ──► one JSON file  │
 │      └── Tracks page ───► tracks-*.js ─────────► tracks JSON    │
 │                                                                 │
@@ -70,7 +70,7 @@ development.
 │           └── tracks-app.js
 │
 ├── data/
-│   ├── library/*.json          Library source of truth (262 entries + 6 fixtures + generated index)
+│   ├── library/*.json          Library source of truth (263 entries + 6 fixtures + generated index)
 │   └── tracks/
 │       ├── index.json          Track/lesson manifest
 │       ├── digital-fundamentals/*.json
@@ -188,7 +188,7 @@ id, name, type, summary, tags, status, content, sources, last_verified
 
 `category` is the broad catalog classification (one of nine fixed values: `Operating System`,
 `Application`, `Browser`, `Extension`, `Website`, `Web Service`, `Web Tool`, `Web Technology`,
-`Component`) and is present in all 262 catalogued entries, although the builder does not reject a
+`Component`) and is present in all 263 catalogued entries, although the builder does not reject a
 document without it. `type` is the technical kind (`operating_system`, `application`, `browser`,
 `browser_extension`, `service`, `website`, `framework`, `project`, `technology`, `protocol`,
 `standard`, `component`). Entries with `type: "component"` use `category: "Component"` and carry a
@@ -340,8 +340,8 @@ router, data loading, exercise evaluation or the renderer's block contract.
 ### 5.5 Curriculum architecture and relationships
 
 The definitive curriculum lives in [TRACKS-CURRICULUM.md](TRACKS-CURRICULUM.md). It defines four
-families and thirteen Tracks (144 lesson specifications; Digital Fundamentals and Programming
-Foundations are implemented with 6 and 12 lessons, and eleven Tracks remain planned). The document captures canonical
+families and thirteen Tracks (144 lesson specifications; Digital Fundamentals, Programming Foundations and Operating
+Systems & Linux are implemented with 6, 12 and 12 lessons, and ten Tracks remain planned). The document captures canonical
 concept ownership, required/recommended/related prerequisite edges, shared-concept boundaries,
 exercise progressions, final projects and real Library anchors.
 
@@ -469,7 +469,7 @@ There is no unit-test framework, no JSON Schema file, no HTML validator and no C
 | Trade-off | Consequence |
 | --- | --- |
 | Dynamic Library route via 404 fallback | Works without a build step; GitHub Pages returns HTTP 404 and crawlers skip it. |
-| Catalog fetches all JSON | Zero index duplication and instant local search; 262 requests and ~3.8 MB on first load. |
+| Catalog fetches all JSON | Zero index duplication and instant local search; 263 requests and ~3.8 MB on first load. |
 | No build step | Simple contribution model; no place to generate a compact index, sitemap or hashed assets. |
 | Google Fonts | Consistent typography with no font files in the repo; external request and CDN dependency. |
 | No persistence | Strong privacy default; no resume/progress experience yet. |

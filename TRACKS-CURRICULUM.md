@@ -25,7 +25,7 @@ The portfolio contains **four families and thirteen Tracks**. Status labels in t
 | 2 | Foundations | `programming` | Programming Foundations | **Implemented** | 12 | 12–16 hours |
 | 3 | Foundations | `algorithms-data-structures` | Algorithms & Data Structures | **Planned** | 11 | 14–18 hours |
 | 4 | Systems & Infrastructure | `computer-architecture` | Computer Architecture & Digital Systems | **Planned** | 12 | 12–16 hours |
-| 5 | Systems & Infrastructure | `operating-systems-linux` | Operating Systems & Linux | **Planned** | 12 | 14–18 hours |
+| 5 | Systems & Infrastructure | `operating-systems-linux` | Operating Systems & Linux | **Implemented** | 12 | 14–18 hours |
 | 6 | Systems & Infrastructure | `computer-networking` | Computer Networking | **Planned** | 12 | 14–18 hours |
 | 7 | Systems & Infrastructure | `cloud-infrastructure` | Cloud & Infrastructure | **Planned** | 10 | 12–16 hours |
 | 8 | Software & Data | `web-development` | Web Development | **Planned** | 12 | 15–20 hours |
@@ -35,11 +35,11 @@ The portfolio contains **four families and thirteen Tracks**. Status labels in t
 | 12 | Specialized Domains | `artificial-intelligence` | Artificial Intelligence Foundations | **Planned** | 11 | 12–16 hours |
 | 13 | Specialized Domains | `electronics-embedded-systems` | Electronics & Embedded Systems | **Planned** | 12 | 14–18 hours |
 
-**Total lesson count: 144 across 13 Tracks** (18 implemented across Digital Fundamentals and Programming Foundations; 126 planned lesson specifications await future phases).
+**Total lesson count: 144 across 13 Tracks** (30 implemented across Digital Fundamentals, Programming Foundations and Operating Systems & Linux; 114 planned lesson specifications await future phases).
 
 ### Current implementation versus proposed curriculum
 
-Two public Tracks are complete today: **Digital Fundamentals** (six lessons) and **Programming Foundations** (twelve lessons, including the Study Session Log project). Both use objectives, worked explanations, examples, interactive checks, recaps and transitions. The remaining eleven Tracks are planned architecture until future phases implement them. This document remains the curriculum specification for maintenance and future authoring rather than a substitute for lesson or project files.
+Three public Tracks are complete today: **Digital Fundamentals** (six lessons), **Programming Foundations** (twelve lessons, including the Study Session Log project) and **Operating Systems & Linux** (twelve lessons, including the Linux workspace administration runbook project). All use objectives, worked explanations, examples, interactive checks, recaps and transitions. The remaining ten Tracks are planned architecture until future phases implement them. This document remains the curriculum specification for maintenance and future authoring rather than a substitute for lesson or project files.
 
 ### Track ID and route conventions
 
@@ -859,7 +859,7 @@ Existing lessons use comprehension (`choice`), classification (`matching`), reca
 | Official title | Operating Systems & Linux |
 | Short description | An introduction to operating system principles and practical, safe Linux administration. |
 | Family | Systems & Infrastructure |
-| Implementation status | **Planned** |
+| Implementation status | **Implemented** — all 12 lessons are public and renderable, with the Linux System Workshop project. |
 | Intended audience | Beginners and aspiring administrators/developers who want to understand OS principles and use Linux confidently. |
 | Difficulty / final level | Beginner → Intermediate (can explain OS mechanisms and safely perform guided Linux administration tasks). |
 | Estimated study effort | 14–18 hours including a practical administration project. |
@@ -880,7 +880,7 @@ Existing lessons use comprehension (`choice`), classification (`matching`), reca
 #### C. Lesson sequence
 
 #### 5.1 Operating Systems Overview
-- **ID:** `operating-systems-overview` · **Position:** 1 of 12 · **Status:** Planned.
+- **ID:** `operating-systems-overview` · **Position:** 1 of 12 · **Status:** Implemented.
 - **Objective:** Explain what an operating system does, how it is structured and where Linux fits among OS families.
 - **Core concepts and vocabulary:** hardware/software boundary, kernel vs user space, process/file/device abstractions, OS families (Linux, BSD, Windows, macOS, mobile), distributions and components, boot-to-login overview, why there are many distributions. Vocabulary: *kernel, user space, distribution, process, file, device, system call preview, shell*.
 - **Assumes:** Digital Fundamentals OS lesson or equivalent. **Examples:** launch an app and trace UI → system calls → kernel; compare Debian/Ubuntu/RHEL/Alpine package ecosystems; identify OS role in a phone/cloud server.
@@ -889,7 +889,7 @@ Existing lessons use comprehension (`choice`), classification (`matching`), reca
 - **Library:** `debian`, `ubuntu`, `fedora`, `alpine-linux`, `freebsd`, `windows`, `macos`.
 
 #### 5.2 Kernel and System Calls
-- **ID:** `kernel-and-system-calls` · **Position:** 2 of 12 · **Status:** Planned.
+- **ID:** `kernel-and-system-calls` · **Position:** 2 of 12 · **Status:** Implemented.
 - **Objective:** Explain privileged mode, system calls, libraries and the boundary between applications and the kernel.
 - **Core concepts and vocabulary:** CPU privilege levels (concept), kernel mode vs user mode, system call numbers/interfaces, `open/read/write/fork/exec/wait` conceptual examples, C library wrapper vs kernel, drivers as kernel modules, protection and faults, `/proc`/`/sys` as inspection interfaces (read-only, distro-aware). Vocabulary: *user mode, kernel mode, system call, driver, kernel module, library, fault/protection*.
 - **Assumes:** kernel/user split (5.1), CPU/OS notion from Architecture/Digital Fundamentals. **Examples:** `cat file` → open/read/write/close; strace look at a tiny command (optional demonstration); show why a bad pointer crashes a process instead of the kernel; compare glibc wrapper to system call interface.
@@ -898,7 +898,7 @@ Existing lessons use comprehension (`choice`), classification (`matching`), reca
 - **Library:** `linux-kernel`, `glibc`, `musl`, `busybox`, `debian`.
 
 #### 5.3 Processes and Scheduling
-- **ID:** `processes-and-scheduling` · **Position:** 3 of 12 · **Status:** Planned.
+- **ID:** `processes-and-scheduling` · **Position:** 3 of 12 · **Status:** Implemented.
 - **Objective:** Explain process states, context switching, scheduling goals and process inspection/control commands.
 - **Core concepts and vocabulary:** program vs process, PID/PPID, address space, process states (new/ready/running/blocked/terminated as a teaching model), context switch, scheduler and time slice, priorities/nice, foreground/background jobs, signals, `fork`/`exec`/`wait` overview, parent/child and zombies/orphans concept. Vocabulary: *process, PID, context switch, scheduler, time slice, priority, signal, foreground/background, fork/exec*.
 - **Assumes:** system calls (5.2). **Examples:** run a command, inspect `ps`, pause/resume/kill a safe test process; trace two CPU-bound processes time-slicing; identify parent/child shell/process; explain why a frozen UI process can be terminated.
@@ -907,7 +907,7 @@ Existing lessons use comprehension (`choice`), classification (`matching`), reca
 - **Library:** `linux-kernel`, `systemd`, `busybox`, `debian`, `alpine-linux`.
 
 #### 5.4 Threads and Concurrency
-- **ID:** `threads-and-concurrency` · **Position:** 4 of 12 · **Status:** Planned.
+- **ID:** `threads-and-concurrency` · **Position:** 4 of 12 · **Status:** Implemented.
 - **Objective:** Distinguish processes and threads, explain shared state, race conditions, locks and basic concurrency trade-offs.
 - **Core concepts and vocabulary:** thread vs process, shared address space, thread scheduling, concurrency vs parallelism (preview/context), race condition, critical section, mutex/lock, atomicity concept, deadlock preview, context-switch overhead, async/I/O preview. Vocabulary: *thread, concurrency, parallelism, race condition, critical section, mutex, deadlock*.
 - **Assumes:** processes/context switch (5.3). **Examples:** two threads incrementing shared counter (conceptual trace); browser tabs/background tasks; lock protecting shared balance; race condition interleaving table; why too many locks hurt.
@@ -916,7 +916,7 @@ Existing lessons use comprehension (`choice`), classification (`matching`), reca
 - **Library:** `linux-kernel`, `systemd`, `podman` (process/container concurrency context), `glibc`.
 
 #### 5.5 Memory Management
-- **ID:** `memory-management` · **Position:** 5 of 12 · **Status:** Planned.
+- **ID:** `memory-management` · **Position:** 5 of 12 · **Status:** Implemented.
 - **Objective:** Explain virtual/physical memory, address translation, paging/swapping and memory-limit diagnosis.
 - **Core concepts and vocabulary:** logical/physical addresses, virtual address space, pages/frames, page tables, MMU, protection bits, demand paging, page fault, swap, memory-mapped files preview, stack/heap/static segments overview, RSS/VSZ/memory leak concept, overcommit caveat. Vocabulary: *virtual memory, physical memory, address space, page, frame, page table, MMU, page fault, swap, RSS*.
 - **Assumes:** process address space (5.3), architecture memory preview. **Examples:** two processes having same virtual address but different physical data; trace page fault on first access; inspect safe memory usage view (`free`, `top` output excerpt); stack overflow vs out-of-memory.
@@ -925,7 +925,7 @@ Existing lessons use comprehension (`choice`), classification (`matching`), reca
 - **Library:** `linux-kernel`, `glibc`, `musl`, `zfs`, `btrfs`.
 
 #### 5.6 Filesystems and Storage
-- **ID:** `filesystems-and-storage` · **Position:** 6 of 12 · **Status:** Planned.
+- **ID:** `filesystems-and-storage` · **Position:** 6 of 12 · **Status:** Implemented.
 - **Objective:** Interpret paths, mounts, inodes, links, filesystem types and safe storage operations.
 - **Core concepts and vocabulary:** files/directories/paths, absolute vs relative, inode metadata vs filename, hard vs symbolic links, mount points and filesystem tree, permissions preview, block devices and partitions, common Linux filesystems (ext4, Btrfs, XFS, ZFS overview), journaling/COW concepts at high level, `df`/`du`/`ls -l`, safe mount/unmount basics. Vocabulary: *inode, mount, filesystem, partition, block device, hard link, symlink, journaling, copy-on-write*.
 - **Assumes:** process/file abstractions (5.1) and system calls (5.2). **Examples:** compare `ls -l` inode/link fields; trace `/home/user/file` mount and path resolution; compare hard/symlink after delete (conceptual); filesystem comparison table; inspect disk usage safely.
@@ -934,7 +934,7 @@ Existing lessons use comprehension (`choice`), classification (`matching`), reca
 - **Library:** `btrfs`, `zfs`, `linux-kernel`, `dracut`, `debian`, `alpine-linux`.
 
 #### 5.7 Users, Groups and Permissions
-- **ID:** `users-groups-and-permissions` · **Position:** 7 of 12 · **Status:** Planned.
+- **ID:** `users-groups-and-permissions` · **Position:** 7 of 12 · **Status:** Implemented.
 - **Objective:** Apply Linux ownership, mode bits, groups, sudo/least privilege and basic account security concepts.
 - **Core concepts and vocabulary:** user/UID, group/GID, root/superuser, owner/group/other, read/write/execute bits, octal notation, directory execute/traverse meaning, `chmod`/`chown`/`umask` basics, ACL preview, sudo and least privilege, service accounts, password/locked accounts and `/etc/passwd` format overview (no secrets stored in lessons), security modules preview. Vocabulary: *user, UID, group, GID, root, owner, permission bits, octal, umask, sudo, least privilege, service account*.
 - **Assumes:** filesystem/inodes (5.6) and processes (5.3). **Examples:** decode `rwxr-x---`; create a shared directory with group access (guided local lab); compare 644/755/600; why a script needs execute bit; sudo denial scenario; least-privilege service account.
@@ -943,16 +943,16 @@ Existing lessons use comprehension (`choice`), classification (`matching`), reca
 - **Library:** `apparmor`, `selinux`, `debian`, `fedora`, `kicksecure`, `secureblue`, `ubuntu`.
 
 #### 5.8 Shell and Command Line
-- **ID:** `shell-and-command-line` · **Position:** 8 of 12 · **Status:** Planned.
+- **ID:** `shell-and-command-line` · **Position:** 8 of 12 · **Status:** Implemented.
 - **Objective:** Navigate and manipulate files with the Linux shell, understand quoting/globbing, pipes/redirection and safe command habits.
 - **Core concepts and vocabulary:** shell vs terminal, prompt/working directory, command/options/arguments, paths, `pwd`/`ls`/`cd`/`cp`/`mv`/`rm`/`mkdir`, `cat`/`less`/`head`/`tail`, `grep`/`find`/`wc`/`sort` basics, pipes, stdout/stderr redirection, quoting and variables/`$PATH` overview, permissions on commands, destructive command caution, basic shell script structure preview. Vocabulary: *shell, terminal, working directory, glob, redirection, pipe, standard output/error, environment variable, PATH, script*.
 - **Assumes:** files/users/permissions (5.6–5.7). **Examples:** list/filter files with `ls` + `grep`; count lines in logs; create/copy/move files in a safe sandbox; a 3-line shell script; trace a quote/glob mistake; echo/redirect demonstration.
 - **Practice:** `text_input` command recall; `ordering` pipeline steps; `choice` output/quoting; `fill_blank` for pipes/redirection; guided sandbox checklist using real commands; compare `>` vs `>>`.
 - **Outcome → next:** Can work confidently in a shell; next installs and manages software packages.
-- **Library:** `busybox`, `curl`, `git`, `openssh`, `debian`, `alpine-linux`.
+- **Library:** `bash`, `busybox`, `curl`, `git`, `openssh`, `debian`, `alpine-linux`.
 
 #### 5.9 Packages and Software Management
-- **ID:** `packages-and-software-management` · **Position:** 9 of 12 · **Status:** Planned.
+- **ID:** `packages-and-software-management` · **Position:** 9 of 12 · **Status:** Implemented.
 - **Objective:** Explain package repositories, dependency resolution, package formats and management tools across Linux families.
 - **Core concepts and vocabulary:** package, repository, metadata/dependencies, package manager vs low-level installer, `.deb`/dpkg vs APT, `.rpm`/RPM vs DNF/Zypper, pacman, Alpine apk preview, versioning, signatures/trust, `/etc/apt/sources.list` concept, sandboxed app formats Flatpak/Snap/atomic rpm-ostree, update lifecycle and rollback concepts. Vocabulary: *package, repository, dependency, package manager, package format, index, update, Flatpak, Snap, atomic update*.
 - **Assumes:** shell/paths (5.8), permissions (5.7). **Examples:** map a package install command to download metadata → resolve deps → unpack → configure; compare Debian/Fedora/Arch/Ubuntu commands; why mixing random repositories is risky; Flatpak runtime isolation vs system package.
@@ -961,7 +961,7 @@ Existing lessons use comprehension (`choice`), classification (`matching`), reca
 - **Library:** `apt`, `dpkg`, `dnf`, `rpm`, `pacman`, `zypper`, `flatpak`, `snapd`, `rpm-ostree`, `cockpit`.
 
 #### 5.10 Services and Boot
-- **ID:** `services-and-boot` · **Position:** 10 of 12 · **Status:** Planned.
+- **ID:** `services-and-boot` · **Position:** 10 of 12 · **Status:** Implemented.
 - **Objective:** Trace Linux boot and service management across init systems and explain how services start, log and fail.
 - **Core concepts and vocabulary:** boot sequence (firmware → boot loader → kernel + initramfs → init/userspace), firmware/UEFI vs BIOS overview, GRUB/systemd-boot, initramfs/dracut, PID 1/init systems, systemd units/dependencies/targets overview, sysvinit/OpenRC/runit alternatives, service enable/start/status concept, logs/journal/syslog overview, boot failure recovery preview. Vocabulary: *boot loader, firmware, initramfs, init system, service, unit, target/runlevel, daemon, log/journal*.
 - **Assumes:** processes (5.3), filesystem/permissions (5.6), system calls (5.2). **Examples:** trace power-on to login; inspect `systemctl status` sample output (conceptual); compare service definitions in systemd vs OpenRC/runit script; why a failed service can still boot; recovery mode purpose.
@@ -970,7 +970,7 @@ Existing lessons use comprehension (`choice`), classification (`matching`), reca
 - **Library:** `systemd`, `openrc`, `runit`, `sysvinit`, `systemd-boot`, `grub`, `dracut`, `busybox`, `elogind`.
 
 #### 5.11 Administration and Troubleshooting
-- **ID:** `administration-and-troubleshooting` · **Position:** 11 of 12 · **Status:** Planned.
+- **ID:** `administration-and-troubleshooting` · **Position:** 11 of 12 · **Status:** Implemented.
 - **Objective:** Apply a structured troubleshooting method using logs, resource inspection, configuration awareness, backups and safe change control.
 - **Core concepts and vocabulary:** symptom vs cause, reproducible observation, recent change hypothesis, layered checklist (hardware → boot → kernel → filesystem → service → network → permissions → application), logs (`journalctl`, `/var/log` overview), resource tools (`top`/`free`/`df`/`du`), config files and `/etc`, safe backups/snapshots, change plan and rollback, escalation/documentation, `lsof`/`ss` preview, don't guess destructively. Vocabulary: *symptom, root cause, log, configuration file, snapshot/backup, change control, rollback, escalation, runbook*.
 - **Assumes:** shell, filesystems, permissions, packages, services (5.6–5.10). **Examples:** service doesn't start after config edit → inspect logs/permissions → fix; disk full diagnosis; permission denied on web content; slow system due to memory; write a mini-runbook.
@@ -979,7 +979,7 @@ Existing lessons use comprehension (`choice`), classification (`matching`), reca
 - **Library:** `cockpit`, `firewalld`, `wireshark`, `openssh`, `systemd`, `btrfs`, `zfs`, `unbound`, `debian`, `ubuntu`, `fedora`, `arch-linux`.
 
 #### 5.12 Linux System Workshop
-- **ID:** `linux-system-workshop` · **Position:** 12 of 12 · **Status:** Planned.
+- **ID:** `linux-system-workshop` · **Position:** 12 of 12 · **Status:** Implemented.
 - **Objective:** Integrate OS concepts in a guided practical workspace review and prepare a safe, reproducible administration project.
 - **Core concepts and vocabulary:** system inventory, user/permission review, service review, storage usage, package/update status, logging and backup plan, documentation/runbook, automation opportunity, selecting an appropriate distribution, virtual machine/container/live environment safety. Vocabulary: *inventory, baseline, hardening, runbook, service owner, update policy, backup policy, reproducibility*.
 - **Assumes:** all prior OS/Linux lessons. **Examples:** audit a fresh local VM workspace; compare minimal Alpine/BusyBox vs desktop Ubuntu/Fedora; design directory/group policy for a small team; choose package update cadence; capture before/after evidence in a runbook.
@@ -1008,7 +1008,7 @@ Existing lessons use comprehension (`choice`), classification (`matching`), reca
 
 #### F. Library integration
 
-**Existing anchors:** `linux-kernel`, `glibc`, `musl`, `systemd`, `openrc`, `runit`, `sysvinit`, `systemd-boot`, `grub`, `dracut`, `elogind`, `apt`, `dpkg`, `dnf`, `rpm`, `pacman`, `zypper`, `flatpak`, `snapd`, `rpm-ostree`, `apparmor`, `selinux`, `firewalld`, `cockpit`, `btrfs`, `zfs`, `busybox`, `openssh`, `debian`, `ubuntu`, `fedora`, `arch-linux`, `alpine-linux`, `nixos`, `freebsd`, `kvm`, `podman`. Use resources as “see how this works in a real distribution/component” links after direct explanation. **Library gaps:** no Bash/shell reference or troubleshooting concept entry; both are optional future additions, not blockers. Existing distribution/component pages are enough for this Track.
+**Existing anchors:** `linux-kernel`, `glibc`, `musl`, `systemd`, `openrc`, `runit`, `sysvinit`, `systemd-boot`, `grub`, `dracut`, `elogind`, `apt`, `dpkg`, `dnf`, `rpm`, `pacman`, `zypper`, `flatpak`, `snapd`, `rpm-ostree`, `apparmor`, `selinux`, `firewalld`, `cockpit`, `btrfs`, `zfs`, `bash`, `busybox`, `openssh`, `debian`, `ubuntu`, `fedora`, `arch-linux`, `alpine-linux`, `nixos`, `freebsd`, `kvm`, `podman`. Use resources as “see how this works in a real distribution/component” links after direct explanation. The sourced GNU Bash reference was added for the shell lesson. **Library gaps:** a generic troubleshooting concept entry remains an optional future addition, not a blocker; existing distribution/component pages are enough for this Track.
 
 ---
 
@@ -2104,7 +2104,7 @@ Existing lessons use comprehension (`choice`), classification (`matching`), reca
 
 #### F. Library integration
 
-**Existing anchors:** `git`, `common-crawl`, `internet-archive`, `archivebox`, `wayback-machine`, `tor-browser`, `mullvad-browser`, `tor-daemon`, `ublock-origin`, `eff-cover-your-tracks`, `tls`, `http`, `gcc`, `linux-kernel` (execution/runtime context only). **Library gaps:** the Library currently has **no AI/ML entries** (no machine learning, neural network, LLM, dataset, or Python resource). Lessons must teach concepts directly and not pretend unrelated Library entries are AI references. Recommend future sourced additions: Python, machine learning, neural networks and large-language-model concept resources (only after careful research, with last-verified dates); do not create placeholders now.
+**Existing anchors:** `git`, `common-crawl`, `internet-archive`, `archivebox`, `wayback-machine`, `tor-browser`, `mullvad-browser`, `tor-daemon`, `ublock-origin`, `eff-cover-your-tracks`, `tls`, `http`, `gcc`, `linux-kernel` (execution/runtime context only). **Library gaps:** the Library currently has **no AI/ML entries** (no machine-learning, neural-network, LLM or dataset concept resource); the shared Python reference exists from Programming Foundations. Lessons must teach concepts directly and not pretend unrelated Library entries are AI references. Recommend future sourced additions for machine learning, neural networks and large language models only after careful research, with last-verified dates; do not create placeholders now.
 
 ---
 
@@ -2276,7 +2276,7 @@ Existing lessons use comprehension (`choice`), classification (`matching`), reca
 ### 6.1 Integration principles
 
 1. **Teach concepts directly; Library links are further reading, not a substitute for explanation.**
-2. **Use only real existing IDs** in lessons and docs; verify against `data/library/<id>.json` before publishing. This document's existing anchors were checked against the current 262-entry catalog.
+2. **Use only real existing IDs** in lessons and docs; verify against `data/library/<id>.json` before publishing. This document's existing anchors were checked against the current 263-entry catalog.
 3. **Prefer the dedicated component pages** for reusable technical building blocks (`systemd`, `apt`, `linux-kernel`, `kvm`, `btrfs`, `tls` component resources, engine pages and so on) and ordinary resource pages for systems/applications/tools.
 4. **No lesson becomes a link list**; typically 1–4 optional “see it in practice” links per relevant lesson, with a short context sentence.
 5. **Future Library additions are proposals only** in this mission; no new Library JSON is created and no existing entries are modified.
@@ -2289,7 +2289,7 @@ Existing lessons use comprehension (`choice`), classification (`matching`), reca
 | Programming Foundations | `python`, `git`, `archivebox`, `curl` | Debugging concept (optional, after research) |
 | Algorithms & Data Structures | `searxng`, `git`, `btrfs`, `zfs`, `unbound`, `web-platform-tests` | Algorithms/data-structures concept resource; Python |
 | Computer Architecture & Digital Systems | `linux-kernel`, `glibc`, `gcc`, `mesa`, `x-org`, `wayland`, `kvm`, `bhyve`, `zfs`, `btrfs`, `linux-from-scratch` | CPU/ISA or logic reference only if reusable/sourced |
-| Operating Systems & Linux | `linux-kernel`, `systemd`, `openrc`, `runit`, `sysvinit`, `apt`, `dnf`, `pacman`, `btrfs`, `zfs`, `apparmor`, `selinux`, `cockpit`, `debian`, `fedora`, `alpine-linux`, `nixos` | Shell/Bash and troubleshooting concept entries (optional) |
+| Operating Systems & Linux | `linux-kernel`, `systemd`, `openrc`, `runit`, `sysvinit`, `apt`, `dnf`, `pacman`, `btrfs`, `zfs`, `apparmor`, `selinux`, `cockpit`, `debian`, `fedora`, `alpine-linux`, `nixos`, `bash` | Troubleshooting concept entry (optional) |
 | Computer Networking | `dns`, `http`, `tls`, `curl`, `wireshark`, `openssh`, `firewalld`, `nginx`, `openwrt`, `opnsense`, `pfsense`, `vyos`, `unbound`, `bind-9`, `pi-hole`, `lets-encrypt` | Ethernet/IPv6/router concepts only if reusable; mostly sufficient |
 | Cloud & Infrastructure | `kvm`, `bhyve`, `podman`, `systemd`, `nginx`, `firewalld`, `openssh`, `zfs`, `btrfs`, `truenas`, `openmediavault`, `proxmox-ve`, `debian`, `alpine-linux`, `cockpit` | Provider-neutral orchestration/IaC reference if sourced; no vendor stubs |
 | Web Development | `http`, `tls`, `mozilla-firefox`, `chromium-browser`, `gecko`, `v8`, `spidermonkey`, `javascriptcore`, `playwright`, `web-platform-tests`, `mozilla-observatory`, `securityheaders`, `nginx`, `curl` | **HTML, CSS, JavaScript language and web accessibility references** |
@@ -2301,7 +2301,7 @@ Existing lessons use comprehension (`choice`), classification (`matching`), reca
 
 ### 6.3 Criteria for future Library additions
 
-Only add a Library entry when it is a reusable, documentable subject with authoritative sources, not a one-off lesson link. Prioritize shared gaps: SQL/data (Data, Web/API, Cloud), Web platform basics HTML/CSS/JavaScript/accessibility (Web), microcontrollers/electronics (Embedded), AI/ML concepts (AI). The shared Python reference was delivered on 2026-12-15 for Programming Foundations and remains useful to Software Engineering and AI. Do not create duplicate entries for concepts already covered by existing component pages (for example `systemd`, `apt`, `tls`, `http`, `dns`, `kvm`, `podman`).
+Only add a Library entry when it is a reusable, documentable subject with authoritative sources, not a one-off lesson link. Prioritize shared gaps: SQL/data (Data, Web/API, Cloud), Web platform basics HTML/CSS/JavaScript/accessibility (Web), microcontrollers/electronics (Embedded), AI/ML concepts (AI). The shared Python reference was delivered on 2026-12-15 for Programming Foundations and remains useful to Software Engineering and AI; GNU Bash was added on 2026-12-16 for Operating Systems & Linux. Do not create duplicate entries for concepts already covered by existing component pages (for example `systemd`, `apt`, `tls`, `http`, `dns`, `kvm`, `podman`).
 
 ---
 
@@ -2313,7 +2313,7 @@ Full phase scopes, deliverables, dependencies and definitions of done are in [RO
 | --- | --- | --- |
 | 0 | Maintain Digital Fundamentals; freeze IDs/rubrics; prepare curriculum validation checklist | Preserve the only complete public Track and established lesson style. |
 | 1 | Complete **Programming Foundations** ✅ done (2026-12-15; 12 lessons incl. existing `what-is-programming`, `variables`) | Unlocks Algorithms, Software Engineering, AI and Embedded; high learner value; existing seed IDs preserved. |
-| 2 | **Operating Systems & Linux** | Builds directly on Programming and supports Cloud/Cybersecurity; can be authored in parallel with Computer Architecture or Networking if editors coordinate terminology. |
+| 2 | **Operating Systems & Linux** ✅ done (2026-12-16; 12 lessons) | Builds directly on Programming and supports Cloud/Cybersecurity; can be authored in parallel with Computer Architecture or Networking if editors coordinate terminology. |
 | 3 | **Computer Networking** | Required prerequisite for Cloud; strongly supports Cybersecurity and Web; can overlap authoring with OS. |
 | 4 | **Web Development** | High practical value; consumes HTTP/DNS/TLS concepts and JavaScript pedagogy; can also be developed in parallel with Algorithms after Programming if shared terminology review is scheduled. |
 | 5 | **Algorithms & Data Structures** | Required Programming only; supports Data/AI and Software Engineering; can run in parallel with Web after Phase 1. |
@@ -2349,7 +2349,7 @@ Full phase scopes, deliverables, dependencies and definitions of done are in [RO
 - Required prerequisite graph is acyclic; no Track has an artificial required chain. Digital Fundamentals remains optional/recommended rather than a hidden gate.
 - Shared concepts have one canonical owner; duplication watch-list and knowledge gaps documented.
 - Existing implemented Track/lesson IDs are preserved; no public manifest or lesson files were modified in this mission.
-- All Library IDs listed as anchors/lesson references exist in the current 262-entry Library; missing Library subjects are explicitly recommendations, not invented IDs.
+- All Library IDs listed as anchors/lesson references exist in the current 263-entry Library; missing Library subjects are explicitly recommendations, not invented IDs.
 - Cross-document links resolve to root repository files; root-level convention is documented (there is no `docs/` directory).
 
 ---

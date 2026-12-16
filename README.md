@@ -10,10 +10,10 @@ Learn → Explore → Build
 
 Three pillars carry it:
 
-| Pillar | Purpose | Status (2026-12-15) |
+| Pillar | Purpose | Status (2026-12-16) |
 | --- | --- | --- |
-| **TRACKS** | Guided learning paths through a subject. | Engine implemented (hash router, data layer, 17 widget types, 5 exercise types). Digital Fundamentals is a complete six-lesson course and Programming Foundations is a complete twelve-lesson Python course ending in the Study Session Log project. The definitive 13-Track, 144-lesson curriculum is documented in `TRACKS-CURRICULUM.md`; eleven Tracks remain planned and are not yet public. |
-| **LIBRARY** | Reference documentation, one entry per technology. | Implemented and JSON-driven: 262 catalogued entries in `data/library/` (208 resources and 54 technical components). |
+| **TRACKS** | Guided learning paths through a subject. | Engine implemented (hash router, data layer, 17 widget types, 5 exercise types). Digital Fundamentals is a complete six-lesson course, Programming Foundations is a complete twelve-lesson Python course ending in the Study Session Log project, and Operating Systems & Linux is a complete twelve-lesson practical administration course ending in a workspace runbook. The definitive 13-Track, 144-lesson curriculum is documented in `TRACKS-CURRICULUM.md`; ten Tracks remain planned and are not yet public. |
+| **LIBRARY** | Reference documentation, one entry per technology. | Implemented and JSON-driven: 263 catalogued entries in `data/library/` (209 resources and 54 technical components). |
 | **TOOLS** | Practical utilities and resources. | Honest planned-tools page. No tool implemented yet. |
 
 The site is therefore **Library-complete, with a complete first learning course and a capable Tracks engine**. Tools remains planned.
@@ -254,7 +254,9 @@ Digital Fundamentals is a complete six-lesson course: digital information, compu
 
 Programming Foundations is a complete twelve-lesson Python course, from algorithms and variables through decisions, loops, functions, lists, dictionaries, errors, debugging, files and modules to the Study Session Log project. It uses only standard-library Python and exercises all five supported exercise types.
 
-The definitive 13-Track, 144-lesson curriculum — including prerequisites, shared-concept ownership, final projects and Library mapping — is documented in [TRACKS-CURRICULUM.md](TRACKS-CURRICULUM.md); the remaining eleven Tracks are planned and not yet public. The 28 KB `data/tracks/lab/widget-laboratory.json` is a development fixture and must not be read as a lesson. It is marked `"development": true` in the manifest and is filtered out of the public track list. On a local server only, it can be opened explicitly at `/tracks/?dev=1#widget-lab`.
+Operating Systems & Linux is a complete twelve-lesson course covering OS architecture, kernel and system calls, processes and threads, memory, filesystems, permissions, shell and command line, packages, services and boot, troubleshooting and a practical workspace administration runbook.
+
+The definitive 13-Track, 144-lesson curriculum — including prerequisites, shared-concept ownership, final projects and Library mapping — is documented in [TRACKS-CURRICULUM.md](TRACKS-CURRICULUM.md); the remaining ten Tracks are planned and not yet public. The 28 KB `data/tracks/lab/widget-laboratory.json` is a development fixture and must not be read as a lesson. It is marked `"development": true` in the manifest and is filtered out of the public track list. On a local server only, it can be opened explicitly at `/tracks/?dev=1#widget-lab`.
 
 ## 4. Adding a Library resource
 
@@ -544,7 +546,7 @@ node --check assets/js/library-builder.js   # JS syntax (repeat for every .js fi
 python3 -m py_compile scripts/*.py          # Python syntax
 ```
 
-As of 2026-12-15 the language guard reports `CONFORME` over **262 catalogued entries** (208 resources and 54 components). `scripts/validate-library.py` validates all Library JSON files, catalog coverage, references, reverse links, source URLs and generated internal routes; `scripts/validate-tracks.py` validates the Tracks manifest, lesson JSON, supported blocks/containers, exercise schemas, provenance and local media. Six `test-*` fixtures remain outside the Library catalog and validation. There is still no full browser test framework or CI workflow. See `TEST_PLAN.md` and `PROJECT_STATUS.md` for current checks and limits.
+As of 2026-12-16 the language guard reports `CONFORME` over **263 catalogued entries** (209 resources and 54 components). `scripts/validate-library.py` validates all Library JSON files, catalog coverage, references, reverse links, source URLs and generated internal routes; `scripts/validate-tracks.py` validates the Tracks manifest, lesson JSON, supported blocks/containers, exercise schemas, provenance and local media. Six `test-*` fixtures remain outside the Library catalog and validation. There is still no full browser test framework or CI workflow. See `TEST_PLAN.md` and `PROJECT_STATUS.md` for current checks and limits.
 
 ### Do not use VS Code Live Server / Live Preview for Library routes
 

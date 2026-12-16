@@ -25,6 +25,8 @@ accessibility implementation, documentation and developer tooling
 > controls, implemented frozen D5 provenance and D6 schema-version checks, and added
 > `scripts/validate-tracks.py`. The [Python Library reference](data/library/python.json) was added,
 > bringing the catalog to 262 entries. The remaining 11 Tracks are still planned.
+>
+> **M7 implementation update (2026-12-16):** Operating Systems & Linux is implemented with 12 lessons, 76 exercises and the Linux System Workshop administration runbook project. The Library gained a sourced GNU Bash reference, bringing the catalog to 263 entries; the remaining 10 Tracks are still planned. Existing Tracks, renderer contracts and D5/D6 behaviour were preserved.
 
 > **Library overhaul addendum (2026-12-15):** all 210 pre-existing entries were reclassified so
 > category and technical type are distinct controlled axes; 46 curated component entries were added
