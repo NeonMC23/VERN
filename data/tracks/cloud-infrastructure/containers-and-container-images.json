@@ -1,0 +1,667 @@
+{
+  "schema_version": 1,
+  "id": "containers-and-container-images",
+  "title": "Containers and Container Images",
+  "description": "Namespaces, cgroups, OCI images, layers, registries, volumes, Containerfiles, rootless containers and orchestration preview.",
+  "content": [
+    {
+      "type": "text",
+      "text": "Virtual machines package a complete operating system, but many services do not need a separate kernel. Containers package an application and its user-space dependencies into portable images that run as isolated processes on a shared host kernel. This lesson explains how namespaces and cgroups provide isolation, how images and registries work, and when containers are a better fit than VMs."
+    },
+    {
+      "type": "heading",
+      "text": "Learning objectives"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Compare virtual machines and containers, including isolation boundaries, kernel sharing and workload trade-offs.",
+        "Explain namespaces, cgroups, rootless containers and resource limits at a practical level.",
+        "Describe OCI images, layers, tags, digests, manifests, registries and registry trust requirements.",
+        "Use volumes, bind mounts and port publishing correctly for stateful versus stateless services.",
+        "Read and explain a Containerfile and distinguish safe inspection from lab-only container commands."
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "note",
+      "title": "Before you start",
+      "content": [
+        {
+          "type": "text",
+          "text": "You need the filesystem, permissions and process concepts from Operating Systems & Linux, the virtualization ideas from lesson 2 and the networking concepts from Computer Networking (ports, DNS, subnets). Container commands change local state, so examples shown as modifying are strictly for a disposable lab or your own test environment; VΞRN never runs them."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Containers versus virtual machines"
+    },
+    {
+      "type": "text",
+      "text": "A virtual machine virtualizes hardware and runs its own guest operating system kernel. A container virtualizes the operating system environment: processes inside a container see isolated views of the filesystem, network, process IDs and other resources while sharing the host's kernel. Because containers do not boot a separate kernel, they often start faster, use less memory overhead and pack more densely than full VMs. The trade-off is a different isolation model and tighter coupling to the host kernel architecture and capabilities.",
+      "source_ref": "podman-docs"
+    },
+    {
+      "type": "table",
+      "caption": "Comparing containers and virtual machines",
+      "columns": [
+        "Property",
+        "Virtual machine",
+        "Container"
+      ],
+      "rows": [
+        [
+          "Isolation mechanism",
+          "Hypervisor plus hardware virtualization; each guest has its own kernel",
+          "Linux namespaces, cgroups, capabilities and optional security modules share the host kernel"
+        ],
+        [
+          "Kernel / OS",
+          "Includes a full guest OS kernel and user space; can run different kernels and OS families on one host",
+          "Shares host kernel; Linux containers require a compatible Linux kernel and architecture (Windows containers have their own Windows kernel model)"
+        ],
+        [
+          "Startup and density",
+          "Boots an OS and virtual hardware; heavier memory/disk overhead per instance",
+          "Starts a process with less overhead; higher density for many small services, though still bounded by host resources"
+        ],
+        [
+          "Isolation strength",
+          "Strong hardware-assisted boundary, but hypervisor/firmware and side channels remain attack surfaces",
+          "Process-level boundary with shared kernel; a kernel vulnerability or privileged container can affect the host, so hardening and rootless modes matter"
+        ],
+        [
+          "Typical use",
+          "Different OS families, legacy apps, full machine isolation, VM-based cloud infrastructure",
+          "Microservices, packaged web apps, CI build/test jobs, portable batch workloads, local development"
+        ],
+        [
+          "Persistence and lifecycle",
+          "Virtual disk persists until deleted; snapshots and backups managed at VM layer",
+          "Container writable layer is normally ephemeral; persistent data belongs in volumes or external services"
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "text": "Containers are not automatically \"more secure\" or \"less secure\" than VMs. A VM gives stronger hardware-level isolation against kernel compromise, while container security depends heavily on configuration: running as non-root, dropping capabilities, avoiding privileged containers and host socket mounts, using read-only filesystems where practical, limiting resources and scanning trusted images. Neither model removes the need to patch applications, protect secrets and verify what code you run."
+    },
+    {
+      "type": "definition",
+      "items": [
+        {
+          "term": "Container",
+          "definition": "An isolated process or group of processes packaged with a filesystem and configuration, using namespaces and cgroups on a shared host kernel."
+        },
+        {
+          "term": "Image",
+          "definition": "A read-only, immutable package containing a root filesystem layers, configuration and metadata used to create containers."
+        },
+        {
+          "term": "Layer",
+          "definition": "A filesystem change set in an image; layers are stacked to produce the final root filesystem and are commonly content-addressed and cached."
+        },
+        {
+          "term": "OCI",
+          "definition": "Open Container Initiative standards for container image formats, runtime behavior and distribution, enabling interoperability across engines and registries."
+        },
+        {
+          "term": "Registry",
+          "definition": "A service that stores, organizes, authenticates and distributes OCI images and their manifests, typically over HTTPS APIs."
+        },
+        {
+          "term": "Tag",
+          "definition": "A human-readable, mutable reference such as app:1.2 pointing to an image unless pinned by digest; tags can be reassigned."
+        },
+        {
+          "term": "Digest",
+          "definition": "A content-addressed identifier such as sha256:... that uniquely identifies an image manifest or layer content; pinning digests improves reproducibility."
+        },
+        {
+          "term": "Manifest",
+          "definition": "Image metadata and layer references describing platform, configuration and filesystem content for one or more architectures."
+        },
+        {
+          "term": "Container runtime",
+          "definition": "The component that creates, starts and stops containers from an OCI bundle/image, often invoked through a higher-level engine."
+        },
+        {
+          "term": "Namespace",
+          "definition": "A Linux kernel feature that isolates views of system resources; examples are PID, network, mount, UTS, IPC, user and cgroup namespaces."
+        },
+        {
+          "term": "cgroup",
+          "definition": "Linux control group mechanism that groups processes and limits or accounts for resources such as CPU, memory, process count and I/O."
+        },
+        {
+          "term": "Rootless container",
+          "definition": "A container run by an unprivileged user with namespace mapping and user namespaces, reducing the consequences of container-process compromise on the host."
+        },
+        {
+          "term": "Writable layer",
+          "definition": "The thin copy-on-write layer created per container on top of immutable image layers; it is normally removed when the container is deleted."
+        },
+        {
+          "term": "Volume",
+          "definition": "Persistent storage managed by the container engine outside a container's writable layer, suitable for state that must survive container replacement."
+        },
+        {
+          "term": "Bind mount",
+          "definition": "Mapping a host directory or file into a container; convenient for local development but exposes host content and permission/security considerations."
+        },
+        {
+          "term": "Port publishing",
+          "definition": "Mapping a host address and port to a container port through network translation; `--publish`/`-p` controls exposure, while `EXPOSE` documents intent."
+        },
+        {
+          "term": "Containerfile / Dockerfile",
+          "definition": "A text file of instructions used to build an image layer by layer; `Containerfile` is a generic name and `Dockerfile` is common terminology."
+        },
+        {
+          "term": "Compose",
+          "definition": "A declarative local development format for defining and running multiple related containers and networks, not the same as a cluster orchestrator."
+        },
+        {
+          "term": "Orchestration",
+          "definition": "Scheduling and managing containers across a cluster of hosts with service discovery, scaling, health checks and rollout control; Kubernetes is a major example."
+        },
+        {
+          "term": "Stateless / stateful",
+          "definition": "A stateless service keeps no durable local session state and scales by replication; a stateful service owns persistent data that needs volumes, consistency and backups."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "How containers isolate processes"
+    },
+    {
+      "type": "text",
+      "text": "On Linux, a container is created by a runtime that launches a process with a set of namespaces and cgroups. Namespaces change what the process can see: a PID namespace gives it its own process tree, a network namespace supplies separate interfaces and ports, a mount namespace controls visible filesystem mounts, a UTS namespace isolates hostname/domain, an IPC namespace separates System V/POSIX IPC objects, and a user namespace maps container IDs to unprivileged host IDs. cgroup v2 limits and accounts for CPU, memory, process counts and I/O. Capabilities, seccomp profiles and security modules such as AppArmor or SELinux add further controls but require deliberate configuration.",
+      "source_ref": "linux-namespaces"
+    },
+    {
+      "type": "table",
+      "caption": "Core isolation building blocks",
+      "columns": [
+        "Mechanism",
+        "Isolates or controls",
+        "Practical example"
+      ],
+      "rows": [
+        [
+          "PID namespace",
+          "Process IDs and visibility of processes inside the namespace",
+          "A process inside sees its main app as PID 1 and cannot see unrelated host processes through that namespace"
+        ],
+        [
+          "Network namespace",
+          "Network interfaces, routing tables, firewall rules and port numbers",
+          "Each container can have its own loopback and virtual interface; publishing maps a host port"
+        ],
+        [
+          "Mount namespace",
+          "Filesystem mount tree and propagation",
+          "The container sees an image root filesystem plus explicitly mounted volumes or bind mounts"
+        ],
+        [
+          "User namespace",
+          "Mapping of container UID/GID values to host UID/GID values",
+          "Rootless containers map container root to an ordinary host user, adding protection"
+        ],
+        [
+          "cgroup v2",
+          "CPU, memory, process and I/O resource limits and accounting",
+          "Setting memory and CPU limits prevents one container from starving co-located services"
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "text": "Rootless containers improve safety by avoiding a privileged root daemon and mapping container root to an unprivileged host user. They still share the kernel and must be patched, and some workloads need privileged capabilities, device access or low ports that complicate or defeat rootless operation. Never treat a container as a security boundary for hostile code unless you have evaluated kernel sharing, runtime configuration, seccomp/capabilities and host exposure; for untrusted tenants, stronger isolation such as VMs or sandboxed runtimes may be appropriate."
+    },
+    {
+      "type": "heading",
+      "text": "Images, layers and registries"
+    },
+    {
+      "type": "text",
+      "text": "An OCI image is built from a configuration, a manifest and a stack of filesystem layers. Each instruction in a Containerfile that changes the filesystem contributes a layer; layers are read-only, may be shared between images on the same host and are typically content-addressed by digest. When you run a container, the runtime adds a writable layer on top. Because image layers are public to anyone who can pull the image, never bake credentials, private keys or secrets into a layer and then delete them in a later instruction: deleted files can remain in earlier layers and image history.",
+      "source_ref": "oci-image"
+    },
+    {
+      "type": "text",
+      "text": "Tags are convenient pointers but mutable: app:latest or app:1.2 may point to different bytes tomorrow. A digest such as registry.example/app@sha256:... identifies exact content, so production deployments and automated builds should pin digests or controlled immutable tags, verify signatures where policy requires, rebuild regularly for OS/library patches and choose trusted registries with TLS and authentication. Minimal base images reduce attack surface but may lack debugging tools and still need a patch process; multi-stage builds can separate build tools from smaller runtime images."
+    },
+    {
+      "type": "table",
+      "caption": "Image metadata and references",
+      "columns": [
+        "Concept",
+        "Meaning",
+        "Reproducibility implication"
+      ],
+      "rows": [
+        [
+          "Layers",
+          "Ordered filesystem change sets referenced by content digest",
+          "Shared/cached layers save download and storage costs; cache invalidation depends on instruction order and changed inputs"
+        ],
+        [
+          "Tag",
+          "Human-readable mutable label, for example notes:1.0",
+          "Convenient for development but can be reassigned; do not assume identical content across pulls"
+        ],
+        [
+          "Digest",
+          "Content-addressed hash identifying a manifest or layer",
+          "Pin digests to deploy exact reviewed content and detect unexpected changes"
+        ],
+        [
+          "Manifest",
+          "Image metadata, config, platform and layer descriptors",
+          "Multi-architecture manifests allow selecting the right architecture for the host"
+        ],
+        [
+          "Registry",
+          "Authenticated image distribution service with storage and access controls",
+          "Use trusted registries, TLS and least-privilege pull/push credentials; scan and sign according to policy"
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "A small Containerfile and image layers"
+    },
+    {
+      "type": "text",
+      "text": "The following Containerfile is an illustrative learning example. It starts from a slim Python image, copies a static file into /app, runs the process as a numeric unprivileged user and starts Python's built-in HTTP file server on port 8000. In production you would choose a maintained web server or application process, pin the base image digest, scan the result and manage updates deliberately."
+    },
+    {
+      "type": "code",
+      "language": "dockerfile",
+      "code": "# Illustrative Containerfile; pin exact image digests and maintain base images in real use.\nFROM python:3.12-slim\nWORKDIR /app\nCOPY --chown=10001:10001 index.html .\nUSER 10001\nEXPOSE 8000\nCMD [\"python3\", \"-m\", \"http.server\", \"8000\"]"
+    },
+    {
+      "type": "text",
+      "text": "Each instruction has a role. FROM selects the base image and its layers. WORKDIR sets the working directory for later instructions and the container. COPY adds the local index.html in a new layer owned by UID/GID 10001. USER drops runtime privileges to numeric user 10001 rather than running as root. EXPOSE documents that the process listens on port 8000, but it does not publish the port to the host. CMD supplies the default process. If index.html changes, layers from COPY onward are rebuilt; if it sits after a slow dependency-installation RUN step, changing the page does not force that earlier step to rebuild. A smaller, safer ordering places rarely changing dependency layers first and frequently changing source files later."
+    },
+    {
+      "type": "heading",
+      "text": "Running containers, networking and persistent data"
+    },
+    {
+      "type": "text",
+      "text": "A high-level engine such as Podman or Docker takes an image and asks an OCI runtime to create and run a container. The engine handles image pulls, layer storage, container metadata, networks, volumes, resource limits and logs. A container's writable layer is a poor place for durable data: it is tied to the container instance, may be copied up from read-only layers and disappears when the container is removed. For a stateless web frontend you can delete and recreate containers freely behind a load balancer. For a database or uploaded-file store, use a managed external service or an explicit volume with a backup/consistency plan; bind mounts are mainly convenient for development because they expose host paths and complicate portability and permissions."
+    },
+    {
+      "type": "table",
+      "caption": "State and networking choices",
+      "columns": [
+        "Choice",
+        "How it works",
+        "Good use / caution"
+      ],
+      "rows": [
+        [
+          "Named volume",
+          "Engine-managed persistent storage mounted at a container path",
+          "Database or application state that must survive container replacement; back it up and test restore"
+        ],
+        [
+          "Bind mount",
+          "Host directory/file mapped into container",
+          "Local development and configuration injection; host path permissions, SELinux labeling and portability need attention"
+        ],
+        [
+          "Published host port",
+          "Maps a host IP:port to a container port, commonly via NAT rules",
+          "Expose a service; bind to 127.0.0.1 for local-only testing and restrict firewall/host exposure in real deployments"
+        ],
+        [
+          "Container network",
+          "Isolated virtual network namespace with virtual interfaces/bridge or CNI plugin",
+          "Containers reach each other by network identity; port collisions are avoided by namespaces, and DNS/service discovery depends on engine/cluster setup"
+        ],
+        [
+          "Rootless mode",
+          "Engine and containers run as an ordinary user with user namespace mapping",
+          "Lower privilege and no root daemon, but networking, low ports and some storage drivers may need extra configuration"
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Read-only inspection versus local-lab commands"
+    },
+    {
+      "type": "text",
+      "text": "Podman is a daemonless, rootless-friendly container engine that follows OCI image and runtime standards and can often replace Docker CLI workflows. On a lab machine where Podman is installed, read-only commands let you inspect local state without creating or destroying containers. The commands below are examples for your own machine or disposable lab; output and availability vary by distribution and engine version. VΞRN never executes commands."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "# Read-only inspection examples on your own machine (if Podman is installed)\npodman info\npodman images\npodman ps -a\npodman inspect <container>\npodman logs <container>\npodman stats --no-stream\n\n# Local isolated lab examples only; these create or modify local state:\n# podman build -t registry.example/notes:1.0 .\n# podman run -d --name notes -p 127.0.0.1:8080:8000 registry.example/notes:1.0\n# podman run -d --name notes-db -v notes-data:/var/lib/data registry.example/notes-db:1.0\n# podman stop notes\n# podman rm notes\n# podman push registry.example/notes:1.0   # requires registry login and authorization"
+    },
+    {
+      "type": "text",
+      "text": "podman info, images, ps, inspect, logs and stats inspect local engine, image, container, log and resource information. The local-lab sequence builds an image, runs detached containers, publishes port 8000 only on loopback address 127.0.0.1 as host port 8080, attaches a named volume, then stops and removes a container. It does not publish the container directly to the Internet; production exposure requires an explicit architecture, TLS, authentication and firewall policy. push uploads to a registry and requires credentials, so it is shown only as a comment and must never be performed against a shared production registry without authorization."
+    },
+    {
+      "type": "text",
+      "text": "Compose-style files group several containers, networks and volumes for local development, while orchestration platforms such as Kubernetes schedule containers across a cluster, provide declarative desired state, health checks, rolling updates and service discovery. Compose on one host is not high availability, and orchestration does not make an insecure image or stateful backup problem disappear. Orchestration is also not the same thing as containerization: a container can run directly under a runtime or engine without any orchestrator."
+    },
+    {
+      "type": "callout",
+      "variant": "warning",
+      "title": "Image supply chain and lab boundaries",
+      "content": [
+        {
+          "type": "text",
+          "text": "Treat container images as executable software from an external supplier. Pull from trusted registries, prefer minimal maintained images, pin digests, scan and rebuild on patch cadence, run as non-root without extra capabilities and never mount the engine socket or host root filesystem into an untrusted container. Secrets belong in runtime secret injection or a secret manager, not in image layers. Build, run, push and remove commands belong in an isolated lab or authorized environment."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Check your understanding"
+    },
+    {
+      "type": "matching",
+      "prompt": "Match each container mechanism or object with what it provides.",
+      "pairs": [
+        {
+          "left": "Namespaces",
+          "right": "Isolate what processes can see, such as process IDs, network interfaces and mounts"
+        },
+        {
+          "left": "cgroups",
+          "right": "Limit and account for CPU, memory, process count and I/O resources"
+        },
+        {
+          "left": "Image digest",
+          "right": "Immutable content-addressed identifier for exact image content"
+        },
+        {
+          "left": "Named volume",
+          "right": "Persistent storage that survives container removal independently of the writable layer"
+        }
+      ],
+      "explanation": "Namespaces isolate resource views; cgroups limit/account resource consumption; an image digest identifies exact content immutably; a named volume persists data outside the container writable layer.",
+      "hint": "Separate visibility isolation, resource limits, content identity and persistent storage."
+    },
+    {
+      "type": "ordering",
+      "prompt": "Put a basic image distribution workflow in order from building an image to stopping a container.",
+      "items": [
+        {
+          "id": "run",
+          "text": "Run a container from the image on the target host"
+        },
+        {
+          "id": "build",
+          "text": "Build the image locally from a Containerfile"
+        },
+        {
+          "id": "stop",
+          "text": "Stop the running container"
+        },
+        {
+          "id": "push",
+          "text": "Push the image to a trusted registry with authorization"
+        },
+        {
+          "id": "pull",
+          "text": "Pull the image from the registry onto the target host"
+        }
+      ],
+      "answer": [
+        "build",
+        "push",
+        "pull",
+        "run",
+        "stop"
+      ],
+      "explanation": "A typical distribution flow builds the image, pushes it to a registry with authorized credentials, pulls the referenced image on the target host, runs a container and later stops it. Pulling from a registry is not needed for every local build, but it is the core distribution path.",
+      "hint": "Build first, publish to a registry, retrieve it where it will run, start it, then stop it."
+    },
+    {
+      "type": "choice",
+      "prompt": "A database container writes files under /var/lib/data. The team wants the data to survive removing and recreating the container. What is the best approach?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "Mount a named volume (or use an external managed database service) at /var/lib/data and include that persistent store in backups",
+          "feedback": "Correct: the container writable layer is normally discarded with the container; a named volume or external service separates durable state from the container instance."
+        },
+        {
+          "id": "b",
+          "text": "Rely on the container writable layer and avoid deleting the container",
+          "feedback": "The writable layer is ephemeral and tied to that container instance; recreating or losing the host loses the data, and it creates a fragile pet container."
+        },
+        {
+          "id": "c",
+          "text": "Copy the data into an image layer before every restart",
+          "feedback": "Baking runtime data into images is fragile, bloats images, often leaks sensitive data and is not a backup or live database strategy."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "Durable state should live outside the disposable container writable layer, typically in a named volume or external managed database with a tested backup/restore plan. Volumes solve persistence but still need consistency, encryption and backup practices.",
+      "hint": "Where does data live when a container is removed, and how is that data backed up?"
+    },
+    {
+      "type": "fill_blank",
+      "prompt": "Complete the sentence: a Linux ______ isolates what a process can see, such as process IDs, network interfaces and filesystem mounts, while cgroups limit CPU and memory resources.",
+      "content": [
+        {
+          "blank": true,
+          "accept": [
+            "namespace"
+          ],
+          "size": 9
+        },
+        " isolates what a process can see, such as process IDs, network interfaces and filesystem mounts, while cgroups limit CPU and memory resources."
+      ],
+      "explanation": "Linux namespaces create isolated views of resources such as PIDs, networking, mounts and user IDs. cgroups control and account for resource consumption like CPU and memory. Together with capabilities and security modules they form the container isolation model.",
+      "hint": "The plural form is namespaces; the singular names the isolation mechanism."
+    },
+    {
+      "type": "text_input",
+      "prompt": "Which immutable content-addressed identifier is preferable to a mutable tag when pinning an exact container image for reproducible deployment?",
+      "accept": [
+        "digest",
+        "image digest",
+        "sha256 digest"
+      ],
+      "explanation": "An image digest is content-addressed and identifies exact image content, for example app@sha256:... . Tags such as :latest or :1.0 are mutable pointers and can be reassigned, so pin digests (or controlled immutable references) for reproducible deployments.",
+      "compare": "ci",
+      "hint": "It is a hash such as sha256:... rather than a human-readable label.",
+      "placeholder": "identifier"
+    },
+    {
+      "type": "choice",
+      "prompt": "A team needs to run workloads with different kernel families or stronger hardware-level isolation between untrusted tenants. Which option fits best?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "Virtual machines with separate guest kernels and hypervisor isolation",
+          "feedback": "Correct: VMs provide hardware-level isolation and can run different kernel/OS families, unlike containers sharing the host kernel."
+        },
+        {
+          "id": "b",
+          "text": "Standard rootless containers on the same host kernel",
+          "feedback": "Rootless containers reduce privilege for the process but still share the host kernel and cannot run a different kernel family as guest VMs can."
+        },
+        {
+          "id": "c",
+          "text": "Multiple container tags of the same image on one host",
+          "feedback": "Tags are image references, not isolation boundaries; they do not create separate kernels or stronger tenancy isolation."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "Virtual machines virtualize hardware and run isolated guest kernels, allowing different OS/kernel families and stronger hardware-level isolation. Containers share the host kernel, so they are lighter and denser but unsuitable when kernel isolation or different kernels are required.",
+      "hint": "Which option gives each workload its own kernel and hardware-assisted boundary?"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why should secrets never be copied into image layers?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "Image layers are distributed to anyone who can pull the image, and deleting a secret in a later layer does not remove it from earlier layers or image history",
+          "feedback": "Correct: layers are retained and can be inspected; secrets belong in secure runtime injection or a secret manager."
+        },
+        {
+          "id": "b",
+          "text": "Container images cannot store text files or environment configuration",
+          "feedback": "Images can store files; that is exactly why secrets must not be baked into them."
+        },
+        {
+          "id": "c",
+          "text": "Registry authentication automatically encrypts image layers for only one user",
+          "feedback": "Registry auth controls access to the image but authorized pullers and copies retain layer content; do not rely on it to protect embedded secrets."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "Images are distributed artifacts; earlier layers remain part of the image and can be inspected even if a later build instruction removes a file. Inject secrets at runtime with proper access controls or use a secret manager, rotate credentials and scan images for accidental leaks.",
+      "hint": "Who can pull an image, and what happens to earlier layers after a delete instruction?"
+    },
+    {
+      "type": "heading",
+      "text": "Recap"
+    },
+    {
+      "type": "callout",
+      "variant": "key-points",
+      "title": "Remember these ideas",
+      "content": [
+        {
+          "type": "text",
+          "text": "Containers share the host kernel and isolate processes with namespaces and cgroups; VMs run separate guest kernels with hardware-assisted isolation, so they trade density/startup overhead against stronger kernel separation and different OS support."
+        },
+        {
+          "type": "text",
+          "text": "OCI images are immutable stacks of layers referenced by manifests and content-addressed digests; tags are mutable labels, registries require trust and auth, and secrets must never be baked into layers."
+        },
+        {
+          "type": "text",
+          "text": "Volumes persist state outside a container's disposable writable layer; bind mounts expose host paths, port publishing exposes services, and rootless containers reduce host privilege at the cost of some configuration limits."
+        },
+        {
+          "type": "text",
+          "text": "Containerfile order affects layer caching, USER drops runtime privileges, EXPOSE documents ports without publishing them, and Compose is not cluster orchestration."
+        },
+        {
+          "type": "text",
+          "text": "Inspection commands such as podman images/ps/inspect/logs/stats are read-only; build/run/push/stop/remove change local state and belong in an isolated lab or authorized environment."
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "content": [
+        "Library references for containers and their components include ",
+        {
+          "type": "link",
+          "text": "Podman",
+          "href": "library/podman/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "systemd",
+          "href": "library/systemd/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "Alpine Linux",
+          "href": "library/alpine-linux/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "BusyBox",
+          "href": "library/busybox/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "Linux kernel",
+          "href": "library/linux-kernel/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "nginx",
+          "href": "library/nginx/"
+        },
+        " and ",
+        {
+          "type": "link",
+          "text": "Kubernetes",
+          "href": "library/kubernetes/"
+        },
+        ". Next, you will design the virtual networks and identity boundaries around cloud workloads."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Next: Cloud Networking and Access Control"
+    }
+  ],
+  "sources": [
+    {
+      "id": "oci-image",
+      "title": "OCI Image Format Specification",
+      "url": "https://github.com/opencontainers/image-spec",
+      "publisher": "Open Container Initiative",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "oci-runtime",
+      "title": "OCI Runtime Specification",
+      "url": "https://github.com/opencontainers/runtime-spec",
+      "publisher": "Open Container Initiative",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "podman-docs",
+      "title": "Podman Documentation",
+      "url": "https://docs.podman.io/",
+      "publisher": "Podman project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "linux-namespaces",
+      "title": "namespaces(7) — Linux manual page",
+      "url": "https://man7.org/linux/man-pages/man7/namespaces.7.html",
+      "publisher": "Linux man-pages project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "cgroup-v2",
+      "title": "Control Group v2 — Linux kernel documentation",
+      "url": "https://docs.kernel.org/admin-guide/cgroup-v2.html",
+      "publisher": "Linux Kernel Documentation",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "kubernetes-docs",
+      "title": "Kubernetes Documentation",
+      "url": "https://kubernetes.io/docs/home/",
+      "publisher": "The Kubernetes Authors",
+      "accessed": "2026-12-16"
+    }
+  ]
+}

@@ -1,0 +1,780 @@
+{
+  "schema_version": 1,
+  "id": "cloud-networking-and-access-control",
+  "title": "Cloud Networking and Access Control",
+  "description": "Virtual networks, subnets, route tables, gateways, load balancers, firewalls, least-privilege IAM, secrets and metadata risks.",
+  "content": [
+    {
+      "type": "text",
+      "text": "A virtual machine or container is only as useful as the network and identity boundaries around it. Cloud platforms let you build isolated virtual networks, divide them into subnets, control paths with route tables and firewalls, expose services through load balancers and grant narrowly scoped permissions through identity policies. This lesson combines Computer Networking concepts with cloud access-control design."
+    },
+    {
+      "type": "heading",
+      "text": "Learning objectives"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Design a virtual network with non-overlapping subnets, route tables and public/private tiers.",
+        "Explain the roles of internet gateways, NAT gateways, load balancers and DNS in cloud architectures.",
+        "Compare security groups, network ACLs and host firewalls, including stateful versus stateless behavior.",
+        "Model least-privilege identity with principals, roles, service accounts, policies, federation and secrets.",
+        "Recognize metadata-service risks, common network exposures and why network location is not identity."
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "note",
+      "title": "Before you start",
+      "content": [
+        {
+          "type": "text",
+          "text": "You need IPv4/IPv6 addressing, subnets, route selection, DNS, TLS, ports and SSH basics from Computer Networking and the virtualization/container layers from lessons 1–3. Examples are conceptually provider-neutral; product names are illustrative. Read-only diagnostics run only against your own machine or authorized lab. VΞRN never connects to cloud accounts."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Virtual networks, subnets and route tables"
+    },
+    {
+      "type": "text",
+      "text": "A virtual network, often called a virtual private cloud (VPC) or VNet, is an isolated layer-3 network defined in software inside a provider's infrastructure. You choose an address range such as 10.20.0.0/16, divide it into subnets, associate routing rules and attach compute or managed resources. Scope and features vary by provider: some VPCs are regional and subnets are zonal, while other platforms define networks differently. Always verify provider documentation rather than assuming every cloud network behaves identically.",
+      "source_ref": "aws-vpc"
+    },
+    {
+      "type": "text",
+      "text": "Plan address ranges before creating resources. Use RFC 1918 private space or allocated IPv6 prefixes, leave room for growth and avoid overlap with on-premises networks, other VPCs, remote-access VPN pools and partner networks you might later connect. Overlapping ranges complicate peering and make routes ambiguous. A subnet is tied to an availability zone in many providers, so a multi-zone design needs subnets in each zone where workloads should run. Route tables determine where packets go: a local route covers the VPC prefix, a default route may point to an internet gateway or NAT gateway, and more specific routes can direct traffic to peering, transit or inspection paths."
+    },
+    {
+      "type": "table",
+      "caption": "Core virtual-network building blocks",
+      "columns": [
+        "Component",
+        "Role",
+        "Design caution"
+      ],
+      "rows": [
+        [
+          "Virtual network / VPC",
+          "Isolated software-defined L3 network with an IP range and routing policy",
+          "Plan CIDR ranges to avoid overlap with on-premises, partner or peer networks and remote access pools"
+        ],
+        [
+          "Subnet",
+          "A CIDR range associated with a network scope, often one availability zone",
+          "Choose size from expected addresses plus reserves; load balancers and some managed services consume addresses"
+        ],
+        [
+          "Route table",
+          "Rules choosing local, gateway, NAT, peering or transit next hops for a subnet",
+          "Every subnet needs an explicit route design; forgetting a route can break return paths even when firewalls allow traffic"
+        ],
+        [
+          "Internet gateway",
+          "Provider gateway attaching a VPC path to the public Internet",
+          "Resources need public addressing and routes to use it; the gateway is not a substitute for firewall policy or authentication"
+        ],
+        [
+          "NAT gateway",
+          "Managed outbound address translation, usually allowing private subnet egress without inbound Internet connections",
+          "Usually billed by time and data; throughput and zone availability depend on provider and deployment choices"
+        ],
+        [
+          "Load balancer",
+          "Distributes traffic across healthy targets at layer 4 or layer 7, often terminating TLS",
+          "Configure listeners, health checks, target security groups and deletion protection; it is not automatic DDoS immunity"
+        ],
+        [
+          "Virtual private DNS",
+          "Internal name resolution and service discovery for VPC resources",
+          "Split-horizon public/private zones need careful records and TTL planning; DNS is not a security boundary by itself"
+        ],
+        [
+          "Peering / transit",
+          "Connects VPCs or on-premises networks through routing",
+          "Overlapping CIDRs, route propagation, bandwidth and security inspection across links require deliberate design"
+        ]
+      ]
+    },
+    {
+      "type": "definition",
+      "items": [
+        {
+          "term": "Virtual network / VPC",
+          "definition": "A software-defined isolated network with an IP address range, subnets, routing, gateways and security controls inside a cloud provider."
+        },
+        {
+          "term": "Subnet",
+          "definition": "A subdivision of a virtual network's address range, often associated with one availability zone and a route table."
+        },
+        {
+          "term": "Route table",
+          "definition": "A set of destination prefixes and next-hop targets that determines where traffic from associated subnets or interfaces is sent."
+        },
+        {
+          "term": "Internet gateway",
+          "definition": "A managed gateway that connects a virtual network to the Internet for resources with public addressing and appropriate routes."
+        },
+        {
+          "term": "NAT gateway",
+          "definition": "A managed network address translation service that allows private resources to initiate outbound Internet connections without accepting unsolicited inbound connections."
+        },
+        {
+          "term": "Public subnet",
+          "definition": "A subnet whose route table has a path to an Internet gateway and whose resources use public addressing for inbound/outbound Internet connectivity, subject to security rules."
+        },
+        {
+          "term": "Private subnet",
+          "definition": "A subnet without a direct route to an Internet gateway; resources reach Internet destinations only through a NAT gateway, proxy or private endpoint if configured."
+        },
+        {
+          "term": "Load balancer",
+          "definition": "A service that accepts client connections and distributes them across healthy backend targets, optionally inspecting or terminating TLS at layer 7."
+        },
+        {
+          "term": "Security group",
+          "definition": "A virtual firewall policy attached to resources or network interfaces; in common cloud models it is stateful and allow-only by default, with return traffic tracked."
+        },
+        {
+          "term": "Network ACL",
+          "definition": "A subnet-level packet filter that is typically stateless and evaluated in ordered allow/deny rules; return traffic and ephemeral ports must be allowed explicitly."
+        },
+        {
+          "term": "Firewall rule",
+          "definition": "An explicit permit or deny policy for traffic based on addresses, ports, protocol and sometimes state or application identity."
+        },
+        {
+          "term": "Bastion / jump host",
+          "definition": "A controlled intermediate host used for administrative access to private systems; it is a high-value target and should be minimized, hardened, logged and protected with strong authentication."
+        },
+        {
+          "term": "Identity provider (IdP)",
+          "definition": "An authority that authenticates users or workloads and issues identity assertions or tokens, often enabling single sign-on and federation."
+        },
+        {
+          "term": "Principal",
+          "definition": "An identity that can request actions, such as a human user, group, role, service account or workload identity."
+        },
+        {
+          "term": "Role",
+          "definition": "A set of permissions assumed temporarily by a trusted principal or workload, often scoped to a session and resources instead of embedding long-lived credentials."
+        },
+        {
+          "term": "Policy",
+          "definition": "A document or rule set that evaluates which actions a principal may perform on which resources under which conditions."
+        },
+        {
+          "term": "Least privilege",
+          "definition": "Granting only the permissions required for a task, for the shortest time and narrowest resources, and reviewing those permissions regularly."
+        },
+        {
+          "term": "Service account / workload identity",
+          "definition": "A non-human identity for an application or service, ideally backed by short-lived credentials or federation rather than static keys."
+        },
+        {
+          "term": "Secret",
+          "definition": "A credential or key that must be protected, rotated, access-controlled and kept out of code, images, logs and repositories."
+        },
+        {
+          "term": "Metadata service",
+          "definition": "An instance-local endpoint that provides information and sometimes temporary credentials to workloads; it can be abused through server-side request forgery if not restricted."
+        },
+        {
+          "term": "Audit log",
+          "definition": "A tamper-resistant record of who did what, when, from where and with which result, used for investigation and compliance."
+        },
+        {
+          "term": "Zero trust",
+          "definition": "A security model that verifies users, devices and requests explicitly and applies least privilege continuously rather than trusting network location by default."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Public and private subnets, gateways and load balancers"
+    },
+    {
+      "type": "text",
+      "text": "A public subnet is not automatically a demilitarized zone and a private subnet is not automatically safe. A public subnet has a route to an Internet gateway and resources that may use public addresses; security groups, network ACLs, TLS and application authentication still decide what is reachable. A private subnet avoids direct Internet addressing for its resources; outbound access to package repositories or external APIs requires a NAT gateway, egress proxy, private endpoint or other controlled path. A database in a private subnet with no public route is a sensible baseline, but it still needs strong authentication, encryption, patching, audit logging and restricted security groups. Routing alone does not prevent lateral movement inside a VPC."
+    },
+    {
+      "type": "text",
+      "text": "Load balancers provide stable client endpoints, health checks and failover across targets. A layer 4 balancer forwards TCP/UDP connections while a layer 7 balancer understands HTTP and can route by host/path, rewrite headers, terminate TLS and use certificate services. TLS termination at the load balancer improves central certificate management but means the balancer decrypts traffic: the proxy and its keys become a high-trust boundary, and backend connections should be protected appropriately. A load balancer does not make a single-zone database redundant; each tier must support the failure scenario in scope."
+    },
+    {
+      "type": "heading",
+      "text": "Security groups, network ACLs and layered filtering"
+    },
+    {
+      "type": "text",
+      "text": "Cloud firewalls are layered controls. Security groups usually attach to network interfaces or resources and are stateful: an allowed outbound or inbound connection creates state so return packets are permitted automatically. Their rules commonly allow traffic from other security groups or specific CIDRs, and there is no explicit deny rule within the group because anything not permitted is denied. Network ACLs typically apply to subnets, support ordered allow/deny rules and are stateless: if a client connects to a server on port 443, the reply from the server uses an ephemeral source port, so the ACL must permit the return traffic separately. Host firewalls inside a VM and application-level authorization add further boundaries. Always identify where each policy is enforced and how return traffic will flow.",
+      "source_ref": "aws-vpc"
+    },
+    {
+      "type": "table",
+      "caption": "Network control comparison (typical cloud semantics)",
+      "columns": [
+        "Control",
+        "Scope and state",
+        "Good design habit"
+      ],
+      "rows": [
+        [
+          "Security group",
+          "Resource/interface level; usually stateful and allow-only",
+          "Reference other security groups as sources, allow only required ports, avoid 0.0.0.0/0 on administration ports, review unused groups"
+        ],
+        [
+          "Network ACL",
+          "Subnet level; usually stateless and ordered allow/deny",
+          "Keep rules minimal and explicit, account for ephemeral return ports in both directions, avoid duplicating complex application policy here"
+        ],
+        [
+          "Host firewall",
+          "Within the guest operating system or container host",
+          "Useful defense in depth for local services, management networks and unexpected ports; keep configuration consistent and monitored"
+        ],
+        [
+          "Application auth/TLS",
+          "Request and user-level identity and encryption",
+          "Authenticate users/services, enforce authorization, protect secrets and validate certificates; network controls cannot replace this"
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Identity, roles, least privilege and secrets"
+    },
+    {
+      "type": "text",
+      "text": "Cloud identity and access management (IAM) answers who may do what to which resource under which conditions. A typical provider separates human identities, groups, roles, policies and service accounts, but the exact model varies. Use an external identity provider with single sign-on and multi-factor authentication for humans where possible, and federate CI/CD or cloud workloads through short-lived role sessions rather than creating long-lived access keys in repositories or images. Grant permissions by least privilege and separation of duties: a deployer that updates an application should not automatically be able to delete the entire account, alter billing or create identity providers. Read-only auditors should not be able to read secret values or change resources.",
+      "source_ref": "gcp-iam"
+    },
+    {
+      "type": "text",
+      "text": "Workloads should use short-lived service identities scoped to their exact resources. The application needs to read one secret and access one bucket prefix, not administer the whole account. Protect secrets with a secret manager or key management service and inject them at runtime; rotate credentials; audit access; never store secrets in code, images, configuration repositories or logs. The shared responsibility model applies here: the provider secures the identity service infrastructure, while misconfigured policies, overprivileged roles, leaked tokens and stolen user sessions remain your responsibility.",
+      "source_ref": "nist-800-207"
+    },
+    {
+      "type": "text",
+      "text": "Instance metadata services deserve special care. Cloud workloads often query a local link-local endpoint to learn instance details or obtain temporary role credentials, avoiding embedded static keys. If an application can be tricked into making an arbitrary HTTP request to that endpoint through server-side request forgery (SSRF), an attacker might steal the workload's credentials. Defend in layers: use temporary credentials and narrowly scoped roles, require session-token mechanisms where the provider offers them, restrict or disable unnecessary metadata access, limit outbound reachability, validate URL inputs and never assume an application cannot fetch internal endpoints."
+    },
+    {
+      "type": "table",
+      "caption": "Example least-privilege role design (illustrative)",
+      "columns": [
+        "Principal",
+        "Allowed tasks",
+        "Should not have",
+        "Control and audit"
+      ],
+      "rows": [
+        [
+          "Application workload role",
+          "Read one designated secret, read/write a specific storage prefix, write logs and metrics",
+          "Account administrator, IAM changes, broad database superuser, other teams' buckets",
+          "Short-lived workload identity/federation, resource scoped policies, monitored calls"
+        ],
+        [
+          "CI/CD deployer role",
+          "Update tagged application resources or rollout a specific service within an environment",
+          "Unrestricted database deletion, billing changes, broad network or IAM administration",
+          "Federated from pipeline with protected branch/environment approvals, no static keys, deployment audit trail"
+        ],
+        [
+          "Read-only auditor",
+          "View configuration, logs metadata and metrics for assigned scopes",
+          "Mutate resources, read secret plaintext, rotate keys",
+          "SSO plus MFA, read-only policy, least data exposure, periodic access review"
+        ],
+        [
+          "Break-glass administrator",
+          "Emergency recovery actions when normal pathways fail",
+          "Routine daily use or unattended automation",
+          "Hardware-backed MFA, approval/ticket, session logging, alert on use, privilege expiry"
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Worked design: a three-tier web service across two zones"
+    },
+    {
+      "type": "text",
+      "text": "Suppose a small notes site needs a public HTTPS endpoint, private application servers and a database isolated from direct Internet access, with resilience to one availability-zone failure. One possible address plan uses VPC 10.20.0.0/16 with two public subnets (10.20.10.0/24 and 10.20.11.0/24), two application subnets (10.20.20.0/24 and 10.20.21.0/24) and two data subnets (10.20.30.0/24 and 10.20.31.0/24), each placed in a different availability zone. Non-overlapping ranges leave room for more subnets; real sizing should reserve provider-used addresses and growth."
+    },
+    {
+      "type": "table",
+      "caption": "Subnet, routing and workload plan",
+      "columns": [
+        "Tier",
+        "Subnets",
+        "Route design",
+        "Workload exposure"
+      ],
+      "rows": [
+        [
+          "Public ingress",
+          "10.20.10.0/24, 10.20.11.0/24 across two AZs",
+          "Default route to Internet gateway; provider routes local traffic within VPC",
+          "Public load balancer only; no application servers or databases in public subnets"
+        ],
+        [
+          "Private application",
+          "10.20.20.0/24, 10.20.21.0/24 across two AZs",
+          "Default route to NAT gateway (or private endpoints) for controlled outbound updates",
+          "App instances have no public addresses; reachable from load balancer on port 8080 only"
+        ],
+        [
+          "Isolated data",
+          "10.20.30.0/24, 10.20.31.0/24 across two AZs",
+          "No Internet default route; database traffic stays inside VPC/private endpoints",
+          "Managed or replicated database reachable from application security group on 5432 only"
+        ]
+      ]
+    },
+    {
+      "type": "table",
+      "caption": "Illustrative firewall rule table",
+      "columns": [
+        "Source",
+        "Destination",
+        "Protocol/port",
+        "Purpose / needed controls"
+      ],
+      "rows": [
+        [
+          "Internet clients",
+          "Public load balancer",
+          "TCP 443",
+          "Serve HTTPS; terminate TLS with valid certificate, enable logging and rate limits; port 80 may redirect only if intentional"
+        ],
+        [
+          "Load balancer",
+          "Application instances",
+          "TCP 8080",
+          "Internal forwarding; backend should validate or preserve client context and restrict to trusted load balancer"
+        ],
+        [
+          "Application instances",
+          "Database",
+          "TCP 5432",
+          "Application queries only; database authentication, encryption, least-privilege DB user and backups still required"
+        ],
+        [
+          "Application instances",
+          "NAT gateway / private endpoints",
+          "TCP 443 to approved destinations",
+          "Outbound patching or API access, preferably restricted to allow-listed endpoints; avoid unrestricted egress"
+        ],
+        [
+          "Administrators via VPN or session service",
+          "Management path",
+          "SSH/HTTPS as required",
+          "No 0.0.0.0/0 SSH or database ports; MFA, keys, session recording and narrow subnet scope"
+        ],
+        [
+          "Internet",
+          "Application, database, management",
+          "Any",
+          "No route and default deny; document denied flows and monitor unusual attempts"
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "text": "Trace a request from a browser. DNS resolves notes.example.test to the load balancer's public address (or provider front end). The client opens TCP 443 to the load balancer, which completes TLS with a valid certificate. The load balancer checks health and sends the request to an application instance in a private subnet on port 8080, permitted by the application security group rule whose source is the load balancer group. The application connects to the database on port 5432, permitted from the application security group. Because security groups are stateful, response traffic for those allowed connections is tracked automatically. The database's subnet route table has no Internet gateway path, so even if a route were misconfigured, there is no direct public path; combining routing, firewall, identity and application controls creates defense in depth."
+    },
+    {
+      "type": "text",
+      "text": "For administrative access, prefer a VPN or provider session service with short-lived credentials and session logging rather than a permanently exposed bastion host. If a bastion is required, put it in a dedicated management subnet, restrict source IP/identity, disable password authentication, use hardware-backed keys or certificates, patch and monitor it, and log every session. Separate roles for application runtime, deployment, auditing and emergency administration keep a compromised component from quietly escalating into account-wide access."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "# Illustrative least-privilege role matrix (conceptual, not provider-specific syntax)\nrole: notes-app-workload\nallow:\n  - secret:read:notes/prod/database-password\n  - storage:object:read-write:notes-assets/uploads/*\n  - logs:write:service:notes\n  - metrics:write:service:notes\ndeny_by_default: true\n# Never embed this role's temporary credentials in images, scripts or logs.\n# Use the provider's workload identity/federation and short-lived sessions."
+    },
+    {
+      "type": "text",
+      "text": "Useful read-only checks on a client or lab machine include resolving the public name, inspecting the TLS handshake and checking local listening sockets. They test the visible path without modifying cloud resources. They do not prove internal firewall state or identity policies; those require read-only provider console/API permissions and audit logs, which you should inspect only on accounts you are authorized to manage.",
+      "source_ref": "nginx-docs"
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "# Read-only client-side checks (use only names/services you own or are permitted to test)\ndig notes.example.test A\ndig notes.example.test AAAA\ncurl -vI https://notes.example.test\nss -ltn          # local listening TCP sockets on your own machine"
+    },
+    {
+      "type": "callout",
+      "variant": "warning",
+      "title": "Network location is not identity",
+      "content": [
+        {
+          "type": "text",
+          "text": "Never treat a private subnet, a VPN address or an internal source IP as proof of trust. Apply authentication and authorization to services, use TLS with validation, scope roles by resource and action, protect metadata endpoints and secrets, and avoid broad rules such as 0.0.0.0/0 on SSH, databases or administrative consoles. Review policies and firewall changes with backups and rollback; test only in owned or isolated environments."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Check your understanding"
+    },
+    {
+      "type": "matching",
+      "prompt": "Match each cloud networking control with its main role.",
+      "pairs": [
+        {
+          "left": "Internet gateway",
+          "right": "Connects a virtual network to the Internet for resources with public addressing and routes"
+        },
+        {
+          "left": "NAT gateway",
+          "right": "Allows private subnet resources to make outbound Internet connections without accepting unsolicited inbound connections"
+        },
+        {
+          "left": "Load balancer",
+          "right": "Distributes client traffic across healthy backend targets and can terminate TLS at layer 7"
+        },
+        {
+          "left": "Security group",
+          "right": "Resource-level stateful firewall policy that allows selected traffic and tracks return connections"
+        }
+      ],
+      "explanation": "An Internet gateway attaches a VPC to the Internet; a NAT gateway provides outbound translation for private subnets; a load balancer distributes traffic across healthy targets and can terminate TLS; a security group filters resource traffic with stateful allow rules.",
+      "hint": "Separate public ingress/egress, private outbound translation, traffic distribution and resource-level firewall policy."
+    },
+    {
+      "type": "choice",
+      "prompt": "A CI/CD pipeline needs to deploy application updates. Which IAM design best follows least privilege?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "A federated, short-lived deployer role scoped to the specific application resources and environment, without IAM, billing or broad database-delete permissions",
+          "feedback": "Correct: short-lived federation avoids static keys, and resource-scoped actions limit blast radius for a compromised pipeline."
+        },
+        {
+          "id": "b",
+          "text": "An account administrator user with a long-lived access key stored in the repository for convenience",
+          "feedback": "This is severe overprivilege and credential leakage risk; any repository reader or compromised runner gains account-wide control."
+        },
+        {
+          "id": "c",
+          "text": "Reuse the application runtime role for deployments because it already exists",
+          "feedback": "Runtime identity and deployment duties should be separated; a compromised app should not automatically be able to deploy or rewrite its own infrastructure."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "Least privilege favors short-lived, federated roles scoped to the specific resources and actions a pipeline needs. Avoid long-lived static keys in repositories and separate deployment from runtime identities so compromise has limited blast radius.",
+      "hint": "Consider credential lifetime, scope of actions and separation between runtime and deployment duties."
+    },
+    {
+      "type": "ordering",
+      "prompt": "Put the path of an HTTPS request to the private application tier in order.",
+      "items": [
+        {
+          "id": "db",
+          "text": "Application sends a database query to the data tier"
+        },
+        {
+          "id": "lb_app",
+          "text": "Load balancer forwards the request to a healthy private application instance on its internal port"
+        },
+        {
+          "id": "dns",
+          "text": "Client resolves the service name to the load balancer's public address"
+        },
+        {
+          "id": "response",
+          "text": "Responses return through the allowed stateful connections to the client"
+        },
+        {
+          "id": "tls",
+          "text": "Client connects to the load balancer on port 443 and completes TLS validation"
+        },
+        {
+          "id": "app_db",
+          "text": "Application receives the request and performs business logic"
+        }
+      ],
+      "answer": [
+        "dns",
+        "tls",
+        "lb_app",
+        "app_db",
+        "db",
+        "response"
+      ],
+      "explanation": "The client resolves DNS and opens TLS to the public load balancer; the balancer forwards to a healthy private application target; the app calls the database inside the data tier; responses return along the stateful connections. Security groups permit only each needed hop.",
+      "hint": "Resolve DNS, establish the public TLS connection, forward to the private app, then query the database and return the response."
+    },
+    {
+      "type": "fill_blank",
+      "prompt": "Complete the definition: a virtual ______ (often called a VPC or VNet) is an isolated software-defined network with its own address range, subnets and route tables.",
+      "content": [
+        {
+          "blank": true,
+          "accept": [
+            "network",
+            "private cloud",
+            "private network"
+          ],
+          "size": 8
+        },
+        " (often called a VPC or VNet) is an isolated software-defined network with its own address range, subnets and route tables."
+      ],
+      "explanation": "A virtual network or virtual private cloud isolates a cloud network with its own IP range, subnets, routes and gateways. It can connect to other networks through explicitly designed peering, transit or VPN links.",
+      "hint": "It is the isolated layer-3 network construct; VPC stands for virtual private cloud."
+    },
+    {
+      "type": "text_input",
+      "prompt": "Which managed gateway allows resources in a private subnet to initiate outbound Internet connections without permitting unsolicited inbound connections from the Internet?",
+      "accept": [
+        "NAT gateway",
+        "NAT",
+        "network address translation gateway"
+      ],
+      "explanation": "A NAT gateway provides outbound-only address translation for private subnet egress. It does not make services publicly reachable; inbound publishing needs a deliberate entry point such as a load balancer with TLS, authentication and firewall policy.",
+      "compare": "ci",
+      "hint": "It translates outbound private source addresses and tracks connections so replies return.",
+      "placeholder": "component"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why would a database be placed in a private subnet with no route to an Internet gateway?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "To prevent direct Internet addressing and unsolicited inbound reachability from the Internet, while still relying on authentication, encryption, security groups and patching for defense in depth",
+          "feedback": "Correct: private routing removes direct public exposure but is only one layer; the database still needs strong access controls and operations."
+        },
+        {
+          "id": "b",
+          "text": "Because private subnets automatically encrypt all database connections and patches",
+          "feedback": "Routing isolation does not encrypt data in transit or at rest and does not patch software; those are separate configuration and application requirements."
+        },
+        {
+          "id": "c",
+          "text": "Because security groups are disabled inside private subnets",
+          "feedback": "Security groups still apply in private subnets; private routing does not make network policy unnecessary, especially against lateral movement."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "Removing an Internet gateway route prevents direct public reachability for private resources, useful for databases, but does not provide encryption, authentication, patching or protection from compromised internal hosts. Use least-privilege database users, TLS, encryption at rest, restricted security groups and backups together.",
+      "hint": "What does private routing remove, and what security properties does it not provide by itself?"
+    },
+    {
+      "type": "choice",
+      "prompt": "A network ACL is stateless. What does this imply for a client connecting to a server on TCP 443?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "The ACL rules must allow both the client-to-server request on port 443 and the server's return traffic, including the ephemeral source port the client used",
+          "feedback": "Correct: stateless filters evaluate each packet independently, so return traffic requires matching rules for established connections and ephemeral ports."
+        },
+        {
+          "id": "b",
+          "text": "The ACL automatically permits return traffic once an outbound request is allowed",
+          "feedback": "Automatic return traffic tracking is characteristic of stateful security groups, not stateless network ACLs."
+        },
+        {
+          "id": "c",
+          "text": "The ACL only applies to UDP traffic and ignores TCP ports",
+          "feedback": "Network ACLs filter protocol/port/address traffic; the stateless implication is that both directions must be explicitly allowed."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "Stateless network ACLs evaluate each packet independently. If they allow client-to-server traffic on 443, they also need rules permitting the server's response back to the client on the negotiated ephemeral port. Stateful security groups track allowed connections and permit return traffic automatically.",
+      "hint": "Which control tracks connections, and which evaluates packets independently?"
+    },
+    {
+      "type": "choice",
+      "prompt": "Which scenario best illustrates why an instance metadata service should be hardened with least privilege and restricted access?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "An application accepts a user-supplied URL and fetches it server-side; an attacker supplies an internal metadata URL and attempts to obtain the workload's temporary credentials",
+          "feedback": "Correct: SSRF can reach internal endpoints that trust the workload's network position; restrict metadata, use session tokens, scope roles narrowly and validate outbound requests."
+        },
+        {
+          "id": "b",
+          "text": "A user forgets their password and resets it through the identity provider",
+          "feedback": "Identity recovery is important, but it does not describe the server-side request forgery path to instance-local metadata credentials."
+        },
+        {
+          "id": "c",
+          "text": "A static website serves an image from object storage to public visitors",
+          "feedback": "Public read access to a website image is an intentional data-serving flow, not the credential-theft SSRF metadata risk."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "Instance metadata endpoints can expose temporary credentials to workloads. Server-side request forgery (SSRF) abuses an application that fetches arbitrary URLs to reach internal endpoints, so use narrowly scoped short-lived workload roles, token-required metadata modes where available, restricted metadata access, URL validation and controlled egress.",
+      "hint": "How could code running on an instance be tricked into reaching a local credential endpoint?"
+    },
+    {
+      "type": "heading",
+      "text": "Recap"
+    },
+    {
+      "type": "callout",
+      "variant": "key-points",
+      "title": "Remember these ideas",
+      "content": [
+        {
+          "type": "text",
+          "text": "Virtual networks/VPCs isolate cloud L3 networks; plan non-overlapping CIDRs, zone-aware subnets and explicit route tables before provisioning resources."
+        },
+        {
+          "type": "text",
+          "text": "Public subnets route to an Internet gateway and private subnets use NAT gateways, proxies or private endpoints for controlled egress; load balancers provide stable endpoints, health checks and optional TLS termination, not automatic application security."
+        },
+        {
+          "type": "text",
+          "text": "Security groups are typically resource-level stateful allow rules; network ACLs are usually subnet-level stateless ordered allow/deny rules needing return/ephemeral traffic; host firewalls and application authentication add defense in depth."
+        },
+        {
+          "type": "text",
+          "text": "IAM uses identities, roles, policies and short-lived federation to enforce least privilege; keep secrets in secret managers, separate runtime/deployer/auditor/break-glass roles and audit access."
+        },
+        {
+          "type": "text",
+          "text": "Metadata services, SSRF, long-lived keys and 0.0.0.0/0 administration exposure are common risks; never treat private IP addresses or VPN membership as proof of trust."
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "content": [
+        "Library references for network and access controls include ",
+        {
+          "type": "link",
+          "text": "firewalld",
+          "href": "library/firewalld/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "OpenSSH",
+          "href": "library/openssh/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "nginx",
+          "href": "library/nginx/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "TLS",
+          "href": "library/tls/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "DNS",
+          "href": "library/dns/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "AppArmor",
+          "href": "library/apparmor/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "SELinux",
+          "href": "library/selinux/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "OPNsense",
+          "href": "library/opnsense/"
+        },
+        " and ",
+        {
+          "type": "link",
+          "text": "pfSense",
+          "href": "library/pfsense/"
+        },
+        ". Next, you will plan durable data storage, replication and backup recovery."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Next: Distributed Storage and Backups"
+    }
+  ],
+  "sources": [
+    {
+      "id": "aws-vpc",
+      "title": "What is Amazon VPC?",
+      "url": "https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html",
+      "publisher": "Amazon Web Services",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "gcp-vpc",
+      "title": "VPC networks",
+      "url": "https://cloud.google.com/vpc/docs/vpc",
+      "publisher": "Google Cloud",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "nist-800-207",
+      "title": "NIST SP 800-207 — Zero Trust Architecture",
+      "url": "https://csrc.nist.gov/pubs/sp/800/207/final",
+      "publisher": "National Institute of Standards and Technology",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "gcp-iam",
+      "title": "IAM overview",
+      "url": "https://cloud.google.com/iam/docs/overview",
+      "publisher": "Google Cloud",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "openssh-manual",
+      "title": "OpenSSH Manual Pages",
+      "url": "https://www.openssh.com/manual.html",
+      "publisher": "OpenBSD project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "tls-rfc",
+      "title": "RFC 8446 — The Transport Layer Security (TLS) Protocol Version 1.3",
+      "url": "https://www.rfc-editor.org/rfc/rfc8446.html",
+      "publisher": "Internet Engineering Task Force",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "dns-rfc",
+      "title": "RFC 1034 — Domain Names: Concepts and Facilities",
+      "url": "https://www.rfc-editor.org/rfc/rfc1034.html",
+      "publisher": "Internet Engineering Task Force",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "nginx-docs",
+      "title": "nginx Documentation",
+      "url": "https://nginx.org/en/docs/",
+      "publisher": "nginx project",
+      "accessed": "2026-12-16"
+    }
+  ]
+}

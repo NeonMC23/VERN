@@ -1,0 +1,700 @@
+{
+  "schema_version": 1,
+  "id": "distributed-storage-and-backups",
+  "title": "Distributed Storage and Backups",
+  "description": "Block/file/object storage, replication, durability, snapshots, 3-2-1 backups, RPO/RTO and restore testing.",
+  "content": [
+    {
+      "type": "text",
+      "text": "Applications and virtual machines are replaceable; data often is not. A cloud architecture needs deliberate choices about where data lives, how it is replicated, how backups are isolated and how quickly the service can be restored after deletion, corruption, ransomware or a regional failure. This lesson compares block, file and object storage and builds a practical backup and restore plan."
+    },
+    {
+      "type": "heading",
+      "text": "Learning objectives"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Compare block, file and object storage and choose an appropriate primary store for common workloads.",
+        "Distinguish replication, RAID, snapshots, versioning and backups, and explain what each protects against.",
+        "Explain durability, availability, consistency, RPO and RTO in storage design.",
+        "Apply the 3-2-1 backup principle, retention, encryption and immutability controls.",
+        "Create and verify a consistent small-database backup in a disposable lab and document restore testing."
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "note",
+      "title": "Before you start",
+      "content": [
+        {
+          "type": "text",
+          "text": "You need the filesystem, permissions and process concepts from Operating Systems & Linux, the virtualization/container storage ideas from lessons 2–3, and basic cloud service terminology from lesson 1. Backup commands shown in the lab section write files to paths you choose; run them only in a disposable test directory or isolated lab. VΞRN never deletes, encrypts or provisions data."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Block, file and object storage"
+    },
+    {
+      "type": "text",
+      "text": "Storage services differ in how they expose data, how clients access them and which workloads they suit. Block storage presents a virtual disk or volume that a host formats with a filesystem and accesses through a block device. File storage exposes a shared hierarchical filesystem over a network protocol. Object storage exposes a flat collection of objects in buckets through an HTTP API, with each object carrying a key, metadata and often versioning and lifecycle features. Provider products and limits vary, but these access models are the conceptual foundation.",
+      "source_ref": "nist-800-209"
+    },
+    {
+      "type": "table",
+      "caption": "Comparing storage access models",
+      "columns": [
+        "Model",
+        "How data is organized and accessed",
+        "Typical workloads",
+        "Trade-offs to evaluate"
+      ],
+      "rows": [
+        [
+          "Block storage",
+          "Virtual disk/volume attached to a VM or host, formatted with a filesystem; reads and writes address fixed-size blocks",
+          "Databases, VM boot disks, transactional applications needing low-latency filesystem access",
+          "Often attached to one host at a time; you manage filesystem, snapshots/replication choices and capacity; resizing/attachment limits vary"
+        ],
+        [
+          "File storage",
+          "Networked shared filesystem exposing directories and files with locking and permissions",
+          "Shared document stores, home directories, application files shared by several servers",
+          "Network latency, protocol behavior, locking and permission complexity; scaling and performance vary by service"
+        ],
+        [
+          "Object storage",
+          "Buckets of immutable-style objects addressed by unique keys through HTTP APIs, with metadata, versioning and lifecycle rules",
+          "Static website assets, images/media, backups/archives, logs, analytics datasets, large unstructured data",
+          "Not a general POSIX filesystem; request latency and consistency/API behavior vary; list/request/egress costs need planning"
+        ],
+        [
+          "Ephemeral local disk",
+          "Disk attached to a VM instance or container node that may disappear with the instance",
+          "Temporary caches, scratch processing and rebuildable data",
+          "Data is lost on replacement/stop; never use as the only copy of state"
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "text": "Consider a small notes service. Static CSS, JavaScript, images and downloadable exports fit naturally in object storage behind a content delivery path because clients fetch named immutable objects and lifecycle policies can manage old versions. Its transactional database needs consistent filesystem semantics and low-latency block access, so it belongs on a persistent block volume or a managed database service with its own backup mechanism. Container writable layers are ephemeral; containerized state needs a named volume with backup or, preferably, an external database or object store designed for persistence."
+    },
+    {
+      "type": "definition",
+      "items": [
+        {
+          "term": "Block storage",
+          "definition": "Storage exposed as a virtual disk/volume of fixed-size blocks, usually formatted with a filesystem and attached to a host or VM, or used directly by a database."
+        },
+        {
+          "term": "File storage",
+          "definition": "Storage exposed as a shared hierarchical filesystem over a network protocol such as NFS or SMB, with files, directories, locking and permissions."
+        },
+        {
+          "term": "Object storage",
+          "definition": "Storage exposing buckets of objects addressed by unique keys through an API, with metadata, versioning and lifecycle capabilities."
+        },
+        {
+          "term": "Bucket",
+          "definition": "A namespace container for objects in object storage; its name and global/regional scope depend on the provider, and access policy must be explicit."
+        },
+        {
+          "term": "Object key",
+          "definition": "The unique name identifying an object inside a bucket, often structured like a path even though storage is flat."
+        },
+        {
+          "term": "Replication",
+          "definition": "Maintaining multiple copies of data on different disks, nodes, availability zones or regions so the system can continue after failures and/or serve reads locally."
+        },
+        {
+          "term": "Durability",
+          "definition": "The property describing how well stored data persists without loss or corruption over time; high durability does not by itself guarantee availability or recoverability."
+        },
+        {
+          "term": "Availability",
+          "definition": "The property describing whether a service or data copy is reachable and usable when needed; availability and durability are different goals."
+        },
+        {
+          "term": "Consistency",
+          "definition": "The rules governing when readers see a completed write across replicas; strong and eventual consistency are points on a spectrum, and provider/service guarantees vary."
+        },
+        {
+          "term": "RAID",
+          "definition": "Redundant array of independent disks: local disk-level redundancy such as mirroring or parity; it can survive some disk failures but is not a backup."
+        },
+        {
+          "term": "Snapshot",
+          "definition": "A point-in-time copy or copy-on-write reference of storage state; snapshots are often stored on the same system or provider and depend on the original volume."
+        },
+        {
+          "term": "Backup",
+          "definition": "An independent copy of data and configuration with retention and a documented restore process, used to recover from deletion, corruption, ransomware or loss of the source system."
+        },
+        {
+          "term": "Restore",
+          "definition": "The process of recovering data from a backup into a usable state and verifying application consistency and integrity."
+        },
+        {
+          "term": "3-2-1 backup rule",
+          "definition": "Keep at least three copies of important data, on two different media or technologies, with one copy off-site (offline or immutable in modern variants)."
+        },
+        {
+          "term": "RPO",
+          "definition": "Recovery Point Objective: the maximum acceptable amount of data loss measured in time, which drives backup/change-capture frequency."
+        },
+        {
+          "term": "RTO",
+          "definition": "Recovery Time Objective: the maximum acceptable time to restore a service to a usable state after a disruption, which drives architecture, staffing and restore testing."
+        },
+        {
+          "term": "Lifecycle policy",
+          "definition": "Rules that transition objects between storage tiers, expire old versions or delete data after a defined period to control cost and retention."
+        },
+        {
+          "term": "Immutability / WORM",
+          "definition": "A retention guarantee preventing deletion or modification for a specified period, often via object locking or write-once-read-many controls; protects backups from ransomware and accidental deletion if credentials are separated."
+        },
+        {
+          "term": "Encryption at rest",
+          "definition": "Encrypting stored data and backups on media so unauthorized access to physical disks or storage accounts does not expose plaintext; key management and access control remain critical."
+        },
+        {
+          "term": "Versioning",
+          "definition": "Keeping multiple versions of an object or file after overwrites/deletes; useful for recovery but increases storage usage and requires lifecycle policies and access controls."
+        },
+        {
+          "term": "Erasure coding",
+          "definition": "Encoding data into fragments with parity so a subset of fragments can rebuild content with lower storage overhead than full replication; rebuild I/O/CPU and latency trade-offs vary."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Replication, RAID, snapshots and backups are not interchangeable"
+    },
+    {
+      "type": "text",
+      "text": "These mechanisms are often confused because each can sound like redundancy. RAID protects against some local disk failures by mirroring or parity, but it shares the same server or storage enclosure and does not protect against accidental deletion, corruption, malware or site loss. Replication copies changes to other nodes or zones; it can keep a service running after a hardware failure and improve read locality, but a deletion, bad migration or ransomware command is often replicated too. Snapshots capture point-in-time state, usually with copy-on-write metadata on the same storage system; they are excellent for quick rollback of a recent change, but if the underlying storage, account or management plane is lost or compromised, snapshots can vanish with it. A backup is an independent copy with retention and restore procedures, ideally separated by credentials, media or failure domain.",
+      "source_ref": "openzfs-docs"
+    },
+    {
+      "type": "table",
+      "caption": "What each mechanism protects against (and what it does not)",
+      "columns": [
+        "Mechanism",
+        "Mainly helps with",
+        "Important limitation"
+      ],
+      "rows": [
+        [
+          "RAID / mirroring",
+          "One or some disk failures while the array remains online",
+          "Same server/enclosure; accidental deletion, filesystem corruption, ransomware, controller failure and site loss can destroy all copies or mirror the corruption"
+        ],
+        [
+          "Replication",
+          "Node, disk or availability-zone failure and read locality",
+          "Mistakes and malicious changes often replicate; correlated software bugs or compromised credentials can affect replicas; costs and consistency vary"
+        ],
+        [
+          "Snapshot",
+          "Quick rollback after an upgrade or recent logical error",
+          "Often stored on the same volume/storage system; consumes space; long snapshot chains slow systems; not an off-site independent copy"
+        ],
+        [
+          "Versioning",
+          "Overwriting or deleting individual objects; accidental replacement",
+          "Lifecycle and permissions can delete versions too; cost grows; does not recover an entire application consistently by itself"
+        ],
+        [
+          "Backup",
+          "Deletion, corruption, ransomware, lost host/site and restore to a known point",
+          "Only effective if independent, retained, encrypted/key-protected and regularly restore-tested; backups can be slow and expensive"
+        ],
+        [
+          "Erasure coding",
+          "Storage efficiency and durability across multiple failure domains",
+          "Rebuild consumes CPU/network and can be slower; it still replicates logical deletions and is not a substitute for offline backups"
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "text": "ZFS and Btrfs illustrate how local filesystems provide snapshots and replication features. ZFS snapshots are copy-on-write point-in-time views, and zfs send/receive can replicate datasets to another system, while ZFS pools may use RAIDZ parity or mirrors. Btrfs similarly supports subvolumes, snapshots and send/receive. Those features are valuable building blocks, but configured local snapshots do not automatically equal an independent, tested backup. If the pool is destroyed, ransomware gains root on the host or a script deletes both source and snapshot, the data can still be lost. Design backup copies so they survive the failure or compromise of the primary system.",
+      "source_ref": "openzfs-docs"
+    },
+    {
+      "type": "heading",
+      "text": "Durability, availability and consistency"
+    },
+    {
+      "type": "text",
+      "text": "Durability asks whether data remains intact and retrievable over time; availability asks whether the service can be reached now. Replication across multiple disks, nodes or availability zones can improve both hardware-failure tolerance and durability, but the exact guarantees depend on synchronization, failure-domain placement, software behavior and provider contracts. Do not invent a universal durability percentage from a provider's marketing: instead map the data's criticality to the failure scenarios you actually need to survive. Three copies across independent failure domains tolerate some simultaneous failures, but all copies can still be lost through correlated bugs, account compromise or accidental deletion."
+    },
+    {
+      "type": "text",
+      "text": "Consistency describes when a write becomes visible to subsequent reads. Strong consistency makes a completed write visible immediately under defined rules, which simplifies reasoning for transactional records; eventual or weak consistency allows replicas to catch up later, which can be fine for caches or media but surprising for account balances or inventory. Modern object stores and distributed filesystems have specific consistency and concurrency behavior that varies by operation; read the provider documentation. Cross-region asynchronous replication improves disaster tolerance but introduces a window of potential data loss when a failure occurs before replication completes."
+    },
+    {
+      "type": "heading",
+      "text": "Backup strategy, 3-2-1 and restore testing"
+    },
+    {
+      "type": "text",
+      "text": "Start with criticality and recovery objectives. RPO defines how much data loss is tolerable and therefore how often backups or continuous log/change capture must run. A backup every 24 hours cannot guarantee recovery of recent orders lost an hour before a disk failure unless a database transaction log or point-in-time recovery mechanism fills the gap. RTO defines how long recovery may take; a backup that takes three days to restore does not meet a four-hour RTO. Document both objectives, test actual restore times, and decide whether warm standby replicas, replicated databases or other patterns are justified. Backup alone often meets business continuity only for smaller loss windows.",
+      "source_ref": "nist-800-34"
+    },
+    {
+      "type": "text",
+      "text": "The classic 3-2-1 rule says to keep at least three copies of important data, on two different media or technologies, with one copy off-site. A modern hardening variant adds one offline or immutable copy and zero unverified restores (often written 3-2-1-1-0): one copy is offline or immutable so ransomware or a compromised administrator cannot erase it, and every restore is verified. Immutability or object lock with retention can protect backups against tampering, but only if credentials, encryption keys and management access are separated from routine production access. If an attacker or accidental script holds admin keys that can delete both production and backups, the copies are not truly independent."
+    },
+    {
+      "type": "text",
+      "text": "Encrypt backups at rest and in transit, manage keys separately from the backup data so losing a key does not destroy recovery capability, and restrict restore permissions because backups contain sensitive historical data. Retention policies should match legal, privacy and operational requirements: keeping idempotent daily snapshots for a short window, weekly/monthly copies for longer investigations and archive tiers for long-term retention can balance cost and recoverability. Object lifecycle policies can move logs or static assets to colder tiers and expire old versions, but test policies on non-critical buckets first; deletion rules run automatically and can be difficult to reverse."
+    },
+    {
+      "type": "heading",
+      "text": "Backup patterns for a small service"
+    },
+    {
+      "type": "text",
+      "text": "Different data types need different backup methods and consistency guarantees. Copying a live database file while writes are in flight can produce a torn or inconsistent backup even if the copy tool reports success. Use the database's native backup API or managed backup/PITR feature, quiesce writes if appropriate, or use filesystem snapshots only when the database and filesystem support that combination consistently. For a small SQLite application in a learning lab, the SQLite online backup API provides a consistent database copy; verify the copy's integrity and test restoring it to a separate directory before relying on it.",
+      "source_ref": "sqlite-backup"
+    },
+    {
+      "type": "table",
+      "caption": "Example backup plan for a small notes service",
+      "columns": [
+        "Data",
+        "Primary store",
+        "Backup method and copies",
+        "Recovery notes"
+      ],
+      "rows": [
+        [
+          "Transactional database",
+          "Persistent block volume or managed database",
+          "Consistent database dump/backup or snapshots plus transaction logs/PITR where needed; encrypted copy off-site and one immutable/retained copy",
+          "Test restore time against RTO; check integrity and application queries; define RPO with acceptable data loss"
+        ],
+        [
+          "Uploaded files and static assets",
+          "Object storage bucket with versioning/lifecycle",
+          "Replicate to another bucket/account/region plus immutable retention for selected objects; separate deletion permissions",
+          "Test object restore and application paths; protect bucket policies against accidental public access"
+        ],
+        [
+          "VM boot disk and configuration",
+          "Block volume / VM image",
+          "Versioned images or configuration in Git plus off-host volume backups; document bootstrap from IaC",
+          "Recreate VM from trusted image and configuration, attach restored data, verify services and monitoring"
+        ],
+        [
+          "Logs and metrics",
+          "Log/metrics store with retention policy",
+          "Retain per policy; export important audit logs to separately controlled storage if required",
+          "Balance investigation needs with privacy, retention cost and deletion obligations"
+        ]
+      ]
+    },
+    {
+      "type": "steps",
+      "items": [
+        {
+          "title": "1. Inventory data and set RPO/RTO",
+          "content": [
+            {
+              "type": "text",
+              "text": "List databases, object buckets, volumes, configuration, secrets recovery paths and third-party data. For each, classify criticality, choose acceptable data-loss window (RPO) and restore-time target (RTO), and name an owner."
+            }
+          ]
+        },
+        {
+          "title": "2. Choose consistent backup methods",
+          "content": [
+            {
+              "type": "text",
+              "text": "Use application/database-native backup tools or coordinated snapshots. Record exactly what is included, how long it takes, whether it is full/incremental, and whether encryption keys and restore instructions are available to the recovery team."
+            }
+          ]
+        },
+        {
+          "title": "3. Create independent retained copies",
+          "content": [
+            {
+              "type": "text",
+              "text": "Copy backups to a different failure domain using separate credentials where practical, apply retention/lifecycle rules and keep at least one offline or immutable copy per 3-2-1-1-0 practice for important data. Encrypt data at rest and in transit."
+            }
+          ]
+        },
+        {
+          "title": "4. Monitor and alert on backup health",
+          "content": [
+            {
+              "type": "text",
+              "text": "Alert on failed jobs, missing expected backups, retention violations and sudden storage growth. A backup dashboard that shows success but is never checked is not a recovery plan; verify timestamps, sizes and checksums independently."
+            }
+          ]
+        },
+        {
+          "title": "5. Restore-test in isolation",
+          "content": [
+            {
+              "type": "text",
+              "text": "Periodically restore representative data into an isolated environment, verify database integrity and application queries, measure restore duration against RTO, and record results. A backup is unverified until a restore succeeds."
+            }
+          ]
+        },
+        {
+          "title": "6. Retain, expire and review",
+          "content": [
+            {
+              "type": "text",
+              "text": "Expire data according to policy and privacy obligations, review access to backups and keys, and update the plan when schemas, regions, providers or recovery targets change. Document who can declare a disaster and execute recovery."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Local-lab example: consistent SQLite backup and restore verification"
+    },
+    {
+      "type": "text",
+      "text": "Read-only storage inspection on a Linux host can show capacity, block devices, pools and snapshots. Command availability depends on the installed storage stack; all examples below are inspection only where marked. For ZFS or Btrfs, check the official documentation before changing pools or snapshot policy because those change persistent storage state.",
+      "source_ref": "openzfs-docs"
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "# Read-only inspection examples (availability varies by host)\ndf -h\nlsblk -f\nzpool status\nzfs list -t snapshot\nbtrfs filesystem usage /\n\n# Local-lab backup/restore example only: writes to /tmp lab paths; use disposable test data.\n# The SQLite CLI must be installed and app.db must be a test database.\nmkdir -p /tmp/vern-backup-lab/primary /tmp/vern-backup-lab/restore\nsqlite3 /tmp/vern-backup-lab/app.db \".backup '/tmp/vern-backup-lab/primary/app.db'\"\nsha256sum /tmp/vern-backup-lab/primary/app.db\nsqlite3 /tmp/vern-backup-lab/primary/app.db \"PRAGMA integrity_check;\"\nsqlite3 /tmp/vern-backup-lab/primary/app.db \".backup '/tmp/vern-backup-lab/restore/app.db'\"\nls -l /tmp/vern-backup-lab/restore/app.db"
+    },
+    {
+      "type": "text",
+      "text": "The SQLite .backup command uses the online backup API to copy a database consistently while handling pages in a safe order; PRAGMA integrity_check reads the backup copy and reports database logical/physical consistency issues (it does not validate application-level semantic correctness). The example then restores into a separate restore directory, which in a real drill would be followed by running the application against the restored database and comparing key records. Real production backups should live outside the source project directory and on independent storage; the /tmp lab paths are placeholders. Do not copy a live SQLite file with a plain cp while writes are occurring and assume the result is a valid backup, and never overwrite your only copy during a restore test.",
+      "source_ref": "sqlite-pragma"
+    },
+    {
+      "type": "callout",
+      "variant": "warning",
+      "title": "Backups are high-value targets",
+      "content": [
+        {
+          "type": "text",
+          "text": "Restrict who can delete backups, change retention or retrieve encryption keys, and separate backup administration from routine production administrative roles. Do not store encryption keys only on the system being backed up. Validate that a restore works before an incident, and never run destructive restore or retention commands against real data as a learning exercise."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Check your understanding"
+    },
+    {
+      "type": "matching",
+      "prompt": "Match each storage access model with its best-fit use case.",
+      "pairs": [
+        {
+          "left": "Block storage",
+          "right": "Virtual disk with filesystem for a transactional database or VM boot volume"
+        },
+        {
+          "left": "File storage",
+          "right": "Shared hierarchical directory mounted by several servers with locking and permissions"
+        },
+        {
+          "left": "Object storage",
+          "right": "HTTP-addressed bucket for static website assets, large datasets and backups with lifecycle rules"
+        },
+        {
+          "left": "Ephemeral local disk",
+          "right": "Temporary cache or scratch data that can be lost when an instance is replaced"
+        }
+      ],
+      "explanation": "Block storage presents a volume for databases and boot disks; file storage offers a shared hierarchical filesystem; object storage uses buckets/keys over HTTP APIs with metadata and lifecycle features; ephemeral local disk is temporary and rebuildable.",
+      "hint": "Separate block device/filesystem, shared network filesystem, API bucket and disposable local scratch."
+    },
+    {
+      "type": "choice",
+      "prompt": "A team takes hourly snapshots on the same storage array as its primary database and calls them backups. Which event is least protected by that arrangement?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "Deletion or compromise of the storage account/array that also removes the snapshots, or ransomware able to delete both primary data and snapshots",
+          "feedback": "Correct: snapshots on the same failure domain and management plane are not independent backups; an off-site/immutable copy with separate credentials is needed."
+        },
+        {
+          "id": "b",
+          "text": "A single logical bug in a recent schema migration that needs rollback within the hour",
+          "feedback": "A recent snapshot is actually well suited to quick rollback of a recent logical change, although it still needs storage capacity."
+        },
+        {
+          "id": "c",
+          "text": "A planned test where a developer wants to compare yesterday's data",
+          "feedback": "Recent snapshots can support short-term rollback/comparison; the key weakness is correlated loss or independent compromise."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "Snapshots on the same array/system share its failure domain, credentials and management plane. Accidental deletion, storage failure, account compromise or ransomware can destroy the snapshots along with the primary data. Independent off-site/immutable backups with separate access and restore tests protect against those scenarios.",
+      "hint": "What failure affects both the primary data and an on-array snapshot at the same time?"
+    },
+    {
+      "type": "ordering",
+      "prompt": "Put a sound backup and restore preparation workflow in order.",
+      "items": [
+        {
+          "id": "restore_test",
+          "text": "Restore a representative copy in isolation, verify integrity/application behavior and record the restore time"
+        },
+        {
+          "id": "inventory",
+          "text": "Inventory critical data and define acceptable RPO and RTO targets"
+        },
+        {
+          "id": "backup",
+          "text": "Create consistent backups using database/application-aware methods"
+        },
+        {
+          "id": "retain",
+          "text": "Copy to independent off-site/immutable storage with encryption, retention and separate access controls"
+        },
+        {
+          "id": "monitor",
+          "text": "Monitor backup jobs, missing copies, retention and restore-test results"
+        }
+      ],
+      "answer": [
+        "inventory",
+        "backup",
+        "retain",
+        "restore_test",
+        "monitor"
+      ],
+      "explanation": "Start from data inventory and RPO/RTO, create consistent backups, place independent encrypted off-site/immutable copies with retention and separated access, verify by restoring in isolation and measuring restore time, then continuously monitor jobs and test results.",
+      "hint": "Define objectives first, create consistent backups, make independent retained copies, test restoring, then monitor ongoing compliance."
+    },
+    {
+      "type": "fill_blank",
+      "prompt": "Complete the classic backup rule: keep at least three copies of important data, on two different media or technologies, with one copy ______-site.",
+      "content": [
+        {
+          "blank": true,
+          "accept": [
+            "off"
+          ],
+          "size": 3
+        },
+        "-site."
+      ],
+      "explanation": "The 3-2-1 rule means at least three copies, two different media or technologies and one off-site copy. A hardened variant 3-2-1-1-0 adds one offline/immutable copy and zero unverified restores.",
+      "hint": "The extra copy should be away from the primary location and failure domain."
+    },
+    {
+      "type": "text_input",
+      "prompt": "A backup job runs every 4 hours. If a failure happens immediately before the next scheduled backup, how many minutes of data could be lost at worst? Enter just the number.",
+      "accept": [
+        "240"
+      ],
+      "explanation": "Worst-case data loss since the last completed backup is up to 4 hours = 240 minutes. To meet a tighter RPO, increase backup frequency or add transaction log/point-in-time recovery, then verify restores.",
+      "compare": "numeric",
+      "hint": "Four hours multiplied by 60 minutes per hour.",
+      "placeholder": "number",
+      "input": "number"
+    },
+    {
+      "type": "choice",
+      "prompt": "A service defines an RTO of 2 hours. What does that mean?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "After a disruption, the service must be restored to a usable state within at most 2 hours",
+          "feedback": "Correct: Recovery Time Objective is the maximum acceptable time to restore service, which must be verified with restore drills."
+        },
+        {
+          "id": "b",
+          "text": "At most 2 hours of newly created data may be lost in a failure",
+          "feedback": "That describes RPO (Recovery Point Objective), the acceptable data-loss window, not recovery time."
+        },
+        {
+          "id": "c",
+          "text": "Backups must be retained for at least 2 hours",
+          "feedback": "Retention duration is a backup policy choice, not RTO; RTO concerns recovery time after disruption."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "RTO is the maximum acceptable time to restore a usable service after disruption. RPO is the maximum acceptable data loss measured in time. A design must test restore time against RTO and backup frequency/change capture against RPO.",
+      "hint": "Distinguish the acceptable time to recover from the acceptable amount of data loss."
+    },
+    {
+      "type": "choice",
+      "prompt": "A team runs a transactional SQL database that needs POSIX filesystem semantics and low-latency block access from one server. Which primary storage is most appropriate?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "A persistent block volume formatted with a filesystem or used directly with the database, backed up independently",
+          "feedback": "Correct: transactional databases generally need consistent low-latency block access and explicit backup/replication design."
+        },
+        {
+          "id": "b",
+          "text": "An object storage bucket mounted as the live database directory",
+          "feedback": "Object storage is API-accessed and not a general POSIX database filesystem; using it as a live transactional database directory is unsupported or fragile."
+        },
+        {
+          "id": "c",
+          "text": "The container writable layer inside a single database container",
+          "feedback": "The writable layer is ephemeral and removed with the container; durable database state belongs in a persistent volume or external managed service."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "Transactional databases typically require low-latency block storage with filesystem semantics and consistent backup/replication. Object storage suits static assets, exports and backups, not a live database directory. Container writable layers are ephemeral.",
+      "hint": "Match access semantics, latency and persistence with the workload's database needs."
+    },
+    {
+      "type": "heading",
+      "text": "Recap"
+    },
+    {
+      "type": "callout",
+      "variant": "key-points",
+      "title": "Remember these ideas",
+      "content": [
+        {
+          "type": "text",
+          "text": "Block storage provides volumes for databases and boot disks, file storage provides shared hierarchical filesystems, object storage provides API-accessed buckets for assets/datasets/backups, and ephemeral local disk is only for rebuildable scratch data."
+        },
+        {
+          "type": "text",
+          "text": "RAID, replication, snapshots, versioning and erasure coding solve different redundancy problems; none replaces an independent retained backup with a tested restore process."
+        },
+        {
+          "type": "text",
+          "text": "Durability, availability and consistency are distinct properties; replication across failure domains helps hardware tolerance but can propagate deletions and corrupted data."
+        },
+        {
+          "type": "text",
+          "text": "Define RPO and RTO from business needs, follow 3-2-1 (and ideally 3-2-1-1-0) with separate credentials, encryption/key protection, retention and immutability, and test restores regularly."
+        },
+        {
+          "type": "text",
+          "text": "Use application-consistent backup methods such as database backup APIs/PITR; a live file copy or same-array snapshot alone can hide corruption and loss. Keep modifying backup/restore commands inside a disposable lab."
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "content": [
+        "Library references for storage and data preservation include ",
+        {
+          "type": "link",
+          "text": "ZFS",
+          "href": "library/zfs/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "Btrfs",
+          "href": "library/btrfs/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "TrueNAS",
+          "href": "library/truenas/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "OpenMediaVault",
+          "href": "library/openmediavault/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "ArchiveBox",
+          "href": "library/archivebox/"
+        },
+        " and ",
+        {
+          "type": "link",
+          "text": "Common Crawl",
+          "href": "library/common-crawl/"
+        },
+        ". Next, you will turn manual server setup into repeatable, reviewed deployments with Infrastructure as Code and CI/CD."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Next: Deployment and Infrastructure as Code"
+    }
+  ],
+  "sources": [
+    {
+      "id": "nist-800-209",
+      "title": "NIST SP 800-209 — Security Guidelines for Storage Infrastructure",
+      "url": "https://csrc.nist.gov/pubs/sp/800/209/final",
+      "publisher": "National Institute of Standards and Technology",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "nist-800-34",
+      "title": "NIST SP 800-34 Rev. 1 — Contingency Planning Guide for Federal Information Systems",
+      "url": "https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final",
+      "publisher": "National Institute of Standards and Technology",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "openzfs-docs",
+      "title": "OpenZFS Documentation",
+      "url": "https://openzfs.github.io/openzfs-docs/",
+      "publisher": "OpenZFS project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "btrfs-docs",
+      "title": "Btrfs Documentation",
+      "url": "https://btrfs.readthedocs.io/en/latest/",
+      "publisher": "Btrfs project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "sqlite-backup",
+      "title": "SQLite Online Backup API",
+      "url": "https://www.sqlite.org/backup.html",
+      "publisher": "SQLite project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "sqlite-pragma",
+      "title": "SQLite PRAGMA Statements",
+      "url": "https://www.sqlite.org/pragma.html",
+      "publisher": "SQLite project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "aws-s3",
+      "title": "What is Amazon S3?",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html",
+      "publisher": "Amazon Web Services",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "proxmox-admin",
+      "title": "Proxmox VE Administration Guide",
+      "url": "https://pve.proxmox.com/pve-docs/pve-admin-guide.html",
+      "publisher": "Proxmox Server Solutions GmbH",
+      "accessed": "2026-12-16"
+    }
+  ]
+}

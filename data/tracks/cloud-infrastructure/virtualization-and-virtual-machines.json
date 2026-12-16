@@ -1,0 +1,635 @@
+{
+  "schema_version": 1,
+  "id": "virtualization-and-virtual-machines",
+  "title": "Virtualization and Virtual Machines",
+  "description": "Hypervisors, VM lifecycle, resource allocation, isolation, snapshots versus backups and safe inspection.",
+  "content": [
+    {
+      "type": "text",
+      "text": "Cloud providers offer virtual machines, but the fundamental idea is older than cloud computing: virtualization lets one physical computer safely host several isolated execution environments. Understanding hypervisors, resource allocation and snapshots makes it much easier to reason about cloud compute, containers and reliability trade-offs."
+    },
+    {
+      "type": "heading",
+      "text": "Learning objectives"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Explain virtualization and distinguish type 1 and type 2 hypervisors with real examples.",
+        "Identify host, guest, vCPU, memory, virtual disk and virtual network components and their roles.",
+        "Reason about VM isolation, hardware virtualization extensions, overcommit and noisy-neighbour risks.",
+        "Describe a VM lifecycle from template/image through clone, snapshot, backup, migration and decommissioning.",
+        "Distinguish snapshots from backups and choose safe lab inspection versus modifying commands."
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "note",
+      "title": "Before you start",
+      "content": [
+        {
+          "type": "text",
+          "text": "You need the process, memory, filesystem and permissions concepts from Operating Systems & Linux plus the service-model vocabulary from lesson 1. Commands shown are read-only inspection examples for your own machine or clearly labelled local-lab changes. Creating, snapshotting or deleting VMs changes state, so do it only in an isolated lab or virtual environment."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Virtualization and hypervisors"
+    },
+    {
+      "type": "text",
+      "text": "Virtualization is the abstraction of physical computing resources so that multiple virtual machines can run on one host. Each virtual machine behaves like a complete computer with virtual CPUs (vCPUs), guest memory, virtual disks, virtual network interfaces and firmware. The hypervisor is the software layer that creates and isolates those virtual machines and schedules access to underlying hardware. Host refers to the physical machine and its hypervisor; guest refers to an operating system running inside a virtual machine.",
+      "source_ref": "kvm-docs"
+    },
+    {
+      "type": "table",
+      "caption": "Hypervisor concepts and examples",
+      "columns": [
+        "Term / product",
+        "Role",
+        "Important nuance"
+      ],
+      "rows": [
+        [
+          "Type 1 hypervisor",
+          "Runs directly on physical hardware or as a purpose-built kernel-level hypervisor with no general-purpose host OS underneath",
+          "Often used in data centers for efficiency and management; terminology is conceptual and some products combine components"
+        ],
+        [
+          "Type 2 hypervisor",
+          "Runs as an application on top of a general-purpose host operating system",
+          "Convenient for desktop testing and learning; shares the host OS scheduler and has extra layers that can add overhead"
+        ],
+        [
+          "KVM",
+          "Linux kernel subsystem using hardware virtualization extensions (Intel VT-x, AMD-V, ARM virtualization extensions) to run guest code",
+          "Often described as a kernel-level hypervisor even though it is part of the Linux kernel; QEMU, libvirt and Proxmox VE supply device models and management around it"
+        ],
+        [
+          "QEMU",
+          "Emulates virtual hardware and runs virtual machine execution, optionally accelerating guests with KVM",
+          "Can also emulate different CPU architectures without KVM, which is flexible but much slower"
+        ],
+        [
+          "libvirt",
+          "Management API, daemon and tools such as virsh for KVM/QEMU, bhyve and other virtualization backends",
+          "Provides a consistent management layer rather than being the hypervisor itself"
+        ],
+        [
+          "bhyve",
+          "Lightweight hypervisor included with FreeBSD using hardware virtualization extensions",
+          "A common alternative on FreeBSD servers; functionality and guest support differ from KVM"
+        ],
+        [
+          "Proxmox VE",
+          "Debian-based platform combining KVM virtual machines, LXC containers, storage and web management",
+          "A platform built on other components rather than a single standalone hypervisor"
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "text": "Virtual machines are not the only form of virtualization. Containers virtualize the OS environment, storage and networking can be virtualized separately, and hardware features such as IOMMU enable safe device assignment in some configurations. This lesson focuses on full-system virtualization, where each guest runs its own operating system kernel."
+    },
+    {
+      "type": "definition",
+      "items": [
+        {
+          "term": "Virtual machine (VM)",
+          "definition": "An isolated software-defined computer with virtual CPUs, memory, disks, network interfaces and firmware, running a guest operating system."
+        },
+        {
+          "term": "Hypervisor",
+          "definition": "The layer that creates, schedules and isolates virtual machines and mediates their access to physical resources."
+        },
+        {
+          "term": "Host",
+          "definition": "The physical machine and hypervisor that provide resources to virtual machines."
+        },
+        {
+          "term": "Guest",
+          "definition": "An operating system and its applications running inside a virtual machine."
+        },
+        {
+          "term": "vCPU",
+          "definition": "A virtual CPU presented to a guest; the hypervisor schedules it onto physical CPU time, so many vCPUs can share a smaller or equal number of physical cores."
+        },
+        {
+          "term": "Virtual memory / vRAM",
+          "definition": "Guest memory allocated or mapped by the hypervisor; overcommit can map more guest memory than physical RAM, with performance or stability risks."
+        },
+        {
+          "term": "Virtual disk image",
+          "definition": "A file or volume representing a guest disk, such as raw or qcow2, with allocated or thin-provisioned blocks managed by storage and the hypervisor."
+        },
+        {
+          "term": "Virtual NIC",
+          "definition": "A virtual network adapter connecting a guest to a virtual switch, bridge or provider virtual network."
+        },
+        {
+          "term": "Hardware virtualization extensions",
+          "definition": "CPU features such as VT-x, AMD-V or ARM virtualization extensions that let the hypervisor run guest code with efficient hardware-assisted isolation."
+        },
+        {
+          "term": "IOMMU / device passthrough",
+          "definition": "Input/output memory management hardware that can restrict or translate device DMA for safer direct device assignment; configuration and risks are platform-specific."
+        },
+        {
+          "term": "Isolation boundary",
+          "definition": "The boundary separating guests and the host; VMs use hardware-assisted memory and privilege separation, but the hypervisor, firmware and devices remain an attack surface."
+        },
+        {
+          "term": "Template",
+          "definition": "A preconfigured, typically read-only VM image used as a starting point for creating and customizing new guests."
+        },
+        {
+          "term": "Clone",
+          "definition": "A new VM or disk copied from an existing VM/template; clones may be full copies or linked to a parent image depending on platform."
+        },
+        {
+          "term": "Snapshot",
+          "definition": "A point-in-time capture of VM disk and sometimes memory state, often implemented with copy-on-write; it depends on the original storage and is not an independent off-host backup."
+        },
+        {
+          "term": "Backup",
+          "definition": "A separate copy of data and configuration placed on independent storage with retention and a tested restore process."
+        },
+        {
+          "term": "Live migration",
+          "definition": "Moving a running VM's memory and device state between compatible hosts with a brief pause, while the guest continues running; shared storage, CPU compatibility and network conditions matter."
+        },
+        {
+          "term": "High availability (HA)",
+          "definition": "Automated restart or failover of VMs on another healthy host after a failure; it reduces outages but does not promise zero downtime or protect data by itself."
+        },
+        {
+          "term": "Overcommit",
+          "definition": "Allocating more virtual CPUs, memory or storage capacity than physical capacity available, relying on idle resource usage; increases density but risks contention, swapping and failures."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Isolation and resource allocation"
+    },
+    {
+      "type": "text",
+      "text": "Virtualization isolation is built from CPU privilege modes extended by hardware virtualization, second-level memory translation, interrupt handling and device mediation. A guest kernel runs with restricted access while the hypervisor controls privileged operations and memory mappings. This is a strong boundary compared with merely running an untrusted process, but it is not absolute: a hypervisor bug, firmware flaw, misconfigured passthrough device or side-channel vulnerability can cross it. Cloud tenancy is therefore a shared-responsibility relationship, not a guarantee that every neighbour is trustworthy.",
+      "source_ref": "nist-800-125"
+    },
+    {
+      "type": "text",
+      "text": "Resource allocation is deliberately flexible, which creates a planning trade-off. A vCPU is scheduled time on physical CPU threads; virtual CPU overcommit can be efficient when many workloads are idle, but sustained contention increases latency and makes performance unpredictable. Memory overcommit is riskier because guests may not tolerate paging or memory pressure. Thin-provisioned virtual disks save space until every guest writes its full allocation. Separate failure domains and availability zones help with host loss, but they do not fix application bugs, corrupted data or capacity exhaustion."
+    },
+    {
+      "type": "table",
+      "caption": "Commonly used VM resource plan (illustrative)",
+      "columns": [
+        "Resource",
+        "Planning question",
+        "Example decision"
+      ],
+      "rows": [
+        [
+          "vCPU",
+          "How many cores/threads are busy at peak, and is the workload CPU-bound or mostly idle?",
+          "Give web VMs 2 vCPUs and a small database 4 vCPUs after measuring; allow modest CPU overcommit only where latency budgets permit"
+        ],
+        [
+          "Memory",
+          "What is the working set plus OS/page cache headroom, and can the guest tolerate reclaim?",
+          "Reserve 4 GiB for small app VMs; avoid aggressive memory overcommit for databases or latency-sensitive services"
+        ],
+        [
+          "Virtual disk",
+          "Is storage local, networked or replicated, and what snapshot/backup space is needed?",
+          "Use persistent volumes for data, leave free capacity for snapshots and growth, and test restore before relying on snapshots"
+        ],
+        [
+          "Network",
+          "Which virtual network, subnet, addresses and firewall rules are required?",
+          "Attach to a private subnet with explicit ingress/egress rules; avoid exposing management ports publicly"
+        ],
+        [
+          "Availability",
+          "What fails if the host, zone or storage backend is unavailable?",
+          "Place redundant web instances across hosts or zones; understand that a single database VM remains a single point of failure unless replicated"
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "VM lifecycle, templates and state"
+    },
+    {
+      "type": "text",
+      "text": "A VM lifecycle starts with an installation image or Proxmox/libvirt template. A template provides a consistent, minimal base image with updates and configuration conventions already applied; cloning creates a new guest disk and identity so multiple VMs do not share the same hostname, SSH host keys or machine identifiers. The new VM boots with its allocated vCPUs, memory, disks and network interfaces, receives configuration, and runs until it is stopped, paused, migrated or destroyed. Stateless application VMs can often be recreated from images and automation; stateful VMs need an explicit data and backup plan before replacement.",
+      "source_ref": "proxmox-admin"
+    },
+    {
+      "type": "steps",
+      "items": [
+        {
+          "title": "1. Prepare and version the base image",
+          "content": [
+            {
+              "type": "text",
+              "text": "Start from a trusted installer or cloud image, apply patches and minimal hardening, remove test accounts and secrets, install configuration tooling and record the image version. Pin image provenance and avoid distributing credentials inside the image."
+            }
+          ]
+        },
+        {
+          "title": "2. Create the VM with explicit resources",
+          "content": [
+            {
+              "type": "text",
+              "text": "Define vCPU, memory, disks, network attachment, firmware and boot order. Choose storage based on persistence, performance and failure-domain requirements, and give the VM a clear name, owner and lifecycle tag."
+            }
+          ]
+        },
+        {
+          "title": "3. Boot and configure the guest",
+          "content": [
+            {
+              "type": "text",
+              "text": "Supply hostname, network configuration, SSH keys or automated provisioning, time synchronization and monitoring. Verify the guest sees expected CPU, memory, disk and network state before handing it to a workload."
+            }
+          ]
+        },
+        {
+          "title": "4. Operate, patch and measure",
+          "content": [
+            {
+              "type": "text",
+              "text": "Monitor resource usage, logs, backup status and service health. Patch the guest OS and applications through a controlled process; keep useful snapshots temporary and monitor storage consumption."
+            }
+          ]
+        },
+        {
+          "title": "5. Snapshot, migrate or restore deliberately",
+          "content": [
+            {
+              "type": "text",
+              "text": "Take a short-lived snapshot before a risky patch when the hypervisor supports it and you have free space. Use tested backups for longer-term recovery, and ensure live migration or HA design matches your supported hypervisor and storage configuration."
+            }
+          ]
+        },
+        {
+          "title": "6. Decommission cleanly",
+          "content": [
+            {
+              "type": "text",
+              "text": "Stop services, remove DNS/load-balancer targets and access credentials, detach or delete disks according to retention policy, release addresses and quotas, and archive any required configuration or data before deleting the VM."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Snapshots are not backups, and migration is not a copy"
+    },
+    {
+      "type": "text",
+      "text": "A snapshot records a VM's disk blocks and, optionally, memory at a point in time using copy-on-write or similar mechanisms. It can be a fast way to roll back a risky patch or configuration change, but it usually depends on the original virtual disk, storage array and hypervisor metadata. If the storage or host is lost, if ransomware compromises the management plane, if a snapshot chain is deleted or if the guest filesystem is already corrupt, the snapshot may not recover your service. Many snapshots also consume storage and degrade performance. A backup is a separate copy with defined retention and restore procedures, ideally stored off the host and outside the failure domain of the original data.",
+      "source_ref": "nist-800-125"
+    },
+    {
+      "type": "text",
+      "text": "Live migration moves a running VM between compatible hosts, copying memory pages and device state while the guest runs with a short pause. It is useful for host maintenance and balancing but depends on shared or replicated storage, compatible CPU features and network configuration; it is not a backup, not encryption and not a substitute for application-level redundancy. High availability restarts or fails over VMs onto another host after a failure; planned live migration covers maintenance. Some platforms support both, and both require careful capacity headroom so that a failed host's workload can actually start elsewhere."
+    },
+    {
+      "type": "callout",
+      "variant": "tip",
+      "title": "A useful planning check",
+      "content": [
+        {
+          "type": "text",
+          "text": "For each VM, ask: what data lives inside it, where is the independent backup, how long can it be down, how is it rebuilt if the host disappears, and who owns its patches? If the only answer is a snapshot on the same host, the recovery plan is incomplete."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Worked example: capacity without overcommit"
+    },
+    {
+      "type": "text",
+      "text": "Suppose a host has 128 GiB of RAM. The hypervisor, management services and monitoring need 16 GiB reserved so they stay responsive under guest pressure. Each application VM is allocated 4 GiB of RAM and the team chooses no memory overcommit. The memory available for VMs is 128 - 16 = 112 GiB, so the host can run at most 112 / 4 = 28 such VMs on memory. CPU and storage still need separate checks: 16 physical CPU threads could support fewer than 28 busy VMs if each needs sustained CPU, and thin-provisioned disks can fill the physical storage. A real design also reserves headroom for restart/failover and growth, so a responsible plan uses fewer than the mathematical maximum."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "# Read-only inspection examples on your own Linux host (availability varies by platform)\nlscpu\nfree -h\ndf -h\nls -l /dev/kvm\nvirsh list --all\nqemu-img info /var/lib/libvirt/images/lab.qcow2\n\n# Local isolated lab examples only; these change VM or hypervisor state:\n# virsh snapshot-create-as lab pre-upgrade\n# virsh snapshot-list lab\n# virsh start lab\n# virsh snapshot-revert lab pre-upgrade\n# qm list          # read-only query on a Proxmox VE host"
+    },
+    {
+      "type": "text",
+      "text": "The first block contains read-only checks where the tools exist. lscpu, free -h and df -h show host CPU, memory and filesystem capacity; ls -l /dev/kvm hints whether the KVM device is present and what permissions apply; virsh list --all and qm list query VMs without starting them; qemu-img info reads image metadata for the given path. The second block is explicitly local-lab-only: creating snapshots, starting VMs and reverting snapshots modify VM state and may depend on VM name, storage and permissions. Exact packages, commands and output differ across distributions, Proxmox VE, FreeBSD bhyve and cloud consoles; VΞRN never runs commands."
+    },
+    {
+      "type": "callout",
+      "variant": "warning",
+      "title": "Do not practice on production VMs",
+      "content": [
+        {
+          "type": "text",
+          "text": "Snapshot reverts destroy changes made after the snapshot, deleting a VM or disk can be irreversible, and live migration needs compatible hosts and shared storage. Use a disposable VM or local hypervisor lab, keep an independent backup of anything you value and read official platform documentation before running modifying commands."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Check your understanding"
+    },
+    {
+      "type": "ordering",
+      "prompt": "Put the main stages of a careful VM lifecycle in order from source image to decommissioning.",
+      "items": [
+        {
+          "id": "decommission",
+          "text": "Remove service registration, access and disks according to retention policy"
+        },
+        {
+          "id": "operate",
+          "text": "Run, monitor, patch and back up the configured guest"
+        },
+        {
+          "id": "template",
+          "text": "Prepare and version a trusted base image or template"
+        },
+        {
+          "id": "configure",
+          "text": "Boot the new VM and apply hostname, network, keys and provisioning"
+        },
+        {
+          "id": "create",
+          "text": "Create or clone the VM with explicit vCPU, memory, disk and network settings"
+        }
+      ],
+      "answer": [
+        "template",
+        "create",
+        "configure",
+        "operate",
+        "decommission"
+      ],
+      "explanation": "A repeatable lifecycle starts with a patched template, creates/clones a VM with explicit resources, configures identity/network and provisioning, operates and patches it with backups and monitoring, then decommissions it cleanly with data retention checks.",
+      "hint": "Start from a trusted template, then create, configure, operate and eventually retire the VM."
+    },
+    {
+      "type": "choice",
+      "prompt": "Before a risky patch, an administrator takes a snapshot on the VM's primary storage. Which statement is most accurate?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "The snapshot may allow quick rollback on that host, but it is not a substitute for an independent backup because it depends on the original storage and can be lost or corrupted with it",
+          "feedback": "Correct: snapshots are useful short-term rollback points but often share the failure domain and management plane of the source VM."
+        },
+        {
+          "id": "b",
+          "text": "The snapshot guarantees recovery even if the storage array is destroyed",
+          "feedback": "Snapshots usually depend on the original virtual disk/storage metadata; losing the array or management plane can lose the snapshot too."
+        },
+        {
+          "id": "c",
+          "text": "The snapshot replaces the need for file-level backups inside the guest",
+          "feedback": "Guest data corruption or file deletion may exist in the snapshot or after it; independent backups with restore tests remain necessary."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "Snapshots are point-in-time references or copy-on-write captures, usually tied to the same storage system. They help roll back a planned change quickly but do not protect against storage loss, account compromise, ransomware or all forms of guest corruption; keep independent backups and restore tests.",
+      "hint": "Where does the snapshot's data live, and what else can fail?"
+    },
+    {
+      "type": "matching",
+      "prompt": "Match each virtualization component or concept with its role.",
+      "pairs": [
+        {
+          "left": "KVM",
+          "right": "Linux kernel subsystem that uses hardware virtualization extensions to run guest code"
+        },
+        {
+          "left": "libvirt",
+          "right": "Management API and tooling layer for KVM/QEMU, bhyve and other backends"
+        },
+        {
+          "left": "Template",
+          "right": "Preconfigured base image used to create and customize new guests"
+        },
+        {
+          "left": "Snapshot",
+          "right": "Point-in-time disk or state capture that often depends on the original storage"
+        }
+      ],
+      "explanation": "KVM is the kernel virtualization subsystem; libvirt provides management APIs/tools such as virsh; a template is a reusable image for creating guests; a snapshot captures state at a point in time and is not an independent backup.",
+      "hint": "Separate the kernel hypervisor subsystem, the management API/tooling, a reusable source image and a point-in-time capture."
+    },
+    {
+      "type": "fill_blank",
+      "prompt": "Complete the virtualization vocabulary: the physical machine running the hypervisor is called the ______, while the operating system running inside a virtual machine is called the guest.",
+      "content": [
+        {
+          "blank": true,
+          "accept": [
+            "host"
+          ],
+          "size": 4
+        },
+        ", while the operating system running inside a virtual machine is called the guest."
+      ],
+      "explanation": "The host is the physical machine and hypervisor that provide resources; the guest is the virtualized operating system and its applications running inside the VM.",
+      "hint": "Think of a guest staying in a house."
+    },
+    {
+      "type": "text_input",
+      "prompt": "A host has 128 GiB of RAM. 16 GiB is reserved for the hypervisor and management. Each VM is allocated 4 GiB with no memory overcommit. What is the maximum number of VMs that fit on memory? Enter just the number.",
+      "accept": [
+        "28"
+      ],
+      "explanation": "128 GiB - 16 GiB reserved = 112 GiB usable for VMs. 112 / 4 = 28 VMs. A practical plan also leaves headroom for failover and growth and checks CPU and storage separately.",
+      "compare": "numeric",
+      "hint": "Subtract the reserved memory first, then divide by the per-VM allocation: (128 - 16) / 4.",
+      "placeholder": "number",
+      "input": "number"
+    },
+    {
+      "type": "choice",
+      "prompt": "Which statement best describes the trade-off of memory overcommit on a virtualization host?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "It can increase VM density by relying on idle memory, but when guests actually use their allocations the host may swap, reclaim memory or fail workloads, causing unpredictable performance",
+          "feedback": "Correct: overcommit improves consolidation only when actual demand stays below physical capacity and workloads tolerate pressure."
+        },
+        {
+          "id": "b",
+          "text": "It physically doubles RAM for every guest without any risk",
+          "feedback": "Overcommit is a mapping/scheduling policy, not additional physical RAM; contention and memory pressure are real risks."
+        },
+        {
+          "id": "c",
+          "text": "It improves isolation by giving every guest a separate physical memory controller",
+          "feedback": "Overcommit is the opposite of dedicated physical allocation and can increase contention; isolation comes from hardware virtualization, not from overcommit."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "Memory overcommit maps more guest memory than physical RAM exists, betting that not all guests touch their full allocation simultaneously. Idle workloads may run densely, but pressure can cause swapping, guest slowdowns or kill decisions; latency-sensitive and database workloads usually need conservative allocation.",
+      "hint": "What happens when many guests use their allocated memory at the same time?"
+    },
+    {
+      "type": "choice",
+      "prompt": "A physical host fails. Which capability restarts or fails over its VMs onto another healthy host while the platform manages the transition?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "High availability (HA) failover",
+          "feedback": "Correct: HA restarts or fails over VMs on surviving hosts, with some downtime and capacity prerequisites; it is not zero-downtime application replication by itself."
+        },
+        {
+          "id": "b",
+          "text": "Live migration during a maintenance window",
+          "feedback": "Live migration is a planned move of a running VM between hosts; a host that has already failed needs HA/restart or application failover, not planned live migration."
+        },
+        {
+          "id": "c",
+          "text": "Snapshot rollback",
+          "feedback": "Snapshots capture point-in-time state, not moving/running a VM on another host after failure."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "High availability monitors hosts/VMs and restarts or fails over VMs onto surviving hosts after failure, requiring reserved capacity, shared or replicated storage and compatible configuration. It can incur downtime and does not protect data by itself; live migration is planned movement and snapshots are point-in-time captures.",
+      "hint": "Distinguish planned maintenance movement from recovery after an unexpected host failure."
+    },
+    {
+      "type": "heading",
+      "text": "Recap"
+    },
+    {
+      "type": "callout",
+      "variant": "key-points",
+      "title": "Remember these ideas",
+      "content": [
+        {
+          "type": "text",
+          "text": "Virtualization runs fully isolated guest operating systems on a physical host through a hypervisor; KVM is a Linux kernel subsystem, QEMU provides virtual hardware, libvirt supplies management and bhyve is a FreeBSD alternative."
+        },
+        {
+          "type": "text",
+          "text": "Each VM consumes scheduled vCPU, guest RAM, disk images and virtual NIC resources; hardware extensions provide strong isolation, but hypervisor/firmware/device attack surfaces and overcommit trade-offs remain."
+        },
+        {
+          "type": "text",
+          "text": "Templates and clones make provisioning repeatable; snapshots are short-lived point-in-time rollback aids tied to original storage, while backups are independent copies with tested restoration."
+        },
+        {
+          "type": "text",
+          "text": "Live migration moves a running VM during planned maintenance; high availability restarts/fails VMs after failure; both require capacity, compatibility and supporting storage/network design."
+        },
+        {
+          "type": "text",
+          "text": "Reserve host headroom, avoid memory overcommit for sensitive workloads and keep modifying VM commands inside a disposable lab or owned infrastructure."
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "content": [
+        "Library references for these components include ",
+        {
+          "type": "link",
+          "text": "KVM",
+          "href": "library/kvm/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "bhyve",
+          "href": "library/bhyve/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "Proxmox VE",
+          "href": "library/proxmox-ve/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "Linux kernel",
+          "href": "library/linux-kernel/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "ZFS",
+          "href": "library/zfs/"
+        },
+        " and ",
+        {
+          "type": "link",
+          "text": "Btrfs",
+          "href": "library/btrfs/"
+        },
+        ". Next, you will compare virtual machines with lighter container isolation and OCI images."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Next: Containers and Container Images"
+    }
+  ],
+  "sources": [
+    {
+      "id": "kvm-docs",
+      "title": "KVM documentation",
+      "url": "https://docs.kernel.org/virt/kvm/index.html",
+      "publisher": "Linux Kernel Documentation",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "libvirt-docs",
+      "title": "libvirt Documentation",
+      "url": "https://libvirt.org/docs.html",
+      "publisher": "libvirt project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "qemu-docs",
+      "title": "QEMU documentation",
+      "url": "https://www.qemu.org/docs/master/",
+      "publisher": "QEMU project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "proxmox-admin",
+      "title": "Proxmox VE Administration Guide",
+      "url": "https://pve.proxmox.com/pve-docs/pve-admin-guide.html",
+      "publisher": "Proxmox Server Solutions GmbH",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "freebsd-virt",
+      "title": "FreeBSD Handbook: Virtualization",
+      "url": "https://docs.freebsd.org/en/books/handbook/virtualization/",
+      "publisher": "FreeBSD Documentation Project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "nist-800-125",
+      "title": "NIST SP 800-125 — Guide to Security for Full Virtualization Technologies",
+      "url": "https://csrc.nist.gov/pubs/sp/800/125/final",
+      "publisher": "National Institute of Standards and Technology",
+      "accessed": "2026-12-16"
+    }
+  ]
+}

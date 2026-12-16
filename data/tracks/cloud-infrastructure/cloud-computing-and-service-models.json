@@ -1,0 +1,682 @@
+{
+  "schema_version": 1,
+  "id": "cloud-computing-and-service-models",
+  "title": "Cloud Computing and Service Models",
+  "description": "Cloud characteristics, IaaS/PaaS/SaaS, deployment models, regions and shared responsibility.",
+  "content": [
+    {
+      "type": "text",
+      "text": "Almost every modern digital service runs on infrastructure someone else operates or on a platform an organisation designs for itself. Cloud computing is not a single product: it is an operating model built from service models, deployment models, shared responsibilities, regions and measurable costs. This lesson gives you the vocabulary to compare on-premises, cloud and hybrid options accurately."
+    },
+    {
+      "type": "heading",
+      "text": "Learning objectives"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Describe the essential characteristics of cloud computing and distinguish the IaaS, PaaS and SaaS service models.",
+        "Compare public, private, hybrid and community deployment models, plus on-premises and colocation hosting arrangements.",
+        "Explain regions, availability zones, edge locations and why they matter for latency, fault tolerance and compliance.",
+        "Map provider and customer responsibilities under the shared responsibility model for different service models.",
+        "Read availability/SLA statements critically and reason about capex, opex, elasticity and vendor lock-in."
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "note",
+      "title": "Before you start",
+      "content": [
+        {
+          "type": "text",
+          "text": "This Track requires Operating Systems & Linux and Computer Networking. You should already understand processes, files, permissions, IP addresses, subnets, DNS, ports and TLS basics. No commercial cloud account is required: all examples are conceptual or local-lab exercises, and VΞRN never provisions infrastructure or connects to cloud accounts."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "What cloud computing means"
+    },
+    {
+      "type": "text",
+      "text": "NIST defines cloud computing as a model for enabling convenient, on-demand network access to a shared pool of configurable computing resources that can be provisioned and released rapidly with minimal management effort or service-provider interaction. Two consequences matter for beginners. First, the resources are abstracted from the underlying physical hardware. Second, the model is defined by how resources are consumed and managed, not merely by whether a server is located in someone else's building.",
+      "source_ref": "nist-800-145"
+    },
+    {
+      "type": "text",
+      "text": "A rented server in a colocation cage may be hosted remotely yet still be a manually managed machine with long procurement cycles. A service is more usefully called cloud-like when self-service, pooling, rapid provisioning and measured consumption are part of how it operates. Providers combine these characteristics in different ways, so evaluate the actual service contract instead of relying on the word cloud in marketing."
+    },
+    {
+      "type": "table",
+      "caption": "Essential characteristics of cloud computing",
+      "columns": [
+        "Characteristic",
+        "What it means in practice",
+        "Question to ask"
+      ],
+      "rows": [
+        [
+          "On-demand self-service",
+          "A consumer can provision capabilities such as compute, storage or database capacity without human interaction with each service provider",
+          "Can a self-service API or console request resources, subject to quotas and approval policy?"
+        ],
+        [
+          "Broad network access",
+          "Services are reachable over networks through standard mechanisms and heterogeneous client devices",
+          "What network paths, protocols, identity controls and bandwidth costs are involved?"
+        ],
+        [
+          "Resource pooling",
+          "Provider resources are pooled to serve multiple consumers using a multi-tenant model, with location abstracted unless constrained",
+          "What isolation, residency and performance guarantees exist for shared infrastructure?"
+        ],
+        [
+          "Rapid elasticity and scalability",
+          "Capabilities can appear or be released quickly to match demand; scalability is the capacity to grow, elasticity is rapid scale-out and scale-in",
+          "How fast can you scale, what limits apply and what happens when you scale back in?"
+        ],
+        [
+          "Measured service",
+          "Resource usage is monitored, controlled, metered and reported, enabling transparent billing and quotas",
+          "Which dimensions are metered, how are idle resources billed and how can budgets be controlled?"
+        ]
+      ]
+    },
+    {
+      "type": "definition",
+      "items": [
+        {
+          "term": "Cloud computing",
+          "definition": "A model for on-demand network access to a shared pool of configurable computing resources with self-service provisioning, resource pooling, elasticity and measured service."
+        },
+        {
+          "term": "IaaS",
+          "definition": "Infrastructure as a Service: the provider supplies virtual machines, networks, storage and related infrastructure; the customer manages guest operating systems, runtimes, middleware, applications and data."
+        },
+        {
+          "term": "PaaS",
+          "definition": "Platform as a Service: the provider supplies a managed runtime, application platform or managed service layer; the customer focuses on applications, data, identities and configuration."
+        },
+        {
+          "term": "SaaS",
+          "definition": "Software as a Service: the provider operates a complete application; customers use it and manage their accounts, data, access policies and service-specific configuration."
+        },
+        {
+          "term": "Public cloud",
+          "definition": "Cloud services offered to multiple unrelated customers over shared provider infrastructure, with isolation controls and service terms."
+        },
+        {
+          "term": "Private cloud",
+          "definition": "A cloud deployment dedicated to one organisation, which may be operated on-premises or off-site, while still providing self-service and pooled-resource characteristics."
+        },
+        {
+          "term": "Hybrid cloud",
+          "definition": "An environment combining two or more distinct cloud or on-premises environments via standardized technology or integration, allowing data and applications to move or workloads to span boundaries."
+        },
+        {
+          "term": "Community cloud",
+          "definition": "A cloud deployment shared by several organisations with common concerns such as compliance, mission or shared requirements."
+        },
+        {
+          "term": "On-premises / colocation",
+          "definition": "Hosting arrangements where an organisation owns or leases hardware in its own facility or a provider's rack; they are not automatically the same as a private cloud."
+        },
+        {
+          "term": "Region",
+          "definition": "A geographic deployment area containing provider infrastructure; services, pricing, compliance coverage and availability-zone designs vary by provider and region."
+        },
+        {
+          "term": "Availability zone (AZ)",
+          "definition": "An isolated failure domain within a region, typically built with independent power, cooling and network components; multiple AZs support failure-tolerant designs at additional cost."
+        },
+        {
+          "term": "Edge location",
+          "definition": "A smaller, distributed site usually placed closer to end users for low-latency caching, content delivery or regional processing, rather than a full general-purpose cloud region."
+        },
+        {
+          "term": "Capex / opex",
+          "definition": "Capital expenditure on owned assets versus operating expenditure on consumed services; each has different cash-flow, planning and accounting consequences."
+        },
+        {
+          "term": "SLA",
+          "definition": "Service Level Agreement: a contractual commitment about measurable service levels, usually with service credits or remedies, exclusions and customer obligations rather than a promise of zero outages."
+        },
+        {
+          "term": "Availability",
+          "definition": "The proportion of an agreed period during which a service is usable, often expressed as a percentage such as 99.9%."
+        },
+        {
+          "term": "Durability",
+          "definition": "The probability or expectation that stored data remains intact and retrievable without loss over time; it is a different property from service availability."
+        },
+        {
+          "term": "Elasticity",
+          "definition": "The ability to rapidly add or remove capacity in response to demand; scalability is the capability to handle larger workloads, while elasticity concerns how flexibly and automatically capacity tracks demand."
+        },
+        {
+          "term": "Shared responsibility model",
+          "definition": "The division of security and operational duties between provider and customer; responsibilities differ by service model and are not transferred entirely to the provider."
+        },
+        {
+          "term": "Vendor lock-in",
+          "definition": "The difficulty or cost of moving workloads, data or operations away from a provider after depending on proprietary APIs, services, pricing structures or data transfer limits."
+        },
+        {
+          "term": "Workload lifecycle",
+          "definition": "The stages a provisioned service passes through: request, provisioning, configuration/use, monitoring and eventually decommissioning or teardown."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Service models: who manages what?"
+    },
+    {
+      "type": "text",
+      "text": "IaaS, PaaS and SaaS describe a spectrum of management boundaries. In IaaS you get virtualized building blocks and remain responsible for the operating system and everything above it. In PaaS the provider manages the platform layer so you focus on applications and data. In SaaS the application itself is operated for you. The boundaries depend on the specific offering: a managed database is a PaaS-style service even if the provider also handles storage and backups, while a virtual machine with a preinstalled application image is still IaaS if you manage its OS and operations.",
+      "source_ref": "nist-800-146"
+    },
+    {
+      "type": "table",
+      "caption": "Service model comparison",
+      "columns": [
+        "Model",
+        "Provider typically manages",
+        "Customer typically manages",
+        "Example and boundary"
+      ],
+      "rows": [
+        [
+          "IaaS",
+          "Physical facilities, hosts, virtualization layer, network fabric, storage hardware and provider APIs",
+          "Guest OS, patching, runtime, middleware, application, data, identities, guest firewall and network configuration",
+          "Provider offers a Linux VM; the customer installs and patches nginx and the app. A prebuilt appliance image does not automatically make it PaaS."
+        ],
+        [
+          "PaaS",
+          "Physical and virtual infrastructure, base OS/runtime, managed platform APIs, some patching and scaling controls",
+          "Application code and configuration, data, identities, access rules, integrations and how the app uses platform features",
+          "Provider offers a managed web runtime and managed database; customer designs schemas, controls application users and governs data."
+        ],
+        [
+          "SaaS",
+          "The service application, underlying platform, infrastructure, updates and availability of the application",
+          "Account lifecycle, user identities and permissions, data classification, integration configuration, endpoint security and contract-specific settings",
+          "Hosted email or team chat: customer still decides who has admin access, what data is stored and which integrations are trusted."
+        ],
+        [
+          "On-premises",
+          "Nothing is delegated to a third-party cloud provider unless a support contract applies",
+          "Facilities, hardware, virtualization, OS, runtime, application, data and staff",
+          "Self-operated server room: more direct control, but also capital outlay, physical security, backup power and staffing."
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "text": "Cloud service models are not quality rankings. SaaS can be the best choice for commodity capabilities such as email or calendars where the organisation does not want to operate mail servers. PaaS can reduce operational burden for a small application team. IaaS offers maximal control when custom operating systems, licensing or kernel behavior matter, at the cost of maintaining the guest stack. Always ask which controls you lose, which obligations remain yours and how you will export data if the relationship ends."
+    },
+    {
+      "type": "heading",
+      "text": "Deployment and hosting models"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Public cloud: multiple unrelated organisations consume services from shared provider infrastructure. Public does not mean public data: tenant isolation, private networks, encryption and access controls are separate design choices.",
+        "Private cloud: dedicated cloud infrastructure for one organisation, with self-service, pooling and automation characteristics. It may be run in an organisation's data center or hosted by a provider; a plain virtualization cluster without self-service may be better described as on-premises virtualization.",
+        "Hybrid cloud: an integrated combination of two or more distinct environments, for example an on-premises database linked to cloud-hosted web workers, or a cloud application with on-premises identity and data. Hybrid requires networking, identity, data consistency and operational coordination across the boundary.",
+        "Community cloud: shared infrastructure and services for organisations with a common mission or compliance regime, such as a group of research institutions or public-sector bodies.",
+        "Multi-cloud: using more than one public cloud provider, which may improve negotiation leverage or avoid concentration risk but adds duplicated skills, networking and security complexity. Multi-cloud is not automatically the same as hybrid cloud.",
+        "On-premises and colocation: organisations can own hardware outright or rent racks and power in a colocation facility. These are hosting choices that can form part of hybrid designs and may meet cloud characteristics if operated with self-service and pooling."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Regions, availability zones and edge locations"
+    },
+    {
+      "type": "text",
+      "text": "A region is a geographic area where a provider offers services. Within many regions, providers operate multiple availability zones designed as independent failure domains with separate power, cooling and networking, connected by low-latency links. Availability-zone counts, shared services and failure characteristics differ by provider and region, so read official architecture documentation rather than assuming a universal design."
+    },
+    {
+      "type": "text",
+      "text": "Location choices are trade-offs. Placing all components in one availability zone can be cheaper, but an outage or maintenance event in that zone can take down the whole application. Distributing stateless web servers across zones improves fault tolerance, but the database tier, load balancer and shared storage must also be designed for the failure scenario you claim to survive. A second region can protect against regional events, but cross-region latency, replication consistency, data residency, duplicate service quotas and cost all rise. Edge locations are usually for latency-sensitive delivery or caching, not for arbitrary stateful workloads."
+    },
+    {
+      "type": "table",
+      "caption": "Location decisions and their trade-offs",
+      "columns": [
+        "Decision",
+        "Good fit",
+        "Trade-offs to document"
+      ],
+      "rows": [
+        [
+          "Single region, multiple availability zones",
+          "Most small production services needing resilience to a zone failure",
+          "Cross-zone data transfer costs, database replication choices, increased configuration complexity and capacity reservations"
+        ],
+        [
+          "Single zone",
+          "Development, short-lived training labs, non-critical prototypes",
+          "Zone outages and maintenance can interrupt everything; not acceptable for a stated high-availability requirement without contingency"
+        ],
+        [
+          "Multi-region active/active or active/passive",
+          "Strict disaster recovery, global latency or residency plus continuity requirements",
+          "Data replication/consistency, failover testing, duplicated resources, DNS traffic management and significantly higher cost"
+        ],
+        [
+          "Edge distribution",
+          "Static content, API caching, media delivery near users",
+          "Cache invalidation, origin protection, configuration complexity and limited control over the edge environment"
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "The shared responsibility model"
+    },
+    {
+      "type": "text",
+      "text": "Cloud providers secure the facilities, physical hardware, virtualization layer, provider control plane and the operation of managed services. Customers remain responsible for how they use those services: data classification, identity and access, configuration, network exposure, secrets, client endpoints and, for IaaS, guest operating system and application patching. The split moves as you adopt higher-level services, but responsibility never disappears.",
+      "source_ref": "azure-shared"
+    },
+    {
+      "type": "text",
+      "text": "For example, if you run a database server on an IaaS VM, your team is responsible for the database software version, authentication configuration, backups, network rules and OS patches; the provider is responsible for the physical disks and hypervisor. If you instead use a managed database service, the provider handles the database engine patching and some infrastructure tasks, but your team still controls database users, schema design, data classification, backup retention choices, encryption settings, network access and whether a public endpoint exists. With SaaS email, the provider runs the mail platform, while your administrators decide who is allowed to administer the tenant, which forwarding rules exist and how sensitive messages are handled. Legal and regulatory accountability also remains with the organisation; it is not outsourced by purchasing a service.",
+      "source_ref": "gcp-shared"
+    },
+    {
+      "type": "table",
+      "caption": "Shared responsibility by service model (typical, contract-dependent)",
+      "columns": [
+        "Responsibility area",
+        "IaaS",
+        "PaaS",
+        "SaaS"
+      ],
+      "rows": [
+        [
+          "Physical facilities, power and hardware",
+          "Provider",
+          "Provider",
+          "Provider"
+        ],
+        [
+          "Virtualization/control plane and provider network",
+          "Provider",
+          "Provider",
+          "Provider"
+        ],
+        [
+          "Guest OS and runtime patching",
+          "Customer",
+          "Provider (platform runtime); customer manages app dependencies",
+          "Provider"
+        ],
+        [
+          "Application code and configuration",
+          "Customer",
+          "Customer",
+          "Provider updates product; customer configures settings and integrations"
+        ],
+        [
+          "Data, identities, access and consent",
+          "Customer",
+          "Customer",
+          "Customer"
+        ],
+        [
+          "Network rules and public exposure",
+          "Customer configures guest firewall, VPC rules and public endpoints",
+          "Customer configures platform network rules and endpoints",
+          "Customer configures tenant access, sharing and integrations"
+        ],
+        [
+          "Backup/recovery choices and restore testing",
+          "Customer designs, verifies and tests (provider may supply tooling)",
+          "Shared by contract; customer verifies retention, export and restore",
+          "Depends on service; customer still protects its data and verifies retention/export"
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Availability, SLAs and cost awareness"
+    },
+    {
+      "type": "text",
+      "text": "Availability and durability are distinct. A service might keep stored data durable by replicating it across devices while an application deployment error makes the service unavailable for an hour. A 99.9% monthly availability target allows roughly 43.2 minutes of downtime in a 30-day month (43,200 minutes), whereas 99.99% allows about 4.3 minutes. Availability figures only make sense with the measurement window, whether they cover the control plane or data plane, and whether scheduled maintenance is excluded. Do not multiply numbers into a guarantee without understanding dependencies and correlated failures."
+    },
+    {
+      "type": "text",
+      "text": "An SLA is a contractual instrument. It usually defines the measured service, service credits or remedies, exclusions and how the customer requests credit. A credit is not a full reimbursement for business loss, and an infrastructure SLA does not guarantee that your application meets its own availability target. Internally, teams often use SLOs and error budgets (covered later) because provider SLAs may be looser or narrower than user expectations."
+    },
+    {
+      "type": "text",
+      "text": "Costs follow the operating model. On-premises infrastructure requires capital expenditure on servers, storage, networking, facilities, power and people, plus refresh cycles. Cloud services are usage-based operating expenditure, but the bill depends on instance sizes, storage tiers, requests, backups, monitoring, support plans and data egress. Unused instances, idle load balancers, forgotten snapshots, overprovisioned databases and cross-region replication can quietly accumulate cost. Set budgets, tags, quotas and ownership before provisioning, and treat deleting or resizing resources as a deliberate change with dependency checks."
+    },
+    {
+      "type": "list",
+      "items": [
+        "Elasticity reduces waste only if capacity actually scales down or is turned off when demand falls; leaving a large instance running 24 hours a day is not elastic just because it was created through an API.",
+        "Vendor lock-in is a spectrum. Standard protocols and portable data formats reduce some risk, while deep use of proprietary managed services may be worth the benefit if exit costs and migration triggers are documented.",
+        "A multi-cloud strategy increases complexity. Use it for specific resilience, regulatory or negotiating requirements, not as a default architecture pattern."
+      ]
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "# Illustrative service request metadata (not executable cloud configuration)\nservice: notes-web\nenvironment: staging\nowner: platform-team\nregion: eu-example-1\nzones: 2\nexpected_users: 200\nbudget_tag: edu-staging\nretention_days: 14\n# A lifecycle check would review owner, budget, data classification and teardown date first."
+    },
+    {
+      "type": "text",
+      "text": "The example request is intentionally conceptual. Before creating any real resource you should understand who pays for it, what data it will hold, which region and availability zones are in scope, what the expected load is, how it will be monitored and how it will be torn down. Later lessons add the identity, networking, storage, automation and operations detail needed to turn this sketch into a defensible architecture."
+    },
+    {
+      "type": "callout",
+      "variant": "tip",
+      "title": "Read an SLA critically",
+      "content": [
+        {
+          "type": "text",
+          "text": "Ask: which service and metric are covered; is the window monthly or annual; what counts as unavailable; are maintenance windows excluded; what remedy is offered; does support response time differ from uptime; and what backup, export or deletion responsibilities remain with the customer? An SLA is a starting point for risk analysis, not proof that an outage cannot happen."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Check your understanding"
+    },
+    {
+      "type": "matching",
+      "prompt": "Match each service model or hosting arrangement with its typical control boundary.",
+      "pairs": [
+        {
+          "left": "IaaS",
+          "right": "Customer manages guest OS, runtime, application and data while the provider runs physical and virtual infrastructure"
+        },
+        {
+          "left": "PaaS",
+          "right": "Provider manages OS/runtime; customer manages application, data and identities"
+        },
+        {
+          "left": "SaaS",
+          "right": "Provider operates the application; customer manages users, data and configuration"
+        },
+        {
+          "left": "On-premises",
+          "right": "Customer owns and manages facilities, hardware and the full technology stack"
+        }
+      ],
+      "explanation": "IaaS gives virtualized infrastructure and leaves the guest stack to the customer; PaaS manages the platform/runtime while the customer owns application and data; SaaS operates the application while customers govern access and data; on-premises places the full stack with the customer.",
+      "hint": "Separate who patches the guest/runtime, who operates the application, and who owns physical facilities."
+    },
+    {
+      "type": "choice",
+      "prompt": "Several hospitals and partner clinics share a dedicated cloud environment built to satisfy their common health-data compliance requirements. Which NIST deployment model does this best describe?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "Community cloud",
+          "feedback": "Correct: a community cloud is shared by organisations with common mission, compliance or security requirements."
+        },
+        {
+          "id": "b",
+          "text": "Public cloud",
+          "feedback": "A public cloud serves unrelated customers using shared provider infrastructure, not a common-purpose group."
+        },
+        {
+          "id": "c",
+          "text": "Hybrid cloud",
+          "feedback": "Hybrid describes an integrated combination of distinct environments, not necessarily a shared compliance community."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "A community cloud is shared by several organisations with common concerns such as compliance or mission. Public cloud is multi-customer provider infrastructure; hybrid joining is about integrating distinct environments.",
+      "hint": "The organisations share a common mission or compliance requirement and pool dedicated infrastructure."
+    },
+    {
+      "type": "ordering",
+      "prompt": "Put a generic cloud workload lifecycle in a safe, logical order.",
+      "items": [
+        {
+          "id": "monitor",
+          "text": "Monitor health, usage and cost during operation"
+        },
+        {
+          "id": "request",
+          "text": "Define the resource request, owner, environment, region and budget"
+        },
+        {
+          "id": "teardown",
+          "text": "Decommission and delete resources when no longer needed, with dependency checks"
+        },
+        {
+          "id": "configure",
+          "text": "Provision the resource and apply identity, network and application configuration"
+        },
+        {
+          "id": "provision",
+          "text": "Approve and execute provisioning within scoped credentials and quotas"
+        }
+      ],
+      "answer": [
+        "request",
+        "provision",
+        "configure",
+        "monitor",
+        "teardown"
+      ],
+      "explanation": "A deliberate lifecycle starts with a request and ownership/budget context, provisions approved resources, configures identity/network/app, monitors during use and tears down cleanly to avoid idle cost and exposure.",
+      "hint": "Start with requirements and ownership; finish by removing resources that are no longer needed."
+    },
+    {
+      "type": "fill_blank",
+      "prompt": "Complete the shared responsibility sentence: the provider is responsible for security of the cloud, while the customer remains responsible for security ______ the cloud, including data, identities and configuration.",
+      "content": [
+        {
+          "blank": true,
+          "accept": [
+            "in"
+          ],
+          "size": 2
+        },
+        " the cloud, including data, identities and configuration."
+      ],
+      "explanation": "The provider secures the cloud infrastructure and managed service internals; the customer remains responsible for what it puts in the cloud: data, identities, access rules, configuration and, for IaaS, guest workloads.",
+      "hint": "The customer controls what runs inside the cloud even when the provider secures the underlying infrastructure."
+    },
+    {
+      "type": "choice",
+      "prompt": "A team runs its own application on IaaS virtual machines. Which task remains the customer's responsibility under the shared responsibility model?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "Patching the guest operating system and application runtime",
+          "feedback": "Correct: with IaaS the provider manages physical/virtual infrastructure, while the customer patches and operates the guest stack."
+        },
+        {
+          "id": "b",
+          "text": "Maintaining the physical datacenter cooling and power",
+          "feedback": "Physical facilities are provider responsibility in public cloud."
+        },
+        {
+          "id": "c",
+          "text": "Maintaining the provider's hypervisor and control plane",
+          "feedback": "The virtualization layer and provider control plane are managed by the provider."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "In IaaS the customer owns the guest operating system, runtime, application, data, identities and guest configuration. The provider owns the facilities, physical hardware, virtualization layer and provider APIs.",
+      "hint": "Which layer is above the virtualized infrastructure supplied by the provider?"
+    },
+    {
+      "type": "text_input",
+      "prompt": "A service has a 99.9% availability target over a 30-day month containing 43,200 minutes. How many minutes of downtime does that allow? Enter the number rounded to one decimal place.",
+      "accept": [
+        "43.2"
+      ],
+      "explanation": "43,200 minutes × 0.001 = 43.2 minutes. A 99.99% target would allow about 4.3 minutes. Read an SLA carefully to see how availability is measured, over what period and with which exclusions.",
+      "compare": "numeric",
+      "hint": "0.1% of 43,200 minutes is left over when the target is 99.9%.",
+      "placeholder": "number",
+      "input": "number"
+    },
+    {
+      "type": "choice",
+      "prompt": "Which statement best interprets a provider's 99.9% SLA?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "It is a contractual commitment with remedies, typically service credits, but does not guarantee zero outages or cover all customer application losses",
+          "feedback": "Correct: an SLA defines measured levels, exclusions and remedies; you still design for failure and read the fine print."
+        },
+        {
+          "id": "b",
+          "text": "It guarantees that the customer's application will never fail",
+          "feedback": "The provider's infrastructure SLA is not a guarantee for the customer's application architecture, deployment or dependencies."
+        },
+        {
+          "id": "c",
+          "text": "It transfers legal and regulatory responsibility for data protection to the provider",
+          "feedback": "Security and compliance obligations remain shared; legal accountability stays with the organisation and depends on the contract and applicable law."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "An SLA states a measurable service level, measurement rules, exclusions and usually service credits or other remedies. It is not a zero-outage guarantee, an application guarantee or a transfer of legal accountability.",
+      "hint": "What does an SLA actually promise, and what happens when it is missed?"
+    },
+    {
+      "type": "heading",
+      "text": "Recap"
+    },
+    {
+      "type": "callout",
+      "variant": "key-points",
+      "title": "Remember these ideas",
+      "content": [
+        {
+          "type": "text",
+          "text": "Cloud computing is an operating model with on-demand self-service, broad network access, pooling, elasticity and measured service; it is not just any remote server."
+        },
+        {
+          "type": "text",
+          "text": "IaaS provides infrastructure building blocks, PaaS provides a managed platform/runtime and SaaS operates a complete application; the customer's control boundary shifts upward with each model."
+        },
+        {
+          "type": "text",
+          "text": "Public, private, hybrid and community describe deployment models, while on-premises, colocation and multi-cloud describe related hosting or sourcing arrangements; regions, availability zones and edge locations have distinct fault and latency roles."
+        },
+        {
+          "type": "text",
+          "text": "Shared responsibility is real but not a transfer of all risk: the provider secures the cloud, while the customer remains responsible for data, identities, configuration, network exposure and the layers it manages."
+        },
+        {
+          "type": "text",
+          "text": "SLAs are contractual remedies rather than zero-outage guarantees; availability differs from durability, and cloud costs depend on resource sizing, idle capacity, storage, support and data transfer."
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "content": [
+        "Library references for this Track include ",
+        {
+          "type": "link",
+          "text": "Debian",
+          "href": "library/debian/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "Ubuntu",
+          "href": "library/ubuntu/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "Fedora",
+          "href": "library/fedora/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "NextDNS",
+          "href": "library/nextdns/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "Fastmail",
+          "href": "library/fastmail/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "Proton Mail",
+          "href": "library/proton-mail/"
+        },
+        " and ",
+        {
+          "type": "link",
+          "text": "Proxmox VE",
+          "href": "library/proxmox-ve/"
+        },
+        ". Next, you will look beneath the cloud abstraction at virtualization and virtual machines."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Next: Virtualization and Virtual Machines"
+    }
+  ],
+  "sources": [
+    {
+      "id": "nist-800-145",
+      "title": "NIST SP 800-145 — The NIST Definition of Cloud Computing",
+      "url": "https://csrc.nist.gov/pubs/sp/800/145/final",
+      "publisher": "National Institute of Standards and Technology",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "nist-800-146",
+      "title": "NIST SP 800-146 — Cloud Computing Synopsis and Recommendations",
+      "url": "https://csrc.nist.gov/pubs/sp/800/146/final",
+      "publisher": "National Institute of Standards and Technology",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "azure-shared",
+      "title": "Shared responsibility in the cloud",
+      "url": "https://learn.microsoft.com/en-us/azure/security/fundamentals/shared-responsibility",
+      "publisher": "Microsoft",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "gcp-shared",
+      "title": "Shared responsibility model",
+      "url": "https://cloud.google.com/security/shared-responsibility-model",
+      "publisher": "Google Cloud",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "aws-wa",
+      "title": "AWS Well-Architected Framework",
+      "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html",
+      "publisher": "Amazon Web Services",
+      "accessed": "2026-12-16"
+    }
+  ]
+}
