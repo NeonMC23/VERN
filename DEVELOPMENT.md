@@ -33,6 +33,26 @@ No HTML file, no build step, no GitHub Action. Nothing in the builder has to be 
 resource to render: a `content` key missing from `SECTION_TITLES` falls back to the humanised key
 name. One optional line in that table is what gives a section an approved English heading.
 
+### Development & Programming catalogue conventions (Library Expansion P1)
+
+The 383 Development & Programming entries added in Library Expansion P1 use the existing schema without new
+categories or top-level fields. Each carries the `development` tag plus one canonical subcategory tag:
+
+`programming-languages`, `code-editors`, `integrated-development-environments`,
+`source-code-hosting`, `version-control`, `git-clients`, `compilers-and-runtimes`,
+`build-and-package-managers`, `debugging-and-code-quality`, `testing-and-software-quality`,
+`api-and-database-tools`, `developer-documentation`, `developer-collaboration`, `cicd-automation`,
+`developer-learning-and-playgrounds`.
+
+The development relationship graph uses the existing `relations` array with explicit `relation` values to
+distinguish direct alternatives, related ecosystem tools, complementary technologies
+(`complementary_technology`), integrated components (`part_of`), historical lineage (`fork_of`,
+`successor`) and ecosystem roles (`implementation`, `runtime`, `hosting_platform`, `linter`, `extension`). Every new relation targets an existing catalogued ID;
+do not introduce unresolved one-off references. Entries normally include at least two official sources
+(`sources` with `accessed`) and a `links` object for homepage/documentation/source repository. Discontinued
+products (`gitpod`, `jetbrains-fleet`, `jetbrains-space`, `phabricator`) carry a clear `status_note` and must
+not be presented as current recommendations.
+
 ### Section headings (`SECTION_TITLES`)
 
 `content` keys are structural: they are quoted by the audits under `research/verify/` and the
@@ -376,13 +396,13 @@ not part of what a visitor sees, so they are not scanned. Nothing is written: th
 input file it reads before and after, and reports a mismatch instead of staying quiet.
 
 ```bash
-node scripts/check-language.js                    # 269 catalogued entries, no options needed
+node scripts/check-language.js                    # 652 catalogued entries, no options needed
 node scripts/check-language.js --titles           # also the section-label register
 node scripts/check-language.js --only debian      # one resource
 node scripts/check-language.js --help             # options and documented limits
 ```
 
-The current expected result is `CONFORME` with 269/269 entries rendered. The count grows when an
+The current expected result is `CONFORME` with 652/652 entries rendered. The count grows when an
 entry is added to `LIBRARY_RESOURCES`.
 
 | State | Exit code | Meaning |

@@ -3,7 +3,7 @@
 **Purpose:** record the checks that matter for the public surface and the checks that still need a
 real browser session. This is not an automated test suite.
 
-**Last updated:** 2026-12-16 (Phase 11 Cloud & Infrastructure)
+**Last updated:** 2026-12-17 (Library Expansion P1 — Development & Programming)
 
 ---
 
@@ -32,9 +32,10 @@ python3 scripts/build-pages.py
 git diff --check
 ```
 
-Expected current language-guard result: **269/269 entries rendered, 0 render errors, 0 detections,
-exit 0**. Expected library validation: **0 errors**, warnings for 32 HTTP source URLs, 11
-descriptive-only relations and 392 undocumented reference targets. `--strict-refs` intentionally
+Expected current language-guard result: **652/652 entries rendered, 0 render errors, 0 detections,
+exit 0** (with 40/40 approved section labels under `--titles`). Expected library validation: **0
+errors**, 44 warnings (32 legacy HTTP source URLs, 11 descriptive-only relations and 1 aggregate
+warning for 406 unresolved reference pairs across 388 target IDs). `--strict-refs` intentionally
 fails while any target remains undocumented. Expected Tracks validation: **0 errors, 0 warnings**,
 6 total tracks (5 public / 52 lessons, plus the hidden widget laboratory).
 
@@ -272,18 +273,34 @@ Manual checks still required are listed in §3.
 | JS syntax, Python compile, `git diff --check` | Pass |
 | No storage, tracking, backend, engine rewrite or runtime dependency | Pass |
 
+### Library Expansion P1 validation (2026-12-17)
+
+| Check | Result |
+| --- | --- |
+| Subcategory coverage | Pass — 383 new entries across all 15 scoped subcategories (52 languages, 20 editors, 27 IDEs, 13 forges, 11 VCS, 13 Git clients, 24 toolchains/runtimes, 37 build/package managers, 34 debug/quality tools, 33 testing tools, 20 API/database clients, 27 documentation/reference, 23 collaboration tools, 24 CI/CD tools, 25 learning/playgrounds) |
+| Schema and catalog integrity | Pass — 652 entries (570 resources, 82 components), 652 catalog IDs with no duplicates/missing/unlisted non-test files; no schema/category/type changes; every new entry carries `development` plus exactly one canonical subcategory tag, licence and platform metadata |
+| Structured relationships | Pass — 1,792 new outgoing relations use the canonical `relation` key and target catalogued IDs; reverse index regenerated with 899 targets and fresh; semantically loose alternative labels refined to `complementary_technology`, `part_of`, `successor`, `fork_of`, `related` and partial relations where appropriate |
+| Sources | Pass — 934 new official sources (all new entries have at least two sources); 924 unique new source URLs probed over HTTP, and broken 404 documentation/home links in 20 entries were replaced with verified official alternatives or removed; second official repository sources added for Dev-C++, Positron and UBSan |
+| Discontinued products | Pass — Phabricator, JetBrains Fleet, JetBrains Space and Gitpod Classic carry `status=discontinued` and status notes explaining retirement/rename context; Phorge is documented as the maintained Phabricator fork/successor and not duplicated as a generic active alternative |
+| Existing anchors | Pass — 10 existing development entries enriched with development tags/relations without removing existing content or sources |
+| Library validation | Pass — `validate-library.py` exit 0: 652 entries, 82 components, 0 errors, 44 warnings (32 legacy HTTP, 11 descriptive-only relations, 1 aggregate warning), 0 duplicate display names, 406 unresolved pairs / 388 IDs (no new unresolved targets from the expansion) |
+| Language guard | Pass — `check-language.js --titles` exit 0: `CONFORME`, 652/652 rendered, 0 detections, 40 approved section labels |
+| Tracks regression | Pass — `validate-tracks.py` 0 errors / 0 warnings over 6 total / 5 public tracks and 52 public lessons; Tracks files unchanged |
+| Syntax and generated shells | Pass — all JS syntax checks and `py_compile` pass; `build-pages.py` reproduces the six generated shells byte-for-byte; `git diff --check` clean; dynamic counts updated to 652 |
+| Manual/browser coverage | Not run for the 652-row catalog; full browser interaction pass and visual check remain in §3 |
+
 Manual checks still required are listed in §3.
 
 ### Known visual-check limits
 
-The full 269-row catalog was **not** rendered in a browser screenshot: the asynchronous catalog
-shows its loading state at first paint. Its complete row markup and filter states were serialized
-from the real renderer into static previews, and its search/filter/sort logic was exercised against
-all 269 documents in a Node DOM harness. A real-browser pass over the full dataset, filter panel,
-tag scrolling, theme toggling, component backlink layout and exercise feedback states remains in the
-manual list below.
+The full 652-row catalog was **not** rendered in a real browser session after the expansion. The
+pre-expansion 269-row baseline had its complete row markup and filter states serialized from the
+real renderer into static previews, and its search/filter/sort logic exercised against all 269
+documents in a Node DOM harness. The expanded 652-entry catalogue needs a fresh full-dataset
+browser/DOM harness pass, especially for the new development tags, filter panel, tag scrolling,
+component/relationship backlink layouts, theme toggling and exercise feedback states.
 
-The 818-value tag filter deliberately uses a scrollable chip area; an in-filter text search is not
+The 1,167-value tag filter deliberately uses a scrollable chip area; an in-filter text search is not
 implemented yet.
 
 ## 3. Still to verify in a full browser session
@@ -292,11 +309,16 @@ These were not automated. They should be checked manually after deployment or be
 
 1. **Home call to action:** clicking “Start with Digital Fundamentals” opens the Digital Fundamentals
    track and the first lesson can be opened.
-2. **Library catalog:** all 269 rows render after loading; search, every filter group (including
-   Type), every sort mode, active-filter removal, Clear filters, Clear all filters, the filter panel
-   open/close state and the empty state behave correctly.
-3. **Tag filter:** scroll the 818-value list, select/remove a tag, and confirm the long licence chips’
+2. **Library catalog:** all 652 rows render after loading; search, every filter group (including
+   Type and the new development subcategory tags), every sort mode, active-filter removal, Clear
+   filters, Clear all filters, the filter panel open/close state and the empty state behave correctly.
+3. **Tag filter:** scroll the 1,167-value list, select/remove a tag, and confirm the long licence chips’
    tooltips reveal their full value.
+3a. **Expanded development catalogue:** open representative entries across all 15 subcategories
+   (for example `rust`, `visual-studio-code`, `gitlab`, `cargo`, `pytest`, `dbeaver`, `mkdocs`,
+   `linear`, `github-actions` and `stackblitz`), verify metadata, sections, sources, relationship
+   cards and reverse-index backlinks; confirm discontinued entries display their status notes and
+   that no new relationship target appears as “Not documented yet”.
 4. **Library heading outline:** catalog rows are `h2` and the filter controls do not introduce a
    skipped heading.
 5. **Tracks list:** exactly five public tracks appear; Digital Fundamentals shows six lessons,
@@ -367,5 +389,5 @@ These were not automated. They should be checked manually after deployment or be
 - Automated unit or integration tests.
 - External citation link checking.
 - Full screen-reader certification.
-- Performance measurement of the 269-document catalog fetch.
+- Performance measurement of the 652-document catalog fetch.
 - Progress persistence or completion tracking.

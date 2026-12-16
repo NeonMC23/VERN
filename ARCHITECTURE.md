@@ -21,7 +21,7 @@ development.
 │      ├── assets/css/vern.css        design system               │
 │      ├── assets/js/vern-ui.js       nav, theme, header          │
 │      │                                                          │
-│      ├── Library page ──► library-catalog.js ──► 269 JSON entries │
+│      ├── Library page ──► library-catalog.js ──► 652 JSON entries │
 │      ├── Library route ─► library-builder.js ──► one JSON file  │
 │      └── Tracks page ───► tracks-*.js ─────────► tracks JSON    │
 │                                                                 │
@@ -70,7 +70,7 @@ development.
 │           └── tracks-app.js
 │
 ├── data/
-│   ├── library/*.json          Library source of truth (269 entries + 6 fixtures + generated index)
+│   ├── library/*.json          Library source of truth (652 entries + 6 fixtures + generated index)
 │   └── tracks/
 │       ├── index.json          Track/lesson manifest
 │       ├── digital-fundamentals/*.json
@@ -191,11 +191,11 @@ id, name, type, summary, tags, status, content, sources, last_verified
 
 `category` is the broad catalog classification (one of nine fixed values: `Operating System`,
 `Application`, `Browser`, `Extension`, `Website`, `Web Service`, `Web Tool`, `Web Technology`,
-`Component`) and is present in all 269 catalogued entries, although the builder does not reject a
+`Component`) and is present in all 652 catalogued entries, although the builder does not reject a
 document without it. `type` is the technical kind (`operating_system`, `application`, `browser`,
 `browser_extension`, `service`, `website`, `framework`, `project`, `technology`, `protocol`,
 `standard`, `component`). Entries with `type: "component"` use `category: "Component"` and carry a
-lowercase snake_case `component_type` (54 entries across 33 component types).
+lowercase snake_case `component_type` (82 entries across 42 component types).
 
 Optional fields: `platforms`, `license`, `components`, `relations`, `variants`, `links`, `articles`.
 Unknown top-level fields are still rendered generically.
@@ -271,6 +271,17 @@ ID is absent from `LIBRARY_RESOURCES`.
 - Tracks has a stricter URL policy: HTTPS, plus HTTP on localhost only; protocol-relative, `data:`,
   `blob:` and `javascript:` URLs are rejected.
 - JSON content can never become executable markup.
+
+### 4.5 Development & Programming expansion (Library Expansion P1)
+
+The schema, nine categories, technical type vocabulary and renderer are unchanged. The 383 new
+Development & Programming entries use existing categories/types and encode their subcategory through
+consistent tags (`development` plus one of 15 canonical subcategory tags such as `programming-languages`,
+`code-editors`, `source-code-hosting`, `testing-and-software-quality` or `cicd-automation`). The
+development relationship graph uses the existing `relations` array with explicit `relation` values such
+as `alternative`, `related`, `complementary_technology`, `part_of`, `successor`, `fork_of` and
+ecosystem-role qualifiers (`implementation`, `runtime`, `linter`, `hosting_platform`). The reverse index is generated from those
+arrays exactly as before; no new top-level schema fields or categories were introduced.
 
 ---
 
@@ -473,7 +484,7 @@ There is no unit-test framework, no JSON Schema file, no HTML validator and no C
 | Trade-off | Consequence |
 | --- | --- |
 | Dynamic Library route via 404 fallback | Works without a build step; GitHub Pages returns HTTP 404 and crawlers skip it. |
-| Catalog fetches all JSON | Zero index duplication and instant local search; 269 requests and ~3.8 MB on first load. |
+| Catalog fetches all JSON | Zero index duplication and instant local search; 652 requests and ~6.0 MB on first load. |
 | No build step | Simple contribution model; no place to generate a compact index, sitemap or hashed assets. |
 | Google Fonts | Consistent typography with no font files in the repo; external request and CDN dependency. |
 | No persistence | Strong privacy default; no resume/progress experience yet. |

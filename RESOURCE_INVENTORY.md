@@ -1,6 +1,6 @@
 # VΞRN — Resource Inventory
 
-**Snapshot:** 2026-12-16, `main` after the Cloud & Infrastructure implementation.
+**Snapshot:** 2026-12-17, `main` after Library Expansion P1 (Development & Programming).
 
 This is an inventory of what can be reused. Before proposing a new dependency, asset or content
 format, check whether an equivalent already exists here.
@@ -13,69 +13,108 @@ format, check whether an equivalent already exists here.
 
 | Measure | Value |
 | --- | --- |
-| Catalogued entries | 269 (211 resources + 58 components) |
-| JSON files in `data/library/` | 276 (269 catalogued + 6 test fixtures + generated `_relations.json`) |
-| Total size | ~3.8 MB of catalogued JSON |
-| Average sections per entry | 13.8 (max 25) |
-| Average sources per entry | 8.1 (none has zero) |
+| Catalogued entries | 652 (570 resources + 82 components) |
+| JSON files in `data/library/` | 658 (652 catalogued + 6 test fixtures + generated `_relations.json`) |
+| Total size | ~6.0 MB of catalogued JSON |
+| Average sections per entry | 13.3 (max 25) |
+| Average sources per entry | 4.8 (none has zero) |
 | Verified date range | 2026-09-19 → 2026-12-16 |
-| Entries with a category | 269 / 269 |
-| Entries with all required fields | 269 / 269 |
-| Licences recorded | 198 / 269 |
-| Platforms recorded | 182 / 269 |
+| Entries with a category | 652 / 652 |
+| Entries with all required fields | 652 / 652 |
+| Licences recorded | 581 / 652 |
+| Platforms recorded | 565 / 652 |
 
 **By catalog category**
 
 | Category | Count |
 | --- | --- |
 | Operating System | 110 |
-| Component | 58 |
+| Application | 265 |
+| Web Service | 96 |
+| Component | 82 |
+| Website | 33 |
 | Browser | 21 |
-| Web Tool | 19 |
-| Website | 17 |
+| Web Tool | 20 |
 | Extension | 15 |
-| Web Service | 14 |
-| Application | 9 |
-| Web Technology | 6 |
+| Web Technology | 10 |
 
 **By technical type**
 
 | Type | Count |
 | --- | --- |
+| application | 278 |
 | operating_system | 109 |
-| component | 58 |
+| service | 101 |
+| component | 82 |
+| website | 30 |
 | browser | 21 |
-| application | 21 |
-| service | 19 |
 | browser_extension | 15 |
-| website | 14 |
+| standard | 6 |
 | project | 5 |
 | protocol | 4 |
-| standard | 2 |
 | framework | 1 |
 
-**Component kinds:** 58 components across 37 `component_type` values, including `package_manager` (5),
-`init_system` (4), `desktop_environment` (4), `javascript_engine` (3), `security_module` (2),
-`hypervisor` (2), `filesystem` (2), `web_engine` (2), `display_manager` (2), `boot_loader` (2),
-`application_format` (2), `system_installer` (2), `library` (2) and 24 single-entry kinds.
+**Component kinds:** 82 components across 42 `component_type` values: `runtime` (11),
+`package_manager` (5), `interpreter` (5), `init_system` (4), `desktop_environment` (4),
+`javascript_engine` (3), `compiler_toolchain` (3), `toolchain` (3), ten kinds with 2 entries each
+(`web_engine`, `application_format`, `boot_loader`, `filesystem`, `library`, `display_manager`,
+`security_module`, `hypervisor`, `system_installer`, `sdk`) and 24 single-entry kinds.
 
-**Status values:** `active` 266, `discontinued` 3.
+**Status values:** `active` 644, `discontinued` 7, `maintained` 1. Discontinued entries include historical/comparative Development & Programming tools (Phabricator, JetBrains Fleet, JetBrains Space, Gitpod Classic) alongside pre-existing discontinued entries.
 
-**Most common section keys:** `introduction` (269), `verdict` (223), `what_is_it` (209),
-`who_is_it_for`/`who_is_it_not_for` (206 each), with legacy editorial sections retained across the
-original corpus.
+**Most common section keys:** `introduction` (652), `verdict` (606), `what_is_it` (592),
+`who_is_it_for`/`who_is_it_not_for` (589 each), `advantages`/`disadvantages` (543 each),
+`how_it_works` (447), with legacy editorial sections retained across the original corpus.
 
-**Reference graph:** 1,232 component/relation references: 642 `components` entries and 579
-navigable `relations` entries (plus 11 descriptive-only relations without an ID). 811 resolve to a
-catalogued entry; 410 target 392 undocumented IDs. The curated 58 components cover the reusable core;
+**Reference graph:** 3,095 component/relation references: 642 `components` entries and 2,442
+navigable `relations` entries (plus 11 descriptive-only relations without an ID). 2,678 resolve to a
+catalogued entry; 406 target 388 undocumented IDs. The curated 82 components cover the reusable core;
 vendor-specific one-off names remain inert rather than becoming stubs.
 
 **Reverse index:** `data/library/_relations.json` is generated from canonical relationships and
-currently indexes 541 targets for component backlinks. It is not hand-edited.
+currently indexes 899 targets for component backlinks. It is not hand-edited.
 
 **Legacy data conventions:** 37 `relations` entries use the historical `type` key instead of the
 canonical `relation` key. The 11 relations without an ID remain descriptive-only and non-navigable
 (documented as validation warnings).
+
+### 1.1.1 Development & Programming catalogue (Library Expansion P1)
+
+The first Library Expansion category added **383 new entries** across all 15 scoped subcategories,
+bringing the Library to 652 entries. Ten existing development-related entries (`python`, `bash`, `git`,
+`gcc`, `curl`, `playwright`, `v8`, `spidermonkey`, `javascriptcore`, `http-toolkit`) were enriched with
+`development`/subcategory tags and structured relationships rather than duplicated. No schema change
+was required: existing nine categories, technical types, `component_type`, `relations` and `links`
+are used, while consistent tags encode the subcategory.
+
+| Subcategory | Canonical tag | New entries |
+| --- | --- | --- |
+| Programming languages | `programming-languages` | 52 |
+| Code editors | `code-editors` | 20 |
+| Integrated development environments | `integrated-development-environments` | 27 |
+| Source-code hosting and forges | `source-code-hosting` | 13 |
+| Version control and source management | `version-control` | 11 |
+| Git clients and repository managers | `git-clients` | 13 |
+| Compilers, interpreters, runtimes and toolchains | `compilers-and-runtimes` | 24 |
+| Build systems, dependency and package managers | `build-and-package-managers` | 37 |
+| Debugging, profiling and code quality | `debugging-and-code-quality` | 34 |
+| Testing and software quality | `testing-and-software-quality` | 33 |
+| API development, inspection and database clients | `api-and-database-tools` | 20 |
+| Documentation, knowledge and developer reference | `developer-documentation` | 27 |
+| Collaboration, issue tracking and project management | `developer-collaboration` | 23 |
+| CI/CD, automation and developer workflow | `cicd-automation` | 24 |
+| Developer learning, playgrounds and hosted environments | `developer-learning-and-playgrounds` | 25 |
+
+**Quality and relationship data:** the new entries add 1,792 structured outgoing relations (all
+targeting existing catalogued IDs; unresolved targets fell from 410 pairs/392 IDs to 406/388) and 934
+official sources (average 2.4 per new entry; 3,122 sources total). Entries include identity, purpose,
+features, compatibility, licensing/business model, privacy/control, strengths/limitations, audience,
+verdict and structured alternatives where applicable. New entries use `alternative`, `related`,
+`complementary_technology`, `part_of`, `partial_alternative`, `successor` and `fork_of`; the wider
+enriched development graph adds ecosystem roles such as `implementation`, `runtime`,
+`hosting_platform`, `linter` and `extension`. Discontinued products (`gitpod`,
+`jetbrains-fleet`, `jetbrains-space`, `phabricator`) are clearly marked and excluded from current
+recommendations; `phorge` is documented as Phorge's maintained fork/successor of Phabricator.
 
 ### 1.2 Tracks content
 
@@ -162,7 +201,10 @@ Python, GNU Bash, TCP/IP and DHCP Library gaps identified by the curriculum were
 `data/library/python.json`, `data/library/bash.json`, `data/library/tcp-ip.json` and
 `data/library/dhcp.json`; Cloud & Infrastructure added sourced `data/library/opentofu.json`,
 `data/library/kubernetes.json`, `data/library/ansible.json` and `data/library/prometheus.json`.
-Remaining recommendations (SQL/databases, HTML/CSS/JavaScript/accessibility, AI/ML and
+Library Expansion P1 then added 383 Development & Programming entries across 15 subcategories (see
+§1.1.1), including HTML/CSS/JavaScript, Rust/Go/Python tooling, editors/IDEs, forges, package/build
+tools, testing/debugging, API/database tools, documentation, collaboration, CI/CD and learning
+platforms. Remaining recommendations (SQL/database-specific tools, AI/ML and
 electronics/microcontrollers) are future work only.
 
 **Course integration notes**
@@ -309,19 +351,20 @@ No package manifest, lockfile, test runner, linter config or CI workflow exists.
 
 ### External references in content
 
-The Library JSON contains roughly 3,595 external URLs. The most frequent hosts are:
+The Library JSON contains roughly 5,315 external URL references from `links` and `sources`. The most
+frequent hosts are:
 
 ```
+github.com                  778
 raw.githubusercontent.com   318
-github.com                  253
 distrowatch.com              78
+learn.microsoft.com          73
 api.github.com               68
-en.opensuse.org              45
-tampermonkey.net             42
+www.jetbrains.com            52
+en.opensuse.org              46
+www.tampermonkey.net         42
+www.debian.org               39
 addons.mozilla.org           38
-debian.org                   38
-learn.microsoft.com          37
-docs.searxng.org             34
 ```
 
 These are citations, not runtime dependencies. No link-rot check is currently automated.
@@ -351,17 +394,19 @@ These are citations, not runtime dependencies. No link-rot check is currently au
 1. **Learning content**, not rendering capability, remains the largest gap: Digital Fundamentals,
    Programming Foundations, Operating Systems & Linux, Computer Networking and Cloud & Infrastructure
    are complete (52 lessons), but eight curriculum Tracks are planned.
-2. **Library coverage gaps** remain for SQL/databases, HTML/CSS/JavaScript/accessibility, AI/ML and
-   electronics/microcontrollers; kernels, package managers, init systems, filesystems, display
-   protocols, tools, Python, GNU Bash, TCP/IP, DHCP, OpenTofu, Kubernetes, Ansible and Prometheus are
-   now represented.
+2. **Library coverage gaps** remain for database-specific systems, AI/ML, creative/media tools and
+   electronics/microcontrollers; Development & Programming P1 now covers languages, editors, IDEs,
+   forges, version control, toolchains, build/package managers, debugging, testing, API/database
+   clients, documentation, collaboration, CI/CD and learning platforms. Some long-tail candidates
+   remain (for example niche languages/editors, additional JetBrains/Apple/cloud IDE editions and
+   vendor-specific enterprise tools) and should be added only with reliable sources.
 3. **Exercises** appear across all five public Tracks (312 total: 17 in Digital Fundamentals, 65 in
    Programming Foundations, 76 in Operating Systems & Linux, 79 in Computer Networking and 75 in Cloud
    & Infrastructure); the widget laboratory remains development-only.
 4. **Media** is one SVG diagram in the hidden laboratory; most lessons use text, tables and code but
    no custom diagrams.
 5. **No progress model** or exported state format exists.
-6. **No compact catalog index** exists; the catalog fetches all 269 resource documents.
+6. **No compact catalog index** exists; the catalog fetches all 652 resource documents.
 7. **No repository license or formal contribution guide** exists yet.
-8. **392 undocumented reference targets** remain in the Library graph (down from 631 before the
-   component curation), both a gap and a backlog.
+8. **388 undocumented reference targets** (406 reference pairs) remain in the Library graph (down from
+   631 before the component curation), both a gap and a backlog.
