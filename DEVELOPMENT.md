@@ -321,8 +321,9 @@ references are supported through D5; source entries require `id` and `title`, UR
 URL policy, and renderer-owned anchors (`src-1`, `src-2`, ...) are generated from array order—never
 authored ids. `scripts/validate-tracks.py` checks these rules as well as supported block/exercise
 schemas and local media paths. Digital Fundamentals (6 lessons), Programming Foundations
-(12 lessons) and Operating Systems & Linux (12 lessons) are public; the remaining ten Tracks are
-specified in `TRACKS-CURRICULUM.md` and remain planned until their own implementation phases.
+(12 lessons), Operating Systems & Linux (12 lessons) and Computer Networking (12 lessons) are public;
+the remaining nine Tracks are specified in `TRACKS-CURRICULUM.md` and remain planned until their own
+implementation phases.
 
 ## Tracks development fixture
 
@@ -375,13 +376,13 @@ not part of what a visitor sees, so they are not scanned. Nothing is written: th
 input file it reads before and after, and reports a mismatch instead of staying quiet.
 
 ```bash
-node scripts/check-language.js                    # 263 catalogued entries, no options needed
+node scripts/check-language.js                    # 265 catalogued entries, no options needed
 node scripts/check-language.js --titles           # also the section-label register
 node scripts/check-language.js --only debian      # one resource
 node scripts/check-language.js --help             # options and documented limits
 ```
 
-The current expected result is `CONFORME` with 263/263 entries rendered. The count grows when an
+The current expected result is `CONFORME` with 265/265 entries rendered. The count grows when an
 entry is added to `LIBRARY_RESOURCES`.
 
 | State | Exit code | Meaning |

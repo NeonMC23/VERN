@@ -228,7 +228,7 @@ HOME = '''<main id="main">
           <span class="home-route__num">01</span>
           <span class="home-route__body">
             <span class="home-route__title">Learn</span>
-            <span class="home-route__desc">Digital Fundamentals is a complete six-lesson introduction, Programming Foundations is a twelve-lesson Python path, and Operating Systems & Linux is a twelve-lesson practical administration course.</span>
+            <span class="home-route__desc">Digital Fundamentals is a complete six-lesson introduction, Programming Foundations is a twelve-lesson Python path, Operating Systems & Linux is a twelve-lesson practical administration course, and Computer Networking is a twelve-lesson layered networking course.</span>
           </span>
           <span class="home-route__action">Tracks &rarr;</span>
         </a></li>
@@ -333,7 +333,7 @@ ABOUT = '''<main id="main">
 
         <section class="about-section">
           <h2>Current state</h2>
-          <p>The Library holds __LIBRARY_COUNT__ documented entries, including resources and technical components. Digital Fundamentals is a complete six-lesson introduction with interactive exercises, Programming Foundations is a complete twelve-lesson Python course ending in a small program, and Operating Systems & Linux is a complete twelve-lesson practical administration course ending in a workspace runbook. Tools is planned but contains no utility yet.</p>
+          <p>The Library holds __LIBRARY_COUNT__ documented entries, including resources and technical components. Digital Fundamentals is a complete six-lesson introduction with interactive exercises, Programming Foundations is a complete twelve-lesson Python course ending in a small program, Operating Systems & Linux is a complete twelve-lesson practical administration course ending in a workspace runbook, and Computer Networking is a complete twelve-lesson layered networking course ending in a small network design and troubleshooting portfolio. Tools is planned but contains no utility yet.</p>
           <div class="about-links">
             <a href="https://github.com/neonmc23/VERN" rel="noopener noreferrer">GitHub</a>
             <a href="https://discord.gg/VAK8RP43a9" rel="noopener noreferrer">Discord</a>

@@ -3,7 +3,7 @@
 **Purpose:** record the checks that matter for the public surface and the checks that still need a
 real browser session. This is not an automated test suite.
 
-**Last updated:** 2026-12-16 (Phase 2 Operating Systems & Linux)
+**Last updated:** 2026-12-16 (Phase 3 Computer Networking)
 
 ---
 
@@ -32,11 +32,11 @@ python3 scripts/build-pages.py
 git diff --check
 ```
 
-Expected current language-guard result: **263/263 entries rendered, 0 render errors, 0 detections,
+Expected current language-guard result: **265/265 entries rendered, 0 render errors, 0 detections,
 exit 0**. Expected library validation: **0 errors**, warnings for 32 HTTP source URLs, 11
 descriptive-only relations and 393 undocumented reference targets. `--strict-refs` intentionally
 fails while any target remains undocumented. Expected Tracks validation: **0 errors, 0 warnings**,
-4 total tracks (3 public / 30 lessons, plus the hidden widget laboratory).
+5 total tracks (4 public / 42 lessons, plus the hidden widget laboratory).
 
 ---
 
@@ -230,12 +230,34 @@ Manual checks still required are recorded in §3 (real browser, screen-reader an
 
 Manual checks still required are listed in §3.
 
+### Phase 3 Computer Networking validation (2026-12-16)
+
+| Check | Result |
+| --- | --- |
+| Track manifest and identifiers | Pass — track ID `computer-networking`, order 4 between Operating Systems & Linux and the hidden widget lab, 12 unique contiguous lessons 1–12, files resolve; existing Track entries/IDs unchanged |
+| Lesson completeness | Pass — every lesson has learning objectives, prerequisite reminder, definition/vocabulary blocks, progressive explanations, technically accurate networking examples/diagnostics, official sources, exercises, recap and next transition |
+| Final project | Pass — lesson 12 contains the Small Network Design and Troubleshooting Portfolio brief, worked topology/requirements, IPv4/IPv6 address plans, protocols/services/security policy, packet-flow walkthrough, 4–5 troubleshooting scenarios, validation guidance, rubric and safe optional extensions |
+| Exercise schema and coverage | Pass — 79 exercises: 26 `choice`, 19 `text_input`, 12 `matching`, 11 `ordering`, 11 `fill_blank`; all validate against existing schemas and evaluate correct answers in renderer harness |
+| Networking accuracy | Pass — encapsulation/decapsulation, OSI vs TCP/IP, MAC/ARP/switching, progressive `/26` IPv4 math and VLSM, IPv6 notation/types/`/64` planning, longest-prefix match/TTL, TCP handshake/reliability vs UDP trade-offs, DNS hierarchy/records/TTL/DNSSEC vs DoH/DoT, DHCP DORA/NAT-PAT/NTP/proxies, TLS/certificates/VPN/firewall boundaries, layered troubleshooting and capture interpretation checked in authored content |
+| Safety and authorization boundaries | Pass — read-only inspection versus configuration changes distinguished; DHCP/NAT/proxy/network changes and packet captures restricted to owned/authorised labs or conceptual alternatives; VΞRN never executes commands; no unauthorized scanning/capture guidance |
+| Provenance and source refs | Pass — official RFC/IANA/vendor/man-page/project sources resolve; all `source_ref` values match lesson source ids; dates valid (`schema_version: 1`) |
+| Library integration | Pass — all lesson links resolve to catalogued entries and curriculum anchors are covered; sourced `data/library/tcp-ip.json` and `data/library/dhcp.json` added, catalog now 265 entries / 54 components; Library validator 0 errors |
+| Real renderer harness | Pass — all 42 public lessons (237 exercises total) render, all prompts visible, all correct-answer checks pass; D5/D6 contract still passes |
+| Existing Tracks regression | Pass — Digital Fundamentals (6 lessons, 17 exercises), Programming Foundations (12 lessons, 65 exercises) and Operating Systems & Linux (12 lessons, 76 exercises) still render with original IDs/routes and exercise counts intact |
+| Hidden fixture isolation | Pass — manifest/data-layer harness confirms 4 public tracks with 6+12+12+12 lessons; `widget-lab` appears only on localhost with `?dev=1` |
+| Language guard | Pass — `CONFORME`, 265/265 Library entries rendered, 0 detections; Tracks data scanned |
+| Generated shells | Pass — reproducible; dynamic counts 265 Library entries / 4 public Tracks / 42 lessons, with updated fourth-Track copy |
+| JS syntax, Python compile, `git diff --check` | Pass |
+| No storage, tracking, backend, engine rewrite or runtime dependency | Pass |
+
+Manual checks still required are listed in §3.
+
 ### Known visual-check limits
 
-The full 263-row catalog was **not** rendered in a browser screenshot: the asynchronous catalog
+The full 265-row catalog was **not** rendered in a browser screenshot: the asynchronous catalog
 shows its loading state at first paint. Its complete row markup and filter states were serialized
 from the real renderer into static previews, and its search/filter/sort logic was exercised against
-all 263 documents in a Node DOM harness. A real-browser pass over the full dataset, filter panel,
+all 265 documents in a Node DOM harness. A real-browser pass over the full dataset, filter panel,
 tag scrolling, theme toggling, component backlink layout and exercise feedback states remains in the
 manual list below.
 
@@ -248,30 +270,35 @@ These were not automated. They should be checked manually after deployment or be
 
 1. **Home call to action:** clicking “Start with Digital Fundamentals” opens the Digital Fundamentals
    track and the first lesson can be opened.
-2. **Library catalog:** all 263 rows render after loading; search, every filter group (including
+2. **Library catalog:** all 265 rows render after loading; search, every filter group (including
    Type), every sort mode, active-filter removal, Clear filters, Clear all filters, the filter panel
    open/close state and the empty state behave correctly.
 3. **Tag filter:** scroll the 818-value list, select/remove a tag, and confirm the long licence chips’
    tooltips reveal their full value.
 4. **Library heading outline:** catalog rows are `h2` and the filter controls do not introduce a
    skipped heading.
-5. **Tracks list:** exactly three public tracks appear; Digital Fundamentals shows six lessons,
-   Programming Foundations shows twelve and Operating Systems & Linux shows twelve; the widget
-   laboratory is absent.
-6. **Lesson navigation:** opening all 30 public lessons, using Back/Forward, returning to the track,
+5. **Tracks list:** exactly four public tracks appear; Digital Fundamentals shows six lessons,
+   Programming Foundations shows twelve, Operating Systems & Linux shows twelve and Computer
+   Networking shows twelve; the widget laboratory is absent.
+6. **Lesson navigation:** opening all 42 public lessons, using Back/Forward, returning to the track,
    moving between lessons, and following previous/next pager links work; “Lesson X of Y” is correct
-   (for example Programming lesson 12 of 12, Operating Systems & Linux lesson 12 of 12 and Digital
-   Fundamentals lesson 2 of 6).
+   (for example Programming lesson 12 of 12, Operating Systems & Linux lesson 12 of 12, Computer
+   Networking lesson 12 of 12 and Digital Fundamentals lesson 2 of 6).
 7. **Exercise interaction:** every exercise type renders with its prompt, accepts input, reports
    correct and incorrect answers, shows hints and displays explanations on both outcomes; matching
    and ordering prompts are visible; ordering Up/Down buttons preserve keyboard focus after a move;
    feedback states are backed by text and remain distinguishable in both themes.
-7a. **Lesson provenance:** on a lesson with sources (for example Programming Foundations lesson 1 or
-    Operating Systems & Linux lesson 1), superscript source markers link to the Sources list without
-    changing the hash route; long source titles wrap cleanly at desktop and mobile widths.
+7a. **Lesson provenance:** on a lesson with sources (for example Programming Foundations lesson 1,
+    Operating Systems & Linux lesson 1 or Computer Networking lesson 1), superscript source markers
+    link to the Sources list without changing the hash route; long source titles wrap cleanly at
+    desktop and mobile widths.
 7b. **Operating Systems & Linux readability:** command blocks and tables in all 12 lessons wrap or
     scroll without horizontal page overflow at 390 px; read-only versus modifying-command warnings
     and the lesson 12 runbook rubric are clear; no example encourages unsafe execution.
+7c. **Computer Networking readability:** packet-flow/subnet tables and command blocks in all 12
+    lessons wrap or scroll without horizontal page overflow at 390 px; read-only versus
+    configuration/lab labels, capture-authorization cautions and the lesson 12 design/troubleshooting
+    rubric are clear; no example encourages unsafe scanning, capture or production changes.
 8. **Keyboard-only pass:** skip link, desktop and mobile navigation, theme toggle, mobile menu (Escape
    closes and restores focus), catalog search/filters, lesson tabs/accordion/steps and exercise controls.
 9. **Header and footer:** active navigation states are correct; the Discord link keeps an accessible
@@ -312,5 +339,5 @@ These were not automated. They should be checked manually after deployment or be
 - Automated unit or integration tests.
 - External citation link checking.
 - Full screen-reader certification.
-- Performance measurement of the 263-document catalog fetch.
+- Performance measurement of the 265-document catalog fetch.
 - Progress persistence or completion tracking.

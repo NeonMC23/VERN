@@ -36,7 +36,7 @@ not duplicate the curriculum itself.
 | Foundations | `algorithms-data-structures` | Algorithms & Data Structures | **Planned** | 11 | 14–18 h |
 | Systems & Infrastructure | `computer-architecture` | Computer Architecture & Digital Systems | **Planned** | 12 | 12–16 h |
 | Systems & Infrastructure | `operating-systems-linux` | Operating Systems & Linux | **Implemented** | 12 | 14–18 h |
-| Systems & Infrastructure | `computer-networking` | Computer Networking | **Planned** | 12 | 14–18 h |
+| Systems & Infrastructure | `computer-networking` | Computer Networking | **Implemented** | 12 | 14–18 h |
 | Systems & Infrastructure | `cloud-infrastructure` | Cloud & Infrastructure | **Planned** | 10 | 12–16 h |
 | Software & Data | `web-development` | Web Development | **Planned** | 12 | 15–20 h |
 | Software & Data | `software-engineering` | Software Engineering | **Planned** | 11 | 12–16 h |
@@ -45,10 +45,10 @@ not duplicate the curriculum itself.
 | Specialized Domains | `artificial-intelligence` | Artificial Intelligence Foundations | **Planned** | 11 | 12–16 h |
 | Specialized Domains | `electronics-embedded-systems` | Electronics & Embedded Systems | **Planned** | 12 | 14–18 h |
 
-Digital Fundamentals, Programming Foundations and Operating Systems & Linux are complete today
-(6, 12 and 12 lessons). The original Programming seed IDs `what-is-programming` and `variables` were
-expanded in place and kept stable. The other ten Tracks are **not** in the public manifest; do not
-create empty/placeholder public Track entries.
+Digital Fundamentals, Programming Foundations, Operating Systems & Linux and Computer Networking are
+complete today (6, 12, 12 and 12 lessons). The original Programming seed IDs `what-is-programming` and
+`variables` were expanded in place and kept stable. The other nine Tracks are **not** in the public
+manifest; do not create empty/placeholder public Track entries.
 
 ### Ordering evaluation
 
@@ -119,7 +119,7 @@ placeholder Tracks, scripts, analytics or new widgets.
   sourced GNU Bash Library reference added; `scripts/validate-tracks.py` passes with zero errors. See
   `PROJECT_STATUS.md` and `RESOURCE_INVENTORY.md` for details.
 
-**Phase 3 — Computer Networking (12 lessons)**
+**Phase 3 — Computer Networking (12 lessons) — ✅ done (2026-12-16)**
 
 - **Scope:** Author the 12-lesson networking Track (§5.6), including IPv4/IPv6 addressing, routing,
   TCP/UDP, DNS/DHCP/NAT, TLS placement, troubleshooting and network design capstone.
@@ -132,6 +132,12 @@ placeholder Tracks, scripts, analytics or new widgets.
   service terminology and with Phase 8 on binary/hex math.
 - **Definition of done:** all lessons render; subnet math examples checked; no unsafe network scanning;
   design project rubric complete; Library IDs verified; docs/test plan updated; no runtime change.
+- **Delivered 2026-12-16:** all 12 lessons with 79 exercises using all five exercise types, threaded
+  learning objectives, prerequisite reminders, definitions, worked subnet/IPv6/routing/DNS/DHCP/TLS
+  examples, official RFC/IANA/vendor documentation sources, read-only versus authorised-lab command
+  guidance, safe/owned traffic capture boundaries, the Small Network Design and Troubleshooting
+  Portfolio project and sourced TCP/IP and DHCP Library references; `scripts/validate-tracks.py`
+  passes with zero errors. See `PROJECT_STATUS.md` and `RESOURCE_INVENTORY.md` for details.
 
 **Phase 4 — Web Development (12 lessons)**
 
@@ -310,7 +316,7 @@ Priority labels: **Essential**, **High value**, **Optional**, **Ambitious**.
 | **EDU-A. Complete Digital Fundamentals** — 5–7 lessons with objectives, worked examples, exercises, recap and next step. | Two fragment lessons. | This is the product’s core promise. | All 17 blocks and 5 exercise widgets exist. | **Medium** / editorial effort, accuracy risk. |
 | **EDU-B. Complete Programming foundations** — ✅ **Delivered 2026-12-15:** 12 lesson Python course with 65 exercises, final project and Python Library reference. | Seed lessons were fragment-length. | A visible progressive path for beginners. | Same engine. | **Medium** / editorial effort. |
 | **EDU-C. Track metadata and outcomes** — add duration, prerequisites, outcomes and difficulty to the manifest and track page. | No expectation-setting. | Helps learners choose. | `data/tracks/index.json`, `tracks-renderer.js`. | **Low–Medium** / schema change, backward compatible. |
-| **EDU-D. Curated Library collections** — small hand-curated lists (“Privacy starters”, “Linux distributions”, “Browsers”) linked from home and tracks. | 263 entries are intimidating; no learning goals. | Turns reference volume into guided exploration. | Resource IDs already exist. | **Low** / curation time. |
+| **EDU-D. Curated Library collections** — small hand-curated lists (“Privacy starters”, “Linux distributions”, “Browsers”) linked from home and tracks. | 265 entries are intimidating; no learning goals. | Turns reference volume into guided exploration. | Resource IDs already exist. | **Low** / curation time. |
 | **EDU-E. Exercise coverage in real lessons** — use `choice`, `text_input`, `fill_blank`, `matching`, `ordering` deliberately. | The lab proves the engine; learners never see it. | Active recall is the main learning gain. | Engine complete. | **Low** once content is written. |
 
 ### 2.3 Practical exercises and interactive experiences
@@ -327,7 +333,7 @@ Priority labels: **Essential**, **High value**, **Optional**, **Ambitious**.
 | --- | --- | --- | --- | --- |
 | **TEC-A. Library validation script** — ✅ **Delivered 2026-12-15:** `scripts/validate-library.py` checks JSON, required fields, IDs, category/type enums, components, relationships, duplicates, source URLs, internal routes and reverse links; `scripts/build-library-relations.py` regenerates the derived index. `scripts/validate-tracks.py` adds Tracks manifest/lesson/widget validation. | Validation happened only at render time; data errors were caught late. | Prevents regressions in Library and Tracks JSON. | Existing data conventions and checks in this audit. | **Low** / read-only, no dependencies. |
 | **TEC-B. Minimal CI** — run JS syntax, Python compile, language guard and validation on push/PR. | No automated safety net. | Catches drift before deployment. | GitHub Actions, existing scripts. | **Low–Medium** / language guard needs Node. |
-| **TEC-C. Compact catalog index** — generate or maintain a metadata-only index for the catalog; load full JSON only on the resource page. | 263 requests and 3.8 MB on first load. | Faster catalog, less bandwidth. | Existing `build-pages.py` or a new read-only generator. | **Medium** / risk of duplicating source of truth; must be generated, never hand-edited. |
+| **TEC-C. Compact catalog index** — generate or maintain a metadata-only index for the catalog; load full JSON only on the resource page. | 265 requests and 3.8 MB on first load. | Faster catalog, less bandwidth. | Existing `build-pages.py` or a new read-only generator. | **Medium** / risk of duplicating source of truth; must be generated, never hand-edited. |
 | **TEC-D. Deduplicate helpers** — shared `el`, `siteBase`, `humanize`, `fold` utilities. | Three copies of DOM helpers. | Lower maintenance cost. | Existing code. | **Low** / avoid a module loader; a single global script is enough. |
 | **TEC-E. Data cleanup** — normalize 37 legacy `relations.type` keys and document/test the canonical key. | Two key names for one concept. | Consistent schema. | Existing data. | **Low–Medium** / must not change values, only keys, with review. |
 | **TEC-F. Dev fixture isolation** — exclude `widget-lab` from the public manifest, or move it behind an explicit dev flag/route. | A fixture is presented as content. | Credibility and clarity. | Manifest and renderer. | **Low** / keep the fixture for manual testing. |
@@ -337,7 +343,7 @@ Priority labels: **Essential**, **High value**, **Optional**, **Ambitious**.
 
 | Proposal | Problem | Why it matters | Reuse | Complexity / risk |
 | --- | --- | --- | --- | --- |
-| **PERF-A. Catalog loading strategy** — compact index, pagination or progressive rendering. | 263 full fetches. | Mobile/slow-network usability. | `library-catalog.js`, existing search logic. | **Medium** / search over full content must be preserved or scoped. |
+| **PERF-A. Catalog loading strategy** — compact index, pagination or progressive rendering. | 265 full fetches. | Mobile/slow-network usability. | `library-catalog.js`, existing search logic. | **Medium** / search over full content must be preserved or scoped. |
 | **PERF-B. Self-host Inter and JetBrains Mono** — WOFF2 in `assets/fonts/`, `@font-face`, `font-display: swap`. | Google Fonts is the only third-party request. | Privacy and offline resilience. | CSS tokens already parameterized. | **Low–Medium** / font licensing and file size. |
 | **PERF-C. Offline/service worker** — cache shells, CSS, JS and visited JSON. | Static site still needs network for every visit. | Genuine offline learning. | Plain service worker, no build. | **Medium** / cache invalidation and versioning. |
 | **A11Y-A. Accessibility refinements** — heading levels, 404 titles, error announcements. | Small semantic gaps. | Inclusive by default. | Existing styles and ARIA. | **Low**. |
@@ -358,7 +364,7 @@ Priority labels: **Essential**, **High value**, **Optional**, **Ambitious**.
 | **RES-A. Document high-value dangling references** — start with concepts used by lessons (`apt`, `systemd`, `wayland`, `flatpak`, `btrfs` if present in the list). | 631 missing targets. | Strengthens the reference graph where learners actually click. | Existing schema and source rules. | **Medium** / research time; do not invent. |
 | **RES-B. Balance the Library** — add kernel, package manager, init system, filesystem, display protocol and protocol entries. | Coverage is OS/application heavy. | Makes the Library a technology reference, not a distro list. | Existing schema. | **Medium** / editorial research. |
 | **RES-C. Use existing media** — the working-directory SVG is the only lesson image; create diagrams only where a concept needs one. | Text-only explanations. | Visual learning. | Inline SVG, `image` block. | **Low–Medium**. |
-| **RES-D. Curated collections** (same as EDU-D). | Discovery. | Reuse 263 existing entries. | — | **Low**. |
+| **RES-D. Curated collections** (same as EDU-D). | Discovery. | Reuse 265 existing entries. | — | **Low**. |
 
 ### 2.8 New features and ambitious ideas
 
@@ -651,7 +657,7 @@ trade-off explicit. Validate imported files to avoid DOM/ID abuse.
 
 ### M8 — Catalog performance and discovery
 
-**Objective:** make 263+ entries fast to browse and easier to enter.
+**Objective:** make 265+ entries fast to browse and easier to enter.
 
 **Deliverables**
 1. Decide between a generated metadata index, pagination, or progressive loading. Prefer a generated
@@ -674,7 +680,7 @@ check it in CI. Do not create a second editable source of truth.
 - Catalog first load transfers substantially less than the full corpus.
 - Search still finds a term that appears only in resource prose, or the limitation is documented.
 - No duplicated hand-maintained metadata.
-- 263 entries still appear and filter correctly.
+- 265 entries still appear and filter correctly.
 
 ---
 
@@ -756,7 +762,8 @@ M10 Tools + metadata + community
 ```
 
 The content execution sequence is the phased curriculum plan in §1.1 (Phases 0–12). Phases completed:
-Phase 1 Programming Foundations (2026-12-15) and Phase 2 Operating Systems & Linux (2026-12-16). The
+Phase 1 Programming Foundations (2026-12-15), Phase 2 Operating Systems & Linux (2026-12-16) and
+Phase 3 Computer Networking (2026-12-16). The
 historical M-milestones above remain for platform work and are preserved; Phase 1 corresponds to the
 expanded M6 scope, while validation/CI (M2), progress (M7), performance/discovery (M8),
 privacy/offline (M9) and Tools (M10) remain separate platform decisions.
@@ -769,26 +776,37 @@ before M2 provides validation.
 
 ## 5. Recommended next mission
 
-**Next mission: Phase 3 — Computer Networking (12 lessons).**
+**Next mission: Phase 4 — Web Development (12 lessons).**
 
-**Why next:** Digital Fundamentals, Programming Foundations and Operating Systems & Linux are
-complete. Computer Networking is a required prerequisite for Cloud & Infrastructure, strongly
-supports Cybersecurity & Privacy and Web Development, and gives learners practical addressing,
-protocol and troubleshooting skills. Its full specification is in
-[TRACKS-CURRICULUM.md](TRACKS-CURRICULUM.md) §5.6.
+**Why next:** Digital Fundamentals, Programming Foundations, Operating Systems & Linux and Computer
+Networking are complete. Web Development has high practical value, consumes the HTTP/DNS/TLS
+concepts now canonical in Computer Networking, and follows Programming Foundations for client-side
+JavaScript and project structure. Its full specification is in
+[TRACKS-CURRICULUM.md](TRACKS-CURRICULUM.md) §5.8.
 
 **Scope**
-- Author the 12 lessons for track ID `computer-networking`, covering network fundamentals, devices
-  and media, Ethernet/data link, IPv4 addressing/subnets, IPv6, routing, TCP/UDP/ports,
-  DNS/DHCP/NAT, encryption/secure connections, troubleshooting and network design case study.
-- Preserve the lesson standard, use only existing blocks/exercises, include concrete packet-flow
-  and design exercises, the small-network design project and Library references such as `dns`,
-  `http`, `tls`, `curl`, `wireshark`, `openssh`, `nginx`, and router resources.
+- Author the 12 lessons for track ID `web-development`, covering how the Web works in practice,
+  semantic HTML, CSS and the box model, responsive/accessible layout, JavaScript, the DOM and events,
+  forms/input, HTTP APIs/JSON, fetch/asynchronous UI, web security/privacy basics, testing/debugging/
+  performance and a complete website project.
+- Preserve the lesson standard, use only existing blocks/exercises, teach standards-based
+  HTML/CSS/JavaScript without a framework or CDN dependency, include the accessible/responsive site
+  project rubric and verify Library anchors such as `http`, `tls`, `dns`, `mozilla-firefox`, `curl`,
+  `nginx`, browser engines and testing tools.
 - Validate all content with `scripts/validate-tracks.py`, the language guard and the renderer
   harness; do not publish placeholder Tracks or add persistent progress.
 
-**Do not include in Phase 3:** new widgets, backend/accounts, browser storage, unrelated Library
-overhauls, or later Tracks before their prerequisites are complete.
+**Do not include in Phase 4:** new widgets, backend/server-side app hosting requirements, accounts,
+browser storage, hidden analytics, framework/CDN dependencies, unrelated Library overhauls, or later
+Tracks before their prerequisites are complete.
+
+### Completed mission record — Phase 3 Computer Networking (2026-12-16)
+
+**Why it was next:** Computer Networking is a required prerequisite for Cloud & Infrastructure,
+strongly supports Cybersecurity & Privacy and Web Development, and gives learners practical
+addressing, protocol, troubleshooting and design skills. The 12-lesson Track (79 exercises) and the
+Small Network Design and Troubleshooting Portfolio are complete; scope and delivery are recorded
+above and in `PROJECT_STATUS.md`.
 
 ### Completed mission record — Phase 2 Operating Systems & Linux (2026-12-16)
 

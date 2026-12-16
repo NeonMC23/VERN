@@ -1,10 +1,10 @@
 # VΞRN — Definitive Tracks Curriculum
 
-**Status:** curriculum architecture specification — 2026-12-15  
+**Status:** curriculum architecture specification — 2026-12-15 (implementation status updated 2026-12-16)
 **Repository convention:** documentation lives at the repository root; this file is the Tracks curriculum index and detailed specification.  
 **Companion documents:** [ROADMAP.md](ROADMAP.md) (phased delivery), [ARCHITECTURE.md](ARCHITECTURE.md) (engine constraints), [TEST_PLAN.md](TEST_PLAN.md) (validation), [PROJECT_STATUS.md](PROJECT_STATUS.md) (current implementation), [RESOURCE_INVENTORY.md](RESOURCE_INVENTORY.md) (existing assets), [TRACKS-WIDGET-DESIGN.md](TRACKS-WIDGET-DESIGN.md) (frozen widget contract).
 
-> **Scope note (updated 2026-12-15):** this curriculum began as a documentation-only architecture mission. Phase 1 has since implemented Programming Foundations with twelve lessons while preserving its ID and original seed lesson IDs. This document contains the authoritative Track specifications; the implemented/planned status per Track is recorded below and in [PROJECT_STATUS.md](PROJECT_STATUS.md).
+> **Scope note (updated 2026-12-16):** this curriculum began as a documentation-only architecture mission. Phases 1–3 have since implemented Programming Foundations, Operating Systems & Linux and Computer Networking with twelve lessons each while preserving the original seed IDs and stable Track/lesson IDs. This document contains the authoritative Track specifications; the implemented/planned status per Track is recorded below and in [PROJECT_STATUS.md](PROJECT_STATUS.md).
 
 ---
 
@@ -26,7 +26,7 @@ The portfolio contains **four families and thirteen Tracks**. Status labels in t
 | 3 | Foundations | `algorithms-data-structures` | Algorithms & Data Structures | **Planned** | 11 | 14–18 hours |
 | 4 | Systems & Infrastructure | `computer-architecture` | Computer Architecture & Digital Systems | **Planned** | 12 | 12–16 hours |
 | 5 | Systems & Infrastructure | `operating-systems-linux` | Operating Systems & Linux | **Implemented** | 12 | 14–18 hours |
-| 6 | Systems & Infrastructure | `computer-networking` | Computer Networking | **Planned** | 12 | 14–18 hours |
+| 6 | Systems & Infrastructure | `computer-networking` | Computer Networking | **Implemented** | 12 | 14–18 hours |
 | 7 | Systems & Infrastructure | `cloud-infrastructure` | Cloud & Infrastructure | **Planned** | 10 | 12–16 hours |
 | 8 | Software & Data | `web-development` | Web Development | **Planned** | 12 | 15–20 hours |
 | 9 | Software & Data | `software-engineering` | Software Engineering | **Planned** | 11 | 12–16 hours |
@@ -35,11 +35,11 @@ The portfolio contains **four families and thirteen Tracks**. Status labels in t
 | 12 | Specialized Domains | `artificial-intelligence` | Artificial Intelligence Foundations | **Planned** | 11 | 12–16 hours |
 | 13 | Specialized Domains | `electronics-embedded-systems` | Electronics & Embedded Systems | **Planned** | 12 | 14–18 hours |
 
-**Total lesson count: 144 across 13 Tracks** (30 implemented across Digital Fundamentals, Programming Foundations and Operating Systems & Linux; 114 planned lesson specifications await future phases).
+**Total lesson count: 144 across 13 Tracks** (42 implemented across Digital Fundamentals, Programming Foundations, Operating Systems & Linux and Computer Networking; 102 planned lesson specifications await future phases).
 
 ### Current implementation versus proposed curriculum
 
-Three public Tracks are complete today: **Digital Fundamentals** (six lessons), **Programming Foundations** (twelve lessons, including the Study Session Log project) and **Operating Systems & Linux** (twelve lessons, including the Linux workspace administration runbook project). All use objectives, worked explanations, examples, interactive checks, recaps and transitions. The remaining ten Tracks are planned architecture until future phases implement them. This document remains the curriculum specification for maintenance and future authoring rather than a substitute for lesson or project files.
+Four public Tracks are complete today: **Digital Fundamentals** (six lessons), **Programming Foundations** (twelve lessons, including the Study Session Log project), **Operating Systems & Linux** (twelve lessons, including the Linux workspace administration runbook project) and **Computer Networking** (twelve lessons, including the Small Network Design and Troubleshooting Portfolio). All use objectives, worked explanations, examples, interactive checks, recaps and transitions. The remaining nine Tracks are planned architecture until future phases implement them. This document remains the curriculum specification for maintenance and future authoring rather than a substitute for lesson or project files.
 
 ### Track ID and route conventions
 
@@ -1022,7 +1022,7 @@ Existing lessons use comprehension (`choice`), classification (`matching`), reca
 | Official title | Computer Networking |
 | Short description | A layered, practical guide to how devices communicate, from Ethernet and IP addressing to routing, TCP/UDP, DNS, TLS and troubleshooting. |
 | Family | Systems & Infrastructure |
-| Implementation status | **Planned** |
+| Implementation status | **Implemented** — all 12 lessons are public and renderable, with the Small Network Design and Troubleshooting Portfolio final project. |
 | Intended audience | Beginners who want to understand how devices communicate and troubleshoot networks; useful before Cloud and Cybersecurity. |
 | Difficulty / final level | Beginner → Intermediate (can design a small address plan, trace packet flow and diagnose common faults). |
 | Estimated study effort | 14–18 hours including network design/troubleshooting project. |
@@ -1043,112 +1043,112 @@ Existing lessons use comprehension (`choice`), classification (`matching`), reca
 #### C. Lesson sequence
 
 #### 6.1 Network Fundamentals
-- **ID:** `network-fundamentals` · **Position:** 1 of 12 · **Status:** Planned.
+- **ID:** `network-fundamentals` · **Position:** 1 of 12 · **Status:** Implemented.
 - **Objective:** Define networks and explain layered communication, encapsulation and the TCP/IP model as a practical teaching framework.
 - **Core concepts and vocabulary:** host/device, link, LAN/WAN/Internet, client/server and peer-to-peer, protocol, layer, encapsulation/decapsulation, OSI 7-layer model vs TCP/IP model (clearly labelled teaching models), package/segment/frame/packet terminology, latency/bandwidth/throughput. Vocabulary: *network, LAN, WAN, protocol, layer, encapsulation, packet, frame, segment, TCP/IP model, latency, throughput*.
 - **Assumes:** Digital Fundamentals network overview or none. **Examples:** send a message from laptop to web server and place each layer; compare postal-letter encapsulation analogy; latency vs bandwidth highway analogy; identify device roles in a home network.
 - **Practice:** `ordering` encapsulation/decapsulation; `matching` layer to function; `choice` LAN/WAN or packet/segment terminology; `fill_blank` for protocol/layer; guided packet-journey diagram.
 - **Outcome → next:** Can explain layered communication; next surveys physical topologies and devices.
-- **Library:** `http`, `tls`, `dns`, `curl`.
+- **Library:** `http`, `tls`, `dns`, `curl`, `tcp-ip`.
 
 #### 6.2 Topologies, Devices and Media
-- **ID:** `topologies-devices-and-media` · **Position:** 2 of 12 · **Status:** Planned.
+- **ID:** `topologies-devices-and-media` · **Position:** 2 of 12 · **Status:** Implemented.
 - **Objective:** Compare network topologies, media and forwarding devices, and select suitable components for small networks.
 - **Core concepts and vocabulary:** star/bus/ring/mesh topologies, physical vs logical topology, twisted pair/fiber/coax/wireless overview, connectors/signals overview, hub vs switch vs router vs access point vs modem/firewall, collision/broadcast domains conceptually, client/server/AP roles, power/range/cost trade-offs. Vocabulary: *topology, medium, switch, router, access point, modem, firewall, broadcast domain, collision domain*.
 - **Assumes:** network/layers (6.1). **Examples:** home network device map; choose Wi-Fi vs Ethernet for a desktop/backup; trace a switch forwarding within LAN vs router between networks; redundancy in mesh vs cost of star.
 - **Practice:** `matching` device to layer/function; `choice` best topology/medium for scenario; `ordering` modem → router → switch → host path; `fill_blank` for hub/switch/router; guided topology sketch checklist.
 - **Outcome → next:** Can map physical/logical devices; next examines how Ethernet frames move data on a link.
-- **Library:** `openwrt`, `opnsense`, `pfsense`, `vyos`, `pi-hole`.
+- **Library:** `openwrt`, `opnsense`, `pfsense`, `vyos`, `pi-hole`, `tcp-ip`.
 
 #### 6.3 Ethernet and the Data Link Layer
-- **ID:** `ethernet-and-data-link` · **Position:** 3 of 12 · **Status:** Planned.
+- **ID:** `ethernet-and-data-link` · **Position:** 3 of 12 · **Status:** Implemented.
 - **Objective:** Explain link-layer framing, MAC addresses, switching tables, ARP and error detection at an introductory level.
 - **Core concepts and vocabulary:** frame structure, MAC address format, unicast/broadcast/multicast, switch learning/forwarding table, VLAN preview, ARP mapping IP→MAC within local network, collision handling/CSMA/CD history vs modern switched full-duplex, CRC/error detection concept, MTU overview. Vocabulary: *frame, MAC address, switch table, broadcast, unicast, ARP, VLAN, CRC, MTU*.
 - **Assumes:** devices/layers (6.1–6.2). **Examples:** trace switch forwarding table learning; ARP request/reply for local destination; frame path from host to gateway vs local peer; broadcast storm concept; compare MAC vs IP roles.
 - **Practice:** `ordering` frame/ARP flow; `choice` switch forwarding/broadcast; `matching` address/term; `fill_blank` MAC/ARP; `text_input` frame overhead calculation.
 - **Outcome → next:** Understand local delivery; next scales addressing across networks with IPv4.
-- **Library:** `wireshark`, `linux-kernel`, `openwrt`.
+- **Library:** `wireshark`, `linux-kernel`, `openwrt`, `tcp-ip`.
 
 #### 6.4 IPv4 Addressing and Subnets
-- **ID:** `ipv4-addressing-and-subnets` · **Position:** 4 of 12 · **Status:** Planned.
+- **ID:** `ipv4-addressing-and-subnets` · **Position:** 4 of 12 · **Status:** Implemented.
 - **Objective:** Convert IPv4 addresses and prefixes, identify network/broadcast/host ranges and design a small subnet plan.
 - **Core concepts and vocabulary:** IPv4 dotted decimal/32-bit binary, network vs host portion, subnet mask/CIDR prefix, network/broadcast/usable host formulas, private/public ranges, NAT preview, default gateway, subnetting/borrowing bits, VLSM concept, address planning. Vocabulary: *IPv4, octet, subnet mask, CIDR, network address, broadcast address, host address, private address, default gateway, VLSM*.
 - **Assumes:** binary/hex arithmetic (introduced in lesson or Architecture); link-layer framing (6.3). **Examples:** convert 192.168.10.37/26; compute usable hosts for /24,/25,/26; split 192.168.10.0/24 into four subnets; decide if two hosts are local or need router; gateway selection.
 - **Practice:** `text_input` numeric network/host-count calculations; `choice` same-subnet determination; `fill_blank` for prefix/mask; `matching` address class/range; guided subnet planning table with hints.
 - **Outcome → next:** Can plan IPv4 addressing; next examines IPv6 and modern addressing needs.
-- **Library:** `dns`, `curl`, `openwrt`, `opnsense`.
+- **Library:** `dns`, `curl`, `openwrt`, `opnsense`, `tcp-ip`.
 
 #### 6.5 IPv6 and Address Planning
-- **ID:** `ipv6-and-address-planning` · **Position:** 5 of 12 · **Status:** Planned.
+- **ID:** `ipv6-and-address-planning` · **Position:** 5 of 12 · **Status:** Implemented.
 - **Objective:** Explain IPv6 structure, notation, address types and coexistence with IPv4 without reteaching all subnetting theory.
 - **Core concepts and vocabulary:** 128-bit address, hexadecimal groups, `::` compression rules, prefix length, global unicast/link-local/multicast/unique-local overview, SLAAC/DHCPv6 preview, no broadcast/NDP overview, IPv4-mapped/dual-stack/tunneling, address planning simplicity and privacy addresses preview. Vocabulary: *IPv6, hextet, prefix, link-local, global unicast, multicast, NDP, SLAAC, dual stack*.
 - **Assumes:** IPv4 binary/subnet thinking (6.4). **Examples:** compress/expand IPv6 address; identify link-local `fe80::` vs global; lay out a `/64` site; compare host count intuition; dual-stack DNS record example (AAAA).
 - **Practice:** `text_input` compressed notation/prefix question; `choice` address type/valid compression; `fill_blank` for `::` rule; `matching` record/type; guided planning checklist.
 - **Outcome → next:** Can read IPv6 addresses and plan modern addressing; next routes packets between networks.
-- **Library:** `dns`, `cloudflare-1-1-1-1`, `google-public-dns`, `quad9`.
+- **Library:** `dns`, `cloudflare-1-1-1-1`, `google-public-dns`, `quad9`, `tcp-ip`.
 
 #### 6.6 Routing and Gateways
-- **ID:** `routing-and-gateways` · **Position:** 6 of 12 · **Status:** Planned.
+- **ID:** `routing-and-gateways` · **Position:** 6 of 12 · **Status:** Implemented.
 - **Objective:** Explain how routers forward packets using routing tables, longest-prefix decisions, static routes and basic interior routing protocols.
 - **Core concepts and vocabulary:** routing table, next hop, default route, directly connected vs remote network, longest prefix match, hop-by-hop forwarding and TTL, static vs dynamic routing, RIP/OSPF/BGP overview (scope and examples, not configuration depth), NAT gateway role, traceroute concept, loop prevention/TTL. Vocabulary: *router, routing table, next hop, default route, longest prefix match, hop, TTL, static route, dynamic routing, OSPF, BGP*.
 - **Assumes:** IPv4/IPv6 addressing (6.4–6.5), devices/LAN (6.2–6.3). **Examples:** route table with two matching prefixes choose longest; trace packet through home router to ISP; compare static default route vs OSPF in small org; TTL expiry/loop illustration; identify gateway configuration.
 - **Practice:** `ordering` routing decision/forward; `choice` selected next hop; `matching` protocol to scope; `fill_blank` default route/TTL; guided routing table lookup and final design planning.
 - **Outcome → next:** Can trace network-to-network forwarding; next examines reliable vs fast transport between hosts.
-- **Library:** `vyos`, `openwrt`, `opnsense`, `pfsense`, `cloudflare-1-1-1-1`.
+- **Library:** `vyos`, `openwrt`, `opnsense`, `pfsense`, `cloudflare-1-1-1-1`, `tcp-ip`.
 
 #### 6.7 TCP, UDP and Ports
-- **ID:** `tcp-udp-and-ports` · **Position:** 7 of 12 · **Status:** Planned.
+- **ID:** `tcp-udp-and-ports` · **Position:** 7 of 12 · **Status:** Implemented.
 - **Objective:** Compare TCP and UDP, explain ports/sockets, connection setup/teardown and how applications are identified.
 - **Core concepts and vocabulary:** process-to-process delivery, port numbers and well-known/registered/ephemeral ranges, socket/address tuple, TCP three-way handshake, sequence/ack/retransmission/flow control/congestion control intuition, TCP teardown, UDP connectionless/use cases, reliability vs latency trade-offs, NAT/port mapping preview, common service ports examples. Vocabulary: *TCP, UDP, port, socket, handshake, segment, reliability, retransmission, congestion control, ephemeral port*.
 - **Assumes:** routing/layers (6.1, 6.6). **Examples:** trace TCP handshake before HTTP request; compare streaming/game/DNS UDP vs file download TCP (without absolutist claims); map `curl https://host` to client/server ports; match service ports conceptually (not memorization-heavy); view socket state concept.
 - **Practice:** `ordering` TCP handshake/teardown; `choice` TCP vs UDP for scenario with trade-off; `matching` port/service; `text_input` tuple/ephemeral question; `fill_blank` SYN/ACK/port.
 - **Outcome → next:** Can explain end-to-end transport; next maps human names to addresses and configures hosts automatically.
-- **Library:** `http`, `tls`, `dns`, `curl`, `openssh`, `wireshark`.
+- **Library:** `http`, `tls`, `dns`, `curl`, `openssh`, `wireshark`, `tcp-ip`.
 
 #### 6.8 DNS and Naming
-- **ID:** `dns-and-naming` · **Position:** 8 of 12 · **Status:** Planned.
+- **ID:** `dns-and-naming` · **Position:** 8 of 12 · **Status:** Implemented.
 - **Objective:** Explain the DNS hierarchy, resolvers, record types, caching/TTL and basic name resolution troubleshooting.
 - **Core concepts and vocabulary:** domain name hierarchy/root/TLD, zones, authoritative vs recursive resolver, stub resolver, record types A/AAAA/CNAME/MX/TXT/NS/SOA overview, caching and TTL, negative caching/errors, recursive lookup flow, hosts file and local resolution, DNS privacy (DoH/DoT preview), DNSSEC concept preview, `dig`/`nslookup` read-only usage. Vocabulary: *domain name, DNS, resolver, authoritative server, zone, record, TTL, cache, DNSSEC, DoH/DoT*.
 - **Assumes:** IP addressing/routing/transport (6.4–6.7). **Examples:** trace browser `www.example.org` lookup through root/TLD/authoritative; compare cached vs uncached time; distinguish A/AAAA/CNAME/MX; inspect sample `dig` output; convert hostname to IP and then use IP with curl? concept.
 - **Practice:** `ordering` DNS resolution steps; `matching` record type to use; `choice` TTL/caching outcome; `fill_blank` resolver/record; guided read-only diagnostic checklist with `dig`/`nslookup`.
 - **Outcome → next:** Can explain naming and resolution; next covers automatic host configuration and address translation.
-- **Library:** `dns`, `unbound`, `bind-9`, `pi-hole`, `nextdns`, `cloudflare-1-1-1-1`, `mullvad-dns`, `searxng`.
+- **Library:** `dns`, `unbound`, `bind-9`, `pi-hole`, `nextdns`, `cloudflare-1-1-1-1`, `mullvad-dns`, `searxng`, `tcp-ip`.
 
 #### 6.9 DHCP, NAT and Network Services
-- **ID:** `dhcp-nat-and-network-services` · **Position:** 9 of 12 · **Status:** Planned.
+- **ID:** `dhcp-nat-and-network-services` · **Position:** 9 of 12 · **Status:** Implemented.
 - **Objective:** Explain automatic address configuration, NAT, time/proxy services at overview level and how small networks stay manageable.
 - **Core concepts and vocabulary:** DHCP discover/offer/request/ack (DORA), lease/scope/reservation/static vs dynamic, DHCPv6/SLAAC preview, NAT/PAT address translation table, private→public boundary, port forwarding trade-offs, DNS/DHCP interaction, NTP time sync importance, proxy/reverse proxy concept, guest/IoT network isolation concept preview. Vocabulary: *DHCP, lease, scope, reservation, NAT, PAT, port forwarding, NTP, proxy, reverse proxy*.
 - **Assumes:** IP/ports/DNS (6.4–6.8). **Examples:** trace a new laptop getting IP/mask/gateway/DNS; NAT translation table for two internal hosts browsing; why wrong gateway looks like “no internet”; NTP clock relation to certificates; guest VLAN concept.
 - **Practice:** `ordering` DHCP DORA; `choice` NAT/lease behavior; `matching` service to role; `fill_blank` for DHCP/NAT/NTP; guided home-network address configuration checklist.
 - **Outcome → next:** Can configure network service concepts; next protects connections with encryption.
-- **Library:** `pi-hole`, `technitium-dns-server`, `opendns`, `nextdns`, `openssh`, `nginx`.
+- **Library:** `pi-hole`, `technitium-dns-server`, `opendns`, `nextdns`, `openssh`, `nginx`, `tcp-ip`, `dhcp`.
 
 #### 6.10 Encryption and Secure Network Connections
-- **ID:** `encryption-and-secure-connections` · **Position:** 10 of 12 · **Status:** Planned.
+- **ID:** `encryption-and-secure-connections` · **Position:** 10 of 12 · **Status:** Implemented.
 - **Objective:** Explain where TLS, certificates, VPNs and firewalls fit in the network model and what they protect—and do not protect.
 - **Core concepts and vocabulary:** confidentiality/integrity/authentication goals, symmetric/asymmetric roles in TLS handshake overview, certificates/CA/trust chains, TLS termination/reverse proxy, HTTPS vs other secure protocols (SSH), VPN/tunnel concept and remote-access vs site-to-site, WireGuard/IPsec examples concept, firewall/ACL/segmentation role, metadata exposure, endpoint trust limit. Vocabulary: *encryption, TLS, certificate, certificate authority, VPN, tunnel, firewall, segmentation, metadata, endpoint*.
 - **Assumes:** TCP/UDP, DNS, routing (6.6–6.9); Digital Fundamentals HTTPS overview. **Examples:** trace HTTPS handshake at high level and server certificate check; VPN encrypts transport to VPN endpoint but endpoint sees traffic; firewall blocks inbound port vs encryption; public Wi-Fi threat; why HTTPS doesn't hide destination IP from network observer.
 - **Practice:** `matching` control to goal; `choice` what TLS/VPN does not protect; `ordering` TLS handshake/trust check; `fill_blank` certificate/VPN; guided security-design checklist for final project.
 - **Outcome → next:** Can place security controls in the network; next applies a structured troubleshooting method.
-- **Library:** `tls`, `openssh`, `lets-encrypt`, `certbot`, `firewalld`, `tor-daemon`, `tor-browser`, `wireshark`.
+- **Library:** `tls`, `openssh`, `lets-encrypt`, `certbot`, `firewalld`, `tor-daemon`, `tor-browser`, `wireshark`, `tcp-ip`.
 
 #### 6.11 Network Troubleshooting
-- **ID:** `network-troubleshooting` · **Position:** 11 of 12 · **Status:** Planned.
+- **ID:** `network-troubleshooting` · **Position:** 11 of 12 · **Status:** Implemented.
 - **Objective:** Diagnose common network faults from physical/link through IP, routing, DNS, transport and application using evidence.
 - **Core concepts and vocabulary:** layered troubleshooting workflow, define scope/local vs remote, cables/link lights, interface/IP config, gateway/ping/route test, DNS resolution test, port/service test (`curl`, `ss`, `nc` concept), packet capture with Wireshark (filters, read-only), latency/packet-loss/jitter, MTU/fragmentation preview, logs, common failure patterns, documenting evidence and safe changes. Vocabulary: *symptom, link state, gateway, route, DNS failure, port/service test, packet capture, latency, packet loss, jitter, MTU*.
 - **Assumes:** all prior networking lessons (6.1–6.10). **Examples:** “no internet” decision tree; `curl` vs `dig` vs route check; capture DNS/ARP/TCP handshake frames; distinguish local link failure from upstream DNS failure; compare `ping` blocked vs service down.
 - **Practice:** `ordering` troubleshooting layers; `choice` best next evidence; `matching` tool to layer; `fill_blank` for read-only commands/filters; text-based capture trace interpretation; guided incident report template.
 - **Outcome → next:** Can systematically locate faults; final lesson synthesises into a small network design.
-- **Library:** `wireshark`, `curl`, `http`, `dns`, `tls`, `openssh`, `pi-hole`, `unbound`.
+- **Library:** `wireshark`, `curl`, `http`, `dns`, `tls`, `openssh`, `pi-hole`, `unbound`, `tcp-ip`.
 
 #### 6.12 Network Design Case Study
-- **ID:** `network-design-case-study` · **Position:** 12 of 12 · **Status:** Planned.
+- **ID:** `network-design-case-study` · **Position:** 12 of 12 · **Status:** Implemented.
 - **Objective:** Produce an address plan, topology, service/security rationale and troubleshooting runbook for a small network.
 - **Core concepts and vocabulary:** requirements gathering (users, devices, services, growth), segmentation, subnet planning, DHCP/DNS/NAT, gateway/routing, firewall policy, remote access/TLS, monitoring/troubleshooting, redundancy/cost trade-offs, documentation. Vocabulary: *requirements, address plan, segmentation, DMZ, firewall policy, redundancy, runbook, service level*.
 - **Assumes:** all prior networking lessons. **Examples:** design a home office with guest/IoT/work segments; plan a small office with server/DMZ, DHCP, DNS, backups; choose IPv4+IPv6 approach; justify one redundant link or explain why not; final project checklist.
 - **Practice:** `choice` design trade-off; `matching` requirement to control; `ordering` design workflow; `fill_blank` for design terms; `steps` project planning; self-assessment rubric.
 - **Outcome → next:** Completes Track and hands off to final project; supports Cloud and Cybersecurity.
-- **Library:** `openwrt`, `opnsense`, `pfsense`, `vyos`, `nginx`, `firewalld`, `tls`, `dns`, `openssh`, `wireshark`.
+- **Library:** `openwrt`, `opnsense`, `pfsense`, `vyos`, `nginx`, `firewalld`, `tls`, `dns`, `openssh`, `wireshark`, `tcp-ip`, `dhcp`.
 
 #### D. Exercise progression
 
@@ -1171,7 +1171,7 @@ Existing lessons use comprehension (`choice`), classification (`matching`), reca
 
 #### F. Library integration
 
-**Existing anchors:** `http`, `tls`, `dns`, `curl`, `wireshark`, `openssh`, `firewalld`, `nginx`, `openwrt`, `opnsense`, `pfsense`, `vyos`, `unbound`, `bind-9`, `pi-hole`, `technitium-dns-server`, `nextdns`, `opendns`, `mullvad-dns`, `cloudflare-1-1-1-1`, `google-public-dns`, `quad9`, `adguard-dns`, `control-d`, `lets-encrypt`, `certbot`, `tor-daemon`, `tor-browser`. Use component/protocol entries as post-concept references and real configuration examples. **Library gaps:** no dedicated Ethernet, IPv6 or router concept entry; existing `dns`, `http`, `tls` + tools cover most needs. Recommend future additions only if scholarly/technical value justifies them; do not add one-off vendor stubs.
+**Existing anchors:** `http`, `tls`, `dns`, `curl`, `wireshark`, `openssh`, `firewalld`, `nginx`, `openwrt`, `opnsense`, `pfsense`, `vyos`, `unbound`, `bind-9`, `pi-hole`, `technitium-dns-server`, `nextdns`, `opendns`, `mullvad-dns`, `cloudflare-1-1-1-1`, `google-public-dns`, `quad9`, `adguard-dns`, `control-d`, `lets-encrypt`, `certbot`, `tor-daemon`, `tor-browser`, plus the sourced `tcp-ip` and `dhcp` protocol references added for this Track. Use component/protocol entries as post-concept references and real configuration examples. **Library gaps:** no dedicated Ethernet, IPv6 or router concept entry; existing `dns`, `http`, `tls`, `tcp-ip`, `dhcp` + tools cover most needs. Recommend future additions only if scholarly/technical value justifies them; do not add one-off vendor stubs.
 
 ---
 
@@ -2276,7 +2276,7 @@ Existing lessons use comprehension (`choice`), classification (`matching`), reca
 ### 6.1 Integration principles
 
 1. **Teach concepts directly; Library links are further reading, not a substitute for explanation.**
-2. **Use only real existing IDs** in lessons and docs; verify against `data/library/<id>.json` before publishing. This document's existing anchors were checked against the current 263-entry catalog.
+2. **Use only real existing IDs** in lessons and docs; verify against `data/library/<id>.json` before publishing. This document's existing anchors were checked against the current 265-entry catalog.
 3. **Prefer the dedicated component pages** for reusable technical building blocks (`systemd`, `apt`, `linux-kernel`, `kvm`, `btrfs`, `tls` component resources, engine pages and so on) and ordinary resource pages for systems/applications/tools.
 4. **No lesson becomes a link list**; typically 1–4 optional “see it in practice” links per relevant lesson, with a short context sentence.
 5. **Future Library additions are proposals only** in this mission; no new Library JSON is created and no existing entries are modified.
@@ -2290,7 +2290,7 @@ Existing lessons use comprehension (`choice`), classification (`matching`), reca
 | Algorithms & Data Structures | `searxng`, `git`, `btrfs`, `zfs`, `unbound`, `web-platform-tests` | Algorithms/data-structures concept resource; Python |
 | Computer Architecture & Digital Systems | `linux-kernel`, `glibc`, `gcc`, `mesa`, `x-org`, `wayland`, `kvm`, `bhyve`, `zfs`, `btrfs`, `linux-from-scratch` | CPU/ISA or logic reference only if reusable/sourced |
 | Operating Systems & Linux | `linux-kernel`, `systemd`, `openrc`, `runit`, `sysvinit`, `apt`, `dnf`, `pacman`, `btrfs`, `zfs`, `apparmor`, `selinux`, `cockpit`, `debian`, `fedora`, `alpine-linux`, `nixos`, `bash` | Troubleshooting concept entry (optional) |
-| Computer Networking | `dns`, `http`, `tls`, `curl`, `wireshark`, `openssh`, `firewalld`, `nginx`, `openwrt`, `opnsense`, `pfsense`, `vyos`, `unbound`, `bind-9`, `pi-hole`, `lets-encrypt` | Ethernet/IPv6/router concepts only if reusable; mostly sufficient |
+| Computer Networking | `dns`, `http`, `tls`, `curl`, `wireshark`, `openssh`, `firewalld`, `nginx`, `openwrt`, `opnsense`, `pfsense`, `vyos`, `unbound`, `bind-9`, `pi-hole`, `lets-encrypt`, `tcp-ip`, `dhcp` | Ethernet/IPv6/router concepts only if reusable; mostly sufficient |
 | Cloud & Infrastructure | `kvm`, `bhyve`, `podman`, `systemd`, `nginx`, `firewalld`, `openssh`, `zfs`, `btrfs`, `truenas`, `openmediavault`, `proxmox-ve`, `debian`, `alpine-linux`, `cockpit` | Provider-neutral orchestration/IaC reference if sourced; no vendor stubs |
 | Web Development | `http`, `tls`, `mozilla-firefox`, `chromium-browser`, `gecko`, `v8`, `spidermonkey`, `javascriptcore`, `playwright`, `web-platform-tests`, `mozilla-observatory`, `securityheaders`, `nginx`, `curl` | **HTML, CSS, JavaScript language and web accessibility references** |
 | Software Engineering | `git`, `openssh`, `gcc`, `glibc`, `nginx`, `playwright`, `web-platform-tests`, `curl`, `wireshark`, `http-toolkit` | Python (shared), testing/code-review concepts (optional) |
@@ -2301,7 +2301,7 @@ Existing lessons use comprehension (`choice`), classification (`matching`), reca
 
 ### 6.3 Criteria for future Library additions
 
-Only add a Library entry when it is a reusable, documentable subject with authoritative sources, not a one-off lesson link. Prioritize shared gaps: SQL/data (Data, Web/API, Cloud), Web platform basics HTML/CSS/JavaScript/accessibility (Web), microcontrollers/electronics (Embedded), AI/ML concepts (AI). The shared Python reference was delivered on 2026-12-15 for Programming Foundations and remains useful to Software Engineering and AI; GNU Bash was added on 2026-12-16 for Operating Systems & Linux. Do not create duplicate entries for concepts already covered by existing component pages (for example `systemd`, `apt`, `tls`, `http`, `dns`, `kvm`, `podman`).
+Only add a Library entry when it is a reusable, documentable subject with authoritative sources, not a one-off lesson link. Prioritize shared gaps: SQL/data (Data, Web/API, Cloud), Web platform basics HTML/CSS/JavaScript/accessibility (Web), microcontrollers/electronics (Embedded), AI/ML concepts (AI). The shared Python reference was delivered on 2026-12-15 for Programming Foundations and remains useful to Software Engineering and AI; GNU Bash was added on 2026-12-16 for Operating Systems & Linux, and sourced `tcp-ip` and `dhcp` protocol references were added on 2026-12-16 for Computer Networking. Do not create duplicate entries for concepts already covered by existing component pages (for example `systemd`, `apt`, `tls`, `http`, `dns`, `kvm`, `podman`).
 
 ---
 
@@ -2314,7 +2314,7 @@ Full phase scopes, deliverables, dependencies and definitions of done are in [RO
 | 0 | Maintain Digital Fundamentals; freeze IDs/rubrics; prepare curriculum validation checklist | Preserve the only complete public Track and established lesson style. |
 | 1 | Complete **Programming Foundations** ✅ done (2026-12-15; 12 lessons incl. existing `what-is-programming`, `variables`) | Unlocks Algorithms, Software Engineering, AI and Embedded; high learner value; existing seed IDs preserved. |
 | 2 | **Operating Systems & Linux** ✅ done (2026-12-16; 12 lessons) | Builds directly on Programming and supports Cloud/Cybersecurity; can be authored in parallel with Computer Architecture or Networking if editors coordinate terminology. |
-| 3 | **Computer Networking** | Required prerequisite for Cloud; strongly supports Cybersecurity and Web; can overlap authoring with OS. |
+| 3 | **Computer Networking** ✅ done (2026-12-16; 12 lessons) | Required prerequisite for Cloud; strongly supports Cybersecurity and Web; can overlap authoring with OS. |
 | 4 | **Web Development** | High practical value; consumes HTTP/DNS/TLS concepts and JavaScript pedagogy; can also be developed in parallel with Algorithms after Programming if shared terminology review is scheduled. |
 | 5 | **Algorithms & Data Structures** | Required Programming only; supports Data/AI and Software Engineering; can run in parallel with Web after Phase 1. |
 | 6 | **Software Engineering** | Required Programming; applies to all project Tracks; can run in parallel with Web/Data/Architecture. |
@@ -2349,7 +2349,7 @@ Full phase scopes, deliverables, dependencies and definitions of done are in [RO
 - Required prerequisite graph is acyclic; no Track has an artificial required chain. Digital Fundamentals remains optional/recommended rather than a hidden gate.
 - Shared concepts have one canonical owner; duplication watch-list and knowledge gaps documented.
 - Existing implemented Track/lesson IDs are preserved; no public manifest or lesson files were modified in this mission.
-- All Library IDs listed as anchors/lesson references exist in the current 263-entry Library; missing Library subjects are explicitly recommendations, not invented IDs.
+- All Library IDs listed as anchors/lesson references exist in the current 265-entry Library; missing Library subjects are explicitly recommendations, not invented IDs.
 - Cross-document links resolve to root repository files; root-level convention is documented (there is no `docs/` directory).
 
 ---
@@ -2363,7 +2363,7 @@ Full phase scopes, deliverables, dependencies and definitions of done are in [RO
 5. **Security labs/ethics:** all assessment labs must be owned/local/hypothetical; future content reviewers should confirm no offensive instructions or unauthorized scanning guidance leak into examples.
 6. **Assessment progress:** current engine has no persistent assessment or file submission; final projects rely on self-check rubrics. Any future progress/export feature needs a separate privacy-first decision; do not add localStorage/cookies implicitly.
 7. **Manifest metadata gap:** prerequisites/difficulty/effort/outcomes are documentation metadata today; UI rendering requires a future deliberate engine change and must remain backward compatible.
-8. **Library gap prioritization:** Python and SQL/database references are the highest-value future additions; HTML/CSS/JavaScript/Web accessibility, AI/ML and microcontroller/electronics references follow. Do not create low-value stubs.
+8. **Library gap prioritization:** SQL/database references are the highest-value future addition; HTML/CSS/JavaScript/Web accessibility, AI/ML and microcontroller/electronics references follow. Python, GNU Bash, TCP/IP and DHCP references have already been delivered for their Tracks. Do not create low-value stubs.
 9. **Existing seed quality (resolved for Programming Foundations):** `what-is-programming` and `variables` were expanded in place with stable IDs, titles and routes. Future content review should check pacing, exercise clarity and source freshness as with every Track.
 10. **Future progress/track discovery:** curated collections, cross-links from Library to Tracks and progress indicators remain separate roadmap work; this curriculum does not implement them.
 11. **Manual browser pass:** once Tracks are authored, perform the manual checks in [TEST_PLAN.md](TEST_PLAN.md), including keyboard/theme/mobile/exercise feedback and project checklist readability.

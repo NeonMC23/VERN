@@ -28,6 +28,8 @@ accessibility implementation, documentation and developer tooling
 >
 > **M7 implementation update (2026-12-16):** Operating Systems & Linux is implemented with 12 lessons, 76 exercises and the Linux System Workshop administration runbook project. The Library gained a sourced GNU Bash reference, bringing the catalog to 263 entries; the remaining 10 Tracks are still planned. Existing Tracks, renderer contracts and D5/D6 behaviour were preserved.
 
+> **M8 / Phase 3 implementation update (2026-12-16):** Computer Networking is implemented as the fourth public Track with 12 lessons, 79 exercises and the Small Network Design and Troubleshooting Portfolio final project. Its lessons cover layered models, topologies/devices/media, Ethernet/ARP/switching, IPv4/IPv6 addressing and planning, routing, TCP/UDP/ports, DNS, DHCP/NAT/NTP/proxies, TLS/certificates/VPN/firewall boundaries, troubleshooting and design. The Library gained sourced TCP/IP and DHCP protocol references, bringing the catalog to 265 entries (211 resources and 54 components). The remaining 9 Tracks are still planned; existing Tracks, renderer contracts and D5/D6 behaviour were preserved.
+
 > **Library overhaul addendum (2026-12-15):** all 210 pre-existing entries were reclassified so
 > category and technical type are distinct controlled axes; 46 curated component entries were added
 > (54 components total including 8 converted pre-existing entries), 5 foundational resources
