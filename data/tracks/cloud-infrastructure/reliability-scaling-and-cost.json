@@ -1,0 +1,799 @@
+{
+  "schema_version": 1,
+  "id": "reliability-scaling-and-cost",
+  "title": "Reliability, Scaling and Cost",
+  "description": "Reliability/availability/durability, failure domains, redundancy, vertical versus horizontal scaling, autoscaling, capacity planning, FinOps and cost estimates.",
+  "content": [
+    {
+      "type": "text",
+      "text": "A cloud architecture is never perfect; it is a set of trade-offs. Adding redundancy improves availability but costs more, autoscaling handles bursts but complicates stateful systems, caching reduces latency and load but introduces invalidation risk, and right-sizing saves money only if capacity stays sufficient for real demand. This lesson connects reliability, scaling, disaster recovery and cost awareness so you can justify choices with numbers and explicit assumptions."
+    },
+    {
+      "type": "heading",
+      "text": "Learning objectives"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Distinguish reliability, availability, durability, faults and failures, and identify single points of failure.",
+        "Design redundancy across failure domains and compare active-passive, active-active and load-balanced approaches.",
+        "Compare vertical and horizontal scaling, stateless and stateful scaling, autoscaling, caching and queueing trade-offs.",
+        "Apply RTO/RPO, capacity planning and FinOps cost-control principles without sacrificing required safeguards.",
+        "Calculate simple availability chains and cost estimates, and document assumptions and trade-offs clearly."
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "note",
+      "title": "Before you start",
+      "content": [
+        {
+          "type": "text",
+          "text": "You need storage/backups/RTO/RPO from lesson 5, deployment/automation from lessons 6–7 and observability/SLOs from lesson 8, plus networking and OS fundamentals. The arithmetic examples use simple independent-failure assumptions and illustrative fictional prices for teaching only; real systems are more correlated and providers publish their own pricing. VΞRN never provisions resources, changes scaling policies or calculates your live bill."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Reliability, availability and durability"
+    },
+    {
+      "type": "text",
+      "text": "Reliability is the probability that a system performs its required function correctly and consistently over a period under stated conditions; it includes correctness, data integrity, predictable behavior and recovery from faults. Availability is the fraction of time the service is usable or reachable when needed. Durability describes whether stored data survives intact over time. A service can be available but returning wrong data (not reliable), durable but unavailable for hours, or available for reads but losing recent writes. State these properties explicitly in requirements and connect them to user journeys."
+    },
+    {
+      "type": "text",
+      "text": "Availability is often written as a percentage: 99.9% over a 30-day month (43,200 minutes) allows 43.2 minutes of unavailability, while 99.99% allows 4.32 minutes. If a request path depends in series on independent components with availabilities A1, A2 and so on, unavailability is approximately the sum of component unavailabilities (or availability is the product A1 × A2 × ...) under independence. Those assumptions rarely hold exactly in real systems—failures may share a network, dependency, deployment or natural event—so treat calculations as design aids, identify correlated risks and verify with monitoring and tests."
+    },
+    {
+      "type": "text",
+      "text": "A fault is a defect or event (a disk fails, code throws, a zone loses power); a failure is when the service deviates from required behavior. Fault tolerance aims to continue operating despite some faults; recovery aims to restore service after failure. Design for graceful degradation as well as high availability: could the site serve read-only pages if search is down? Can the API queue writes if a downstream service fails? Partial functionality may be far better than a full outage, but it must be deliberate, tested and communicated to users."
+    },
+    {
+      "type": "definition",
+      "items": [
+        {
+          "term": "Reliability",
+          "definition": "The probability/ability of a system to perform its required function correctly and consistently over a specified period and conditions, including data integrity and recovery behavior."
+        },
+        {
+          "term": "Availability",
+          "definition": "The fraction of a specified period a service is usable or reachable and able to provide its function, often expressed as a percentage and tracked through SLIs."
+        },
+        {
+          "term": "Durability",
+          "definition": "The property that stored data remains intact without loss or corruption over time; distinct from whether the service is currently reachable."
+        },
+        {
+          "term": "Fault",
+          "definition": "A defect or disruptive event in a component, such as a failed disk, process crash, network partition or misconfiguration."
+        },
+        {
+          "term": "Failure",
+          "definition": "The loss of required system behavior or service function observed by users or dependent systems."
+        },
+        {
+          "term": "Single point of failure (SPOF)",
+          "definition": "A component whose failure alone can take down a critical service path because no alternative path or redundant copy exists."
+        },
+        {
+          "term": "Failure domain",
+          "definition": "A boundary within which a fault can affect multiple components (one host, rack, zone, region, account, network path or shared dependency)."
+        },
+        {
+          "term": "Redundancy",
+          "definition": "Duplicating components, paths or copies so an alternative can continue service when one fails; adds cost and must be tested."
+        },
+        {
+          "term": "Active-passive",
+          "definition": "A redundancy pattern where a standby component waits to take over after the active fails; simpler but has failover time and idle cost."
+        },
+        {
+          "term": "Active-active",
+          "definition": "Multiple components serve traffic simultaneously and share load; improves capacity and failover speed but adds data consistency/coordination complexity."
+        },
+        {
+          "term": "Load balancer / health checks",
+          "definition": "Distribute traffic across healthy instances and remove unhealthy targets; health-check semantics must distinguish readiness and liveness."
+        },
+        {
+          "term": "Vertical scaling (scale-up)",
+          "definition": "Increasing the CPU, memory, storage or other resources of one server; simple initially but bounded by hardware/cost and creates a single large failure unit."
+        },
+        {
+          "term": "Horizontal scaling (scale-out)",
+          "definition": "Adding more identical instances of a service behind a load balancer; works well for stateless services and needs coordination for stateful workloads."
+        },
+        {
+          "term": "Stateless service",
+          "definition": "A service instance that does not rely on durable local session state, so requests can be routed to any healthy replica."
+        },
+        {
+          "term": "Stateful service",
+          "definition": "A service that owns persistent state such as a database, requiring replication, consistent routing, backups and special scaling procedures."
+        },
+        {
+          "term": "Autoscaling",
+          "definition": "Automatically adding/removing capacity based on metrics, schedules or demand; needs sensible metrics, cooldowns, minimum capacity, health checks and cold-start planning."
+        },
+        {
+          "term": "Cold start",
+          "definition": "Startup delay before a new instance or function can serve requests; affects autoscaling responsiveness, latency spikes and reliability during bursts."
+        },
+        {
+          "term": "Queue / backpressure",
+          "definition": "A buffer that absorbs bursts and decouples producers/consumers, with backpressure signaling when work exceeds capacity; adds latency, retries, idempotency and dead-letter handling needs."
+        },
+        {
+          "term": "Caching",
+          "definition": "Storing frequently used data closer to consumers to cut latency and backend load; introduces stale-data, invalidation, consistency and security trade-offs."
+        },
+        {
+          "term": "RTO / RPO",
+          "definition": "Recovery Time Objective (maximum acceptable time to restore service) and Recovery Point Objective (maximum acceptable data loss measured in time), covered in storage design."
+        },
+        {
+          "term": "Capacity planning",
+          "definition": "Forecasting demand and sizing compute, storage, network and dependencies with monitoring, load tests, headroom assumptions and cost controls."
+        },
+        {
+          "term": "Right-sizing",
+          "definition": "Choosing resource sizes that match measured/expected workload needs with appropriate headroom rather than persistent overprovisioning or unsafe undersizing."
+        },
+        {
+          "term": "Cost driver",
+          "definition": "A factor that causes spend, such as compute instance-hours, storage capacity/tiers, requests, backups, data transfer/egress, managed service fees or support."
+        },
+        {
+          "term": "FinOps",
+          "definition": "An operating discipline that brings engineering, finance and product together to understand usage, make informed trade-offs, forecast and optimize cloud spend while preserving business value."
+        },
+        {
+          "term": "Reserved / committed capacity",
+          "definition": "A commercial discount/prepayment or commitment in exchange for predictable usage over a term; lowers unit cost for steady demand but reduces flexibility and risks unused commitment."
+        },
+        {
+          "term": "Spot / preemptible capacity",
+          "definition": "Discounted capacity that may be reclaimed by the provider with notice; suitable for interruption-tolerant, checkpointed batch work with fallback capacity."
+        },
+        {
+          "term": "Data egress",
+          "definition": "Data transferred out of a provider's network/region or to the Internet; can be a significant cost and lock-in factor, especially for cross-region replication or large downloads."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Redundancy, failure domains and single points of failure"
+    },
+    {
+      "type": "text",
+      "text": "Begin reliability design with a failure-mode audit of the critical user journey. List each dependency—DNS, network path, load balancer, compute instance, database, storage bucket, identity provider, backup system, certificate renewal and human process—and ask what happens if it fails in one zone, one region, one account or one administrator's absence. Duplicate across failure domains that actually match the risk: two app VMs on the same hypervisor or rack may not survive a host/rack loss, and multiple database read replicas in one zone may not help if the primary and its failover share a zone or account. Managed services often abstract failure domains, but read their documented scope and SLA rather than assuming."
+    },
+    {
+      "type": "text",
+      "text": "Redundancy patterns trade simplicity, cost and failover behavior. Active-passive runs a standby that takes over when the primary fails; failover may take minutes and requires health detection, replicated state and tested promotion procedures. Active-active runs multiple instances serving traffic concurrently behind load balancing; failover is fast and capacity increases, but stateful active-active needs conflict handling or consensus/replication, and both sides must handle stale data, split-brain and cross-zone/cross-region latency. For most small stateless web tiers, multiple instances across two availability zones plus a load balancer and a managed database with multi-zone replication/PITR is simpler than a cross-region active-active design and still meets a realistic SLO. Add complexity only for documented requirements."
+    },
+    {
+      "type": "table",
+      "caption": "Trade-offs in common resilience patterns",
+      "columns": [
+        "Pattern",
+        "Improves",
+        "Costs / new risks",
+        "Good fit"
+      ],
+      "rows": [
+        [
+          "Backup and restore",
+          "Recovery from deletion, corruption, ransomware and historical logical errors",
+          "Restore time, backup storage/egress, key management and restore testing effort; not zero downtime",
+          "Every system; mandatory baseline for stateful data"
+        ],
+        [
+          "Multi-instance stateless app tier across zones",
+          "Zone/host failure tolerance, rolling deployments and horizontal capacity",
+          "Load balancer, duplicated compute and cross-zone traffic; requires stateless design and readiness checks",
+          "Web/API tiers with modest budgets and 99.5%–99.9% targets"
+        ],
+        [
+          "Active-passive database or site failover",
+          "Recovery from a primary failure with replication",
+          "Failover delays, standby cost, replication lag, split-brain risk and practiced runbooks",
+          "Stateful services needing recovery beyond backup restore time"
+        ],
+        [
+          "Active-active multi-region",
+          "Low-latency global access and regional failure tolerance",
+          "Data consistency, conflict resolution, duplicated resources, egress, complex testing and high cost",
+          "Strict global continuity/latency requirements with mature teams"
+        ],
+        [
+          "Autoscaling groups with health checks",
+          "Handles variable demand and replaces unhealthy instances automatically",
+          "Cold starts, flapping, state assumptions, minimum-cost floor and metric tuning",
+          "Stateless workloads with measurable demand patterns"
+        ],
+        [
+          "Caching layer/CDN",
+          "Lower latency and reduced origin/backend load and egress",
+          "Stale data/invalidation complexity, cache poisoning/security, extra spend and dependency",
+          "Static assets, read-heavy content with tolerance for controlled staleness"
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Scaling workloads: vertical, horizontal and stateful"
+    },
+    {
+      "type": "text",
+      "text": "Vertical scaling gives one server more CPU, memory or disk. It is simple because the application often needs no distributed coordination, but it has a ceiling, cost grows nonlinearly and the large machine remains a single failure unit (restarting it loses all capacity). Horizontal scaling adds identical instances behind a load balancer, improving capacity and failure tolerance; it requires the workload to be stateless or to externalize session/state management, and it increases the number of components to monitor, secure and deploy. Most web tiers should be designed to scale horizontally first, while databases are scaled more thoughtfully because replication, sharding, consistency and connection management are hard problems."
+    },
+    {
+      "type": "text",
+      "text": "Stateful databases need a tailored plan. Start with vertical sizing and query/index tuning, measure slow queries and connection pressure, then use provider-managed read replicas for read-heavy workloads, caching for suitable reads and PITR/replication for recovery. Caching adds invalidation and consistency risk: choose acceptable staleness, key design, TTLs and stampede protection, and never cache sensitive personalized data in shared caches without controls. Queueing decouples bursty producers from slower workers and provides backpressure, but introduces delivery semantics (at-least-once duplicates, idempotency keys, dead-letter queues), end-to-end latency and monitoring of queue depth; it is not a substitute for capacity estimation. Autoscaling can respond to CPU, request rate, latency or queue depth, but hidden cold starts and scale-in flapping hurt users and can raise cost; keep a minimum capacity for baseline availability and validate scaling behavior under realistic load tests.",
+      "source_ref": "aws-reliability"
+    },
+    {
+      "type": "table",
+      "caption": "Scaling levers and their risks",
+      "columns": [
+        "Lever",
+        "When it helps",
+        "Risks / prerequisites"
+      ],
+      "rows": [
+        [
+          "Scale up a server",
+          "Small service, quick relief or inherently single-instance database/step",
+          "Hardware ceiling, nonlinear cost, downtime to resize and still a single failure node"
+        ],
+        [
+          "Scale out stateless app instances",
+          "Variable or growing request load; high availability across zones",
+          "Requires external sessions/shared state, load balancing, health checks, connection limits and deployment automation"
+        ],
+        [
+          "Read replicas / query tuning",
+          "Read-heavy database, reporting and analytics access",
+          "Replica lag, extra cost, routing/app changes and consistent read requirements"
+        ],
+        [
+          "Autoscaling group",
+          "Predictable/variable web traffic and instance replacement",
+          "Metric selection, warm-up/cold start, cooldown, min/max bounds, cost floor and flapping prevention"
+        ],
+        [
+          "Queue and workers",
+          "Bursty asynchronous jobs and smoothing load spikes",
+          "Duplicate/idempotent processing, retries, dead-letter handling and end-to-end visibility"
+        ],
+        [
+          "CDN/cache",
+          "Static assets, repeated reads and geographically distributed latency",
+          "Invalidation, TTL/staleness, privacy/authorization, cache poisoning and origin bypass controls"
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Capacity planning, RTO/RPO and resilience testing"
+    },
+    {
+      "type": "text",
+      "text": "Capacity planning starts from measured demand: requests per second, concurrent connections, data growth, batch sizes, peak-to-average ratio and latency targets. Forecast growth, reserve headroom for failures and deployments, model dependencies (database connections, storage IOPS, egress) and validate assumptions with load tests in an isolated environment. Track utilisation and saturation against cost budgets, then reassess as traffic patterns change. Overprovisioning wastes money and can hide scalability bugs; underprovisioning causes queueing, timeouts and outages. A useful plan documents minimum capacity for availability, expected peak usage, scale-out triggers, scale-in delays, maximum quotas and fallback behavior when scaling cannot complete in time."
+    },
+    {
+      "type": "text",
+      "text": "Disaster recovery uses RTO and RPO to choose between backup/restore, warm standby, active-passive or active-active. A cheap backup-only strategy can meet a small service with RTO of four hours and RPO of 15 minutes if databases have frequent PITR and the environment can be rebuilt quickly from IaC; a large service needing near-zero RPO may require synchronous replication or multi-region architecture. Test recovery regularly in isolation, including restoring data, rebuilding infrastructure from code, switching DNS/load balancer endpoints and validating application behavior. Keep runbooks for declaring a disaster, contacting owners, credentials/keys and provider support escalation; a plan that depends on one person's laptop or memory is a single point of failure.",
+      "source_ref": "nist-800-34"
+    },
+    {
+      "type": "heading",
+      "text": "Cost awareness, right-sizing and FinOps"
+    },
+    {
+      "type": "text",
+      "text": "Cloud spend is driven by resource quantity × usage × rate, plus storage/requests/egress and support. Common cost drivers include compute instance-hours (including idle or oversized servers), managed database/network services, block and object storage capacity/requests/tiers, snapshots and backups, load balancers, monitoring/log retention, data egress and cross-zone/cross-region replication, and support/compliance plans. Cost optimization must preserve required reliability, security and performance; deleting the only backup or removing redundancy to save a little money is not optimization, it is transferring risk. FinOps practices connect technical usage with budgets: tag resources by owner/environment/service, set budget alerts and quotas, review forecasts, right-size from utilization metrics, clean up unattached volumes and stale snapshots, lifecycle cold objects/logs per policy, and choose pricing models matched to workload predictability.",
+      "source_ref": "aws-cost"
+    },
+    {
+      "type": "text",
+      "text": "Pricing model choices illustrate trade-offs. On-demand capacity offers flexibility with higher rates. Reserved/committed capacity or savings plans lower rates for steady predictable usage but create financial commitments and reduce flexibility if the workload changes. Spot/preemptible capacity offers deep discounts but can be reclaimed, so it fits interruptible, checkpointed batch processing with fallback capacity and not a single database without failover. Serverless/per-request services can be very cheap at low volume and scale automatically, but costs and latency behave differently under constant high volume and vendor lock-in may increase. Compare total cost of ownership including staff time, support, migration, training, network and exit costs, not just the headline instance price."
+    },
+    {
+      "type": "table",
+      "caption": "Illustrative monthly cost worksheet (fictional rates; not provider quotes)",
+      "columns": [
+        "Cost line",
+        "Quantity / assumption",
+        "Illustrative unit rate",
+        "Monthly estimate",
+        "Cost-control note"
+      ],
+      "rows": [
+        [
+          "Application compute",
+          "2 small VMs continuously, including one per zone",
+          "$20 per VM-month",
+          "$40",
+          "Right-size from utilization; consider committed discount only for stable long-term usage"
+        ],
+        [
+          "Managed database",
+          "1 small managed relational instance with backups/PITR",
+          "$35 per month",
+          "$35",
+          "Required for availability/RPO; don't downsize below measured peak without testing"
+        ],
+        [
+          "Block storage",
+          "50 GB persistent storage",
+          "$0.10 per GB-month",
+          "$5.00",
+          "Monitor growth and snapshot retention; detach unused volumes"
+        ],
+        [
+          "Object storage",
+          "100 GB attachments/static assets",
+          "$0.02 per GB-month",
+          "$2.00",
+          "Use lifecycle tiers for old objects; versioning budget"
+        ],
+        [
+          "Backup copy",
+          "200 GB off-site/immutable backup storage",
+          "$0.05 per GB-month",
+          "$10.00",
+          "Keep required retention and immutability; lifecycle archive tiers can reduce cost later"
+        ],
+        [
+          "Load balancer",
+          "1 public HTTPS load balancer",
+          "$15 per month",
+          "$15.00",
+          "Often supports two zones; avoid idle duplicate balancers"
+        ],
+        [
+          "Data egress",
+          "100 GB outbound transfer",
+          "$0.08 per GB",
+          "$8.00",
+          "Cache/CDN and compression may reduce origin egress; include cross-zone transfer"
+        ],
+        [
+          "Monitoring/logs",
+          "Metrics, logs and traces with 30-day retention assumption",
+          "$5 flat estimate",
+          "$5.00",
+          "Set retention/sampling to investigation needs; avoid high-cardinality waste"
+        ],
+        [
+          "Total",
+          "Sum of illustrative rows only",
+          "—",
+          "$120.00",
+          "Replace fictional rates with provider quotes; add taxes/support/domain and contingency; validate budget alerts"
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "text": "The worksheet is deliberately fictional and simple; real bills include support plans, taxes, request charges, cross-zone traffic, free-tier conditions and unpredictable bursts. The workflow still applies: state assumptions, estimate per line, identify the largest cost drivers, verify with tagging and budgets, review actual usage monthly and optimize the largest avoidable line while checking reliability impact. A cost estimate should show what is deliberately bought for reliability (redundancy, backups, monitoring, tests) and why, not just the cheapest list of resources."
+    },
+    {
+      "type": "steps",
+      "items": [
+        {
+          "title": "1. Measure and forecast demand",
+          "content": [
+            {
+              "type": "text",
+              "text": "Use historical metrics and business forecasts for request rate, concurrency, data growth and peak bursts. Identify user-visible SLOs, RTO/RPO targets and deadlines that constrain capacity."
+            }
+          ]
+        },
+        {
+          "title": "2. Model resource needs and dependencies",
+          "content": [
+            {
+              "type": "text",
+              "text": "Translate demand into app instances, database capacity/connections, storage/IOPS, bandwidth/egress and queue/worker throughput. Check quotas and per-component limits, not just averages."
+            }
+          ]
+        },
+        {
+          "title": "3. Validate with load and failure tests",
+          "content": [
+            {
+              "type": "text",
+              "text": "Run load tests in an isolated environment against realistic traffic, measure latency/errors/saturation and test scale-out, failover, health checks and cold starts. Verify cost estimates against test duration and usage."
+            }
+          ]
+        },
+        {
+          "title": "4. Set scaling and cost guardrails",
+          "content": [
+            {
+              "type": "text",
+              "text": "Choose minimum/desired/maximum capacity, scaling metrics and cooldowns, budget alerts, quotas, reservations or spot policies and tagging. Document who can raise limits and how emergency capacity is handled."
+            }
+          ]
+        },
+        {
+          "title": "5. Monitor, review and adjust",
+          "content": [
+            {
+              "type": "text",
+              "text": "Compare actual demand, reliability, utilization and bill with assumptions. Right-size, tune alerts/policies, delete idle resources and update the plan when architecture, provider pricing or requirements change."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "code",
+      "language": "yaml",
+      "code": "# Illustrative autoscaling policy metadata (provider-neutral, not executable syntax)\nservice: notes-web\nminimum_instances: 2        # preserve zone diversity and baseline availability\nmaximum_instances: 8\ntarget_metric: requests_per_instance\nscale_out_cooldown_seconds: 120\nscale_in_cooldown_seconds: 600\nhealth_check: readiness\nbudget_alert: monthly-budget-80-percent\n# Also monitor latency, queue depth, error budget burn and cold-start time.\n# Never scale below the minimum needed to survive a zone failure."
+    },
+    {
+      "type": "text",
+      "text": "The example policy reflects reliability as well as cost: a minimum of two instances keeps a zone-redundant baseline, a maximum caps spend and protects downstream capacity, and scale-in is slower than scale-out to avoid flapping. In practice, configure average CPU/request metrics carefully, account for warm-up, and test that scaling events do not overload the database connection pool or identity provider. Also consider cost anomalies from runaway logs, retry storms or accidental duplicate resources; budget alerts and tag-based ownership reveal them faster than a monthly invoice."
+    },
+    {
+      "type": "callout",
+      "variant": "tip",
+      "title": "Optimize for the required reliability, not perfection",
+      "content": [
+        {
+          "type": "text",
+          "text": "Estimate the business cost of downtime and data loss alongside monthly infrastructure cost. Spend on redundancy, backups and monitoring where failure is costly and likely; keep simpler single-zone/low-cost choices for prototypes with explicit limits, no sensitive production data and a clear path to harden before launch. Document every accepted risk and trigger for revisiting it."
+        }
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "warning",
+      "title": "Do not trade away essential safeguards",
+      "content": [
+        {
+          "type": "text",
+          "text": "Deleting backups, disabling health checks, removing logging, using spot capacity for non-checkpointed critical state or running unprotected public management ports to save money creates far larger risks. Cost controls need budgets, tagging, lifecycle policies, right-sizing evidence and approved changes—not reckless shortcuts. Test scaling and recovery in isolated labs or authorized environments; VΞRN never changes infrastructure or billing."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Check your understanding"
+    },
+    {
+      "type": "choice",
+      "prompt": "A stateless notes web tier is CPU-bound during traffic spikes, with sessions stored in a shared database. What is the most direct elastic improvement?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "Add more identical application instances behind a load balancer and scale out with autoscaling based on request/CPU metrics, keeping a minimum capacity across zones",
+          "feedback": "Correct: stateless tiers scale horizontally; autoscaling adds instances during peaks and preserves baseline capacity for availability."
+        },
+        {
+          "id": "b",
+          "text": "Permanently move all user sessions into each instance's local memory so any instance can serve any request",
+          "feedback": "Local in-memory sessions make routing sticky and break when instances scale or fail; external shared session/state storage keeps the tier stateless."
+        },
+        {
+          "id": "c",
+          "text": "Shut down the database and store everything in application memory to reduce latency",
+          "feedback": "That risks data loss and does not provide durable shared state; databases and caches have different roles, and memory is not a safe system of record."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "Stateless application instances can be replicated behind a load balancer and autoscaled; keeping minimum instances across zones preserves availability during failures. Local in-memory sessions or moving the system of record into app memory create consistency, loss and scaling problems.",
+      "hint": "Which tier can be replicated horizontally without coordinating per-request state, and what preserves availability during a zone failure?"
+    },
+    {
+      "type": "text_input",
+      "prompt": "A service depends on a load balancer with 99.99% availability and a database with 99.9% availability in series, with no redundancy beyond those components. Assuming independent failures, what is the combined availability as a percentage rounded to two decimal places? Enter just the number without the percent sign.",
+      "accept": [
+        "99.89"
+      ],
+      "explanation": "0.9999 × 0.999 = 0.9989001, which is 99.89001%, or 99.89% rounded to two decimal places. Serial dependencies reduce availability; redundancy/parallel paths can improve it, but independence assumptions rarely hold perfectly in real systems.",
+      "compare": "numeric",
+      "hint": "Multiply the availabilities as decimals: 0.9999 × 0.999 = ?, then convert back to a percentage.",
+      "placeholder": "number",
+      "input": "number"
+    },
+    {
+      "type": "text_input",
+      "prompt": "An illustrative estimate uses 20 GB-month of block storage at $0.10 per GB-month and 100 GB of outbound data transfer at $0.08 per GB. Ignoring other charges, what is the total illustrative monthly cost in dollars? Enter just the number.",
+      "accept": [
+        "10"
+      ],
+      "explanation": "20 GB-month × $0.10 = $2.00; 100 GB × $0.08 = $8.00; total = $10.00. In real estimates, state provider rates, units, support, taxes and assumptions, and check actual bills with tags and budgets.",
+      "compare": "numeric",
+      "hint": "(20 × 0.10) + (100 × 0.08). These are fictional teaching rates, not provider quotes.",
+      "placeholder": "number",
+      "input": "number"
+    },
+    {
+      "type": "matching",
+      "prompt": "Match each scaling or pricing choice with its main trade-off or risk.",
+      "pairs": [
+        {
+          "left": "Reserved/committed capacity",
+          "right": "Lower unit rate for predictable steady usage but a financial commitment and reduced flexibility"
+        },
+        {
+          "left": "Spot/preemptible capacity",
+          "right": "Deep discount for interruption-tolerant jobs but risk of sudden reclamation and capacity loss"
+        },
+        {
+          "left": "Caching/CDN",
+          "right": "Lower latency and backend load but stale data, invalidation complexity and extra security/cost considerations"
+        },
+        {
+          "left": "Multi-region active-active",
+          "right": "Regional failure tolerance and local latency but complex consistency, duplication, egress and testing costs"
+        }
+      ],
+      "explanation": "Reserved capacity trades flexibility for lower steady-state rates; spot/preemptible capacity trades interruption risk for discounts; caching trades consistency/invalidation complexity for latency/load savings; multi-region active-active trades significant cost/consistency complexity for regional resilience and locality.",
+      "hint": "Separate financial commitment, interruption risk, cache consistency risk and geographic/distributed-system complexity."
+    },
+    {
+      "type": "ordering",
+      "prompt": "Put a capacity planning and cost-review cycle in order.",
+      "items": [
+        {
+          "id": "review",
+          "text": "Compare actual usage, reliability and bill with assumptions; adjust and document changes"
+        },
+        {
+          "id": "forecast",
+          "text": "Measure historical demand and forecast traffic, data growth and peak bursts against SLOs"
+        },
+        {
+          "id": "guardrails",
+          "text": "Set scaling bounds, budgets, quotas, pricing choices, tagging and ownership controls"
+        },
+        {
+          "id": "validate",
+          "text": "Load-test and failure-test in isolation; verify latency, scaling, failover and estimated cost"
+        },
+        {
+          "id": "model",
+          "text": "Translate demand into app, database, storage, network and dependency capacity needs, including quotas"
+        }
+      ],
+      "answer": [
+        "forecast",
+        "model",
+        "validate",
+        "guardrails",
+        "review"
+      ],
+      "explanation": "Good capacity planning measures/forecasts demand, models all resources and dependencies, validates assumptions with load/failure tests, sets scaling and budget guardrails, then monitors actual demand/reliability/cost and adjusts on a regular cycle.",
+      "hint": "Forecast demand, model resources, test/validate, apply guardrails, then review real usage and adjust."
+    },
+    {
+      "type": "choice",
+      "prompt": "Which issue most directly leaves a single point of failure in a three-tier service that claims application availability across two zones?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "A single non-replicated database instance running in one zone, even though application VMs run in two zones",
+          "feedback": "Correct: both zones depend on that one database instance; zone failure or database outage takes down the whole service despite redundant web servers."
+        },
+        {
+          "id": "b",
+          "text": "Two application instances across two zones behind a load balancer with health checks",
+          "feedback": "That is a good redundancy pattern for the stateless tier; the database is the larger remaining single point in the scenario."
+        },
+        {
+          "id": "c",
+          "text": "Using reserved capacity for predictable steady compute demand",
+          "feedback": "Reserved pricing is a billing/flexibility choice and does not itself create an architectural single point of failure."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "Application redundancy is ineffective if a shared dependency such as a single-zone database remains a single point of failure. Place databases on managed multi-zone/PITR services or design replication/failover, test failover and align RTO/RPO; storage, DNS, NAT and identity also need SPOF review.",
+      "hint": "Follow the whole request path and ask what happens if each dependency's zone or single instance fails."
+    },
+    {
+      "type": "fill_blank",
+      "prompt": "Complete the sentence: adding more identical application instances behind a load balancer is called horizontal ______ (scale-out), while increasing one server's CPU and memory is vertical scaling (scale-up).",
+      "content": [
+        {
+          "blank": true,
+          "accept": [
+            "scaling",
+            "scale-out",
+            "scale out"
+          ],
+          "size": 8
+        },
+        " (scale-out), while increasing one server's CPU and memory is vertical scaling (scale-up)."
+      ],
+      "explanation": "Horizontal scaling (scale-out) adds more service instances and suits stateless tiers with load balancing. Vertical scaling (scale-up) enlarges a single server; it is simpler but has a hardware ceiling and remains a single large failure unit.",
+      "hint": "The blank names the overall practice; scale-out is also accepted."
+    },
+    {
+      "type": "choice",
+      "prompt": "A continuously running VM shows average CPU of 4% and peak CPU of 8%, while redundancy and backups meet requirements. What is a sensible cost optimization to investigate first?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "Right-size the instance from measured utilization with appropriate headroom for peak/failure, verify performance, and check other idle resources and commitments; preserve required zone redundancy and backups",
+          "feedback": "Correct: persistent low utilization suggests overprovisioning; reduce only after measuring peak, latency, scaling and availability needs, and keep essential safeguards."
+        },
+        {
+          "id": "b",
+          "text": "Delete all backups and increase the instance to the largest size so CPU is even lower",
+          "feedback": "Deleting backups removes recovery capability and paying for a larger instance makes the underlying overprovisioning worse."
+        },
+        {
+          "id": "c",
+          "text": "Turn off monitoring and health checks to reduce the bill",
+          "feedback": "Monitoring and health checks are small costs relative to outage risk and are needed to detect failures, validate scaling and verify recovery; disabling them is unsafe."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "Sustained low utilization suggests right-sizing after checking peak load, latency, memory and availability headroom, plus cleaning up idle volumes/snapshots and using discounts for steady usage. Never optimize cost by deleting backups or disabling health/monitoring; reliability and security requirements set a floor.",
+      "hint": "What does sustained low utilization indicate, and which safeguards must remain intact?"
+    },
+    {
+      "type": "heading",
+      "text": "Recap"
+    },
+    {
+      "type": "callout",
+      "variant": "key-points",
+      "title": "Remember these ideas",
+      "content": [
+        {
+          "type": "text",
+          "text": "Reliability (consistent correct function), availability (usable fraction of time), durability (data intact) and RTO/RPO are distinct properties; faults are component events and failures are user-visible loss of required behavior."
+        },
+        {
+          "type": "text",
+          "text": "Find single points of failure across the full request path including DNS, zones, network paths, databases, backups, identity and human processes. Redundancy and multi-zone designs help only when failure domains and failover behavior match the risk; test failover and restores."
+        },
+        {
+          "type": "text",
+          "text": "Scale stateless application tiers horizontally behind load balancers with readiness/health checks and bounded autoscaling; scale stateful databases with measured tuning, managed replication/PITR, caching and careful queue/backpressure design rather than wishful assumptions."
+        },
+        {
+          "type": "text",
+          "text": "Availability chains multiply under independence assumptions, but real failures correlate. Capacity plans forecast demand, model dependencies, validate with load/failure tests, set scaling/budget guardrails and review actual usage against SLOs and costs."
+        },
+        {
+          "type": "text",
+          "text": "FinOps controls compute, storage, backups, egress, services and support using tags, budgets, right-sizing, lifecycle policies and suitable pricing commitments; never fund savings by removing essential backups, monitoring, health checks or security safeguards."
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "content": [
+        "Library references for infrastructure trade-offs include ",
+        {
+          "type": "link",
+          "text": "Prometheus",
+          "href": "library/prometheus/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "OpenTofu",
+          "href": "library/opentofu/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "nginx",
+          "href": "library/nginx/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "ZFS",
+          "href": "library/zfs/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "Proxmox VE",
+          "href": "library/proxmox-ve/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "Btrfs",
+          "href": "library/btrfs/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "Podman",
+          "href": "library/podman/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "KVM",
+          "href": "library/kvm/"
+        },
+        " and ",
+        {
+          "type": "link",
+          "text": "TrueNAS",
+          "href": "library/truenas/"
+        },
+        ". Next, the final lesson brings every design, security, deployment, observability, reliability and cost decision together in the Cloud Infrastructure Capstone."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Next: Cloud Infrastructure Capstone"
+    }
+  ],
+  "sources": [
+    {
+      "id": "aws-wa",
+      "title": "AWS Well-Architected Framework",
+      "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html",
+      "publisher": "Amazon Web Services",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "aws-reliability",
+      "title": "Reliability Pillar — AWS Well-Architected Framework",
+      "url": "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/welcome.html",
+      "publisher": "Amazon Web Services",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "aws-cost",
+      "title": "Cost Optimization Pillar — AWS Well-Architected Framework",
+      "url": "https://docs.aws.amazon.com/wellarchitected/latest/cost-optimization-pillar/welcome.html",
+      "publisher": "Amazon Web Services",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "nist-800-34",
+      "title": "NIST SP 800-34 Rev. 1 — Contingency Planning Guide for Federal Information Systems",
+      "url": "https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final",
+      "publisher": "National Institute of Standards and Technology",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "finops-framework",
+      "title": "FinOps Framework",
+      "url": "https://www.finops.org/framework/",
+      "publisher": "FinOps Foundation",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "google-sre-slo",
+      "title": "Service Level Objectives — Site Reliability Engineering",
+      "url": "https://sre.google/sre-book/service-level-objectives/",
+      "publisher": "Google",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "google-sre-monitoring",
+      "title": "Monitoring Distributed Systems — Site Reliability Engineering",
+      "url": "https://sre.google/sre-book/monitoring-distributed-systems/",
+      "publisher": "Google",
+      "accessed": "2026-12-16"
+    }
+  ]
+}

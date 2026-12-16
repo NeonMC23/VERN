@@ -1,0 +1,665 @@
+{
+  "schema_version": 1,
+  "id": "infrastructure-management-and-automation",
+  "title": "Infrastructure Management and Automation",
+  "description": "Inventory, ownership, remote access, SSH key management, configuration automation, patching, services, runbooks, blast radius, secrets and audit.",
+  "content": [
+    {
+      "type": "text",
+      "text": "Provisioning infrastructure is only part of operations. Running systems need an accurate inventory, controlled remote access, repeatable configuration, patching, service management, secrets handling and a way to make changes without causing widespread outages. This lesson explains practical infrastructure management and automation, with emphasis on idempotence, least privilege, blast radius and documented runbooks."
+    },
+    {
+      "type": "heading",
+      "text": "Learning objectives"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Explain inventory, ownership, bootstrap versus configuration management and the role of a single source of truth.",
+        "Describe safe remote access and SSH key/credential practices for administrators and automation.",
+        "Use idempotent configuration management and service/package concepts to automate repeatable host tasks.",
+        "Plan safe changes with blast-radius limits, canary batches, check mode, backups and verification.",
+        "Explain runbooks, drift, secrets rotation, access reviews, audit logs and break-glass procedures."
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "note",
+      "title": "Before you start",
+      "content": [
+        {
+          "type": "text",
+          "text": "You need the Linux administration concepts from Operating Systems & Linux (users, permissions, packages, systemd services, logs), plus Infrastructure as Code and CI/CD from lesson 6 and identity/network controls from lesson 4. Commands shown as read-only inspect a machine or lab; modifying commands are commented or clearly local-lab-only. VΞRN never runs commands or connects to hosts."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Inventory, ownership and the source of truth"
+    },
+    {
+      "type": "text",
+      "text": "You cannot safely automate what you cannot identify. An inventory is a maintained record of servers, virtual machines, containers, network devices, managed services, storage and scheduled jobs, together with ownership, environment, purpose, address/identity, criticality, patch responsibility and backup policy. Small teams may start with a version-controlled inventory file and resource tags; larger organisations combine discovery, configuration management databases (CMDBs), cloud asset inventories and CMDB reconciliation. What matters is that operators can answer who owns a system, what depends on it and what happens if it changes."
+    },
+    {
+      "type": "text",
+      "text": "Good inventory metadata travels with the resource using consistent tags or labels such as owner, environment, service, data classification, cost center and lifecycle state. Dynamic inventory can query providers or configuration sources so automation does not rely only on a stale hand-maintained list, but dynamic discovery also needs filters and ownership rules so a typo cannot select the wrong environment. Never put credentials or secret values in inventory metadata; inventory is itself sensitive because it maps your attack surface."
+    },
+    {
+      "type": "table",
+      "caption": "Useful inventory and ownership fields",
+      "columns": [
+        "Field",
+        "Purpose",
+        "Example"
+      ],
+      "rows": [
+        [
+          "Resource identifier",
+          "Stable name, ID, hostname or address used for automation targeting and reconciliation",
+          "web-prod-01 / instance ID / 10.20.20.11"
+        ],
+        [
+          "Owner and support contact",
+          "Identifies who approves changes and responds to incidents",
+          "platform-team@example.test (role contact)"
+        ],
+        [
+          "Environment and service",
+          "Separates dev/staging/prod and groups hosts for scoped automation",
+          "prod / notes-web"
+        ],
+        [
+          "Criticality and data class",
+          "Drives backup, patching, incident priority and access review",
+          "important: public content; no regulated data"
+        ],
+        [
+          "Lifecycle state",
+          "Tracks active, maintenance, deprecated or pending teardown",
+          "active; review before renewal"
+        ],
+        [
+          "Patch and backup policy",
+          "Links the asset to maintenance cadence, backup retention and restore tests",
+          "monthly patch window; daily backup; quarterly restore drill"
+        ],
+        [
+          "Network and identity references",
+          "Points to subnets, security groups, roles and management path",
+          "vpc-notes-prod; role web-prod; VPN admin path"
+        ]
+      ]
+    },
+    {
+      "type": "definition",
+      "items": [
+        {
+          "term": "Inventory",
+          "definition": "A maintained list or discovered set of managed resources with identifiers, grouping, ownership and operational metadata used by operators and automation."
+        },
+        {
+          "term": "Asset management",
+          "definition": "Lifecycle discipline for knowing what resources exist, who owns them, how critical they are and when they should be updated or retired."
+        },
+        {
+          "term": "Bootstrap",
+          "definition": "The initial minimal setup that makes a new host reachable, trusted and ready for configuration management or application deployment."
+        },
+        {
+          "term": "Configuration management",
+          "definition": "Declarative or procedural automation that converges host state such as packages, files, users, services and permissions."
+        },
+        {
+          "term": "Idempotence",
+          "definition": "The property that repeated automation converges to the same state without duplicating or accumulating side effects."
+        },
+        {
+          "term": "Remote execution",
+          "definition": "Running commands or modules on managed hosts from a control workstation or automation service, typically over SSH or another authenticated transport."
+        },
+        {
+          "term": "Agentless automation",
+          "definition": "Managing hosts over existing remote transports such as SSH or WinRM without installing a persistent agent on every target."
+        },
+        {
+          "term": "Agent-based automation",
+          "definition": "Managing hosts through a resident agent that checks in with a central service, trading transport reachability for local daemon and certificate lifecycle."
+        },
+        {
+          "term": "Check mode / dry run",
+          "definition": "A preview mode in automation tools intended to report changes without applying them; module support varies, so some operations may still change state."
+        },
+        {
+          "term": "Playbook",
+          "definition": "An Ansible YAML file mapping tasks and modules to inventoried hosts and groups, with variables, handlers and privilege controls."
+        },
+        {
+          "term": "Role",
+          "definition": "A reusable, structured collection of Ansible tasks, handlers, defaults, files and templates, or a similar packaging concept in other automation tools."
+        },
+        {
+          "term": "Package management",
+          "definition": "Installing, updating, verifying and removing software through distribution package tools and repositories, including dependency and signature trust."
+        },
+        {
+          "term": "Patch management",
+          "definition": "Planning, testing, deploying and verifying security and bug-fix updates across operating systems and applications, including reboot and rollback plans."
+        },
+        {
+          "term": "Service management",
+          "definition": "Controlling daemons and units (start/stop/restart/reload, enablement, dependencies and logs), often through systemd on Linux."
+        },
+        {
+          "term": "Scheduled job / timer",
+          "definition": "A cron job, systemd timer or platform scheduler that runs work at defined times; needs timezone, locking, logging, concurrency and failure handling."
+        },
+        {
+          "term": "Runbook",
+          "definition": "A documented operational procedure with prerequisites, commands, expected results, verification, rollback and escalation for a task or incident."
+        },
+        {
+          "term": "Configuration drift",
+          "definition": "When live host or infrastructure configuration diverges from the expected version-controlled/automatic desired state because of manual edits, failures or external changes."
+        },
+        {
+          "term": "Secrets rotation",
+          "definition": "Periodically replacing credentials, keys and tokens with controlled issuance, deployment, verification and revocation to limit compromise impact."
+        },
+        {
+          "term": "Access review",
+          "definition": "Periodic verification that users, service accounts, roles and permissions are still required, least-privileged and aligned with ownership."
+        },
+        {
+          "term": "Audit log",
+          "definition": "A recorded history of administrative and automated actions, identities, times, targets and results used for investigation and compliance."
+        },
+        {
+          "term": "Blast radius",
+          "definition": "The scope and severity of damage or disruption that a change, bug, credential compromise or automation run can cause; limited by scope, batching, privileges and safeguards."
+        },
+        {
+          "term": "Canary / staged rollout",
+          "definition": "Trying a change on a small representative subset first, verifying health, then expanding gradually with stop conditions."
+        },
+        {
+          "term": "Change window",
+          "definition": "A planned time period and approval process for disruptive maintenance, with notification, backup and rollback readiness."
+        },
+        {
+          "term": "Break-glass access",
+          "definition": "Emergency privileged access path used when normal access fails, protected with strong authentication, approval/ticket, audit logging and expiry."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Remote access, keys and least privilege"
+    },
+    {
+      "type": "text",
+      "text": "Remote administration is one of the highest-value attack surfaces. For humans, prefer single sign-on plus multi-factor authentication through a controlled access path such as a VPN or provider session service, or SSH with per-person keys and hardware-backed credentials. Disable password authentication and direct Internet SSH where possible; restrict administrative access to management networks or a hardened jump host/session service; use an SSH certificate authority or short-lived certificates to avoid long-lived scattered keys; require host-key verification and monitor login/session logs. Never share a single root or administrator key between people, and avoid forwarding an SSH agent to untrusted hosts where the remote host could abuse the forwarded agent socket.",
+      "source_ref": "openssh-manual"
+    },
+    {
+      "type": "text",
+      "text": "Automation needs its own identity. A configuration-management control node or CI runner should connect using a dedicated automation account with only the privileges its tasks require, such as a narrowly scoped sudo policy or non-root service accounts where possible. Rotate or revoke keys when staff leave or a runner is compromised, keep private keys in an encrypted secret store or hardware-backed credential store with least privilege, and log every execution. Privilege escalation should be explicit in the playbook/task and reviewed; a role that can modify every host and every account can become a single catastrophic credential."
+    },
+    {
+      "type": "heading",
+      "text": "Configuration management and idempotent automation"
+    },
+    {
+      "type": "text",
+      "text": "Configuration management tools such as Ansible, Puppet, Chef and Salt describe host configuration using modules, inventories and roles. Ansible is widely used for agentless automation: a control node reads YAML playbooks and an inventory, connects to Linux/Unix hosts over SSH (with other transports for platforms such as Windows), executes modules and reports results. Modules are intended to be idempotent, so repeated runs converge to the desired state—installing only missing packages, writing files only when content changes and starting/enabling services only when needed. Ansible roles and collections package reusable automation, and external secret lookup or vault mechanisms avoid plaintext credentials.",
+      "source_ref": "ansible-docs"
+    },
+    {
+      "type": "text",
+      "text": "Automation that is idempotent is safer to rerun after partial failures, but idempotence does not make every task harmless. Package upgrades can restart services or break compatibility; file templates can overwrite local manual changes; an untested playbook can lock out SSH if firewall or user configuration is wrong. Use small readable tasks, prefer built-in modules over shell/command tasks, declare clear variables per environment, test with lint and check mode in a lab, limit inventory scope, run in controlled batches and verify health after each batch. Avoid embedding passwords or keys in playbooks or command lines. If a task truly needs shell/command, make it explicit, idempotent where possible and guarded by conditions and validation.",
+      "source_ref": "ansible-playbook"
+    },
+    {
+      "type": "code",
+      "language": "yaml",
+      "code": "---\n# Illustrative inventory (inventory.yml); hostnames are documentation placeholders.\nall:\n  children:\n    web:\n      hosts:\n        web1.example.test:\n        web2.example.test:"
+    },
+    {
+      "type": "code",
+      "language": "yaml",
+      "code": "---\n# Illustrative Ansible playbook; run only in an isolated lab you own.\n- name: Ensure nginx is installed and running\n  hosts: web\n  become: true\n  tasks:\n    - name: Install nginx package\n      ansible.builtin.package:\n        name: nginx\n        state: present\n    - name: Ensure nginx service is enabled and running\n      ansible.builtin.service:\n        name: nginx\n        state: started\n        enabled: true"
+    },
+    {
+      "type": "text",
+      "text": "The playbook targets the web inventory group and uses become: true for privilege escalation. The package task ensures nginx is present without reinstalling it every run; the service task ensures the unit is enabled at boot and running, also converging idempotently. It uses fully qualified module names (ansible.builtin.package, ansible.builtin.service) for clarity. In a real environment you would add handlers for configuration file changes, variables for package/service names, a maintenance window, check-mode review where supported, canary limits and verification; you would not paste a production playbook from a lesson without testing.",
+      "source_ref": "ansible-playbook"
+    },
+    {
+      "type": "heading",
+      "text": "Packages, patching and services"
+    },
+    {
+      "type": "text",
+      "text": "Patch management is continuous risk reduction, not a quarterly surprise. Maintain an inventory of operating systems and application versions, subscribe to security advisories, classify criticality, test patches in staging or a canary batch, plan reboot and service interruption, and track completion with exceptions and expiry dates. Keep base images rebuilt and patched so newly provisioned hosts do not immediately start vulnerable. Unpatched end-of-life software is an unmanaged risk. Patch disruption can be minimized with rolling batches, health checks, backups/snapshots where appropriate and rollback plans, but skipping patches on critical Internet-facing systems requires explicit documented risk acceptance."
+    },
+    {
+      "type": "text",
+      "text": "On Linux, systemd manages services, dependencies, logging and timers. Understand the difference between starting a process and enabling a unit at boot; between restart (stops then starts, interrupting connections) and reload (re-reads configuration only when the service supports it cleanly); and between a failed unit and an application that is running but unhealthy. Journald stores structured logs with priorities and metadata; read-only checks of failed units and recent error logs help triage. Scheduled jobs handle backups, cleanup, certificate renewal and reports, but need locking to prevent overlap, timezone/UTC clarity, failure alerts, log retention and idempotent behavior when a previous run failed or is delayed.",
+      "source_ref": "systemctl-man"
+    },
+    {
+      "type": "heading",
+      "text": "Safe change, blast radius and operations practices"
+    },
+    {
+      "type": "text",
+      "text": "Every change should have a clear owner, purpose, scope, expected effect, verification and rollback or forward-fix path. Automation reduces human error only when the scope is correct and guardrails are explicit. A playbook intended for one canary host should use an inventory limit that cannot accidentally match every production host; a cleanup task should target explicit, verified identifiers rather than an unquoted wildcard path; a patch rollout should stop on elevated error rates instead of blindly continuing. Keep backups and out-of-band console access for firewall, SSH and network changes so a misconfiguration cannot lock everyone out."
+    },
+    {
+      "type": "steps",
+      "items": [
+        {
+          "title": "1. Inventory and define scope",
+          "content": [
+            {
+              "type": "text",
+              "text": "Identify the target resources by stable groups, tags and explicit limits, confirm owner and environment, check dependencies and decide what is out of scope. Never run broad automation against an environment you cannot identify precisely."
+            }
+          ]
+        },
+        {
+          "title": "2. Plan, review and prepare rollback",
+          "content": [
+            {
+              "type": "text",
+              "text": "Review the playbook/configuration change, use check mode where modules support it, inspect planned diffs, verify backups or snapshots and out-of-band access, and choose a maintenance window with communication for disruptive work."
+            }
+          ]
+        },
+        {
+          "title": "3. Execute on a canary batch",
+          "content": [
+            {
+              "type": "text",
+              "text": "Run on a small representative subset first with limited concurrency and failure thresholds. Capture output, changed/failed counts and logs; investigate unexpected changes before expanding."
+            }
+          ]
+        },
+        {
+          "title": "4. Verify health and expand gradually",
+          "content": [
+            {
+              "type": "text",
+              "text": "Check service status, application health endpoints, error/latency metrics and user-visible behavior. If healthy, expand in controlled batches with a stop condition; do not continue just because the automation exited zero."
+            }
+          ]
+        },
+        {
+          "title": "5. Document, review and improve",
+          "content": [
+            {
+              "type": "text",
+              "text": "Record the change, command/runbook reference, results, exceptions, rollback actions and follow-up items. Update inventory, tests, runbooks, access reviews and monitoring so future operators can repeat safely."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "text": "A runbook and automation complement each other. Automation is best for frequent, repeatable, well-understood tasks with validated scopes; a runbook is indispensable for rare, high-risk or ambiguous situations such as emergency service recovery, compromised credentials, certificate outage or a failed patch that needs cross-team coordination. A good runbook names prerequisites, exact commands or links, expected output, verification, rollback, escalation contacts, authorization requirements and what not to do. Keep runbooks close to the code (reviewed in version control) and test them before an incident. Do not automate a dangerous procedure you do not yet understand.",
+      "source_ref": "git-docs"
+    },
+    {
+      "type": "heading",
+      "text": "Secrets, access review and audit"
+    },
+    {
+      "type": "text",
+      "text": "Store secrets in a secret manager or encrypted credential store, inject them at runtime, scope them per service/environment and rotate them on a schedule and after suspected exposure. Avoid hardcoded credentials in repositories, shell histories, playbooks, images or inventory files; mask secrets in logs and CI output. Human access should follow least privilege and be reviewed regularly: disable stale accounts, remove broad admin roles, separate deployment/runtime/audit/break-glass duties and require multi-factor authentication for privileged actions. Break-glass access should be rare, explicitly approved, time-bound, logged and reviewed after use. Centralized audit logs from cloud control planes, SSH/session services, automation runs and operating systems should be protected from tampering with appropriate retention and alerting."
+    },
+    {
+      "type": "heading",
+      "text": "Read-only checks and local-lab examples"
+    },
+    {
+      "type": "text",
+      "text": "Inspection commands below are read-only and vary by Linux distribution, systemd version and installed packages; some need appropriate privileges. They help an operator check failed services, recent errors, local sockets and host health without changing configuration. Package update inspection is distribution-specific and may depend on freshly synchronized local metadata. VΞRN never runs commands; treat all automation examples as conceptual or local-lab only.",
+      "source_ref": "journalctl-man"
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "# Read-only inspection examples on your own Linux host (availability and privileges vary)\nansible --version\nansible-inventory -i inventory.yml --graph\nsystemctl --failed\nsystemctl status nginx --no-pager\njournalctl -p err --since \"1 hour ago\" --no-pager\nss -ltn\n# Package update inspection examples (distribution-specific; output varies):\n# Debian/Ubuntu: apt list --upgradable\n# Fedora/RHEL:   dnf check-update     # exit status 100 often means updates are available\n\n# Local isolated lab examples only; these modify hosts:\n# ansible-playbook -i inventory.yml --check playbook.yml\n# ansible-playbook -i inventory.yml --limit web1 playbook.yml\n# systemctl restart nginx"
+    },
+    {
+      "type": "text",
+      "text": "ansible-inventory --graph displays groups and hosts without executing tasks; systemctl --failed lists failed units; systemctl status and journalctl inspect unit state and logs; ss -ltn lists local listening TCP sockets; ansible-playbook --check asks modules to report changes without applying them where supported, but some modules do not implement check mode fully, so read their documented behavior and test in a lab. The commented commands modify service state or apply tasks; they belong only in a disposable lab with snapshots/backups and explicit inventory scope."
+    },
+    {
+      "type": "callout",
+      "variant": "warning",
+      "title": "Automation amplifies both competence and mistakes",
+      "content": [
+        {
+          "type": "text",
+          "text": "A single playbook with broad inventory access and unrestricted privilege can disable services, open firewalls, deploy malware or delete data across an entire fleet. Prefer explicit limits, canary batches, maximal failure thresholds, check mode, idempotent modules, backup/rollback, out-of-band access and audit logs. Never run wildcard deletions, shared private keys or broad production automation from a lesson example."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Check your understanding"
+    },
+    {
+      "type": "ordering",
+      "prompt": "Put safe infrastructure automation and change management in order.",
+      "items": [
+        {
+          "id": "verify",
+          "text": "Verify health, logs and user-visible behavior, then expand gradually or stop"
+        },
+        {
+          "id": "inventory",
+          "text": "Identify target hosts/resources, owner, environment, dependencies and explicit scope"
+        },
+        {
+          "id": "execute",
+          "text": "Run the reviewed change on a small canary batch with limited concurrency"
+        },
+        {
+          "id": "plan",
+          "text": "Review the playbook/change, preview where possible, verify backups and rollback access"
+        },
+        {
+          "id": "document",
+          "text": "Record results, exceptions, rollback notes and update runbooks/inventory/access reviews"
+        }
+      ],
+      "answer": [
+        "inventory",
+        "plan",
+        "execute",
+        "verify",
+        "document"
+      ],
+      "explanation": "Safe operations start from accurate inventory and explicit scope, review the change and prepare rollback/check-mode preview, execute on a limited canary batch, verify health before expanding and document outcomes so runbooks, inventory and controls stay accurate.",
+      "hint": "Identify targets and scope first, review/preview/backup, run a canary, verify before expanding, then document and improve."
+    },
+    {
+      "type": "choice",
+      "prompt": "An automation team must patch 200 production servers. What is the safest starting approach?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "Group by inventory/environment, review the change, verify backups and rollback access, patch a representative canary batch first, verify health, then expand in limited batches with stop conditions",
+          "feedback": "Correct: scoped inventory, preview, canary, health verification and staged expansion limit blast radius and catch failures early."
+        },
+        {
+          "id": "b",
+          "text": "Run an unrestricted playbook across every host at maximum parallelism during peak traffic to finish quickly",
+          "feedback": "Broad unrestricted parallel changes maximize blast radius and load; problems could affect the entire service before anyone can react."
+        },
+        {
+          "id": "c",
+          "text": "Share one administrator key with all operators and disable audit logging to make troubleshooting easier",
+          "feedback": "Shared credentials and missing audit logs violate least privilege and make attribution/revocation impossible; keys should be per-person/automation identity with audit."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "Limit scope and privilege, review and preview the change, ensure backups/rollback and out-of-band access, patch a canary batch first, check health/errors, then expand gradually with stop conditions. Broad parallel changes and shared unlogged credentials are dangerous.",
+      "hint": "How do you limit blast radius and discover problems before every host changes?"
+    },
+    {
+      "type": "matching",
+      "prompt": "Match each operational task with the most appropriate approach.",
+      "pairs": [
+        {
+          "left": "Apply a repeatable package, file and service baseline to many Linux servers",
+          "right": "Idempotent configuration management playbook with inventory limits, check mode and staged rollout"
+        },
+        {
+          "left": "Provision a isolated virtual network, database, storage and roles for a new environment",
+          "right": "Infrastructure as Code configuration reviewed through a plan/apply workflow"
+        },
+        {
+          "left": "Recover a rare emergency service outage on a business-critical host during an incident",
+          "right": "Documented runbook with prerequisites, verification, rollback and escalation, executed or approved by an authorized operator"
+        },
+        {
+          "left": "Continuously report when a service is failing or near its reliability budget",
+          "right": "Monitoring and alerting based on user-visible signals, health checks and SLOs"
+        }
+      ],
+      "explanation": "Idempotent configuration management converges existing hosts, IaC provisions resources through reviewed plans, runbooks guide rare or high-risk incident procedures, and monitoring/alerting detects ongoing health or budget problems.",
+      "hint": "Separate repeatable host convergence, resource provisioning, rare high-risk procedures and continuous health detection."
+    },
+    {
+      "type": "fill_blank",
+      "prompt": "Complete the sentence: a documented operational procedure with prerequisites, steps, expected results, verification, rollback and escalation is called a ______.",
+      "content": [
+        {
+          "blank": true,
+          "accept": [
+            "runbook"
+          ],
+          "size": 7
+        },
+        "."
+      ],
+      "explanation": "A runbook documents how to perform or recover an operational task safely, including prerequisites, commands, expected output, verification, rollback, escalation and cautions. It complements automation for rare, high-risk or coordinated situations.",
+      "hint": "It is the written playbook operators follow for a task or incident."
+    },
+    {
+      "type": "text_input",
+      "prompt": "Which Ansible command-line option previews changes in check mode so most tasks report what they would do without applying changes (where modules support it)?",
+      "accept": [
+        "--check",
+        "check",
+        "check mode",
+        "-C"
+      ],
+      "explanation": "ansible-playbook --check runs in check mode, where supported modules report whether changes would occur rather than applying them. Support is not universal: some modules cannot preview or may partially execute, so test in a lab and review module documentation before relying on it.",
+      "compare": "ci",
+      "hint": "It is the dry-run/check option added to ansible-playbook; some modules may not support it fully.",
+      "placeholder": "option or mode"
+    },
+    {
+      "type": "choice",
+      "prompt": "Which SSH and automation credential practice is safest?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "Per-person keys or short-lived certificates with strong authentication, separate least-privileged automation identities, restricted management paths, key rotation and session logging",
+          "feedback": "Correct: unique short-lived identities, least privilege and auditability reduce credential sharing, blast radius and cleanup risk."
+        },
+        {
+          "id": "b",
+          "text": "One shared root SSH key stored in the repository so every script and operator can connect",
+          "feedback": "A shared repository key is easily leaked, cannot attribute actions to a person and grants broad root access across systems."
+        },
+        {
+          "id": "c",
+          "text": "Allow password SSH from any Internet address and forward a privileged agent to every host",
+          "feedback": "Internet-exposed password SSH is risky; agent forwarding exposes credentials to remote hosts and broad access paths increase compromise impact."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "Prefer per-person keys or short-lived certificates with strong authentication and separate least-privileged automation identities, restricted management access, rotation/revocation and logging. Avoid shared keys, Internet-wide password SSH, broad root access and unnecessary agent forwarding.",
+      "hint": "Think about attribution, revocation, least privilege and credential lifetime."
+    },
+    {
+      "type": "choice",
+      "prompt": "An automation script contains a file-cleanup step that removes a wildcard path under a variable and runs with root privileges on an inventory group. What is the best response before using it?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "Stop and redesign it to target explicit verified files/directories with safe modules, test in a lab, restrict inventory/privilege, add backups and check mode/limits, and verify no unowned or symlinked paths match",
+          "feedback": "Correct: wildcard deletion under a variable with root privilege has unbounded blast radius; replace it with explicit, scoped, tested behavior."
+        },
+        {
+          "id": "b",
+          "text": "Run it on production first to see whether the path matches anything unexpected",
+          "feedback": "Running an unverified destructive wildcard as root on production is exactly how catastrophic outages and data loss occur; validate in isolation first."
+        },
+        {
+          "id": "c",
+          "text": "Give all operators access to the same root account so they can recover files afterward",
+          "feedback": "Shared root access worsens isolation and auditability; recovery requires backups and tested restore, not shared credentials."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "Wildcard destructive operations under variables with root privilege can delete unintended data if a variable expands wrongly or inventory scope widens. Stop and replace with explicit, verified targets and safe declarative modules; restrict scope/privilege, test in a lab, prepare backups and add check mode/approval/audit.",
+      "hint": "What is the worst-case scope of a root wildcard deletion when inventory or variables change?"
+    },
+    {
+      "type": "heading",
+      "text": "Recap"
+    },
+    {
+      "type": "callout",
+      "variant": "key-points",
+      "title": "Remember these ideas",
+      "content": [
+        {
+          "type": "text",
+          "text": "Accurate inventory, ownership, tags, lifecycle state and dependency metadata are preconditions for safe automation and operations; dynamic discovery still needs scope and ownership rules."
+        },
+        {
+          "type": "text",
+          "text": "Protect remote access with per-person strong authentication, least privilege, restricted management paths, short-lived credentials/certificates and separate automation identities; avoid shared keys, Internet-exposed SSH and unnecessary agent forwarding."
+        },
+        {
+          "type": "text",
+          "text": "Configuration management and idempotent playbooks converge packages/services/files; built-in modules, check mode where supported, secrets separation and tested roles reduce risk, but privileged automation still requires scope and approval."
+        },
+        {
+          "type": "text",
+          "text": "Safe changes combine inventory scope, plan/preview, backups and out-of-band access, canary batches, health verification, stop conditions and documentation; runbooks handle rare/high-risk/emergency procedures."
+        },
+        {
+          "type": "text",
+          "text": "Manage secrets/rotation, access reviews, audit logs, drift and break-glass access deliberately; avoid wildcard destructive commands and remember automation amplifies mistakes as well as competence."
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "content": [
+        "Library references for operations and automation include ",
+        {
+          "type": "link",
+          "text": "OpenSSH",
+          "href": "library/openssh/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "systemd",
+          "href": "library/systemd/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "Cockpit",
+          "href": "library/cockpit/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "firewalld",
+          "href": "library/firewalld/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "Git",
+          "href": "library/git/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "Debian",
+          "href": "library/debian/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "Alpine Linux",
+          "href": "library/alpine-linux/"
+        },
+        " and ",
+        {
+          "type": "link",
+          "text": "Ansible",
+          "href": "library/ansible/"
+        },
+        ". Next, you will make running systems observable with logs, metrics, traces, SLOs and actionable alerts."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Next: Monitoring, Logging and Observability"
+    }
+  ],
+  "sources": [
+    {
+      "id": "ansible-docs",
+      "title": "Ansible Documentation",
+      "url": "https://docs.ansible.com/ansible/latest/index.html",
+      "publisher": "Red Hat / Ansible community",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "ansible-playbook",
+      "title": "Ansible Playbook Guide",
+      "url": "https://docs.ansible.com/ansible/latest/playbook_guide/index.html",
+      "publisher": "Red Hat / Ansible community",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "openssh-manual",
+      "title": "OpenSSH Manual Pages",
+      "url": "https://www.openssh.com/manual.html",
+      "publisher": "OpenBSD project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "systemd-docs",
+      "title": "systemd Documentation",
+      "url": "https://www.freedesktop.org/software/systemd/man/latest/systemd.html",
+      "publisher": "systemd project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "systemctl-man",
+      "title": "systemctl(1) — systemd manual page",
+      "url": "https://www.freedesktop.org/software/systemd/man/latest/systemctl.html",
+      "publisher": "systemd project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "journalctl-man",
+      "title": "journalctl(1) — systemd manual page",
+      "url": "https://www.freedesktop.org/software/systemd/man/latest/journalctl.html",
+      "publisher": "systemd project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "git-docs",
+      "title": "Git Reference",
+      "url": "https://git-scm.com/docs",
+      "publisher": "Git project",
+      "accessed": "2026-12-16"
+    }
+  ]
+}

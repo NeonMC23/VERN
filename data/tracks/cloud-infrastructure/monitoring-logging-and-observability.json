@@ -1,0 +1,712 @@
+{
+  "schema_version": 1,
+  "id": "monitoring-logging-and-observability",
+  "title": "Monitoring, Logging and Observability",
+  "description": "Logs, metrics, traces, health checks, SLIs/SLOs/error budgets, alert design and evidence-based incident response.",
+  "content": [
+    {
+      "type": "text",
+      "text": "A deployment can be technically running while users are failing, latency is creeping upward, backups stopped three days ago or a disk is about to fill. Operating infrastructure means continuously learning its state from telemetry and alerts. This lesson explains logs, metrics, traces, health checks, SLIs/SLOs, error budgets and alert design so operators detect meaningful problems and diagnose them with evidence."
+    },
+    {
+      "type": "heading",
+      "text": "Learning objectives"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Distinguish monitoring, observability and health checks, including liveness, readiness and startup checks.",
+        "Choose between structured logs, metrics and traces and explain cardinality, sampling, retention and privacy trade-offs.",
+        "Define SLIs, SLOs, SLAs and error budgets and calculate simple request/time budgets.",
+        "Design symptom-based alerts with thresholds, durations, owners and runbooks instead of noisy cause-based pages.",
+        "Correlate telemetry across a request and follow detect-diagnose-mitigate-postmortem operations safely."
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "note",
+      "title": "Before you start",
+      "content": [
+        {
+          "type": "text",
+          "text": "You need the deployment/CI/CD concepts from lesson 6, infrastructure management from lesson 7, container/network knowledge and the Linux service/logging basics from Operating Systems & Linux. Examples use conceptual services, documentation hostnames and illustrative query syntax; commands shown are read-only inspection examples for your own machine or authorized lab. VΞRN never executes queries or connects to monitoring systems."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Monitoring, observability and health checks"
+    },
+    {
+      "type": "text",
+      "text": "Monitoring traditionally tracks known signals against thresholds—CPU usage, disk free space, process up, a URL returning 200. Observability is the broader property that lets you ask new questions about a system from its telemetry, especially unexpected failures. You gain observability by emitting useful high-quality signals (logs, metrics, traces and events), preserving context such as service name, version, environment and request IDs, and designing systems so telemetry can be correlated across components. Observability is not a dashboard product you install; it is an architectural property supported by tools."
+    },
+    {
+      "type": "text",
+      "text": "Health checks are targeted signals used by load balancers, orchestrators and humans. A liveness check asks whether a process/service is still functioning and should be restarted if not; a readiness check asks whether an instance can safely receive traffic now; a startup check gives a slowly initializing service extra time before liveness is evaluated. Configure them carefully. An aggressive liveness check that fails during a temporary dependency slowdown can create restart loops that amplify an outage; a readiness check should fail during warm-up or maintenance so traffic drains without killing the process. Ensure health endpoints are lightweight, don't leak secrets and don't depend on expensive operations.",
+      "source_ref": "google-sre-monitoring"
+    },
+    {
+      "type": "definition",
+      "items": [
+        {
+          "term": "Observability",
+          "definition": "The ability to understand a system's internal state from its outputs, especially logs, metrics, traces and events, including novel failures not anticipated by fixed dashboards."
+        },
+        {
+          "term": "Telemetry",
+          "definition": "The signals emitted by systems and services for monitoring and observability, such as metrics, logs, traces and health events."
+        },
+        {
+          "term": "Metric",
+          "definition": "A numeric measurement recorded over time, identified by a name and often labels/dimensions; examples include request count and memory usage."
+        },
+        {
+          "term": "Time series",
+          "definition": "A sequence of timestamped samples for one metric and label set stored and queried over intervals."
+        },
+        {
+          "term": "Counter",
+          "definition": "A metric that only increases or resets (for example request count); its rate/derivative over time is usually more useful than the raw total."
+        },
+        {
+          "term": "Gauge",
+          "definition": "A metric that can rise or fall, such as current queue depth, memory usage or active connections."
+        },
+        {
+          "term": "Histogram / summary",
+          "definition": "Metric structures summarizing distributions such as request latency; histograms use buckets that can be aggregated across instances, while summaries often expose precomputed quantiles."
+        },
+        {
+          "term": "Label / cardinality",
+          "definition": "Key-value dimensions on metrics; cardinality is the number of unique label combinations, which can explode memory, storage and query cost when high-variation values such as user IDs are used."
+        },
+        {
+          "term": "Structured log",
+          "definition": "A machine-parseable log event with fields (timestamp, level, service, event, request ID, status) rather than an unstructured sentence."
+        },
+        {
+          "term": "Log level",
+          "definition": "Severity classification such as debug, info, warn, error and fatal, used to filter noise and route attention; levels should be consistent and meaningful."
+        },
+        {
+          "term": "Trace",
+          "definition": "A record of a single request's path across services, composed of spans linked to a shared trace identifier."
+        },
+        {
+          "term": "Span",
+          "definition": "One timed operation within a trace, such as an HTTP handler or database query, with parent/child relationships, attributes and status."
+        },
+        {
+          "term": "Correlation / request ID",
+          "definition": "An identifier propagated across logs, traces and services so operators can follow one request through distributed components."
+        },
+        {
+          "term": "Health check",
+          "definition": "A lightweight endpoint or probe reporting whether a service/instance is alive, ready for traffic or completed startup."
+        },
+        {
+          "term": "Liveness check",
+          "definition": "A probe asking whether a service is still functioning well enough to continue running or should be restarted."
+        },
+        {
+          "term": "Readiness check",
+          "definition": "A probe asking whether an instance is ready to accept traffic now; failing it removes the instance from load balancing without restarting it."
+        },
+        {
+          "term": "SLI",
+          "definition": "Service Level Indicator: a precise measured ratio or indicator of service behavior from the user's perspective, such as successful requests divided by total valid requests."
+        },
+        {
+          "term": "SLO",
+          "definition": "Service Level Objective: a target for an SLI over a measurement window, such as 99.9% of requests succeeding over 30 days."
+        },
+        {
+          "term": "SLA",
+          "definition": "Service Level Agreement: an external/contractual commitment with remedies; distinct from internal SLOs and typically looser or focused on provider obligations."
+        },
+        {
+          "term": "Error budget",
+          "definition": "The allowed amount of unreliability implied by an SLO (100% minus the SLO target); it frames reliability as a budget to spend carefully on releases and experiments."
+        },
+        {
+          "term": "Burn rate",
+          "definition": "How quickly an error budget is being consumed relative to the SLO window; high burn over a short window often triggers faster alerting than a slow drift."
+        },
+        {
+          "term": "Alert",
+          "definition": "An automated notification or page generated from a rule exceeding a threshold/window and routed to an owner with an expected action."
+        },
+        {
+          "term": "Alert fatigue",
+          "definition": "Desensitization and ignored alerts caused by too many noisy, duplicative or non-actionable notifications; erodes trust and delays real response."
+        },
+        {
+          "term": "Dashboard",
+          "definition": "A visual summary of selected metrics/health for a specific audience or investigation, useful after signals exist but not a substitute for them."
+        },
+        {
+          "term": "Retention",
+          "definition": "How long telemetry is stored and at what fidelity/cost; driven by investigation needs, privacy obligations and budget."
+        },
+        {
+          "term": "Sampling",
+          "definition": "Recording only a representative subset of traces/logs/metrics to control volume and cost, with trade-offs for rare-error visibility and consistency."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Logs, metrics and traces: strengths and trade-offs"
+    },
+    {
+      "type": "text",
+      "text": "The three common telemetry pillars answer different questions. Logs record discrete events with rich context: an application error, an authentication denial, a database timeout or a configuration change. Structured logs with consistent fields and UTC timestamps are far easier to filter and aggregate than free-form messages; include service, version, environment, request/trace ID and outcome, but redact secrets and personal data before they reach logs. Log levels help separate noisy debugging from actionable errors, and sampling/retention policies control cost and privacy exposure."
+    },
+    {
+      "type": "text",
+      "text": "Metrics are numeric summaries over time: request rate, error ratio, latency percentiles, queue depth, CPU and memory saturation. They are cheap to aggregate and ideal for trends, thresholds, dashboards and alerting, but they discard individual request detail. High-cardinality labels (such as raw user IDs, email addresses or unbounded route parameters) can explode storage and query load; keep label sets bounded and use logs/traces for high-cardinality context. Counters usually increase and are queried as rates; gauges move up and down; histograms/summaries capture latency distributions, where averages can hide painful tail latency."
+    },
+    {
+      "type": "text",
+      "text": "Traces follow one request across services using a shared trace ID and parent-child spans, making it possible to see whether time went to an external API, a slow database query or a queue wait. OpenTelemetry provides vendor-neutral APIs, SDKs and protocols for traces, metrics and logs, enabling instrumentation that can be exported to compatible backends. Traces and logs are high-volume and may expose request data, so use sampling, redaction and retention controls appropriate to the sensitivity of the workload. Correlate the pillars: an alert or metric spike should lead to a dashboard, then relevant logs and traces for affected request IDs.",
+      "source_ref": "opentelemetry-docs"
+    },
+    {
+      "type": "code",
+      "language": "json",
+      "code": "{\"time\":\"2026-12-16T10:00:00Z\",\"level\":\"error\",\"service\":\"notes-api\",\"version\":\"1.4.2\",\"environment\":\"prod\",\"trace_id\":\"4bf92f3577b34da6a3ce929d0e0e4736\",\"event\":\"db_query_failed\",\"route\":\"GET /notes/{id}\",\"status\":503,\"duration_ms\":1842,\"error_code\":\"db_timeout\"}"
+    },
+    {
+      "type": "text",
+      "text": "The example log is structured JSON with an ISO-8601 UTC timestamp, severity, service/version/environment fields, trace identifier, event name, bounded route template, status, duration and an error code. It intentionally avoids raw request bodies, access tokens, passwords, email addresses and free-form user input. Consistent field names let queries group failures by version or route and jump from logs to traces, while bounded labels such as route and status avoid cardinality explosions."
+    },
+    {
+      "type": "table",
+      "caption": "Choosing a telemetry signal",
+      "columns": [
+        "Signal",
+        "Best at answering",
+        "Cost / risk"
+      ],
+      "rows": [
+        [
+          "Metric",
+          "How many? How fast? How has the error ratio changed over time? Is saturation growing?",
+          "Low per-sample cost but label cardinality and retention can explode; aggregates lose per-request detail"
+        ],
+        [
+          "Structured log",
+          "What exact event happened with which contextual fields for this service/request?",
+          "Volume and sensitive data risk; unstructured logs are hard to query; retention and indexing cost grow"
+        ],
+        [
+          "Trace",
+          "Where did this request spend time across services, queues and databases?",
+          "Sampling, context propagation effort and storage/ingestion cost; instrumentation may add overhead"
+        ],
+        [
+          "Health check",
+          "Should this instance receive traffic or be restarted right now?",
+          "Must be lightweight and accurate; overly aggressive checks can trigger restart storms or premature traffic removal"
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "SLIs, SLOs, SLAs and error budgets"
+    },
+    {
+      "type": "text",
+      "text": "Reliability conversations become concrete with Service Level Indicators and Objectives. An SLI is a precise measurement of user-relevant behavior, often a ratio of good events to valid events: successful HTTP responses divided by valid responses, requests completed under 300 ms divided by all requests, or a data freshness/backlog indicator. An SLO sets a target and window for that SLI, such as 99.9% of valid requests succeeding over a rolling 30-day window. Define the measurement carefully: which requests count as valid, which status codes are errors, how are client cancellations treated, and where is the measurement observed (edge, load balancer or server)?",
+      "source_ref": "google-sre-slo"
+    },
+    {
+      "type": "text",
+      "text": "The error budget is 100% minus the SLO target. A 99.9% request-success SLO leaves 0.1% of valid requests as allowed failures; with 2,000,000 monthly requests, the budget is 2,000 failed requests. A 99.5% availability SLO over a 30-day month of 43,200 minutes allows 216 minutes (3.6 hours) of unavailability. Error budgets let teams balance reliability and change velocity explicitly: rapid budget burn should pause risky releases, investigate and improve, while abundant budget can justify controlled experiments. This is an operational agreement, not an excuse to ignore failures below a threshold; user experience, safety and security still matter."
+    },
+    {
+      "type": "text",
+      "text": "An SLA is usually an external/contractual commitment between a provider and customer with remedies such as service credits, whereas an SLO is an internal target chosen to protect users. Provider infrastructure SLAs generally do not guarantee the customer's application, so design internal SLIs around user journeys and dependencies. Choose a small set of understandable SLIs rather than dozens of vanity metrics, and make sure alerts and dashboards measure user-visible health including latency, errors, traffic and saturation (the four golden signals from Google SRE)."
+    },
+    {
+      "type": "table",
+      "caption": "Worked SLO and error-budget examples",
+      "columns": [
+        "SLO",
+        "Window / volume",
+        "Error budget",
+        "Operational use"
+      ],
+      "rows": [
+        [
+          "99.9% of valid requests succeed",
+          "2,000,000 monthly requests",
+          "2,000 failed requests (0.1%)",
+          "If 5xx errors consume budget quickly, pause risky deploys, check dependency failures and mitigate; investigate even smaller spikes when trending toward exhaustion"
+        ],
+        [
+          "99.5% availability for the notes service",
+          "30-day month, 43,200 minutes",
+          "216 minutes (3.6 hours)",
+          "Multi-zone load balancer and app tier aim to stay well inside budget; a single-zone dependency is a threat to this target"
+        ],
+        [
+          "95% of requests complete under 500 ms",
+          "Rolling 7 days",
+          "5% of requests may exceed 500 ms",
+          "Watch tail latency for slow database queries or saturation; use traces to locate the slow span"
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Alert design, dashboards and correlation"
+    },
+    {
+      "type": "text",
+      "text": "Alerting should wake someone only when there is a user-visible problem or an imminent risk that demands action. Symptom-based alerts measure service behavior against SLOs or error budgets: error ratio above target for several minutes, latency too high, queue backlog causing missed deadlines or checkout failures. Cause-based signals such as CPU, memory or disk are better used for capacity warning tickets and diagnostic dashboards unless they directly threaten an SLO. A good alert includes severity, affected service/environment, threshold and duration, owner/escalation, runbook link and enough context to begin triage; an alert that fires repeatedly without a clear action causes alert fatigue and trains people to ignore pages.",
+      "source_ref": "prometheus-alerting"
+    },
+    {
+      "type": "text",
+      "text": "Threshold duration matters. A single transient 500 response or one slow request should not page at 03:00, while sustained errors over five minutes may. Rate windows smooth noise but also delay detection, so choose based on user impact and SLO burn. Grouping and deduplication routes related alerts (one dependency outage may otherwise trigger dozens of alerts); inhibition rules can suppress downstream causes once a primary alert fires. Review alerts after incidents and removals: delete or downgrade noisy alerts, tune thresholds with evidence and ensure every paging alert has an owner and runbook. Dashboards serve different audiences—an executive reliability view, an on-call symptom board with SLO/latency/error panels and a debugging view of services and dependencies—rather than one overloaded wall of charts.",
+      "source_ref": "prometheus-docs"
+    },
+    {
+      "type": "steps",
+      "items": [
+        {
+          "title": "1. Detect",
+          "content": [
+            {
+              "type": "text",
+              "text": "An alert fires on a user-visible symptom or SLO burn, or a user reports a problem. Confirm the alert is current and identify affected service, environment and users."
+            }
+          ]
+        },
+        {
+          "title": "2. Triage and scope",
+          "content": [
+            {
+              "type": "text",
+              "text": "Check dashboards for failures/latency/traffic/saturation, recent releases and dependency status. Decide severity and whether to notify an incident lead; do not start changing systems before understanding impact."
+            }
+          ]
+        },
+        {
+          "title": "3. Diagnose",
+          "content": [
+            {
+              "type": "text",
+              "text": "Correlate metrics with structured logs and traces by time and request IDs; inspect recent changes, capacity, certificates and upstream/downstream services. Use read-only commands and hypotheses, one change at a time."
+            }
+          ]
+        },
+        {
+          "title": "4. Mitigate",
+          "content": [
+            {
+              "type": "text",
+              "text": "Reduce user impact with the safest authorized action available, such as rolling back a release, failing over traffic, draining a bad instance, restoring from backup or disabling a faulty feature. Record the action and time."
+            }
+          ]
+        },
+        {
+          "title": "5. Learn and improve",
+          "content": [
+            {
+              "type": "text",
+              "text": "After service stabilizes, run a blameless postmortem: timeline, contributing factors, what helped/did not, detection quality, and concrete follow-up actions with owners. Improve signals, alerts, runbooks and tests."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "code",
+      "language": "promql",
+      "code": "# Illustrative Prometheus-style query; metric names depend on your instrumentation.\nsum(rate(http_requests_total{status=~\"5..\"}[5m]))\n/\nsum(rate(http_requests_total[5m]))"
+    },
+    {
+      "type": "code",
+      "language": "yaml",
+      "code": "# Illustrative alerting rule structure (not executed by this site).\nalert: notes-api-high-error-ratio\nexpr: error_ratio > 0.01\nfor: 5m\nlabels:\n  severity: page\nowner: notes-platform\nannotations:\n  summary: \"Notes API error ratio above 1% for 5 minutes\"\n  runbook: \"runbooks/notes-api-errors.md\""
+    },
+    {
+      "type": "text",
+      "text": "The query is an illustrative Prometheus-style expression computing the ratio of 5xx responses to all requests using five-minute rates of a counter; status=~\"5..\" is a regular expression matching 5xx strings if status is a label. The second block shows the shape of a symptom alert: expression, duration for: 5m, severity label, owner and annotations including a summary and runbook. Real rule syntax and metric names depend on your instrumentation and monitoring system; validate rules in a lab and avoid high-cardinality labels."
+    },
+    {
+      "type": "heading",
+      "text": "Privacy, retention and read-only local diagnostics"
+    },
+    {
+      "type": "text",
+      "text": "Telemetry can contain personal data, credentials, internal hostnames and business secrets. Minimize what you collect, redact sensitive fields at the source, never log full Authorization headers, session tokens, passwords, payment data or request bodies unnecessarily, restrict who can query logs/traces, encrypt telemetry in transit and at rest, and set retention according to investigation and legal requirements. High-cardinality labels increase cost and may accidentally encode user identifiers; logs and traces need sampling and access reviews. A privacy-first observability design treats telemetry as sensitive production data, not a free dumping ground."
+    },
+    {
+      "type": "text",
+      "text": "Read-only local commands can inspect services and logs on a Linux host, though availability and permissions vary. On systems with systemd and journald, systemctl status shows unit state and recent entries, journalctl filters logs by unit, priority and time, and curl can test a health endpoint you own in a lab. A health endpoint intended for monitoring should be safe to GET repeatedly (no state changes), lightweight and return a meaningful status. VΞRN never runs these commands; do not probe services or capture logs you are not authorized to inspect.",
+      "source_ref": "journalctl-man"
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "# Read-only inspection examples on your own Linux host or authorised lab\nsystemctl status nginx --no-pager\nsystemctl --failed\njournalctl -u nginx -n 20 --no-pager\njournalctl -p err --since \"1 hour ago\" --no-pager\ncurl -fsS http://127.0.0.1:8080/healthz   # only a safe health endpoint on an owned lab service"
+    },
+    {
+      "type": "text",
+      "text": "Exact flags and output vary across distributions and services. journalctl -p err filters by priority up to error, and --since limits time range; timestamps are usually local or UTC depending on configuration, so normalize to UTC when correlating across systems. A health check failing from localhost may indicate process/service/dependency trouble, but a passing health check does not prove end-to-end user success—combine it with external probes, metrics, logs and traces."
+    },
+    {
+      "type": "callout",
+      "variant": "warning",
+      "title": "Observability is sensitive and alerts must be actionable",
+      "content": [
+        {
+          "type": "text",
+          "text": "Logs and traces can leak credentials, personal data and internal architecture. Redact sensitive fields, restrict access, sample high-volume telemetry, set retention limits and keep high-cardinality identifiers out of metric labels where possible. Alerts need owners, thresholds, windows and runbooks; noisy alerts erode trust, and dashboards are not a substitute for testing user-visible health and backups."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Check your understanding"
+    },
+    {
+      "type": "matching",
+      "prompt": "Match each telemetry signal with the question it best answers.",
+      "pairs": [
+        {
+          "left": "Metric",
+          "right": "How many requests per second and what is the error ratio over time?"
+        },
+        {
+          "left": "Structured log",
+          "right": "What exact event happened for this service at a point in time, with structured fields?"
+        },
+        {
+          "left": "Trace",
+          "right": "Which service or span contributed the most latency to this specific request?"
+        },
+        {
+          "left": "Readiness health check",
+          "right": "Is this instance ready to receive traffic right now, or should the load balancer skip it?"
+        }
+      ],
+      "explanation": "Metrics answer aggregate numeric/temporal questions; structured logs record discrete events with contextual fields; traces show the path and timing of one request across spans/services; readiness checks tell load balancers whether an instance can receive traffic now.",
+      "hint": "Separate aggregate numeric time series, discrete event records, cross-service request timing and traffic readiness."
+    },
+    {
+      "type": "choice",
+      "prompt": "A monitoring system pages whenever an application server's CPU briefly reaches 90%. Users are mostly succeeding, but the team receives many pages that require no action. Which change is better?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "Alert primarily on user-visible SLO symptoms such as error ratio or high latency over a sustained window, keep CPU/disk dashboards for diagnosis and capacity warnings, and attach owner/runbook details",
+          "feedback": "Correct: page on symptoms with duration and action; CPU is a cause signal that may be harmless or better routed as a capacity warning."
+        },
+        {
+          "id": "b",
+          "text": "Raise the CPU threshold to 100% and keep paging on every spike",
+          "feedback": "A threshold at 100% would page even less usefully during saturation while still ignoring actual user impact/latency; the real issue is alerting on a cause without actionability."
+        },
+        {
+          "id": "c",
+          "text": "Send all CPU, disk and log alerts to every user as emails",
+          "feedback": "Broadcast noise increases fatigue and exposes operational details to people who cannot act; alerts must be targeted, actionable and owned."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "High CPU can be normal under load or an early symptom, but it is not by itself the service outcome. Symptom/SLO-based alerts with sustained windows, severity, owners and runbooks reduce noise. Keep resource metrics for diagnosis and capacity planning, and delete or tune alerts that do not require action.",
+      "hint": "Is high CPU automatically a user-visible incident, and what makes an alert actionable?"
+    },
+    {
+      "type": "ordering",
+      "prompt": "Put the incident response and learning loop for an observability-driven service in order.",
+      "items": [
+        {
+          "id": "mitigate",
+          "text": "Reduce user impact with the safest authorized action and record it"
+        },
+        {
+          "id": "postmortem",
+          "text": "Hold a blameless postmortem, document contributing factors and assign concrete follow-up actions"
+        },
+        {
+          "id": "detect",
+          "text": "An alert or user report identifies a problem against service expectations"
+        },
+        {
+          "id": "diagnose",
+          "text": "Correlate metrics, logs and traces; inspect recent changes and dependencies"
+        },
+        {
+          "id": "triage",
+          "text": "Confirm current impact, scope, severity and whether to notify an incident lead"
+        }
+      ],
+      "answer": [
+        "detect",
+        "triage",
+        "diagnose",
+        "mitigate",
+        "postmortem"
+      ],
+      "explanation": "Observability supports detecting symptoms, triaging scope/impact, diagnosing causes by correlating metrics/logs/traces and recent changes, mitigating user harm with authorized safe actions, and conducting a blameless postmortem that improves signals, runbooks and systems.",
+      "hint": "Detect the problem, confirm impact, investigate with correlated signals, reduce user harm, then learn and improve."
+    },
+    {
+      "type": "fill_blank",
+      "prompt": "Complete the acronym definition: a service level ______ (SLI) is a measured indicator of service behavior from the user's perspective, such as the proportion of successful requests within a latency target.",
+      "content": [
+        {
+          "blank": true,
+          "accept": [
+            "indicator",
+            "indicator"
+          ],
+          "size": 9
+        },
+        " (SLI) is a measured indicator of service behavior from the user's perspective, such as the proportion of successful requests within a latency target."
+      ],
+      "explanation": "An SLI (Service Level Indicator) is a carefully defined measured ratio or indicator of user-relevant behavior, such as successful valid requests divided by valid requests or the fraction of requests under a latency threshold. An SLO sets a target and window for it.",
+      "hint": "SLI stands for Service Level Indicator; SLO stands for Objective."
+    },
+    {
+      "type": "text_input",
+      "prompt": "An SLO requires 99.9% of 2,000,000 monthly requests to succeed. How many failed requests fit within the error budget? Enter just the number.",
+      "accept": [
+        "2000"
+      ],
+      "explanation": "0.1% of 2,000,000 = 0.001 × 2,000,000 = 2,000 failed requests. The error budget frames how much unreliability the SLO allows and helps balance reliability work with change velocity.",
+      "compare": "numeric",
+      "hint": "The error budget is 100% - 99.9% = 0.1% of the valid requests.",
+      "placeholder": "number",
+      "input": "number"
+    },
+    {
+      "type": "choice",
+      "prompt": "A new instance starts successfully but needs 30 seconds to warm caches before it can serve requests well. Which health-check design is most appropriate?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "Use a readiness check that reports not ready until warm-up completes so the load balancer avoids sending user traffic early, while liveness only restarts the process if it is actually unhealthy",
+          "feedback": "Correct: readiness controls traffic admission during warm-up; tying premature traffic to liveness can cause unnecessary restarts and failures."
+        },
+        {
+          "id": "b",
+          "text": "Mark liveness failed during warm-up so the orchestrator restarts the instance every few seconds until it warms up",
+          "feedback": "A liveness failure triggers restarts; restarting during normal warm-up creates loop failures and never solves readiness."
+        },
+        {
+          "id": "c",
+          "text": "Return healthy immediately from all checks and disable load-balancer health checks",
+          "feedback": "Premature healthy admission sends user requests to an unready instance; disabling LB health checks increases blast radius during failures."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "Readiness checks gate traffic; liveness checks decide restart. During warm-up a startup grace period or readiness failure prevents premature traffic without restarting a healthy starting process. Ensure health endpoints are lightweight and accurate, and test behavior under dependency slowness.",
+      "hint": "Distinguish 'should I restart this process?' from 'should I send traffic to it now?' plus startup grace."
+    },
+    {
+      "type": "choice",
+      "prompt": "Which structured log entry is safest and most useful for diagnosing a failed login request?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "A JSON event with UTC timestamp, level/error, service, event 'login_failed', reason code, bounded route/method, request/trace ID and status, excluding password, token and full email",
+          "feedback": "Correct: it contains useful operational context while redacting credentials and personal data and avoiding high-cardinality/untrusted payloads."
+        },
+        {
+          "id": "b",
+          "text": "An unstructured line printing the submitted password, Authorization header and full request body",
+          "feedback": "Logging passwords and tokens is a severe security breach and violates privacy best practices; logs are broadly accessible and retained."
+        },
+        {
+          "id": "c",
+          "text": "A message that logs the user's raw email address, session token and full database query with parameters",
+          "feedback": "Session tokens and credentials must never be logged; personal data and sensitive parameters need minimization/redaction and access control."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "Safe diagnostic logs capture structured context such as timestamp, severity, service, event/reason code, request/trace ID and bounded route/status while excluding secrets and sensitive personal data. Redact at the source, restrict log access and set retention policies.",
+      "hint": "What fields help diagnose while avoiding credentials, tokens and unnecessary personal data?"
+    },
+    {
+      "type": "fill_blank",
+      "prompt": "Complete the sentence: an alert that pages repeatedly for harmless transient conditions with no clear action causes alert ______ and erodes operator trust.",
+      "content": [
+        {
+          "blank": true,
+          "accept": [
+            "fatigue"
+          ],
+          "size": 7
+        },
+        " and erodes operator trust."
+      ],
+      "explanation": "Alert fatigue occurs when responders receive too many noisy, duplicated or non-actionable alerts and begin ignoring or delaying response. Page only on actionable user-visible symptoms or budget burn with duration, ownership, runbooks and clear escalation; tune or remove low-value alerts.",
+      "hint": "It is the desensitization from too many noisy or non-actionable notifications."
+    },
+    {
+      "type": "heading",
+      "text": "Recap"
+    },
+    {
+      "type": "callout",
+      "variant": "key-points",
+      "title": "Remember these ideas",
+      "content": [
+        {
+          "type": "text",
+          "text": "Observability is built from useful telemetry: structured logs record discrete contextual events, metrics provide cheap numeric time series, traces follow request paths across services, and health checks gate readiness/liveness with careful semantics."
+        },
+        {
+          "type": "text",
+          "text": "Define bounded metric labels, redact sensitive log/trace fields, control sampling/retention/access and correlate signals by UTC time, service/version and request/trace IDs. Telemetry is sensitive production data."
+        },
+        {
+          "type": "text",
+          "text": "SLIs are precise user-relevant measurements, SLOs set targets over windows, error budgets are the allowed unreliability (100% minus SLO) and SLAs are external commitments; calculate budgets explicitly and use them to govern change."
+        },
+        {
+          "type": "text",
+          "text": "Alert on actionable user-visible symptoms or SLO burn with sustained windows, severity, owners and runbooks rather than noisy cause-only signals; group/deduplicate, review after incidents and avoid dashboards as vanity metrics."
+        },
+        {
+          "type": "text",
+          "text": "Use detect-triage-diagnose-mitigate-postmortem loops with read-only evidence first; health checks should be lightweight and correct, and alerts/pages must lead to a clear action."
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "content": [
+        "Library references for monitoring and diagnostics include ",
+        {
+          "type": "link",
+          "text": "Prometheus",
+          "href": "library/prometheus/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "nginx",
+          "href": "library/nginx/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "systemd",
+          "href": "library/systemd/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "Wireshark",
+          "href": "library/wireshark/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "Cockpit",
+          "href": "library/cockpit/"
+        },
+        " and ",
+        {
+          "type": "link",
+          "text": "Security Onion",
+          "href": "library/security-onion/"
+        },
+        ". Next, you will combine observability with redundancy, scaling, reliability objectives and cost trade-offs."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Next: Reliability, Scaling and Cost"
+    }
+  ],
+  "sources": [
+    {
+      "id": "prometheus-docs",
+      "title": "Prometheus Documentation",
+      "url": "https://prometheus.io/docs/introduction/overview/",
+      "publisher": "Prometheus project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "prometheus-data",
+      "title": "Prometheus Data Model",
+      "url": "https://prometheus.io/docs/concepts/data_model/",
+      "publisher": "Prometheus project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "prometheus-alerting",
+      "title": "Alerting Overview — Prometheus",
+      "url": "https://prometheus.io/docs/alerting/latest/overview/",
+      "publisher": "Prometheus project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "opentelemetry-docs",
+      "title": "OpenTelemetry Documentation",
+      "url": "https://opentelemetry.io/docs/",
+      "publisher": "OpenTelemetry project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "google-sre-monitoring",
+      "title": "Monitoring Distributed Systems — Site Reliability Engineering",
+      "url": "https://sre.google/sre-book/monitoring-distributed-systems/",
+      "publisher": "Google",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "google-sre-slo",
+      "title": "Service Level Objectives — Site Reliability Engineering",
+      "url": "https://sre.google/sre-book/service-level-objectives/",
+      "publisher": "Google",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "google-sre-postmortem",
+      "title": "Postmortem Culture: Learning from Failure — Site Reliability Engineering",
+      "url": "https://sre.google/sre-book/postmortem-culture/",
+      "publisher": "Google",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "systemctl-man",
+      "title": "systemctl(1) — systemd manual page",
+      "url": "https://www.freedesktop.org/software/systemd/man/latest/systemctl.html",
+      "publisher": "systemd project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "journalctl-man",
+      "title": "journalctl(1) — systemd manual page",
+      "url": "https://www.freedesktop.org/software/systemd/man/latest/journalctl.html",
+      "publisher": "systemd project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "nginx-docs",
+      "title": "nginx Documentation",
+      "url": "https://nginx.org/en/docs/",
+      "publisher": "nginx project",
+      "accessed": "2026-12-16"
+    }
+  ]
+}

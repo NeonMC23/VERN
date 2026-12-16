@@ -1,0 +1,716 @@
+{
+  "schema_version": 1,
+  "id": "deployment-and-infrastructure-as-code",
+  "title": "Deployment and Infrastructure as Code",
+  "description": "Reproducible deployment, declarative IaC, plan/apply, state, drift, CI/CD pipelines, artifacts, environment promotion and rollback.",
+  "content": [
+    {
+      "type": "text",
+      "text": "Rebuilding a server by hand from memory creates snowflake systems that are hard to review, test or reproduce. Modern infrastructure teams treat deployment as code and configuration as a versioned artifact: changes are reviewed, planned, applied through automation and verified. This lesson explains Infrastructure as Code, declarative desired state, CI/CD and safe rollback in provider-neutral terms."
+    },
+    {
+      "type": "heading",
+      "text": "Learning objectives"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Explain why reproducible deployment and version control matter, and distinguish imperative from declarative workflows.",
+        "Describe Infrastructure as Code concepts including desired state, plan/apply, idempotence, providers, modules, state and drift.",
+        "Explain the difference between continuous integration, continuous delivery and continuous deployment.",
+        "Design a pipeline that tests, builds one immutable artifact, reviews infrastructure changes, deploys to staging and gates production.",
+        "Keep configuration and secrets separate, review plans for destructive actions and choose safe rollback strategies."
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "note",
+      "title": "Before you start",
+      "content": [
+        {
+          "type": "text",
+          "text": "You need the OS/Linux and networking foundations, container images from lesson 3, virtual networking/IAM from lesson 4 and storage/backup thinking from lesson 5. Software Engineering or Git familiarity is recommended. Commands such as tofu plan/apply and deployment pipeline runs can modify infrastructure or accounts; only run them in an authorized lab or disposable provider account with billing safeguards. VΞRN never executes commands or provisions resources."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "From manual steps to reproducible deployments"
+    },
+    {
+      "type": "text",
+      "text": "A manual deployment is a sequence of human actions: install a package, edit a configuration file, open a firewall port, create a bucket, copy an artifact. Even with a checklist, manual steps drift because operators skip details, use different versions or forget to update documentation. A reproducible deployment records the intended state in version-controlled files, builds a versioned artifact once and promotes that exact artifact through environments, and automates the steps from a known source of truth."
+    },
+    {
+      "type": "text",
+      "text": "It helps to separate related activities. Provisioning creates infrastructure such as networks, VMs, storage and identity roles. Configuration management installs packages, writes files and manages services on existing systems. Application deployment releases a built application version. CI/CD coordinates building, testing and releasing artifacts. Tools overlap in practice, so focus on seams: who owns each resource, what verifies a change and how a bad release rolls back.",
+      "source_ref": "aws-operational-excellence"
+    },
+    {
+      "type": "definition",
+      "items": [
+        {
+          "term": "Imperative",
+          "definition": "A workflow described as explicit steps to execute in order, such as a shell script that runs commands; repeating it may repeat side effects unless steps check current state."
+        },
+        {
+          "term": "Declarative",
+          "definition": "A workflow described as the desired end state, such as resources, packages or service states; the tool compares reality with the declaration and computes actions."
+        },
+        {
+          "term": "Infrastructure as Code (IaC)",
+          "definition": "Managing infrastructure through versioned, reviewable configuration files that tools plan and apply toward real resources through provider APIs."
+        },
+        {
+          "term": "Desired state",
+          "definition": "The declared properties resources should have; reconciliation attempts to make observed state match it."
+        },
+        {
+          "term": "Idempotence",
+          "definition": "The property that applying an operation or configuration repeatedly converges to the same result without duplicating effects."
+        },
+        {
+          "term": "Plan / preview",
+          "definition": "A generated proposal showing what an IaC or deployment tool will create, update, replace or destroy before applying changes."
+        },
+        {
+          "term": "Apply",
+          "definition": "Execution of an approved change plan or configuration against real infrastructure or an environment."
+        },
+        {
+          "term": "State file",
+          "definition": "An IaC record mapping declared resource addresses to real object identifiers and attributes; it can contain sensitive data and must be protected, locked and backed up."
+        },
+        {
+          "term": "Provider",
+          "definition": "A plugin or integration that lets an IaC tool create, read, update and delete resources through a platform API."
+        },
+        {
+          "term": "Module",
+          "definition": "A reusable, versioned group of configuration resources with inputs and outputs, helping standardize patterns across environments."
+        },
+        {
+          "term": "Drift",
+          "definition": "A difference between declared/expected configuration and actual infrastructure caused by manual changes, external updates or failed automation."
+        },
+        {
+          "term": "Version control",
+          "definition": "A system such as Git that tracks reviewed history, branches and tags for configuration, pipeline definitions and application source."
+        },
+        {
+          "term": "Artifact",
+          "definition": "A built, versioned deployment output such as a package or container image digest; ideally built once and promoted unchanged across environments."
+        },
+        {
+          "term": "Immutable infrastructure",
+          "definition": "Replacing instances or images with new versions rather than mutating running servers in place; simplifies rollback and reduces configuration drift."
+        },
+        {
+          "term": "Continuous integration (CI)",
+          "definition": "Frequently integrating code changes and automatically running builds, tests and checks to catch problems early."
+        },
+        {
+          "term": "Continuous delivery (CD)",
+          "definition": "Keeping every validated change in a deployable state, with production release available on demand, often behind manual approval."
+        },
+        {
+          "term": "Continuous deployment",
+          "definition": "Automatically releasing every change that passes required gates to production without a manual approval step."
+        },
+        {
+          "term": "Pipeline",
+          "definition": "An automated workflow of stages, jobs and gates that validates, tests, builds, plans, deploys and verifies changes."
+        },
+        {
+          "term": "Environment",
+          "definition": "An isolated target such as development, staging or production with its own credentials, configuration, state and data governance."
+        },
+        {
+          "term": "Environment promotion",
+          "definition": "Advancing the same reviewed artifact through progressively more production-like environments with explicit gates."
+        },
+        {
+          "term": "Configuration vs secrets",
+          "definition": "Non-sensitive settings can live in reviewed version control; credentials and keys belong in a secret manager or runtime injection with rotation and least privilege."
+        },
+        {
+          "term": "Rollback",
+          "definition": "Restoring a previous application version, configuration or data state after a failed change; complexity rises for stateful databases and schema migrations."
+        },
+        {
+          "term": "Deployment strategy",
+          "definition": "A controlled release pattern such as rolling updates, blue-green switching or canary exposure with verification and rollback criteria."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Imperative, declarative and idempotent"
+    },
+    {
+      "type": "text",
+      "text": "An imperative script tells the computer what to do: create a directory, append this line, restart that service. It is flexible and familiar, but repeating an append step may duplicate a line, an interrupted run may leave partial state, and the script does not automatically know whether the system already matches the intended result. A declarative configuration says that a package should be present, a service enabled and running, or a virtual network should exist with a certain CIDR. The tool inspects current state and computes only the needed actions, which is why idempotence matters: a no-change run should report no changes and be safe to repeat.",
+      "source_ref": "opentofu-docs"
+    },
+    {
+      "type": "text",
+      "text": "Declarative systems are not magic. Custom scripts invoked inside a declarative tool can still be non-idempotent, destructive or inconsistent. Templates, loops and generated values can create surprising diffs. Read the plan and understand how each resource is identified, replaced or destroyed. Idempotence means convergence under the tool's model; it does not mean a change is harmless just because it is reproducible."
+    },
+    {
+      "type": "table",
+      "caption": "Imperative and declarative styles in context",
+      "columns": [
+        "Approach",
+        "Strength",
+        "Risk if used carelessly",
+        "Typical example"
+      ],
+      "rows": [
+        [
+          "Imperative provisioning script",
+          "Explicit, flexible steps; easy to understand for small one-off tasks",
+          "Partial failures, drift, rerun duplicates, missing dependency checks unless carefully coded",
+          "Shell script creating directories and starting services"
+        ],
+        [
+          "Declarative IaC",
+          "Reviewable plan, dependency graph, repeatable resource lifecycle and state",
+          "Destructive plans, state/credential leakage, provider drift and module complexity",
+          "OpenTofu/Terraform-style resources for networks, compute and storage"
+        ],
+        [
+          "Configuration management",
+          "Idempotent package, file and service convergence on existing hosts",
+          "Privileged playbooks can still make sweeping changes; check mode is not universal",
+          "Ansible/YAML playbook or similar declarative roles, covered next lesson"
+        ],
+        [
+          "Application deployment pipeline",
+          "Builds once, tests, promotes artifacts and gates production changes",
+          "Long-lived secrets, unreviewed auto-deploy, schema migrations that cannot roll back",
+          "CI/CD stages building a container image or package and deploying with approvals"
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Infrastructure as Code workflow, state and drift"
+    },
+    {
+      "type": "text",
+      "text": "An IaC repository typically groups modules for networking, compute, storage, identity and monitoring, with separate root configurations or states for environments such as staging and production. A workflow moves from change request and branch review through validation and a saved plan, approval, apply and verification. Remote state needs encryption, access control, locking to prevent concurrent applies and backups; state can include sensitive attributes, so treat it as confidential. Providers are pinned, modules are versioned and the repository records ownership and change history.",
+      "source_ref": "opentofu-language"
+    },
+    {
+      "type": "steps",
+      "items": [
+        {
+          "title": "1. Write and review configuration",
+          "content": [
+            {
+              "type": "text",
+              "text": "Declare resources, variables, modules and outputs in version control, explain intent in the pull request, run formatting and validation checks and require peer review. Avoid committing credentials or plaintext secrets."
+            }
+          ]
+        },
+        {
+          "title": "2. Plan against the target environment",
+          "content": [
+            {
+              "type": "text",
+              "text": "Generate a plan using scoped read credentials and a protected state backend. Review creations, updates, replacements, destroys, identity changes, network/IAM changes, costs and unexpected removals; save the plan when policy requires exact reviewed execution."
+            }
+          ]
+        },
+        {
+          "title": "3. Approve and apply",
+          "content": [
+            {
+              "type": "text",
+              "text": "Apply with narrowly scoped credentials after approval. Confirm the workspace/environment and state lock are correct, watch for provider errors and stop rather than improvising if the plan changes unexpectedly."
+            }
+          ]
+        },
+        {
+          "title": "4. Verify and observe",
+          "content": [
+            {
+              "type": "text",
+              "text": "Test deployed resources with smoke checks, metrics, logs and policy checks. Confirm monitoring, backups and tags/ownership exist; a successful apply does not prove the application is healthy or secure."
+            }
+          ]
+        },
+        {
+          "title": "5. Detect drift and reconcile deliberately",
+          "content": [
+            {
+              "type": "text",
+              "text": "Schedule regular plans or drift detection. When manual changes appear, decide whether to update code, import/adopt the change with review or revert it; never blindly re-apply over an unexplained production difference or hand-edit state."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "code",
+      "language": "hcl",
+      "code": "# Illustrative OpenTofu/Terraform-style configuration; provider-specific resource names vary.\n# Do not apply against a real cloud account from this lesson.\nvariable \"environment\" {\n  type = string\n}\n\nresource \"example_network\" \"app\" {\n  name = \"notes-${var.environment}\"\n  cidr = \"10.20.0.0/16\"\n}\n\n# Typical workflow after review and authorization:\n# tofu init\n# tofu validate\n# tofu plan -out=notes.tfplan\n# tofu apply notes.tfplan\n# tofu plan            # detects drift after changes"
+    },
+    {
+      "type": "text",
+      "text": "The snippet is deliberately illustrative: example_network is not a real provider resource, so this configuration is not directly runnable. The point is the shape of declarative workflow and review. OpenTofu uses HCL-compatible configuration; other tools use YAML, JSON, domain-specific languages or general-purpose languages. Across tools, keep a plan/preview boundary, protect state, scope credentials, review destructive diffs and do not let automation hide changes from the people accountable for them."
+    },
+    {
+      "type": "heading",
+      "text": "CI/CD, immutable artifacts and environment promotion"
+    },
+    {
+      "type": "text",
+      "text": "Continuous integration merges small changes frequently and runs automated builds and tests. Continuous delivery extends the pipeline so every passing change produces a release candidate that is ready to deploy, with production deployment requiring a deliberate approval or trigger. Continuous deployment removes the manual production approval gate and releases automatically after automated checks pass. These practices reduce manual drift and catch defects earlier, but they depend on meaningful tests, secure pipelines, observability and a realistic recovery plan; an automated pipeline that deploys broken or malicious changes faster is not an improvement.",
+      "source_ref": "aws-operational-excellence"
+    },
+    {
+      "type": "table",
+      "caption": "Typical pipeline stages and their purpose",
+      "columns": [
+        "Stage",
+        "What happens",
+        "Guardrails and outputs"
+      ],
+      "rows": [
+        [
+          "Validate and lint",
+          "Check syntax, formatting, schema, policy and configuration in the change request",
+          "Fast feedback to authors; rejects malformed configuration before consuming resources"
+        ],
+        [
+          "Automated tests",
+          "Run unit, integration, contract, security/dependency checks and small policy tests",
+          "Test reports and required status checks; avoid tests that call real production services or hold production secrets"
+        ],
+        [
+          "Build immutable artifact",
+          "Build a package or container image once, tag/version it and record digest/provenance",
+          "Promote the exact built artifact; do not rebuild different bytes per environment"
+        ],
+        [
+          "Plan / review infrastructure",
+          "Generate a scoped plan diff and cost/security checks for reviewer approval",
+          "Saved plan, reviewer approval, change record; destructive actions require explicit sign-off"
+        ],
+        [
+          "Deploy and verify staging",
+          "Apply or roll out the artifact to a production-like isolated environment and run smoke tests",
+          "Health checks, migration checks, load/error metrics; failures stop promotion"
+        ],
+        [
+          "Approve and deploy production",
+          "Promote the same artifact after approvals/gates and use a controlled strategy",
+          "Scoped deployment role, audit log, budget guardrails, rollback plan and owner awareness"
+        ],
+        [
+          "Observe and learn",
+          "Watch SLIs, errors, logs, traces and alerts; document outcome and improvements",
+          "Post-deploy verification, decision to continue, roll back or fix forward; update runbooks and delivery metrics"
+        ]
+      ]
+    },
+    {
+      "type": "code",
+      "language": "yaml",
+      "code": "# Illustrative provider-neutral pipeline stages (not a runnable pipeline definition)\nstages:\n  - validate\n  - test\n  - build_artifact\n  - plan_infrastructure\n  - deploy_staging\n  - verify_staging\n  - approve_production\n  - deploy_production\n  - verify_production\n# Each stage needs scoped credentials, audit records and clear pass/fail gates.\n# Secrets must be injected from an external secret manager or short-lived federation."
+    },
+    {
+      "type": "text",
+      "text": "Build the application artifact once and promote it by immutable identifier such as an image digest or package version. Separate environment credentials and state, and ideally separate cloud accounts/projects for production from development to limit blast radius. The pipeline identity should be a short-lived federated role scoped to the resources it deploys rather than a long-lived static key; restrict which branches/environments can assume production roles and require approvals where appropriate. Store non-sensitive configuration in version control, keep secrets in a secret manager or runtime injection, mask them in logs and never copy them into build artifacts.",
+      "source_ref": "opentofu-docs"
+    },
+    {
+      "type": "heading",
+      "text": "Deployment strategies, migrations and rollback"
+    },
+    {
+      "type": "text",
+      "text": "A release strategy defines how new code replaces old code. Rolling updates gradually replace instances while maintaining capacity; blue-green runs two environments and switches traffic after verification; canary sends a small fraction of traffic to the new version and expands only if metrics stay healthy. Each adds complexity and requires backward-compatible interfaces, health checks and clear rollback triggers. Stateful components complicate everything: database schema migrations must usually be forward-compatible with both old and new application versions, and rolling back application code may not be safe after a destructive column drop."
+    },
+    {
+      "type": "list",
+      "items": [
+        "Keep releases small and reversible where possible; decouple schema changes from application changes with expand-and-contract migrations.",
+        "Define success metrics and an explicit stop/rollback decision before a canary or rollout begins, not after users complain.",
+        "Test rollback of infrastructure code by reverting a reviewed configuration or applying a forward fix; never assume deleting a resource or reverting a commit restores deleted data.",
+        "Treat backups and restore tests as part of the release plan for risky data or infrastructure changes; application rollback is not data recovery.",
+        "Automate repetitive verification but keep human review for high-impact production changes, budget increases, IAM changes and destruction of persistent resources."
+      ]
+    },
+    {
+      "type": "code",
+      "language": "yaml",
+      "code": "# Example release decision (conceptual; labels are illustrative)\nstrategy: canary\nsteps:\n  - deploy_version: notes-api@sha256:<digest>\n  - route_canary_percent: 5\n  - verify:\n      - success_ratio >= 99.5%\n      - p95_latency_ms <= 500\n      - error_budget_burn_within: target\n  - promote_percent: 100\nrollback_if:\n  - success_ratio_below: threshold\n  - dependency_regression: true\n# Metrics, thresholds, tools and provider features vary; test the workflow in a lab."
+    },
+    {
+      "type": "callout",
+      "variant": "tip",
+      "title": "Review the plan like a code change",
+      "content": [
+        {
+          "type": "text",
+          "text": "Before applying an IaC change, ask: which resources are created, changed, replaced or destroyed? Does any plan delete a database, bucket, key or network route? Are identity and public-network rules tighter or broader than expected? Are tags, owners, backups and budget tags present? What is the rollback path and who approves a destructive action?"
+        }
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "warning",
+      "title": "Never blind-apply infrastructure code",
+      "content": [
+        {
+          "type": "text",
+          "text": "A plan or apply can create billable resources, delete data or expose a network when credentials are broad or configuration is wrong. Use an isolated lab or authorized account with budgets, quotas, scoped credentials and state protection. Do not paste real cloud provider applies from this lesson; VΞRN never connects to providers or executes Infrastructure as Code."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Check your understanding"
+    },
+    {
+      "type": "ordering",
+      "prompt": "Put an Infrastructure as Code change and deployment workflow in a careful order.",
+      "items": [
+        {
+          "id": "verify",
+          "text": "Verify health, monitoring, backups and record the release outcome"
+        },
+        {
+          "id": "commit",
+          "text": "Write the configuration change in a reviewed branch with clear intent"
+        },
+        {
+          "id": "apply",
+          "text": "Apply the approved plan or deploy the validated artifact with scoped credentials"
+        },
+        {
+          "id": "plan",
+          "text": "Validate and generate a plan; review creates, updates, replacements and destroys"
+        },
+        {
+          "id": "approve",
+          "text": "Obtain the required environment approval and confirm state/credentials are correct"
+        }
+      ],
+      "answer": [
+        "commit",
+        "plan",
+        "approve",
+        "apply",
+        "verify"
+      ],
+      "explanation": "A safe workflow versions the configuration change, validates and reviews a plan for destructive or risky diffs, obtains explicit environment approval, applies or deploys with scoped credentials, and verifies health/monitoring/backup state before considering the change complete.",
+      "hint": "Commit the change, plan and review it, approve, apply/deploy with scoped credentials, then verify and observe."
+    },
+    {
+      "type": "choice",
+      "prompt": "Which statement best distinguishes declarative configuration from an imperative script?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "Declarative configuration describes the desired end state, and the tool compares current state with it to compute actions, whereas an imperative script lists steps to execute",
+          "feedback": "Correct: declarative tools reconcile toward a stated state and can report no changes when already converged."
+        },
+        {
+          "id": "b",
+          "text": "Declarative configuration never needs review because the tool guarantees safe changes",
+          "feedback": "Declarative tools can produce destructive plans, so review and guardrails remain essential."
+        },
+        {
+          "id": "c",
+          "text": "Imperative scripts are always idempotent because computers execute commands the same way each time",
+          "feedback": "Repeating commands such as appending a line or starting an already-running service can duplicate or fail; imperative scripts need explicit state checks to be idempotent."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "Declarative configuration states the desired end state and relies on reconciliation/planning; imperative scripts list execution steps and may repeat side effects on rerun. Both need careful design, review and safety controls.",
+      "hint": "Does the file say how to change the system or what the system should look like?"
+    },
+    {
+      "type": "matching",
+      "prompt": "Match each CI/CD stage with its main purpose.",
+      "pairs": [
+        {
+          "left": "Validate and test",
+          "right": "Check syntax, schema, policy, unit/integration tests and security rules before building or deploying"
+        },
+        {
+          "left": "Build artifact",
+          "right": "Produce one immutable versioned package or image digest for promotion"
+        },
+        {
+          "left": "Plan infrastructure",
+          "right": "Show proposed resource creates, updates, replacements and destroys for review"
+        },
+        {
+          "left": "Verify staging",
+          "right": "Run smoke tests, health checks and monitoring against a production-like environment before production approval"
+        }
+      ],
+      "explanation": "Validation/testing catches defects early; building creates one immutable artifact; planning previews infrastructure diffs; staging verification exercises the release in a production-like isolated environment before production approval.",
+      "hint": "Separate automated validation, artifact creation, infrastructure diff preview and staging verification."
+    },
+    {
+      "type": "fill_blank",
+      "prompt": "Complete the property definition: ______ means that repeating an operation or applying the same configuration converges to the same result without duplicating effects.",
+      "content": [
+        {
+          "blank": true,
+          "accept": [
+            "Idempotence",
+            "idempotence"
+          ],
+          "size": 12
+        },
+        " means that repeating an operation or applying the same configuration converges to the same result without duplicating effects."
+      ],
+      "explanation": "Idempotence means repeated application converges to the same result without duplicating side effects. Declarative IaC and configuration management tools aim for idempotent tasks, but custom scripts inside them can still violate this property.",
+      "hint": "The noun comes from idempotent; applying the same desired state twice should produce no additional changes."
+    },
+    {
+      "type": "text_input",
+      "prompt": "Which protected file records the mapping between declared infrastructure resources and real objects and should be stored with locking, encryption and backups?",
+      "accept": [
+        "state file",
+        "state",
+        "tofu state",
+        "terraform state"
+      ],
+      "explanation": "The IaC state file maps declared resource addresses to real remote objects and attributes. It can contain sensitive values, so protect it with encryption, access control, locking and backups and never hand-edit or commit unencrypted secrets.",
+      "compare": "ci",
+      "hint": "It is the IaC database of managed resource identities and attributes.",
+      "placeholder": "file type"
+    },
+    {
+      "type": "choice",
+      "prompt": "Where should deployment secrets be handled in an Infrastructure as Code and CI/CD workflow?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "In an external secret manager or short-lived workload identity, injected at runtime with rotation, least privilege and masking in logs",
+          "feedback": "Correct: secrets should not live in repositories, build artifacts, plans or state plaintext; short-lived federation reduces long-lived credential risk."
+        },
+        {
+          "id": "b",
+          "text": "Encrypted in a private Git repository and passed directly on command lines so logs do not matter",
+          "feedback": "A private repository still distributes secrets to readers and clones; command-line arguments can leak in process lists/logs; use runtime secret injection and rotation."
+        },
+        {
+          "id": "c",
+          "text": "Inside the container image as environment variables baked at build time",
+          "feedback": "Image layers are distributed and inspectable; baked secrets persist in image history and require rebuilding/rotating the image to change them."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "Keep secrets out of Git, IaC files, state, plans, logs and images. Use an external secret manager or runtime injection, adopt short-lived federated identities for pipelines/workloads, restrict access and rotate credentials with audit logging.",
+      "hint": "Where can secrets be versioned safely, and how can credentials be short-lived?"
+    },
+    {
+      "type": "choice",
+      "prompt": "An IaC plan unexpectedly proposes to destroy and recreate a production database because a name or attribute changed. What should happen next?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "Stop the rollout, investigate the diff and state, protect or back up data, and require an explicit reviewed migration plan before any apply",
+          "feedback": "Correct: destructive replacement of stateful infrastructure is a stop condition; understand identity/state and protect data before proceeding."
+        },
+        {
+          "id": "b",
+          "text": "Apply immediately because the plan is declarative and therefore correct",
+          "feedback": "The plan shows what would happen; it is not proof that destroying production data is intended or acceptable."
+        },
+        {
+          "id": "c",
+          "text": "Delete the state file so the tool forgets the old database and recreates it cleanly",
+          "feedback": "Deleting state abandons tracking of the real resource and does not preserve data; it can cause orphaned resources, duplicate names and worse confusion."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "A plan is a preview, not an approval to destroy production state. Stop, investigate why replacement is proposed (attribute change, provider behavior, state mismatch) and protect data with backups/migrations and an explicit approved change; database destruction is not a routine rollback mechanism.",
+      "hint": "What is the consequence of applying a destroy/replace on a stateful resource?"
+    },
+    {
+      "type": "choice",
+      "prompt": "Which statement correctly distinguishes continuous delivery from continuous deployment?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "Continuous delivery keeps every validated change ready to deploy, often with a manual production approval; continuous deployment releases every passing change to production automatically after automated gates",
+          "feedback": "Correct: both automate the pipeline, but continuous delivery retains a deliberate production release decision while continuous deployment automates it after gates."
+        },
+        {
+          "id": "b",
+          "text": "Continuous delivery means no automated tests run before production, while continuous deployment runs tests",
+          "feedback": "Both rely on automated validation/tests; CI/CD maturity is about release gates and automation, not skipping tests."
+        },
+        {
+          "id": "c",
+          "text": "Continuous deployment requires manual approval for every production release, while continuous delivery forbids approvals",
+          "feedback": "The distinction is opposite: continuous deployment has no manual production gate after automated checks; delivery commonly keeps an approval or on-demand trigger."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "Continuous integration runs automated build/tests; continuous delivery produces always-deployable releases and typically keeps production release behind an approval or trigger; continuous deployment automatically promotes every change that passes the automated gates. Both require strong tests, observability and recovery controls.",
+      "hint": "Which one keeps a deliberate human approval gate before production?"
+    },
+    {
+      "type": "heading",
+      "text": "Recap"
+    },
+    {
+      "type": "callout",
+      "variant": "key-points",
+      "title": "Remember these ideas",
+      "content": [
+        {
+          "type": "text",
+          "text": "Reproducible deployments replace snowflake servers with version-controlled configuration, one immutable build artifact and controlled environment promotion."
+        },
+        {
+          "type": "text",
+          "text": "Imperative scripts list steps; declarative IaC states desired end state and plans/applys diffs. Idempotence enables safe convergence, while state files, providers, modules, drift and destructive plans all need deliberate governance."
+        },
+        {
+          "type": "text",
+          "text": "CI runs automated build/test checks; continuous delivery keeps releases ready with a production approval; continuous deployment promotes passing changes automatically after gates. Build artifacts once and promote the same digest/version."
+        },
+        {
+          "type": "text",
+          "text": "Pipeline stages separate validation, testing, artifact build, infrastructure plan/review, staging verification, production approval/deploy and observation, with scoped credentials and short-lived federation instead of static secrets."
+        },
+        {
+          "type": "text",
+          "text": "Review plans for destructive actions, handle database migrations carefully, test rollback/restore, use secret managers and never blind-apply infrastructure code outside an authorized environment with budgets and state protection."
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "content": [
+        "Library references for this workflow include ",
+        {
+          "type": "link",
+          "text": "Git",
+          "href": "library/git/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "OpenTofu",
+          "href": "library/opentofu/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "nginx",
+          "href": "library/nginx/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "Podman",
+          "href": "library/podman/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "systemd",
+          "href": "library/systemd/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "Debian",
+          "href": "library/debian/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "Ubuntu",
+          "href": "library/ubuntu/"
+        },
+        " and ",
+        {
+          "type": "link",
+          "text": "Kubernetes",
+          "href": "library/kubernetes/"
+        },
+        ". Next, you will operate servers and resources safely through remote access, configuration automation and controlled change."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Next: Infrastructure Management and Automation"
+    }
+  ],
+  "sources": [
+    {
+      "id": "opentofu-docs",
+      "title": "OpenTofu Documentation",
+      "url": "https://opentofu.org/docs/",
+      "publisher": "OpenTofu project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "opentofu-language",
+      "title": "OpenTofu Language Documentation",
+      "url": "https://opentofu.org/docs/language/",
+      "publisher": "OpenTofu project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "git-docs",
+      "title": "Git Reference",
+      "url": "https://git-scm.com/docs",
+      "publisher": "Git project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "aws-operational-excellence",
+      "title": "Operational Excellence Pillar — AWS Well-Architected Framework",
+      "url": "https://docs.aws.amazon.com/wellarchitected/latest/operational-excellence-pillar/welcome.html",
+      "publisher": "Amazon Web Services",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "podman-docs",
+      "title": "Podman Documentation",
+      "url": "https://docs.podman.io/",
+      "publisher": "Podman project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "nginx-docs",
+      "title": "nginx Documentation",
+      "url": "https://nginx.org/en/docs/",
+      "publisher": "nginx project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "systemd-docs",
+      "title": "systemd Documentation",
+      "url": "https://www.freedesktop.org/software/systemd/man/latest/systemd.html",
+      "publisher": "systemd project",
+      "accessed": "2026-12-16"
+    }
+  ]
+}

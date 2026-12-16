@@ -1,0 +1,1357 @@
+{
+  "schema_version": 1,
+  "id": "cloud-infrastructure-capstone",
+  "title": "Cloud Infrastructure Capstone",
+  "description": "Provider-neutral cloud deployment architecture project: requirements, components, networking, IAM, storage/backups, IaC/CI-CD, monitoring, scaling, cost, rubric and optional local lab.",
+  "content": [
+    {
+      "type": "text",
+      "text": "You now have the building blocks of cloud infrastructure: service and deployment models, virtualization and containers, virtual networking and identity, durable storage and backups, Infrastructure as Code and CI/CD, automated operations, observability and reliability/cost trade-offs. The capstone asks you to combine them into one coherent, provider-neutral deployment architecture and an operations plan that another person could review, challenge and eventually implement."
+    },
+    {
+      "type": "heading",
+      "text": "Learning objectives"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Translate a small service scenario into functional requirements, non-functional requirements, assumptions and scope boundaries.",
+        "Design an architecture with explicit component responsibilities, service-model choices, VM versus container rationale and failure behavior.",
+        "Produce a network/subnet/firewall table, least-privilege IAM and secrets approach, and a threat/shared-responsibility analysis.",
+        "Design durable storage, independent backups, RTO/RPO recovery and a tested restore/rollback runbook.",
+        "Define deployment/IaC/CI-CD, monitoring/SLO/alerting, scaling, capacity and cost plans, then validate the design with a rubric."
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "note",
+      "title": "Before you start",
+      "content": [
+        {
+          "type": "text",
+          "text": "Complete lessons 1–9 or keep them open as references, and bring the Operating Systems & Linux and Computer Networking prerequisites. This capstone is a design and documentation project with an optional isolated local-lab path using a VM or rootless container engine; it requires no commercial cloud account, paid resources or privileged production access. VΞRN never provisions infrastructure, executes configurations, connects to cloud accounts or collects your project files."
+        }
+      ]
+    },
+    {
+      "type": "definition",
+      "items": [
+        {
+          "term": "Requirements",
+          "definition": "Statements of what a system must do and how well it must do it, including functional behavior, qualities, constraints and assumptions."
+        },
+        {
+          "term": "Functional requirement (FR)",
+          "definition": "A specific capability or behavior the system must provide, such as public note reading or authenticated editing."
+        },
+        {
+          "term": "Non-functional requirement (NFR)",
+          "definition": "A quality or constraint such as availability, security, performance, RTO/RPO, cost, operability or compliance."
+        },
+        {
+          "term": "Assumption",
+          "definition": "A stated belief or condition the design depends on, such as expected user load, team skills or provider behavior; assumptions must be explicit and revisited."
+        },
+        {
+          "term": "Scope boundary",
+          "definition": "What the design includes and excludes, preventing accidental assumptions about out-of-scope features or responsibilities."
+        },
+        {
+          "term": "Architecture diagram",
+          "definition": "A clear drawing or structured table showing users, entry points, components, networks, data flows, boundaries and dependencies with a legend."
+        },
+        {
+          "term": "Component responsibility",
+          "definition": "The job, data handled, dependencies, failure behavior and owner of each architecture building block."
+        },
+        {
+          "term": "Architecture decision record (ADR)",
+          "definition": "A short document capturing an architectural decision, context, considered options, chosen option, consequences and status."
+        },
+        {
+          "term": "Runbook",
+          "definition": "A documented operational procedure with prerequisites, steps, expected results, verification, rollback and escalation for a task or failure scenario."
+        },
+        {
+          "term": "Risk",
+          "definition": "A possible event or condition that could harm confidentiality, integrity, availability, cost, compliance or users, with likelihood/impact and mitigation or acceptance."
+        },
+        {
+          "term": "Trade-off",
+          "definition": "An explicit balance between competing benefits and costs, such as availability versus spend, simplicity versus isolation or consistency versus latency."
+        },
+        {
+          "term": "Cost estimate",
+          "definition": "An explicit calculation of expected monthly/total spend with provider-neutral or quoted price assumptions, quantities, excluded charges and confidence/assumptions."
+        },
+        {
+          "term": "RTO / RPO",
+          "definition": "Maximum acceptable time to restore service and maximum acceptable data loss measured in time; they drive backup, replication, architecture and runbook design."
+        },
+        {
+          "term": "SLI / SLO",
+          "definition": "A user-relevant measured Service Level Indicator and its target Service Level Objective over a window, used with an error budget to manage reliability."
+        },
+        {
+          "term": "Error budget",
+          "definition": "The allowed unreliability implied by an SLO (100% minus the target), used to balance release velocity and reliability work."
+        },
+        {
+          "term": "Shared responsibility",
+          "definition": "The split of provider and customer duties for security and operations; the customer remains responsible for data, identities, configuration and the layers it manages."
+        },
+        {
+          "term": "Blast radius",
+          "definition": "The scope of impact if a component, credential or change fails; reduced through segmentation, least privilege, backups, canary rollouts and careful limits."
+        },
+        {
+          "term": "Recovery / rollback plan",
+          "definition": "The tested procedure to restore data or service and revert an unsuccessful change, including decision triggers, authority, communication and verification."
+        },
+        {
+          "term": "Provider-neutral reasoning",
+          "definition": "Designing around generic capabilities and trade-offs, labelling provider-specific examples, and avoiding dependence on a single vendor's product names or marketing claims."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Project brief: provider-neutral cloud deployment architecture"
+    },
+    {
+      "type": "text",
+      "text": "Design a small reliable deployment for a chosen service. The recommended scenario is a community notes site with an API and database, but you may adapt it to a small library catalogue, student project tracker or non-profit information site if you keep the scale comparable. Your architecture must include at least one VM or container component, a managed storage capability, segmented networking, identity and access management, a deployment/Infrastructure as Code workflow, monitoring and a backup/recovery plan. The result is a professional design report with explicit trade-offs, risks, cost assumptions and a troubleshooting/recovery runbook."
+    },
+    {
+      "type": "text",
+      "text": "The example scenario below is a complete baseline you can use directly or adapt. If you choose another scenario, preserve the same rigor: explicit users, functional and non-functional requirements, measurable targets, safety boundaries and a realistic small budget. The design must remain provider-neutral; when you mention a provider-specific product or price as an example, label it clearly and explain why the generic capability is needed."
+    },
+    {
+      "type": "heading",
+      "text": "Worked scenario and requirements"
+    },
+    {
+      "type": "text",
+      "text": "The community library wants a small notes service where visitors can read published notes and approved editors can sign in to create, edit and attach small files. The volunteer technical team has Linux and networking fundamentals but limited time and a modest budget; the service is important but not life-critical. The example targets at most a few hundred active readers, up to roughly 20 requests per second at peak, about 20 GB of attachments in the first year and two volunteer administrators. Your own assumptions may differ, but write them down and keep the design proportional."
+    },
+    {
+      "type": "table",
+      "caption": "Example requirements and acceptance targets",
+      "columns": [
+        "ID",
+        "Requirement / target",
+        "Design implication to demonstrate",
+        "Evidence in your report"
+      ],
+      "rows": [
+        [
+          "FR1",
+          "Visitors read notes over HTTPS at a public domain; approved editors authenticate and can create/edit notes and upload attachments up to a documented size limit",
+          "Public entry point and TLS; application authentication/authorization; upload validation, object storage and quotas",
+          "User flow, API/auth description, TLS/certificate plan, storage policy"
+        ],
+        [
+          "FR2",
+          "The service is maintainable by a small volunteer team and can be rebuilt from version-controlled configuration",
+          "Simple provider-neutral components, Infrastructure as Code, documented deployment pipeline, runbook and least-privilege roles",
+          "Component table, IaC module layout, pipeline sketch, runbook"
+        ],
+        [
+          "NFR1",
+          "Availability target: 99.5% of monthly valid API/web requests succeed, measured at the edge over a 30-day window",
+          "Error budget 216 minutes/month; multi-zone stateless app tier, health checks, monitoring and explicit handling of remaining single points",
+          "SLO definition, error-budget calculation, failure-domain/SPOF analysis"
+        ],
+        [
+          "NFR2",
+          "RPO ≤ 15 minutes for database content and ≤ 24 hours for attachments if backup/versioning is explicitly justified; RTO ≤ 4 hours for the service",
+          "Database automated backups/PITR or frequent consistent backups; versioned/independent object storage copies; rebuildable infrastructure; tested restore steps",
+          "Storage/backup table, RTO/RPO mapping, restore runbook and test result"
+        ],
+        [
+          "NFR3",
+          "Security and privacy: TLS in transit, encryption at rest where supported, no public admin SSH/database ports, private application/data tiers, least-privilege roles, secret rotation and redacted logs",
+          "Public load balancer only in public subnet; application and database in private/isolated subnets; security groups; IAM role matrix; secret manager; risk/shared-responsibility note",
+          "Network/firewall rule table, role/secrets table, threat and shared-responsibility analysis"
+        ],
+        [
+          "NFR4",
+          "Deployments are reviewed, repeatable and recoverable; every production release can be rolled back or fixed forward with known steps",
+          "Git-reviewed IaC and application code, immutable artifact promotion, plan/approval, staging verification, release/rollback decision rules and backup checks",
+          "CI/CD pipeline sketch, environment/state plan, rollback/restore runbook"
+        ],
+        [
+          "NFR5",
+          "Costs are understood and controlled within a modest illustrative budget; resource choices are justified and no learner is required to create a paid account",
+          "Cost worksheet with explicit assumptions, tagged resources, budgets, right-sizing from expected load, retention/lifecycle choices and reliability-cost trade-offs",
+          "Monthly cost worksheet, budget controls and assumptions/limitations"
+        ],
+        [
+          "NFR6",
+          "Operators can detect user-visible failures, diagnose them with evidence and learn from incidents without relying on one person",
+          "SLI/SLO dashboards, symptom-based alerts with owners/runbooks, structured logs/metrics/traces, health checks, documented escalation and blameless postmortem process",
+          "Monitoring/SLO/alert table, incident workflow, runbook and on-call/team plan"
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "text": "Trace each requirement to a design element and an evidence artifact. If you choose to defer a requirement (for example, a cross-region disaster recovery site), state that explicitly as a limitation or future extension with the risk accepted, rather than implying it exists. A good report distinguishes what is required for launch from optional extensions and shows why the scope is feasible for a beginner team."
+    },
+    {
+      "type": "heading",
+      "text": "Architecture and component responsibilities"
+    },
+    {
+      "type": "text",
+      "text": "Choose the smallest set of components that meets the requirements with understandable failure behavior. The worked example uses a single region with two availability zones: a public layer-7 HTTPS load balancer, two stateless application instances running rootless containers on small Linux VMs (or an equivalent managed container platform, which you may compare in an ADR), a managed relational database with automated backups and point-in-time recovery where available, and object storage for attachments/static assets. Provider-neutral conceptual equivalents are fine; the important point is explaining which layer is VM, container or managed service and who manages each responsibility."
+    },
+    {
+      "type": "table",
+      "caption": "Example component responsibilities (adapt to your chosen scenario)",
+      "columns": [
+        "Component",
+        "Responsibility and technology choice",
+        "Failure behavior / redundancy",
+        "Shared-responsibility notes"
+      ],
+      "rows": [
+        [
+          "DNS and public HTTPS entry",
+          "Public DNS name and TLS certificate; public load balancer in public subnets across two zones terminates TLS and routes only required paths",
+          "DNS resolves to provider front end; load balancer health checks remove unhealthy app targets; certificate renewal automated and monitored",
+          "Provider runs DNS/LB infrastructure; team owns record/certificate configuration, TLS policy, list of exposed ports and renewal alerts"
+        ],
+        [
+          "Application tier",
+          "2+ stateless rootless container instances on small Linux VMs across two zones (or managed container runtime); app manages auth, note logic and API; sessions/state stored externally or in signed tokens with revocation plan",
+          "Load balancer distributes across healthy instances; readiness checks gate traffic; autoscaling optional with min 2/max documented; app instances rebuild from immutable image + automation",
+          "Provider runs hypervisor/VM or managed runtime; team patches guest OS/container runtime or base image, controls image supply chain, app auth, secrets and resource limits"
+        ],
+        [
+          "Data tier",
+          "Managed relational database in isolated/private subnets across zone design supported by provider; app connects with least-privilege database user over TLS",
+          "Provider handles managed failover/replication where offered; automated backups/PITR configured; team tests restore and monitors storage/connections; single points documented honestly",
+          "Provider secures managed service infrastructure; team owns schema, database users, encryption/backup retention, network access, patching config and restore verification"
+        ],
+        [
+          "Attachment/static storage",
+          "Object storage bucket(s) for uploads and public static assets; application uses scoped workload identity to read/write only allowed prefixes",
+          "Versioning/lifecycle and independent backup copy protect against overwrite/deletion; static delivery may use CDN later",
+          "Provider operates storage durability/replication; team controls bucket policies, encryption, lifecycle, public-access block, backup copies, key/credential scope"
+        ],
+        [
+          "Identity, secrets and audit",
+          "SSO/MFA for humans where available; short-lived federated roles for workload and pipeline; secret manager for database/app credentials; centralized audit logs",
+          "No shared static keys in repo/images; break-glass path with MFA/approval/alerting; access reviews and rotation; logs retained in protected storage",
+          "Provider secures identity service; team configures roles/policies, MFA enforcement, secret rotation, least privilege and reviews access"
+        ],
+        [
+          "Automation and operations",
+          "Git repository with IaC modules, app Containerfile, pipeline definitions, runbooks and decision records; managed monitoring/logging/tracing",
+          "IaC recreates environment; pipeline promotes tested artifact; dashboards/alerts and runbooks guide response; backups/restore drills verify recovery",
+          "Team owns pipeline permissions, reviews, monitoring configuration, patching, on-call/escalation and documentation; provider supplies platform capabilities"
+        ]
+      ]
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "+-- Client browser --+\n|  HTTPS / DNS     |\n+--------+---------+\n         v\n+---------------------------+       +----------------------------------+\n| Public HTTPS load balancer|       | Public subnets (2 AZs)           |\n| TLS termination, health   |<----->| Internet gateway -> LB only      |\n+-----------+---------------+       +----------------------------------+\n            |  private port 8080\n            v\n+---------------------------+       +----------------------------------+\n| Private app tier (2 AZs)  | ----> | Object storage (attachments,     |\n| rootless containers/VMs   |       | static assets, versioned/lifecycle)|\n| stateless, autoscaled     |       +----------------------------------+\n+-----------+---------------+                      |\n            |  TLS 5432                           +--> independent backup copy\n            v\n+---------------------------+       +----------------------------------+\n| Private isolated data tier| ----> | Automated backups / PITR         |\n| managed relational DB     |       +----------------------------------+\n+---------------------------+                      |\n                                                  +--> off-site immutable copy\n\nObservability and automation span all tiers: logs, metrics, traces, health checks,\nIaC state/config, pipeline roles, secret manager and audit logs. No public SSH\nto app/database tiers; administrators use a controlled VPN/session path."
+    },
+    {
+      "type": "text",
+      "text": "This ASCII diagram is a starting point, not a required layout. In your report include a clear diagram with a legend for zones, subnets, trust boundaries, traffic paths and backup paths; tables can accompany it for accessibility. Explain why you chose containers versus VMs (for example, two stateless containers on VMs with Podman/systemd are simple and reinforce portability; a managed container platform adds capability and cost; direct VMs without containers are also acceptable if justified). Compare at least one rejected alternative in an ADR so the reader sees trade-offs rather than a single predetermined answer."
+    },
+    {
+      "type": "heading",
+      "text": "Network, identity and security design"
+    },
+    {
+      "type": "text",
+      "text": "Design networking around least exposure and explicit flows. Use a private RFC 1918 (and optionally planned IPv6) address space, subnets across at least two availability zones for the public entry, private application tier and isolated data tier, and route tables that give only the public ingress subnets a path to the Internet gateway. Private application subnets should reach the Internet only through a NAT gateway or approved private endpoints if package/API egress is required, and the data tier should have no Internet default route unless a specific provider architecture requires it and compensating controls exist. Reserve room in CIDRs for growth and ensure no overlap with on-premises, partner or VPN networks."
+    },
+    {
+      "type": "table",
+      "caption": "Example subnet and routing plan (10.30.0.0/16; adapt as needed)",
+      "columns": [
+        "Tier / zones",
+        "Example CIDR / AZ",
+        "Route table summary",
+        "Contents and exposure"
+      ],
+      "rows": [
+        [
+          "Public ingress, AZ A",
+          "10.30.10.0/24 (AZ-A)",
+          "Local VPC route; 0.0.0.0/0 to Internet gateway",
+          "Load balancer nodes only; no app or database instances with public addresses"
+        ],
+        [
+          "Public ingress, AZ B",
+          "10.30.11.0/24 (AZ-B)",
+          "Local VPC route; 0.0.0.0/0 to Internet gateway",
+          "Load balancer nodes only; provider may require additional free addresses"
+        ],
+        [
+          "Private app, AZ A/B",
+          "10.30.20.0/24, 10.30.21.0/24",
+          "Local VPC route; 0.0.0.0/0 to NAT gateway or private endpoints for controlled egress",
+          "2+ stateless app instances; no public addresses; ingress only from load balancer security group on app port"
+        ],
+        [
+          "Isolated data, AZ A/B",
+          "10.30.30.0/24, 10.30.31.0/24",
+          "Local VPC route only; database service endpoint/private access as designed; no Internet gateway route",
+          "Managed database subnet group; ingress on database port only from app security group"
+        ],
+        [
+          "Management access",
+          "Via VPN/session service, separate documented path or small controlled subnet if needed",
+          "No broad Internet route to SSH/management ports",
+          "Administrators use SSO/MFA/session logging; break-glass documented; no shared keys"
+        ],
+        [
+          "Reserve/growth",
+          "Unallocated ranges in 10.30.0.0/16",
+          "Documented before use",
+          "Plan for future services/AZs; avoid overlaps and document provider-reserved addresses"
+        ]
+      ]
+    },
+    {
+      "type": "table",
+      "caption": "Example firewall rules and rationale (security-group style)",
+      "columns": [
+        "Source",
+        "Destination",
+        "Port / protocol",
+        "Rationale and extra controls"
+      ],
+      "rows": [
+        [
+          "Internet clients",
+          "Public load balancer",
+          "TCP 443",
+          "Serve HTTPS only with valid certificate and modern TLS; optionally redirect port 80 if explicitly desired; enable logs/rate limits"
+        ],
+        [
+          "Load balancer",
+          "Private app instances",
+          "TCP 8080",
+          "Internal forwarding only; app trusts forwarded headers only from trusted LB; readiness/health endpoint protected"
+        ],
+        [
+          "Application instances",
+          "Managed database",
+          "TCP 5432",
+          "Database access with strong app user, TLS to DB where available, no broad subnet-wide rule; use security-group reference"
+        ],
+        [
+          "Application instances",
+          "NAT gateway / private endpoints",
+          "TCP 443 to approved destinations",
+          "Controlled outbound patching/API access; restrict egress where possible; don't allow arbitrary admin services"
+        ],
+        [
+          "Administrators (via VPN/session service)",
+          "Management services only",
+          "Required admin ports only",
+          "SSO/MFA, short-lived certificates/keys, session logging, approval for break-glass; never 0.0.0.0/0 SSH"
+        ],
+        [
+          "Any",
+          "Application/database/management public addresses",
+          "Denied by default",
+          "No public management ports; document monitoring for denied/unusual traffic"
+        ]
+      ]
+    },
+    {
+      "type": "table",
+      "caption": "Example IAM role and secrets matrix",
+      "columns": [
+        "Principal",
+        "Allowed scope",
+        "Explicitly not allowed",
+        "Authentication / lifecycle"
+      ],
+      "rows": [
+        [
+          "Application workload identity",
+          "Read specific DB password secret; read/write app bucket prefix; publish logs/metrics; read required config",
+          "IAM changes, billing, broad bucket access, other environments, database superuser, static admin keys",
+          "Short-lived workload role/federation; rotate secret via manager; scoped policies; audit usage"
+        ],
+        [
+          "CI/CD deployer role",
+          "Plan/apply approved IaC stack and deploy app artifact for a named environment within resource tags/scope",
+          "Broad account admin, IAM escalation, unrelated data deletion, unrestricted production approvals",
+          "Federated from protected pipeline branch/environment, manual approval for prod, short-lived sessions, deployment audit log"
+        ],
+        [
+          "Auditor/read-only",
+          "View metrics, logs metadata, configuration and resource inventory for assigned scope",
+          "Read secret plaintext, mutate resources, change retention/keys",
+          "SSO+MFA; least data; access review; read-only role"
+        ],
+        [
+          "Break-glass administrator",
+          "Emergency recovery approved for a specific incident",
+          "Routine daily use or automation",
+          "Hardware-backed MFA, ticket/approval, session recording, alerting on use, expiry and post-use review"
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "text": "Include a short threat and shared-responsibility note. Identify likely risks for this scenario—stolen editor credentials, misconfigured public bucket, SSRF to instance metadata, secret leakage in logs or images, DDoS/abuse, accidental backup deletion, single-zone database outage, lost encryption key, a volunteer leaving with an admin account—and map each to a mitigation and residual risk. State plainly what the provider secures (facilities, physical hosts, managed-service internals, provider control plane) and what your team still owns (data classification, IAM, secrets, bucket policies, guest/application patching, TLS/renewal, monitoring, backups, restore drills, user support and legal compliance). Do not claim a VPN is anonymous, TLS makes content trustworthy, or an SLA guarantees zero downtime."
+    },
+    {
+      "type": "heading",
+      "text": "Storage, backup and recovery plan"
+    },
+    {
+      "type": "text",
+      "text": "Map every data store to its backup method, independence, retention and restore test. The goal is not merely to create copies but to recover within the stated RTO/RPO after realistic failures, including deletion, corruption, credential compromise and loss of an availability zone or account. For the example database, choose automated managed backups with PITR if the provider offers it (or implement a consistent backup schedule and log shipping with documented RPO); for attachments/static assets, use object versioning/lifecycle plus an independent backup copy to separate storage/credentials, with at least one offline or immutable retention copy for important data following 3-2-1-1-0. Rebuilding application VMs is fast only if the image, configuration and IaC are versioned and tested; keep infrastructure definitions and needed dependency artifacts available outside a failed environment."
+    },
+    {
+      "type": "table",
+      "caption": "Example backup, retention and recovery plan",
+      "columns": [
+        "Data / component",
+        "Primary store",
+        "Independent backup / copy method",
+        "Retention & protection",
+        "RPO / RTO target",
+        "Restore test evidence"
+      ],
+      "rows": [
+        [
+          "Notes database",
+          "Managed relational DB on persistent encrypted storage",
+          "Automated backups plus PITR/transaction logs; export/backup copied to separate storage/account with immutable retention where appropriate",
+          "Daily/weekly/monthly retention per policy; encrypted with separately managed keys; access restricted; lifecycle review",
+          "RPO ≤ 15 min (PITR); RTO ≤ 4 hours for service",
+          "Quarterly restore into isolation; run integrity checks and application smoke tests; record duration and gaps"
+        ],
+        [
+          "Attachments and static assets",
+          "Object storage bucket with versioning and private/public access policy as appropriate",
+          "Cross-bucket/account or independent copy with lifecycle and retention; keep offline/immutable copy for critical assets",
+          "Versioning lifecycle keeps needed history; old versions expire; deletion permissions separated from app role; MFA delete/object lock where supported",
+          "RPO ≤ 24 hours if stated and accepted; critical accepted uploads within minutes via versioning; RTO within 4 hours",
+          "Restore deleted/overwritten sample object; verify checksum, application access and lifecycle behavior"
+        ],
+        [
+          "VM images, containers and configuration",
+          "Versioned image registry with immutable digests; IaC Git repository; configuration/runbooks",
+          "Trusted image history and Git remotes/backups; release artifacts retained; no secrets in images/repos",
+          "Retain released versions per rollback policy; protect repository and registry credentials; dependency mirror/provenance as needed",
+          "RTO fits within 4-hour service target; rebuild and verification measured in drill",
+          "Rebuild staging from IaC + images in a lab; confirm health checks, monitoring and configuration"
+        ],
+        [
+          "Secrets and encryption keys",
+          "Secret manager/key management service",
+          "Recovery procedures/escrow/backup keys per provider design; break-glass access documented separately",
+          "Least privilege, MFA/approval, rotation, audit; never store only on the server being protected",
+          "Support key recovery/rotation without compromising RPO/RTO",
+          "Test rotating a non-critical key/secret and confirm app continues; verify recovery access with authorized personnel"
+        ],
+        [
+          "Monitoring/audit logs",
+          "Provider/system log stores with retention policy",
+          "Export important audit logs to protected separate storage where required",
+          "Retention matches investigation/legal needs; restrict access; redact sensitive fields",
+          "Available after incident for investigation",
+          "Verify a sample investigation query using logs/metrics/traces and check retention settings"
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "text": "A practical restore runbook should state who can declare recovery, how to isolate the affected environment (for example prevent further writes or stop bad deployment), where backups/keys live, exact restore commands or provider runbook references, how to verify database integrity and application behavior, how to repoint DNS/load balancer traffic, how to communicate and how to record timeline/postmortem actions. Keep provider runbook commands as references rather than guessing syntax; verify at least conceptually or in a local lab. Test restore to the isolated recovery/target environment before switching production; never run a restore over the only good copy as an exercise."
+    },
+    {
+      "type": "heading",
+      "text": "Deployment and operations design"
+    },
+    {
+      "type": "text",
+      "text": "Your deployment plan should show how the entire environment is recreated from version-controlled definitions. Organize Infrastructure as Code into modules for network, compute, data/storage, identity and monitoring, with separate state and credentials for staging and production; pin provider/module versions; store state in an encrypted, locked backend with backups; and require reviewed plans before apply. Build one immutable application artifact per commit, promote the exact digest/version through staging to production, and use a pipeline with validation, tests, plan review, staging smoke tests, production approval, controlled rollout and rollback criteria. Keep secrets in a secret manager or runtime injection and use short-lived federated credentials rather than long-lived keys in CI."
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "# Illustrative repository/module layout (conceptual, not executable)\nnotes-platform/\n  app/                     # application source, Containerfile, tests\n  infrastructure/\n    modules/network/       # virtual network, subnets, routes, gateways\n    modules/compute/       # app instances/load balancer, scaling policy\n    modules/data/          # database settings, object buckets, backup policy\n    modules/identity/      # workload/deployer/auditor roles and policies\n    modules/observability/ # dashboards, alerts, log/metric/trace config\n    environments/staging/  # separate state, variables, approvals, budget tags\n    environments/prod/     # separate state, credentials, change gates\n  runbooks/                # incident, restore, break-glass and rollback docs\n  docs/adr/                # architecture decision records\n# Pipeline stages: validate/test -> build image -> plan/review -> deploy staging\n# -> verify smoke tests -> approve -> deploy prod -> verify -> update runbook"
+    },
+    {
+      "type": "table",
+      "caption": "Pipeline and environment promotion sketch",
+      "columns": [
+        "Stage",
+        "Staging target",
+        "Production target",
+        "Gate / evidence"
+      ],
+      "rows": [
+        [
+          "Validate and test",
+          "Run syntax/policy checks, unit/integration tests and image scanning on every change",
+          "Same checks required; no environment-specific rebuild",
+          "Required status checks, test reports, no secrets in artifacts"
+        ],
+        [
+          "Build artifact",
+          "Build once from reviewed commit; tag with version and immutable digest; sign/record provenance where feasible",
+          "Promote the exact staging-tested digest; never rebuild different bytes for production",
+          "Digest, version, changelog and signed/recorded provenance"
+        ],
+        [
+          "Infrastructure plan",
+          "Generate staging plan; review creates/updates/destroys and cost impact",
+          "Generate production plan after staging success; require explicit approval for destructive or IAM/network changes",
+          "Saved/reviewed plan, reviewer identity, change record, state lock"
+        ],
+        [
+          "Deploy and verify staging",
+          "Apply approved plan/deploy artifact in isolated staging environment; run smoke tests, migration checks and load-check subset",
+          "Not deployed yet",
+          "Health checks, error/latency metrics, backup check, test results; stop on failure"
+        ],
+        [
+          "Deploy and verify production",
+          "Not applicable after staging passes",
+          "Apply approved production plan and controlled rollout (canary/rolling/blue-green); verify SLI/error logs/health; roll back or fix forward using runbook if unhealthy",
+          "Approval audit, deployment logs, SLO metrics, rollback/forward-fix record and post-deploy verification"
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "text": "Decide and document rollback and incident roles for a small volunteer team: who approves a production change, who is authorized to roll back, how to reach a second person, what constitutes an incident and when to break glass. Use expand-and-contract database migrations so application rollback remains safe with the previous version. Treat infrastructure apply failures with state inspection and forward fixes rather than hand-editing resources; treat data corruption with restore runbooks and backup verification, not application rollback alone."
+    },
+    {
+      "type": "heading",
+      "text": "Monitoring, reliability, scaling and cost"
+    },
+    {
+      "type": "text",
+      "text": "Monitoring must measure the user-visible service, not just whether VMs are powered on. Define SLIs and SLOs for the public API/web journey (for example 99.5% of valid requests succeed at the edge over a rolling 30-day window, plus a latency target such as 95% of requests under 500 ms). The availability error budget for the worked example is 0.5% of 43,200 minutes = 216 minutes per 30-day month. Combine external synthetic checks and client-visible error measurement with application metrics, structured logs and traces correlated by request/trace IDs; monitor certificate expiry, backup job freshness, database capacity/connections, storage growth, queue depth (if any), DNS and load-balancer health. Route alerts by severity to the responsible owner with clear threshold/window, runbook and escalation; keep capacity/resource warnings as tickets rather than pages."
+    },
+    {
+      "type": "text",
+      "text": "Reliability analysis should list each dependency and failure domain, including the single managed database if it is not multi-zone, NAT gateway/egress path, single zone, identity provider, DNS, certificate renewal, backup keys and the volunteer team's availability. Explain which single points are accepted for launch with mitigation/risk and which must be resolved before production. Keep the stateless app tier horizontally scalable with a minimum of two instances across zones, readiness/liveness checks and clear scale-out/scale-in policies; scale the database by measured tuning/vertical sizing and provider-managed replication/PITR first, and make caching or queues deliberate with invalidation/backpressure and idempotency plans.",
+      "source_ref": "aws-reliability"
+    },
+    {
+      "type": "table",
+      "caption": "Example SLI/SLO and alert plan",
+      "columns": [
+        "Signal / SLI",
+        "SLO / target",
+        "Measurement / source",
+        "Alert and response",
+        "Runbook / owner"
+      ],
+      "rows": [
+        [
+          "Successful valid API/web requests ratio",
+          "99.5% over rolling 30 days (error budget 216 min/month)",
+          "Edge/load-balancer and application metrics; denominator rules documented for 4xx/5xx/client cancellations",
+          "Page if success ratio below target for 5–10 min or fast burn; triage recent releases, DB/LB errors, logs/traces",
+          "Notes API errors; on-call volunteer/owner; rollback or failover steps"
+        ],
+        [
+          "Request latency: p95",
+          "95% of valid requests complete under 500 ms over rolling 7 days",
+          "Load-balancer/app histogram metrics; traces for slow spans",
+          "Warn/page if p95 elevated with error ratio or sustained; inspect DB queries, connection pool, cold starts",
+          "Performance runbook; tuning/scale-out/rollback"
+        ],
+        [
+          "Readiness/health and synthetic user journey",
+          "All production targets healthy in ≥2 zones; public HTTPS journey succeeds from at least two probe locations",
+          "Health endpoints, external probes, load-balancer target health",
+          "Page on down/unhealthy targets or journey failure; ensure traffic draining and replace/rollback",
+          "Instance recovery/load balancer runbook"
+        ],
+        [
+          "Backup freshness and restore readiness",
+          "Expected backups present within schedule; quarterly restore test recorded passing",
+          "Backup job metadata/checksums independent of source system; restore-test log",
+          "Page/ticket on missed backup or failed restore test with deadline; investigate before next backup cycle",
+          "Backup/restore runbook; owner and documented key access"
+        ],
+        [
+          "Database capacity, connections and storage growth",
+          "Headroom above forecast peak; no reaching quotas/disk limits without action",
+          "Managed DB CPU/memory/storage/connections; app pool metrics",
+          "Ticket/capacity alert with forecast date; right-size or tune before saturation",
+          "Capacity planning notes and cost review"
+        ],
+        [
+          "Certificate and DNS expiry/failure",
+          "Renew before expiry with margin; DNS records resolve as expected",
+          "Certificate expiry probe, DNS monitoring, change calendar",
+          "Ticket/page in advance of expiry; automated renewal verification and manual fallback",
+          "Renewal runbook and authoritative account access"
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "text": "Scaling and capacity assumptions should connect to the requirements: for the small notes site, 2 app instances cover baseline and zone failure, and an optional autoscaling maximum (for example 4–6) can cover burst demand if load tests show linear scaling and database connections remain bounded. Database scaling should be tested before raising app concurrency; if a managed DB connection limit becomes a bottleneck, add connection pooling/replica reads or vertical scale rather than adding app instances blindly. A load test in an isolated environment should measure latency/error behavior and resource usage, not just throughput. Cost analysis should list every recurring component, quantity assumption, unit price source (labelled fictional teaching rates if no real quote), monthly estimate and cost-control action; include backup/retention and network egress so cheap compute does not hide expensive storage or data transfer."
+    },
+    {
+      "type": "table",
+      "caption": "Capstone cost worksheet template (replace rates with your assumptions/quotes)",
+      "columns": [
+        "Cost line",
+        "Quantity / assumption",
+        "Rate assumption (state source; fictional if illustrative)",
+        "Monthly estimate",
+        "Control / trade-off"
+      ],
+      "rows": [
+        [
+          "Application compute",
+          "2 baseline small instances across zones; optional max 6 via autoscaling",
+          "State provider rate or use illustrative example",
+          "Calculate quantity × rate",
+          "Right-size from load test; min 2 for zone availability; committed discount only for stable baseline if appropriate"
+        ],
+        [
+          "Managed database",
+          "Smallest instance meeting tested connections/CPU/storage; include backups/PITR",
+          "State rate; note backup retention charges",
+          "Calculate",
+          "Monitor CPU/connections/storage; scale from measurements; don't remove PITR needed for RPO"
+        ],
+        [
+          "Block storage and snapshots",
+          "Database/volume GB plus snapshot retention",
+          "State per-GB-month and snapshot rates",
+          "Calculate",
+          "Lifecycle retention; remove orphan volumes; keep required backups"
+        ],
+        [
+          "Object storage and requests",
+          "Attachments/static GB plus versions/requests/archival",
+          "State rates and lifecycle policy",
+          "Calculate",
+          "Lifecycle cold tier for old versions; versioning retention balanced against recovery needs"
+        ],
+        [
+          "Independent backup copy",
+          "Off-site/immutable backup GB per retention",
+          "State rate; include separate account/location costs",
+          "Calculate",
+          "Retain per policy; archive tiers; never delete required recovery copies"
+        ],
+        [
+          "Load balancer/public entry",
+          "One HTTPS load balancer; certificates/domain",
+          "State rate; domain/certificate fees separately",
+          "Calculate",
+          "Consolidate entry points; monitor traffic; keep health checks/TLS"
+        ],
+        [
+          "Data transfer / egress",
+          "Expected outbound GB + cross-zone replication/requests",
+          "State per-GB rates and zones",
+          "Calculate",
+          "Cache/CDN/compression where justified; keep app traffic inside same region; avoid unnecessary cross-region replication"
+        ],
+        [
+          "Observability and logs",
+          "Metrics, logs, traces, retention/sampling assumptions",
+          "State rate/allowance; trace/log volume depends on traffic",
+          "Calculate",
+          "Retention/sampling per investigation/privacy needs; avoid high-cardinality waste; preserve audit logs"
+        ],
+        [
+          "Contingency / total",
+          "Contingency plus sum of lines; list excluded support/taxes",
+          "Explicit total with assumptions",
+          "Total monthly estimate",
+          "Set budget alerts/thresholds; compare actual bill monthly; adjust plans and update document"
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "text": "The cost worksheet in your report should state clearly that rates are assumptions or provider quotes and that units, support, taxes, free-tier rules and traffic variability can change the result. Identify the top two cost drivers and one action to examine each without compromising SLOs/RPO/RTO. Also show a reliability-cost trade-off: what capability (multi-zone app tier, database PITR, independent immutable backup, monitoring) you chose to pay for and why, and what lower-cost or higher-cost alternative you rejected."
+    },
+    {
+      "type": "heading",
+      "text": "Progressive implementation stages"
+    },
+    {
+      "type": "steps",
+      "items": [
+        {
+          "title": "Stage 1 — Define scenario, requirements and safety boundaries",
+          "content": [
+            {
+              "type": "text",
+              "text": "Write the organisation/service context, users, expected load, data classification, functional and non-functional requirements, SLO/RTO/RPO targets, budget assumptions, scope exclusions and authorization boundaries. Use the requirements table as a living checklist; mark every example assumption you adopted or changed."
+            }
+          ]
+        },
+        {
+          "title": "Stage 2 — Choose components, service models and an architecture diagram",
+          "content": [
+            {
+              "type": "text",
+              "text": "Decide which parts are VMs, containers, managed PaaS/IaaS or SaaS, and why (cost, team skill, operational burden, portability, failure needs). Draw a labelled diagram with zones/trust boundaries and a component responsibility table including failure behavior, owner and shared-responsibility notes. Record at least one rejected alternative in an ADR."
+            }
+          ]
+        },
+        {
+          "title": "Stage 3 — Design networking, identity and security",
+          "content": [
+            {
+              "type": "text",
+              "text": "Plan non-overlapping CIDRs/subnets across zones, route tables and gateways. Write a firewall rule table with source, destination, port, purpose and denial of admin exposure. Define IAM roles, federation/MFA, secrets/keys, rotation, audit logging, metadata/SSRF controls and a threat/shared-responsibility note with residual risks."
+            }
+          ]
+        },
+        {
+          "title": "Stage 4 — Design storage, backup, recovery and rollback",
+          "content": [
+            {
+              "type": "text",
+              "text": "Map every data store to block/file/object storage, consistency and encryption needs. Specify independent backup methods, 3-2-1-1-0 retention, key custody, RTO/RPO mapping, restore procedure, decision authorities, verification and test cadence. Describe rollback for deployments, infrastructure and destructive data changes separately."
+            }
+          ]
+        },
+        {
+          "title": "Stage 5 — Design deployment, IaC, CI/CD and operations",
+          "content": [
+            {
+              "type": "text",
+              "text": "Sketch repository/IaC module boundaries, state backend/encryption/locking, environment separation and approval flow. Define pipeline stages from validation/tests to artifact build, infrastructure plan, staging verification, production rollout and rollback. Specify idempotent automation, inventory/tags, patch cadence, runbooks, access reviews and break-glass process."
+            }
+          ]
+        },
+        {
+          "title": "Stage 6 — Define observability, reliability, scaling and cost",
+          "content": [
+            {
+              "type": "text",
+              "text": "Choose a small set of user-relevant SLIs/SLOs and calculate error budget. Define dashboards, structured logs/metrics/traces, health checks, alert thresholds/durations/owners/runbooks and incident/postmortem process. Analyze failure domains/SPOFs, propose scaling/capacity/load-test assumptions, and complete the cost worksheet with price assumptions and controls."
+            }
+          ]
+        },
+        {
+          "title": "Stage 7 — Validate, self-assess and present",
+          "content": [
+            {
+              "type": "text",
+              "text": "Check every requirement maps to a component and evidence; recompute subnet/CIDR and error-budget/cost math; ensure backups are independent and restores tested conceptually/in local lab; confirm least privilege, no public admin ports, no secret exposure and bounded claims. Ask a peer to trace one allowed flow and one failure scenario using only your report/runbook, then update gaps and complete the rubric."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Safe conceptual alternatives and optional local lab"
+    },
+    {
+      "type": "text",
+      "text": "You do not need a commercial cloud account, credit card, paid resource or privileged access to complete this project. The required deliverable is the architecture and operations report, which can be completed entirely conceptually using tables and diagrams. If you want hands-on practice, use a disposable local virtual machine or an isolated host with rootless Podman and local files/directories for volumes, and simulate small pieces such as serving a static/API container locally, backing up a SQLite test database, restoring it, or writing an IaC/automation skeleton that passes formatting/validation/plan checks without applying to paid infrastructure. Label every local experiment and never expose it to the open Internet without authorization and security hardening."
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "# Read-only/local-lab checks useful for a small optional experiment on your own machine\n# Only test services you own or are authorised to inspect; output varies by host.\npodman info\npodman images\npodman ps -a\nip -brief address\ndf -h\nsystemctl status --no-pager 2>/dev/null || true\ncurl -fsS http://127.0.0.1:8080/healthz   # only if you built an owned local lab service\n# Optional local backup/restore drill for a disposable SQLite test database:\n# sqlite3 /tmp/notes-lab/app.db \".backup '/tmp/notes-lab/backup/app.db'\"\n# sqlite3 /tmp/notes-lab/backup/app.db \"PRAGMA integrity_check;\"\n# Never run cloud-provisioning CLI applies from this project against a paid account\n# without understanding billing, scope, security and authorization."
+    },
+    {
+      "type": "text",
+      "text": "If you run an optional local lab, keep it isolated and disposable: use rootless containers or a local VM, avoid privileged containers or mounting host root/engine sockets, bind test ports to 127.0.0.1, store no real personal data or production credentials, snapshot/backup before experiments and remove resources afterward. A local single-host lab does not prove cloud high availability, IAM policy behavior, managed backup retention or provider quotas; document those as conceptual assumptions and do not overclaim test results. VΞRN never runs these commands or connects to any environment."
+    },
+    {
+      "type": "heading",
+      "text": "Expected results and validation guidance"
+    },
+    {
+      "type": "text",
+      "text": "Your final deliverable is a clearly structured design report (plus optional diagrams/media and local lab notes) that a reviewer can follow without prior knowledge of your choices. Use the checklist below as the expected result and traceability table; every row should point to a concrete section, table, diagram or ADR. Validate calculations and claims explicitly before submitting."
+    },
+    {
+      "type": "table",
+      "caption": "Capstone deliverables and validation checklist",
+      "columns": [
+        "Deliverable",
+        "Must contain",
+        "Self-check validation"
+      ],
+      "rows": [
+        [
+          "Context and requirements",
+          "Scenario, users, load/page/data assumptions, FR/NFRs with measurable targets, scope/exclusions, safety/budget boundaries and requirement traceability",
+          "Every requirement maps to a component/evidence; assumptions explicit; no missing SLO/RTO/RPO/cost target; no commercial account required"
+        ],
+        [
+          "Architecture and component choices",
+          "Diagram with zones/trust boundaries/legend, responsibility table, VM vs container/service-model rationale, rejected alternative/ADR and failure behavior",
+          "Each component has owner, failure mode, recovery and shared-responsibility note; no unexplained single points; provider examples labelled"
+        ],
+        [
+          "Network and firewall plan",
+          "CIDR/subnet/AZ/route table, public/private/isolated tiers, gateways/load balancer, firewall rule table and denied-flow rationale",
+          "No overlapping CIDRs; only intended public entry; no 0.0.0.0/0 admin/database ports; return paths/routing consistent"
+        ],
+        [
+          "IAM, secrets and security",
+          "Role matrix with least privilege, human/workload/pipeline/break-glass identities, secret manager/rotation, audit logs, threat and shared-responsibility analysis",
+          "No shared/static keys in repo/images/logs; MFA/approval for high privilege; metadata/SSRF and residual risks addressed; bounded claims"
+        ],
+        [
+          "Storage, backup and recovery",
+          "Primary store choices, independent backup/immutable copy plan, retention, 3-2-1-1-0, key management, RTO/RPO mapping, restore/rollback runbook and test plan",
+          "Backups independent of source failure domain/credentials; RPO/RTO math matches backup cadence/tooling; restore is verified in isolation; no same-array snapshot as sole backup"
+        ],
+        [
+          "Deployment, IaC and operations",
+          "Repository/module layout, state backend/encryption/locking, environment isolation/promotion, pipeline stages/approvals, artifact digest, secret handling, patch/access review/runbook process",
+          "No secrets in code/state/images; pipeline uses short-lived scoped credentials; plan review prevents destructive surprises; rollback/forward-fix and migrations considered"
+        ],
+        [
+          "Monitoring, SLO and alerting",
+          "SLIs/SLOs/window, error-budget calculation, logs/metrics/traces/health checks, dashboards, actionable alerts with durations/owners/runbooks, incident/postmortem flow",
+          "Measures user-visible health; alerts require clear action; telemetry redacts sensitive data and controls cardinality/retention; health checks don't cause restart loops"
+        ],
+        [
+          "Reliability, scaling and cost",
+          "Failure-domain/SPOF analysis, redundancy/failover/backup choices, capacity forecast/load-test plan, autoscaling min/max/metrics, cost worksheet with rate sources/assumptions and controls",
+          "Availability/cost arithmetic correct; independent-failure assumptions stated; scaling preserves baseline zones and stateful limits; cost controls preserve backups/security/monitoring; commitments/spot risks explained"
+        ],
+        [
+          "Documentation, ADRs and rubric",
+          "Concise report structure, diagrams/tables, decision records, risk/limitations, optional lab notes labelled, completed self-assessment and peer-review notes",
+          "A peer can trace allowed and denied flows and one failure scenario; all claims labelled/bounded; no secrets/personal data; rubric gaps identified honestly"
+        ]
+      ]
+    },
+    {
+      "type": "list",
+      "items": [
+        "Recompute every CIDR: subnets fall inside the virtual network prefix, do not overlap, leave provider/reserved addresses and growth room, and route tables match the intended public/private/isolated behavior.",
+        "Check every IAM role and firewall rule for least privilege: no broad wildcard actions/resources unless explicitly justified, no long-lived keys in repositories/images, no public SSH/database/admin consoles, and break-glass has MFA/approval/audit/expiry.",
+        "Verify recovery: identify the independent copy, storage account/key separation, retention/immutability, RPO/RTO consistency and restore test evidence. A snapshot on the same system, replication of accidental deletions or an untested backup is not sufficient.",
+        "Verify observability and reliability: SLIs measure user-visible outcomes, error budgets are calculated, alerts have owners/runbooks/actions, health checks are safe, single points are resolved or explicitly accepted with risk, and load/cost assumptions are labelled.",
+        "Have another learner trace one normal request, one denied access and one failure/restore scenario using only your diagrams, tables and runbook; update ambiguous addresses, missing permissions, unverified assumptions or steps that rely on undocumented knowledge."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Completion rubric"
+    },
+    {
+      "type": "table",
+      "caption": "Self-assessment rubric for the cloud deployment architecture capstone",
+      "columns": [
+        "Criterion",
+        "Meets expectations",
+        "Needs work"
+      ],
+      "rows": [
+        [
+          "Requirements and scope",
+          "Clear scenario, users, load/data assumptions, measurable FR/NFRs, SLO/RTO/RPO/cost targets, scope exclusions and safety/budget boundaries",
+          "Vague requirements, untraceable features, missing assumptions or unrealistic/unsafe production actions"
+        ],
+        [
+          "Architecture and component choices",
+          "Diagram and responsibility table explain VM/container/managed choices, failure behavior, rejected alternative/ADR and shared responsibility; provider examples labelled",
+          "Boxes without responsibilities, unexplained single points, provider lock-in treated as neutral or VM/container trade-offs ignored"
+        ],
+        [
+          "Network and firewall design",
+          "Correct non-overlapping CIDRs/subnets across zones, coherent routes, layered controls and explicit firewall table with denied admin exposure",
+          "Overlapping subnets, public app/database/SSH exposure, missing return paths, stateless/stateful confusion or no rule rationale"
+        ],
+        [
+          "IAM, secrets and security",
+          "Least-privilege role matrix, federation/MFA, secret manager/rotation, no baked keys, audit/break-glass, metadata/SSRF and threat/shared-responsibility analysis",
+          "Wildcard admin, shared/static keys, secrets in code/images, ignored metadata risk or unsupported security guarantees"
+        ],
+        [
+          "Storage, backup and recovery",
+          "Appropriate block/file/object stores, independent retained immutable backup, key protection, consistent RPO/RTO mapping, tested restore/rollback runbook",
+          "Snapshot on same disk called backup, replication treated as backup, no restore test, inconsistent RPO/RTO or lost-key risk"
+        ],
+        [
+          "Deployment, IaC and operations",
+          "Versioned IaC modules, protected state, environment separation, reviewed plans, immutable artifact promotion, staged CI/CD, safe secret handling, patch/access/runbook process",
+          "Manual snowflake deploy, unreviewed apply, secrets in repo, rebuild per environment, no rollback/migration or privileged automation safety"
+        ],
+        [
+          "Monitoring, SLO and alerting",
+          "User-relevant SLIs/SLOs/error budget, logs/metrics/traces/health checks, actionable alerts with duration/owner/runbook, privacy/retention considered, incident/postmortem flow",
+          "Vanity metrics/CPU-only pages, alert fatigue, missing error-budget math, sensitive telemetry or health checks causing restart loops"
+        ],
+        [
+          "Reliability, scaling and cost",
+          "Explicit failure-domain/SPOF analysis, justified redundancy/failover, capacity/autoscaling assumptions including stateful limits, correct cost worksheet with rate assumptions and safeguards preserved",
+          "Unsupported availability guarantees, ignored stateful scaling limits, overprovisioning/idle waste, or cost cuts that remove backups/security/monitoring"
+        ],
+        [
+          "Documentation, validation and reflection",
+          "Clear report, diagram/table consistency, ADRs, limitations/risks, optional lab notes labelled, peer-trace validation and honest rubric reflection",
+          "Inconsistent addresses/flows, unverified claims, missing assumptions, no peer review or unclear/untested procedures"
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Optional extensions"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Implement a small local version on a disposable VM or rootless Podman lab: serve a static/API container on 127.0.0.1, use a local named volume for a test database, back it up, delete the container and restore in isolation; document differences from cloud high availability.",
+        "Simulate an instance failure or bad release in a local lab and practise the rollback/forward-fix procedure and postmortem timeline. Do not claim this tests cloud provider failover.",
+        "Write an OpenTofu IaC skeleton for your modules and run formatting/validation/plan in an isolated local provider context without apply to any paid account; explain plan output and state protection.",
+        "Write architecture decision records comparing two options, such as containers on VMs versus a managed container platform or a single-zone database versus multi-zone/PITR, including cost and operational trade-offs.",
+        "Design a disaster recovery extension to a second region or provider with RTO/RPO, replication, DNS failover, cost and consistency analysis; mark it as an extension with explicit risks and cost.",
+        "Add a local Prometheus/OpenTelemetry/monitoring exercise for a lab service and write one symptom-based alert plus dashboard/runbook mapping to your SLI; keep telemetry free of personal data.",
+        "Create a CI workflow skeleton with lint, tests, secret scanning, container build and release checklist (no production cloud credentials); document branch protection and approval rules."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Check your understanding"
+    },
+    {
+      "type": "ordering",
+      "prompt": "Put the capstone design workflow in a logical order.",
+      "items": [
+        {
+          "id": "validate",
+          "text": "Check traceability, math, SPOFs, security, cost and peer review against the rubric"
+        },
+        {
+          "id": "requirements",
+          "text": "Define scenario, users, assumptions, functional/non-functional requirements, SLO/RTO/RPO and budget boundaries"
+        },
+        {
+          "id": "deploy",
+          "text": "Sketch IaC modules, state, CI/CD pipeline, environment promotion, secret handling and rollback"
+        },
+        {
+          "id": "choices",
+          "text": "Choose VM/container/managed components, draw the architecture and record responsibilities and an ADR"
+        },
+        {
+          "id": "observe",
+          "text": "Define SLIs/SLOs/error budget, telemetry/health checks/alerts, scaling/capacity and cost worksheet"
+        },
+        {
+          "id": "backup",
+          "text": "Map storage, independent backups, retention, RTO/RPO, restore/rollback runbook and test plan"
+        },
+        {
+          "id": "network",
+          "text": "Design subnet/routing/firewall rules, IAM roles, secrets, audit and threat/shared-responsibility notes"
+        }
+      ],
+      "answer": [
+        "requirements",
+        "choices",
+        "network",
+        "backup",
+        "deploy",
+        "observe",
+        "validate"
+      ],
+      "explanation": "A coherent architecture starts from explicit requirements and component choices, designs network/identity/security and storage/backup recovery, defines deployment/IaC/operations, adds monitoring/reliability/scaling/cost, then validates traceability, math, risks and peer review against the rubric.",
+      "hint": "Start with requirements and architecture choices, then network/identity, data recovery, deployment, observability/scaling/cost, and final validation."
+    },
+    {
+      "type": "choice",
+      "prompt": "A capstone team proposes two stateless app instances across two availability zones behind an HTTPS load balancer, a provider-managed relational database with automated backups and PITR, versioned object storage for attachments, and reviewed IaC pipeline deployment. Which justification is strongest?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "The choices map directly to the stated availability and RPO/RTO targets with a small operational team, with the managed database and independent backups/recovery still requiring explicit configuration and restore tests",
+          "feedback": "Correct: the design connects requirements to service choices and shared responsibilities; managed services still need customer configuration, monitoring and restore verification."
+        },
+        {
+          "id": "b",
+          "text": "Managed services mean the provider is responsible for all security, backups, availability and legal compliance, so no further work is needed",
+          "feedback": "Managed services share responsibility; the customer still owns identities, network rules, secrets, data classification, retention/restore testing and application security."
+        },
+        {
+          "id": "c",
+          "text": "Running the database as a single SQLite file on one app VM would be strictly better because it removes managed-service cost and needs no backups",
+          "feedback": "A single local SQLite file would create a single point of failure, complicate zero-downtime scaling/failover and still require independent backups/restore; it does not meet the stated NFRs without major additional design."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "The strongest design justification traces measurable availability/RPO/RTO/operability/cost requirements to appropriate components and acknowledges that managed services still leave the customer responsible for configuration, identities, network rules, backup/restore verification and application security. Avoid assuming a managed service removes all work or that a single local file is automatically cheaper/safer.",
+      "hint": "Which justification ties requirements to architecture, acknowledges shared responsibility and avoids unsupported guarantees?"
+    },
+    {
+      "type": "matching",
+      "prompt": "Match each capstone requirement with the most appropriate control or design response.",
+      "pairs": [
+        {
+          "left": "Serve public HTTPS safely without exposing app or database administration",
+          "right": "Public load balancer in public subnets; private app and isolated data tiers; TLS with valid certificates; no 0.0.0.0/0 SSH/database ports"
+        },
+        {
+          "left": "Meet RPO ≤ 15 minutes and RTO ≤ 4 hours for database content",
+          "right": "Automated database backups/PITR (or consistent frequent backups/log shipping), independent protected copy, documented restore drill and measured timing"
+        },
+        {
+          "left": "Prevent a compromised CI/CD pipeline from broadly administering production",
+          "right": "Federated short-lived deployer role scoped to the app stack, protected branch/approval, encrypted locked state and audit logging; no static admin keys"
+        },
+        {
+          "left": "Detect user-visible failures and slow requests with clear response",
+          "right": "Edge/app SLIs/SLOs, metrics/logs/traces correlated by trace ID, readiness/health checks and symptom alerts with owner/runbook"
+        }
+      ],
+      "explanation": "Public HTTPS with private tiers requires load balancing, subnet routing and firewall rules; RPO/RTO requires backup/PITR consistency plus independent copies and tested restores; pipeline safety needs scoped short-lived deployment identity and approvals; user-visible reliability requires SLIs/SLOs with correlated telemetry and actionable alerts.",
+      "hint": "Separate network exposure, data recovery, deployment identity and observability/alerting responsibilities."
+    },
+    {
+      "type": "fill_blank",
+      "prompt": "Complete the documentation term: a short record of an architectural decision, its context, considered options, consequences and status is called an architecture decision ______.",
+      "content": [
+        {
+          "blank": true,
+          "accept": [
+            "record"
+          ],
+          "size": 6
+        },
+        "."
+      ],
+      "explanation": "An Architecture Decision Record (ADR) documents the context, considered options, chosen decision, consequences and status of an architectural choice. It makes trade-offs reviewable and helps future maintainers understand why the design looks as it does.",
+      "hint": "The acronym is ADR: Architecture Decision Record."
+    },
+    {
+      "type": "text_input",
+      "prompt": "The capstone's example availability SLO is 99.5% over a 30-day month of 43,200 minutes. How many minutes of downtime fit in the monthly error budget? Enter just the number.",
+      "accept": [
+        "216"
+      ],
+      "explanation": "0.5% of 43,200 minutes = 0.005 × 43,200 = 216 minutes, or 3.6 hours per 30-day month. The error budget quantifies how much unreliability the SLO allows and should guide monitoring, alerting and reliability investment.",
+      "compare": "numeric",
+      "hint": "Error budget = 100% - 99.5% = 0.5%; multiply 0.005 × 43,200.",
+      "placeholder": "number",
+      "input": "number"
+    },
+    {
+      "type": "choice",
+      "prompt": "Which backup design best satisfies independent recovery for the capstone's attachments and database?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "Consistent database backups/PITR copied to separate protected storage with restricted/immutable retention, versioned object storage plus an off-site/independent backup copy, separately protected keys and scheduled restore tests",
+          "feedback": "Correct: independent copies, separate access/keys, retention/immutability and restore tests protect against deletion, corruption, ransomware and account/zone loss."
+        },
+        {
+          "id": "b",
+          "text": "A single snapshot on the primary database disk and no off-site copy, because snapshots are fast",
+          "feedback": "A same-disk/same-system snapshot shares the failure domain, credentials and deletion risk and does not satisfy independent recovery."
+        },
+        {
+          "id": "c",
+          "text": "Database replication to one replica under the same administrator account, with no independent copy or restore test",
+          "feedback": "Replication helps availability but propagates deletions/corruption and shares account risk; it is not a backup without independent retained copies and tested restore."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "Independent recovery needs consistent backups (PITR/application-aware) on separate storage with separate credentials/keys, immutable/offline retention where appropriate, and verified restore tests within RTO/RPO. Same-system snapshots, replication alone or untested copies do not cover deletion, corruption, ransomware and account compromise.",
+      "hint": "What failures must be survivable, and how independent are the credentials, keys, storage and restore verification?"
+    },
+    {
+      "type": "choice",
+      "prompt": "Which cost-control practice best preserves reliability and security while controlling cloud spend?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "Tag resources by owner/environment, set budget alerts and quotas, right-size from measured usage, apply lifecycle retention to snapshots/logs and choose pricing commitments only for stable workloads—while keeping required backups, zone redundancy and monitoring",
+          "feedback": "Correct: FinOps uses visibility, ownership, measurement and lifecycle controls while preserving reliability/security requirements."
+        },
+        {
+          "id": "b",
+          "text": "Delete all backups and snapshots immediately and disable monitoring to minimize the monthly bill",
+          "feedback": "Removing backups and observability destroys recovery and detection capability; savings come from transferring catastrophic risk, not optimization."
+        },
+        {
+          "id": "c",
+          "text": "Move the only production database onto interruptible spot capacity with no failover because it is cheaper",
+          "feedback": "Spot can be reclaimed; a critical stateful database without failover/checkpointing risks outage and data loss despite lower compute price."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "Sound cost control combines tagging/ownership, budgets/quotas, right-sizing from metrics, snapshot/log lifecycle policies, idle-resource cleanup and appropriate pricing commitments while preserving backups, redundancy and monitoring. Cutting backups, observability or critical failover trades away essential reliability/security.",
+      "hint": "Which option controls waste without removing recovery, availability or observability safeguards?"
+    },
+    {
+      "type": "choice",
+      "prompt": "Which statement about the capstone's architectural claims is most appropriate?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "State assumptions and provider-neutral reasoning, label provider-specific examples and fictional prices, define measurable SLIs/RTO/RPO, and avoid claiming guarantees like zero downtime or 100% availability without evidence",
+          "feedback": "Correct: defensible architecture documentation is explicit about assumptions, trade-offs, shared responsibility and bounded claims; it does not invent guarantees."
+        },
+        {
+          "id": "b",
+          "text": "Because the app runs in two zones, the service is guaranteed 100% available with zero data loss",
+          "feedback": "Two zones improve fault tolerance for some failures but do not eliminate correlated failures, app bugs, human error or data loss; zero downtime/data loss requires explicit evidence and is rarely absolute."
+        },
+        {
+          "id": "c",
+          "text": "The provider's SLA guarantees the application's 99.5% SLO, so the team need not test restores, monitor user requests or handle shared responsibilities",
+          "feedback": "Provider SLAs cover provider services with remedies/exclusions, not the customer's application SLO, restore tests, monitoring or shared security duties."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "Good architecture reports bound claims: state assumptions, label provider examples and price assumptions, derive SLOs/RTO/RPO, show evidence and trade-offs, and avoid zero-downtime/100%-availability or responsibility-transfer myths. Design for failures and verify recovery; provider SLAs do not guarantee your application.",
+      "hint": "Which statement avoids unsupported guarantees and makes assumptions, evidence and shared responsibility explicit?"
+    },
+    {
+      "type": "heading",
+      "text": "Recap"
+    },
+    {
+      "type": "callout",
+      "variant": "key-points",
+      "title": "Remember these ideas",
+      "content": [
+        {
+          "type": "text",
+          "text": "A defensible cloud architecture starts from explicit requirements, measurable SLO/RTO/RPO and budget/security assumptions, maps every requirement to components and evidence, and records trade-offs and rejected alternatives in ADRs."
+        },
+        {
+          "type": "text",
+          "text": "Choose VM, container and managed service boundaries deliberately; document component ownership, shared responsibility and failure behavior. Design least-exposure networks across zones with non-overlapping CIDRs, explicit route/firewall tables and denied admin exposure."
+        },
+        {
+          "type": "text",
+          "text": "Use least-privilege IAM with MFA/federation, short-lived workload/pipeline identities, secret managers/rotation, audit logs, metadata/SSRF safeguards and break-glass controls; never bake secrets into code/images or rely on network location as identity."
+        },
+        {
+          "type": "text",
+          "text": "Design durable storage with independent protected backups, 3-2-1-1-0 retention/immutability, key custody, consistent RTO/RPO mapping and tested restore/rollback runbooks—application rollback is not data recovery."
+        },
+        {
+          "type": "text",
+          "text": "Make deployment reproducible with versioned IaC, protected state, reviewed plans, immutable artifact promotion and staged CI/CD; define user-visible SLIs/SLOs, actionable alerts, capacity/scaling and an explicit cost worksheet with controls that preserve safeguards; validate with peer review and the rubric."
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "content": [
+        "The Library has system, virtualization, automation, storage and observability references for the capstone: ",
+        {
+          "type": "link",
+          "text": "Proxmox VE",
+          "href": "library/proxmox-ve/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "KVM",
+          "href": "library/kvm/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "bhyve",
+          "href": "library/bhyve/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "Podman",
+          "href": "library/podman/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "nginx",
+          "href": "library/nginx/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "TLS",
+          "href": "library/tls/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "firewalld",
+          "href": "library/firewalld/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "OpenSSH",
+          "href": "library/openssh/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "ZFS",
+          "href": "library/zfs/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "Btrfs",
+          "href": "library/btrfs/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "TrueNAS",
+          "href": "library/truenas/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "OpenMediaVault",
+          "href": "library/openmediavault/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "Debian",
+          "href": "library/debian/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "Ubuntu",
+          "href": "library/ubuntu/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "Ansible",
+          "href": "library/ansible/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "OpenTofu",
+          "href": "library/opentofu/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "Kubernetes",
+          "href": "library/kubernetes/"
+        },
+        " and ",
+        {
+          "type": "link",
+          "text": "Prometheus",
+          "href": "library/prometheus/"
+        },
+        ". You have completed Cloud & Infrastructure; continue with provider-neutral architecture practice, Cybersecurity & Privacy for deeper threat modelling, or Data & Databases for backup and relational design depth."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Finishing Cloud and Infrastructure"
+    }
+  ],
+  "sources": [
+    {
+      "id": "nist-800-145",
+      "title": "NIST SP 800-145 — The NIST Definition of Cloud Computing",
+      "url": "https://csrc.nist.gov/pubs/sp/800/145/final",
+      "publisher": "National Institute of Standards and Technology",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "nist-800-207",
+      "title": "NIST SP 800-207 — Zero Trust Architecture",
+      "url": "https://csrc.nist.gov/pubs/sp/800/207/final",
+      "publisher": "National Institute of Standards and Technology",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "nist-800-34",
+      "title": "NIST SP 800-34 Rev. 1 — Contingency Planning Guide for Federal Information Systems",
+      "url": "https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final",
+      "publisher": "National Institute of Standards and Technology",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "aws-wa",
+      "title": "AWS Well-Architected Framework",
+      "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html",
+      "publisher": "Amazon Web Services",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "aws-reliability",
+      "title": "Reliability Pillar — AWS Well-Architected Framework",
+      "url": "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/welcome.html",
+      "publisher": "Amazon Web Services",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "aws-cost",
+      "title": "Cost Optimization Pillar — AWS Well-Architected Framework",
+      "url": "https://docs.aws.amazon.com/wellarchitected/latest/cost-optimization-pillar/welcome.html",
+      "publisher": "Amazon Web Services",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "opentofu-docs",
+      "title": "OpenTofu Documentation",
+      "url": "https://opentofu.org/docs/",
+      "publisher": "OpenTofu project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "kubernetes-docs",
+      "title": "Kubernetes Documentation",
+      "url": "https://kubernetes.io/docs/home/",
+      "publisher": "The Kubernetes Authors",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "prometheus-docs",
+      "title": "Prometheus Documentation",
+      "url": "https://prometheus.io/docs/introduction/overview/",
+      "publisher": "Prometheus project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "ansible-docs",
+      "title": "Ansible Documentation",
+      "url": "https://docs.ansible.com/ansible/latest/index.html",
+      "publisher": "Red Hat / Ansible community",
+      "accessed": "2026-12-16"
+    }
+  ]
+}
