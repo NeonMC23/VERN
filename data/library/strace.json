@@ -1,0 +1,97 @@
+{
+  "id": "strace",
+  "name": "strace",
+  "type": "application",
+  "category": "Application",
+  "summary": "A Linux diagnostics and debugging tool that traces system calls and signals made by processes, with filtering, timing and attach-to-process support.",
+  "tags": [
+    "development",
+    "debugging-and-code-quality",
+    "system-tracing",
+    "linux"
+  ],
+  "status": "active",
+  "platforms": [
+    "Linux"
+  ],
+  "license": "LGPL-2.1-or-later",
+  "content": {
+    "introduction": "A Linux diagnostics and debugging tool that traces system calls and signals made by processes, with filtering, timing and attach-to-process support. This entry covers a debugging, profiling, runtime-analysis or code-quality tool, its scope and where it fits in a development and CI workflow.",
+    "what_is_it": "strace is associated with strace project and contributors. It is catalogued here as a debugger, profiler, sanitizer or code-quality tool for debugging system calls, filesystem/network issues and process behavior on Linux. Its summary and feature list capture the main purpose, audience and capability boundaries.",
+    "key_capabilities": {
+      "overview": "Main capabilities and characteristics recorded for strace.",
+      "capabilities": [
+        "System call and signal tracing with path/file descriptor decoding",
+        "Filtering by syscall, PID, path, signal and time",
+        "Timing summaries, fault injection and process attach/detach"
+      ]
+    },
+    "how_it_works": "Debuggers inspect execution state, profilers measure time or resource use, sanitizers detect memory or concurrency errors during execution and linters or static analyzers inspect code for defects and style rules. Each tool has blind spots; combine evidence from tests, logs and production monitoring with the appropriate diagnostic approach.",
+    "ecosystem_and_integrations": "Tools integrate with compilers, editors, IDEs, CI systems and language ecosystems through debug adapters, compiler instrumentation, plugin rules and report formats. Coverage varies by language version and platform. Structured relationships below point to compatible or complementary entries in this Library.",
+    "compatibility_and_platforms": "Documented platform metadata: Linux. Support depends on operating system, CPU architecture, language/runtime version and debug symbols or compiler flags. Some tools add runtime overhead or require specific build modes; inspect the official documentation for supported targets and limitations. Platform support, architecture requirements and version compatibility should be confirmed in official documentation for the release being evaluated.",
+    "licensing_and_business_model": "LGPL-2.1-or-later. It is open-source software: source code can be inspected, modified and redistributed under the stated license. Hosted or commercial editions may add paid features or support.",
+    "privacy_and_control": "Runs locally on hardware you control, so project files and execution can stay on your machine. Network features, updates, extensions or account services may still contact external servers depending on defaults and settings; review telemetry, update and extension behavior for sensitive work.",
+    "advantages": [
+      "Very effective for diagnosing missing files, permissions, network calls and hangs",
+      "Low setup overhead with no application rebuild required"
+    ],
+    "disadvantages": [
+      "Linux-specific and can generate huge trace volumes on busy processes",
+      "Adds overhead and may expose sensitive arguments; tracing production processes can affect timing/security"
+    ],
+    "who_is_it_for": "strace is intended for developers and quality engineers who need to diagnose defects, performance problems or code-quality risks. It fits especially when the project needs debugging system calls, filesystem/network issues and process behavior on Linux and the listed platform, licensing and workflow constraints match the team.",
+    "who_is_it_not_for": "Teams that cannot accept the first limitation above (Linux-specific and can generate huge trace volumes on busy processes) should compare alternatives before adopting strace. It is also a poor fit when its documented platform or licensing model conflicts with project requirements.",
+    "verdict": "strace is a credible option for debugging system calls, filesystem/network issues and process behavior on Linux. Compare it against the related alternatives below on license, platform support, workflow fit, maintenance and data-control needs; the right choice depends on the project rather than a universal ranking."
+  },
+  "relations": [
+    {
+      "id": "ltrace",
+      "name": "ltrace",
+      "relation": "alternative"
+    },
+    {
+      "id": "perf",
+      "name": "perf",
+      "relation": "alternative"
+    },
+    {
+      "id": "bpftrace",
+      "name": "bpftrace",
+      "relation": "alternative"
+    },
+    {
+      "id": "linux-kernel",
+      "name": "Linux kernel",
+      "relation": "related"
+    }
+  ],
+  "links": {
+    "homepage": "https://strace.io/",
+    "documentation": "https://man7.org/linux/man-pages/man1/strace.1.html",
+    "source_repository": "https://github.com/strace/strace"
+  },
+  "sources": [
+    {
+      "title": "Official website",
+      "url": "https://strace.io/",
+      "type": "official_site",
+      "publisher": "strace project and contributors",
+      "accessed": "2026-12-16"
+    },
+    {
+      "title": "Official documentation",
+      "url": "https://man7.org/linux/man-pages/man1/strace.1.html",
+      "type": "official_documentation",
+      "publisher": "strace project and contributors",
+      "accessed": "2026-12-16"
+    },
+    {
+      "title": "Official source repository",
+      "url": "https://github.com/strace/strace",
+      "type": "source_repository",
+      "publisher": "strace project and contributors",
+      "accessed": "2026-12-16"
+    }
+  ],
+  "last_verified": "2026-12-16"
+}

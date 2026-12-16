@@ -1,0 +1,102 @@
+{
+  "id": "address-sanitizer",
+  "name": "AddressSanitizer (ASan)",
+  "type": "application",
+  "category": "Application",
+  "summary": "A compiler-based runtime memory error detector that catches buffer overflows, use-after-free, stack overflows and related C/C++ memory bugs with relatively low overhead.",
+  "tags": [
+    "development",
+    "debugging-and-code-quality",
+    "sanitizer",
+    "memory-analysis"
+  ],
+  "status": "active",
+  "platforms": [
+    "Linux",
+    "macOS",
+    "Windows",
+    "BSD"
+  ],
+  "license": "Apache-2.0 with LLVM exception",
+  "content": {
+    "introduction": "A compiler-based runtime memory error detector that catches buffer overflows, use-after-free, stack overflows and related C/C++ memory bugs with relatively low overhead. This entry covers a debugging, profiling, runtime-analysis or code-quality tool, its scope and where it fits in a development and CI workflow.",
+    "what_is_it": "AddressSanitizer (ASan) is associated with LLVM Project and contributors. It is catalogued here as a debugger, profiler, sanitizer or code-quality tool for testing C/C++ programs for memory safety during development and CI fuzzing. Its summary and feature list capture the main purpose, audience and capability boundaries.",
+    "key_capabilities": {
+      "overview": "Main capabilities and characteristics recorded for AddressSanitizer (ASan).",
+      "capabilities": [
+        "Detects out-of-bounds, use-after-free, double-free and invalid stack accesses",
+        "Works with Clang and GCC instrumentation and shadow memory",
+        "LeakSanitizer integration and stack traces at failure"
+      ]
+    },
+    "how_it_works": "Debuggers inspect execution state, profilers measure time or resource use, sanitizers detect memory or concurrency errors during execution and linters or static analyzers inspect code for defects and style rules. Each tool has blind spots; combine evidence from tests, logs and production monitoring with the appropriate diagnostic approach.",
+    "ecosystem_and_integrations": "Tools integrate with compilers, editors, IDEs, CI systems and language ecosystems through debug adapters, compiler instrumentation, plugin rules and report formats. Coverage varies by language version and platform. Structured relationships below point to compatible or complementary entries in this Library.",
+    "compatibility_and_platforms": "Documented platform metadata: Linux, macOS, Windows, BSD. Support depends on operating system, CPU architecture, language/runtime version and debug symbols or compiler flags. Some tools add runtime overhead or require specific build modes; inspect the official documentation for supported targets and limitations. Platform support, architecture requirements and version compatibility should be confirmed in official documentation for the release being evaluated.",
+    "licensing_and_business_model": "Apache-2.0 with LLVM exception. It is open-source software: source code can be inspected, modified and redistributed under the stated license. Hosted or commercial editions may add paid features or support.",
+    "privacy_and_control": "Runs locally on hardware you control, so project files and execution can stay on your machine. Network features, updates, extensions or account services may still contact external servers depending on defaults and settings; review telemetry, update and extension behavior for sensitive work.",
+    "advantages": [
+      "Finds memory bugs early with far less overhead than full binary instrumentation",
+      "Integrates with compilers, tests and fuzzing workflows"
+    ],
+    "disadvantages": [
+      "Not a production runtime; overhead and shadow-memory use affect performance and memory",
+      "Only reports errors on executed paths and misses some uninitialized-value issues handled by other tools"
+    ],
+    "who_is_it_for": "AddressSanitizer (ASan) is intended for developers and quality engineers who need to diagnose defects, performance problems or code-quality risks. It fits especially when the project needs testing C/C++ programs for memory safety during development and CI fuzzing and the listed platform, licensing and workflow constraints match the team.",
+    "who_is_it_not_for": "Teams that cannot accept the first limitation above (Not a production runtime; overhead and shadow-memory use affect performance and memory) should compare alternatives before adopting AddressSanitizer (ASan). It is also a poor fit when its documented platform or licensing model conflicts with project requirements.",
+    "verdict": "AddressSanitizer (ASan) is a credible option for testing C/C++ programs for memory safety during development and CI fuzzing. Compare it against the related alternatives below on license, platform support, workflow fit, maintenance and data-control needs; the right choice depends on the project rather than a universal ranking."
+  },
+  "relations": [
+    {
+      "id": "valgrind",
+      "name": "Valgrind",
+      "relation": "alternative"
+    },
+    {
+      "id": "thread-sanitizer",
+      "name": "ThreadSanitizer (TSan)",
+      "relation": "alternative"
+    },
+    {
+      "id": "undefined-behavior-sanitizer",
+      "name": "UndefinedBehaviorSanitizer (UBSan)",
+      "relation": "alternative"
+    },
+    {
+      "id": "heaptrack",
+      "name": "Heaptrack",
+      "relation": "alternative"
+    },
+    {
+      "id": "clang-llvm",
+      "name": "Clang/LLVM",
+      "relation": "related"
+    },
+    {
+      "id": "gcc",
+      "name": "GCC",
+      "relation": "related"
+    }
+  ],
+  "links": {
+    "homepage": "https://clang.llvm.org/docs/AddressSanitizer.html",
+    "documentation": "https://github.com/google/sanitizers/wiki/AddressSanitizer"
+  },
+  "sources": [
+    {
+      "title": "Official website",
+      "url": "https://clang.llvm.org/docs/AddressSanitizer.html",
+      "type": "official_site",
+      "publisher": "LLVM Project and contributors",
+      "accessed": "2026-12-16"
+    },
+    {
+      "title": "Official documentation",
+      "url": "https://github.com/google/sanitizers/wiki/AddressSanitizer",
+      "type": "official_documentation",
+      "publisher": "LLVM Project and contributors",
+      "accessed": "2026-12-16"
+    }
+  ],
+  "last_verified": "2026-12-16"
+}

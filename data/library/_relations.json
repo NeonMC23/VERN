@@ -14,6 +14,12 @@
       "cpp",
       "fortran"
     ],
+    "address-sanitizer": [
+      "heaptrack",
+      "thread-sanitizer",
+      "undefined-behavior-sanitizer",
+      "valgrind"
+    ],
     "agama": [
       "opensuse-leap"
     ],
@@ -204,6 +210,7 @@
       "perl",
       "powershell",
       "ruby",
+      "shellcheck",
       "zsh"
     ],
     "bazaar": [
@@ -237,6 +244,10 @@
       "omnios",
       "smartos"
     ],
+    "biome": [
+      "eslint",
+      "prettier"
+    ],
     "bitbucket": [
       "aws-codecommit",
       "azure-devops",
@@ -244,6 +255,9 @@
       "gitlab",
       "rhodecode",
       "sourcetree"
+    ],
+    "black": [
+      "ruff"
     ],
     "blackarch": [
       "arch-linux"
@@ -272,6 +286,10 @@
     "bootc": [
       "bazzite",
       "universal-blue"
+    ],
+    "bpftrace": [
+      "perf",
+      "strace"
     ],
     "brisk-menu": [
       "ubuntu-mate"
@@ -400,13 +418,23 @@
       "linux-mint"
     ],
     "clang-llvm": [
+      "address-sanitizer",
+      "clang-tidy",
       "cmake",
       "emscripten",
       "go-toolchain",
       "intel-oneapi",
+      "lldb",
       "msvc",
       "rust-toolchain",
-      "spack"
+      "spack",
+      "thread-sanitizer",
+      "undefined-behavior-sanitizer"
+    ],
+    "clang-tidy": [
+      "cppcheck",
+      "semgrep",
+      "sonarqube"
     ],
     "clion": [
       "code-blocks",
@@ -495,11 +523,13 @@
       "arduino-ide",
       "assembly-language",
       "c",
+      "clang-tidy",
       "clion",
       "cmake",
       "code-blocks",
       "codelite",
       "conan",
+      "cppcheck",
       "d",
       "dev-cpp",
       "kdevelop",
@@ -507,14 +537,22 @@
       "objective-c",
       "odin",
       "qt-creator",
+      "renderdoc",
       "rust",
+      "tracy",
       "vcpkg",
       "zig"
+    ],
+    "cppcheck": [
+      "clang-tidy",
+      "semgrep",
+      "sonarqube"
     ],
     "cpython": [
       "bun",
       "deno",
       "luajit",
+      "mypy",
       "nodejs",
       "php-runtime",
       "pip",
@@ -536,7 +574,8 @@
       "nuget",
       "rider",
       "swift",
-      "typescript"
+      "typescript",
+      "visual-studio-debugger"
     ],
     "css": [
       "html"
@@ -676,7 +715,8 @@
       "eclipse-temurin",
       "msbuild",
       "nuget",
-      "openjdk"
+      "openjdk",
+      "visual-studio-debugger"
     ],
     "dpkg": [
       "apt",
@@ -793,6 +833,12 @@
     "eselect": [
       "gentoo"
     ],
+    "eslint": [
+      "biome",
+      "clippy",
+      "prettier",
+      "rubocop"
+    ],
     "fdnpkg16": [
       "freedos"
     ],
@@ -841,6 +887,7 @@
     "fish": [
       "nushell",
       "powershell",
+      "shellcheck",
       "zsh"
     ],
     "flatpak": [
@@ -942,9 +989,11 @@
     ],
     "gcc": [
       "ada",
+      "address-sanitizer",
       "assembly-language",
       "clang-llvm",
       "fortran",
+      "gdb",
       "gentoo",
       "glibc",
       "gnu-autotools",
@@ -952,7 +1001,18 @@
       "go",
       "intel-oneapi",
       "msvc",
-      "slackware"
+      "slackware",
+      "thread-sanitizer",
+      "undefined-behavior-sanitizer",
+      "valgrind"
+    ],
+    "gdb": [
+      "delve",
+      "lldb",
+      "ltrace",
+      "rr",
+      "visual-studio-debugger",
+      "windbg"
     ],
     "geany": [
       "kate",
@@ -1148,6 +1208,7 @@
     "go": [
       "bazel",
       "crystal",
+      "delve",
       "go-toolchain",
       "goland",
       "java",
@@ -1160,6 +1221,9 @@
     ],
     "gogs": [
       "gitea"
+    ],
+    "goland": [
+      "delve"
     ],
     "graalvm": [
       "cpython",
@@ -1217,6 +1281,9 @@
     "ha-cluster": [
       "proxmox-ve"
     ],
+    "hadolint": [
+      "shellcheck"
+    ],
     "haiku": [
       "aros",
       "freedos",
@@ -1254,6 +1321,10 @@
       "fsharp",
       "ocaml",
       "racket"
+    ],
+    "heaptrack": [
+      "address-sanitizer",
+      "valgrind"
     ],
     "helenos": [
       "genode"
@@ -1309,9 +1380,21 @@
     "illumos-gate": [
       "openindiana"
     ],
+    "instruments": [
+      "intel-vtune",
+      "renderdoc",
+      "tracy"
+    ],
     "intel-oneapi": [
       "clang-llvm",
+      "intel-vtune",
       "msvc"
+    ],
+    "intel-vtune": [
+      "instruments",
+      "perf",
+      "renderdoc",
+      "tracy"
     ],
     "intellij-idea": [
       "android-studio",
@@ -1379,19 +1462,24 @@
       "kotlin",
       "maven",
       "openjdk",
-      "scala"
+      "scala",
+      "sonarqube"
     ],
     "javascript": [
+      "biome",
       "bun",
       "css",
       "dart",
+      "eslint",
       "hermes",
       "html",
       "nodejs",
       "npm",
       "php",
       "pnpm",
+      "prettier",
       "quickjs",
+      "semgrep",
       "typescript",
       "webassembly",
       "webstorm",
@@ -1655,6 +1743,7 @@
       "alpine-linux",
       "apparmor",
       "arch-linux",
+      "bpftrace",
       "btrfs",
       "busybox",
       "debian",
@@ -1665,14 +1754,20 @@
       "gentoo",
       "glibc",
       "grub",
+      "heaptrack",
       "kvm",
+      "ltrace",
       "manjaro",
       "mesa",
       "nixos",
+      "perf",
       "podman",
+      "renderdoc",
       "rpm-ostree",
+      "rr",
       "selinux",
       "slackware",
+      "strace",
       "systemd",
       "systemd-boot",
       "tiny-core-linux",
@@ -1710,11 +1805,22 @@
     "live-usb-maker": [
       "antix"
     ],
+    "lldb": [
+      "delve",
+      "gdb",
+      "rr",
+      "visual-studio-debugger",
+      "windbg"
+    ],
     "lmde": [
       "linux-mint"
     ],
     "lomiri": [
       "ubuntu-touch"
+    ],
+    "ltrace": [
+      "bpftrace",
+      "strace"
     ],
     "lua": [
       "luajit",
@@ -1912,6 +2018,10 @@
     ],
     "mylivecd": [
       "pclinuxos"
+    ],
+    "mypy": [
+      "pylint",
+      "ruff"
     ],
     "neovim": [
       "emacs",
@@ -2227,6 +2337,16 @@
     "pentoo-updater": [
       "pentoo"
     ],
+    "perf": [
+      "bpftrace",
+      "heaptrack",
+      "instruments",
+      "intel-vtune",
+      "ltrace",
+      "strace",
+      "tracy",
+      "valgrind"
+    ],
     "perforce-helix-core": [
       "git-annex",
       "git-lfs",
@@ -2366,6 +2486,7 @@
     ],
     "podman": [
       "almalinux",
+      "hadolint",
       "kubernetes",
       "rocky-linux"
     ],
@@ -2412,6 +2533,11 @@
     "ppm": [
       "puppy-linux"
     ],
+    "prettier": [
+      "biome",
+      "black",
+      "eslint"
+    ],
     "prime-profiles": [
       "vanilla-os"
     ],
@@ -2456,6 +2582,13 @@
     "pycharm": [
       "spyder"
     ],
+    "pylint": [
+      "clippy",
+      "mypy",
+      "rubocop",
+      "ruff",
+      "shellcheck"
+    ],
     "pypy": [
       "cpython",
       "graalvm",
@@ -2464,6 +2597,7 @@
     ],
     "python": [
       "awk",
+      "black",
       "conda",
       "cpython",
       "dvc",
@@ -2472,6 +2606,7 @@
       "lua",
       "matlab",
       "mojo",
+      "mypy",
       "nim",
       "pdm",
       "perl",
@@ -2482,9 +2617,12 @@
       "positron",
       "powershell",
       "pycharm",
+      "pylint",
       "pypy",
       "r",
       "ruby",
+      "ruff",
+      "semgrep",
       "spyder",
       "sql",
       "tcl",
@@ -2604,6 +2742,9 @@
     "remnux-volatility": [
       "remnux"
     ],
+    "renderdoc": [
+      "tracy"
+    ],
     "retrovol": [
       "puppy-linux"
     ],
@@ -2640,6 +2781,12 @@
       "fedora",
       "universal-blue"
     ],
+    "rr": [
+      "gdb",
+      "lldb",
+      "thread-sanitizer",
+      "valgrind"
+    ],
     "rstudio": [
       "positron"
     ],
@@ -2652,6 +2799,7 @@
       "lua",
       "perl",
       "php",
+      "rubocop",
       "ruby-mri",
       "rubymine"
     ],
@@ -2659,6 +2807,16 @@
       "bundler",
       "jruby",
       "php-runtime"
+    ],
+    "ruff": [
+      "biome",
+      "black",
+      "clippy",
+      "eslint",
+      "mypy",
+      "pylint",
+      "rubocop",
+      "shellcheck"
     ],
     "runit": [
       "antix",
@@ -2669,8 +2827,10 @@
     "rust": [
       "ada",
       "assembly-language",
+      "biome",
       "c",
       "cargo",
+      "clippy",
       "cpp",
       "crystal",
       "d",
@@ -2690,6 +2850,7 @@
     ],
     "rust-toolchain": [
       "cargo",
+      "clippy",
       "dotnet-sdk",
       "go-toolchain"
     ],
@@ -2762,6 +2923,11 @@
       "linux-kernel",
       "rocky-linux"
     ],
+    "semgrep": [
+      "clang-tidy",
+      "cppcheck",
+      "sonarqube"
+    ],
     "serenityos": [
       "9front",
       "aros",
@@ -2772,6 +2938,9 @@
     ],
     "sfs-load": [
       "puppy-linux"
+    ],
+    "shellcheck": [
+      "hadolint"
     ],
     "slackpkg": [
       "slackware"
@@ -2829,6 +2998,11 @@
     "solidity": [
       "vyper"
     ],
+    "sonarqube": [
+      "clang-tidy",
+      "cppcheck",
+      "semgrep"
+    ],
     "sourcehut": [
       "codeberg"
     ],
@@ -2884,6 +3058,11 @@
     "steam-proton-ge": [
       "nobara-linux"
     ],
+    "strace": [
+      "bpftrace",
+      "ltrace",
+      "perf"
+    ],
     "subiquity": [
       "ubuntu"
     ],
@@ -2910,7 +3089,9 @@
     ],
     "swift": [
       "dart",
+      "instruments",
       "kotlin",
+      "lldb",
       "objective-c",
       "swiftpm",
       "xcode"
@@ -3024,6 +3205,10 @@
       "pycharm",
       "spyder"
     ],
+    "thread-sanitizer": [
+      "address-sanitizer",
+      "undefined-behavior-sanitizer"
+    ],
     "thunar": [
       "xubuntu"
     ],
@@ -3063,6 +3248,12 @@
     "tracker": [
       "haiku"
     ],
+    "tracy": [
+      "instruments",
+      "intel-vtune",
+      "perf",
+      "renderdoc"
+    ],
     "translators": [
       "hurd"
     ],
@@ -3096,14 +3287,17 @@
       "tuxedo-os"
     ],
     "typescript": [
+      "biome",
       "bun",
       "csharp",
       "dart",
       "deno",
+      "eslint",
       "gleam",
       "javascript",
       "nodejs",
       "npm",
+      "prettier",
       "webstorm"
     ],
     "ubiquity": [
@@ -3161,6 +3355,9 @@
     "unattended-upgrades": [
       "ubuntu"
     ],
+    "undefined-behavior-sanitizer": [
+      "address-sanitizer"
+    ],
     "unicorn": [
       "rhino-linux"
     ],
@@ -3175,7 +3372,8 @@
       "pdm",
       "pip",
       "pixi",
-      "poetry"
+      "poetry",
+      "ruff"
     ],
     "v8": [
       "brave-browser",
@@ -3193,6 +3391,13 @@
       "spidermonkey",
       "ungoogled-chromium",
       "vivaldi-browser"
+    ],
+    "valgrind": [
+      "address-sanitizer",
+      "heaptrack",
+      "rr",
+      "thread-sanitizer",
+      "undefined-behavior-sanitizer"
     ],
     "vanadium": [
       "grapheneos"
@@ -3231,7 +3436,9 @@
       "qt-creator",
       "rider",
       "rstudio",
-      "vcpkg"
+      "vcpkg",
+      "visual-studio-debugger",
+      "windbg"
     ],
     "visual-studio-code": [
       "android-studio",
@@ -3265,6 +3472,11 @@
       "webstorm",
       "xcode",
       "zed"
+    ],
+    "visual-studio-debugger": [
+      "gdb",
+      "lldb",
+      "windbg"
     ],
     "void-linux": [
       "alpine-linux",
@@ -3370,6 +3582,11 @@
     "win32-api": [
       "windows"
     ],
+    "windbg": [
+      "gdb",
+      "lldb",
+      "visual-studio-debugger"
+    ],
     "windows": [
       "chocolatey",
       "chromeos",
@@ -3378,6 +3595,7 @@
       "msvc",
       "reactos",
       "scoop",
+      "windbg",
       "winget"
     ],
     "windows-update": [
@@ -3409,6 +3627,10 @@
     ],
     "xbps-src": [
       "void-linux"
+    ],
+    "xcode": [
+      "instruments",
+      "lldb"
     ],
     "xdg-desktop-portal": [
       "elementary-os"
@@ -3509,7 +3731,8 @@
     "zsh": [
       "fish",
       "nushell",
-      "powershell"
+      "powershell",
+      "shellcheck"
     ],
     "zypper": [
       "apt",
