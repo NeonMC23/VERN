@@ -205,7 +205,7 @@ HOME = '''<main id="main">
     <section class="home-hero">
       <p class="kicker"><span aria-hidden="true">&gt;</span> Learn &rarr; Explore &rarr; Build</p>
       <h1>Understand the technology you use.</h1>
-      <p class="home-hero__lede">V\u039eRN is a free, privacy-first learning platform. Follow short guided tracks, look things up in a structured reference Library, and build understanding at your own pace.</p>
+      <p class="home-hero__lede">V\u039eRN is a free, privacy-first learning platform. Follow guided tracks, look things up in a structured reference Library, and build understanding at your own pace.</p>
       <div class="home-hero__actions">
         <a class="action action--primary" href="tracks/#digital-fundamentals">Start Digital Fundamentals <span aria-hidden="true">&rarr;</span></a>
         <a class="action action--quiet" href="library/">Browse the Library</a>
@@ -228,7 +228,7 @@ HOME = '''<main id="main">
           <span class="home-route__num">01</span>
           <span class="home-route__body">
             <span class="home-route__title">Learn</span>
-            <span class="home-route__desc">Digital Fundamentals is a complete six-lesson introduction with objectives, worked examples and interactive exercises. Programming Foundations is a twelve-lesson Python path ending in a small project.</span>
+            <span class="home-route__desc">Digital Fundamentals is a complete six-lesson introduction, Programming Foundations is a twelve-lesson Python path, and Operating Systems & Linux is a twelve-lesson practical administration course.</span>
           </span>
           <span class="home-route__action">Tracks &rarr;</span>
         </a></li>
@@ -260,7 +260,7 @@ HOME = '''<main id="main">
         <li>
           <span class="home-method__index">01</span>
           <strong>Learn</strong>
-          <p>Follow a short track. Each lesson introduces one idea, explains it with an example and gives you a way to check your understanding.</p>
+          <p>Follow a guided track. Each lesson introduces one idea, explains it with an example and gives you a way to check your understanding.</p>
         </li>
         <li>
           <span class="home-method__index">02</span>
@@ -313,7 +313,7 @@ ABOUT = '''<main id="main">
         <section class="about-section">
           <h2>Learn &rarr; Explore &rarr; Build</h2>
           <ol class="about-method">
-            <li><strong>Learn</strong><span>Follow a short track. Each lesson introduces one idea, explains it with an example and checks understanding where appropriate.</span></li>
+            <li><strong>Learn</strong><span>Follow a guided track. Each lesson introduces one idea, explains it with an example and checks understanding where appropriate.</span></li>
             <li><strong>Explore</strong><span>Use the Library when a lesson mentions a technology you want to understand more deeply, or browse it directly.</span></li>
             <li><strong>Build</strong><span>Practise with exercises and guided tasks. The goal is usable understanding, not a certificate or a score.</span></li>
           </ol>
@@ -321,7 +321,7 @@ ABOUT = '''<main id="main">
 
         <section class="about-section">
           <h2>Accessible, progressive learning</h2>
-          <p>Tracks are designed to be read in a single sitting. Jargon is defined when it first appears, examples stay concrete, and difficulty increases gradually. Interactive widgets are keyboard-operable, feedback is text as well as colour, and motion respects the reader's system preference.</p>
+          <p>Tracks are designed to be followed progressively, with each lesson readable in a single sitting. Jargon is defined when it first appears, examples stay concrete, and difficulty increases gradually. Interactive widgets are keyboard-operable, feedback is text as well as colour, and motion respects the reader's system preference.</p>
           <p>There is no time pressure, no streak to maintain and no account to create. Learning progress is not stored today. If progress is added, it will be an explicit file you export and import yourself, never silent browser storage.</p>
         </section>
 
@@ -333,7 +333,7 @@ ABOUT = '''<main id="main">
 
         <section class="about-section">
           <h2>Current state</h2>
-          <p>The Library holds __LIBRARY_COUNT__ documented entries, including resources and technical components. Digital Fundamentals is a complete six-lesson introduction with interactive exercises, and Programming Foundations is a complete twelve-lesson Python course ending in a small program. Tools is planned but contains no utility yet.</p>
+          <p>The Library holds __LIBRARY_COUNT__ documented entries, including resources and technical components. Digital Fundamentals is a complete six-lesson introduction with interactive exercises, Programming Foundations is a complete twelve-lesson Python course ending in a small program, and Operating Systems & Linux is a complete twelve-lesson practical administration course ending in a workspace runbook. Tools is planned but contains no utility yet.</p>
           <div class="about-links">
             <a href="https://github.com/neonmc23/VERN" rel="noopener noreferrer">GitHub</a>
             <a href="https://discord.gg/VAK8RP43a9" rel="noopener noreferrer">Discord</a>
