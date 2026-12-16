@@ -619,7 +619,31 @@ var LIBRARY_RESOURCES = [
   "discord",
   "element",
   "bugzilla",
-  "mantisbt"
+  "mantisbt",
+  "github-actions",
+  "gitlab-ci-cd",
+  "forgejo-actions",
+  "jenkins",
+  "woodpecker-ci",
+  "buildkite",
+  "circleci",
+  "travis-ci",
+  "drone-ci",
+  "teamcity",
+  "azure-pipelines",
+  "dagger",
+  "earthly",
+  "act",
+  "pre-commit",
+  "renovate",
+  "dependabot",
+  "changesets",
+  "release-please",
+  "semantic-release",
+  "tekton",
+  "argo-cd",
+  "flux",
+  "concourse"
 ];
 
 (function () {
