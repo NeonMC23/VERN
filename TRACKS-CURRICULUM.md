@@ -4,7 +4,7 @@
 **Repository convention:** documentation lives at the repository root; this file is the Tracks curriculum index and detailed specification.  
 **Companion documents:** [ROADMAP.md](ROADMAP.md) (phased delivery), [ARCHITECTURE.md](ARCHITECTURE.md) (engine constraints), [TEST_PLAN.md](TEST_PLAN.md) (validation), [PROJECT_STATUS.md](PROJECT_STATUS.md) (current implementation), [RESOURCE_INVENTORY.md](RESOURCE_INVENTORY.md) (existing assets), [TRACKS-WIDGET-DESIGN.md](TRACKS-WIDGET-DESIGN.md) (frozen widget contract).
 
-> **Scope note (updated 2026-12-16):** this curriculum began as a documentation-only architecture mission. Phases 1–3 have since implemented Programming Foundations, Operating Systems & Linux and Computer Networking with twelve lessons each while preserving the original seed IDs and stable Track/lesson IDs. This document contains the authoritative Track specifications; the implemented/planned status per Track is recorded below and in [PROJECT_STATUS.md](PROJECT_STATUS.md).
+> **Scope note (updated 2026-12-16):** this curriculum began as a documentation-only architecture mission. Phases 1–3 and Phase 11 have since implemented Programming Foundations, Operating Systems & Linux and Computer Networking with twelve lessons each and Cloud & Infrastructure with ten lessons, while preserving the original seed IDs and stable Track/lesson IDs. This document contains the authoritative Track specifications; the implemented/planned status per Track is recorded below and in [PROJECT_STATUS.md](PROJECT_STATUS.md).
 
 ---
 
@@ -27,7 +27,7 @@ The portfolio contains **four families and thirteen Tracks**. Status labels in t
 | 4 | Systems & Infrastructure | `computer-architecture` | Computer Architecture & Digital Systems | **Planned** | 12 | 12–16 hours |
 | 5 | Systems & Infrastructure | `operating-systems-linux` | Operating Systems & Linux | **Implemented** | 12 | 14–18 hours |
 | 6 | Systems & Infrastructure | `computer-networking` | Computer Networking | **Implemented** | 12 | 14–18 hours |
-| 7 | Systems & Infrastructure | `cloud-infrastructure` | Cloud & Infrastructure | **Planned** | 10 | 12–16 hours |
+| 7 | Systems & Infrastructure | `cloud-infrastructure` | Cloud & Infrastructure | **Implemented** | 10 | 12–16 hours |
 | 8 | Software & Data | `web-development` | Web Development | **Planned** | 12 | 15–20 hours |
 | 9 | Software & Data | `software-engineering` | Software Engineering | **Planned** | 11 | 12–16 hours |
 | 10 | Software & Data | `data-databases` | Data & Databases | **Planned** | 11 | 12–16 hours |
@@ -35,11 +35,11 @@ The portfolio contains **four families and thirteen Tracks**. Status labels in t
 | 12 | Specialized Domains | `artificial-intelligence` | Artificial Intelligence Foundations | **Planned** | 11 | 12–16 hours |
 | 13 | Specialized Domains | `electronics-embedded-systems` | Electronics & Embedded Systems | **Planned** | 12 | 14–18 hours |
 
-**Total lesson count: 144 across 13 Tracks** (42 implemented across Digital Fundamentals, Programming Foundations, Operating Systems & Linux and Computer Networking; 102 planned lesson specifications await future phases).
+**Total lesson count: 144 across 13 Tracks** (52 implemented across Digital Fundamentals, Programming Foundations, Operating Systems & Linux, Computer Networking and Cloud & Infrastructure; 92 planned lesson specifications await future phases).
 
 ### Current implementation versus proposed curriculum
 
-Four public Tracks are complete today: **Digital Fundamentals** (six lessons), **Programming Foundations** (twelve lessons, including the Study Session Log project), **Operating Systems & Linux** (twelve lessons, including the Linux workspace administration runbook project) and **Computer Networking** (twelve lessons, including the Small Network Design and Troubleshooting Portfolio). All use objectives, worked explanations, examples, interactive checks, recaps and transitions. The remaining nine Tracks are planned architecture until future phases implement them. This document remains the curriculum specification for maintenance and future authoring rather than a substitute for lesson or project files.
+Five public Tracks are complete today: **Digital Fundamentals** (six lessons), **Programming Foundations** (twelve lessons, including the Study Session Log project), **Operating Systems & Linux** (twelve lessons, including the Linux workspace administration runbook project), **Computer Networking** (twelve lessons, including the Small Network Design and Troubleshooting Portfolio) and **Cloud & Infrastructure** (ten lessons, including the provider-neutral Cloud Infrastructure Capstone). All use objectives, worked explanations, examples, interactive checks, recaps and transitions. The remaining eight Tracks are planned architecture until future phases implement them. This document remains the curriculum specification for maintenance and future authoring rather than a substitute for lesson or project files.
 
 ### Track ID and route conventions
 
@@ -1185,7 +1185,7 @@ Existing lessons use comprehension (`choice`), classification (`matching`), reca
 | Official title | Cloud & Infrastructure |
 | Short description | A provider-neutral introduction to cloud service models, virtualization, containers, storage, deployment, operations, reliability and architecture trade-offs. |
 | Family | Systems & Infrastructure |
-| Implementation status | **Planned** |
+| Implementation status | **Implemented** — all 10 lessons are public and renderable, with the provider-neutral Cloud Infrastructure Capstone final project. |
 | Intended audience | Learners who understand OS/Linux and networking and want to design, deploy and operate virtualized/cloud infrastructure. |
 | Difficulty / final level | Intermediate (requires OS + Networking; exits able to design and justify a small reliable deployment). |
 | Estimated study effort | 12–16 hours including design capstone and optional local lab. |
@@ -1206,7 +1206,7 @@ Existing lessons use comprehension (`choice`), classification (`matching`), reca
 #### C. Lesson sequence
 
 #### 7.1 Cloud Computing and Service Models
-- **ID:** `cloud-computing-and-service-models` · **Position:** 1 of 10 · **Status:** Planned.
+- **ID:** `cloud-computing-and-service-models` · **Position:** 1 of 10 · **Status:** Implemented.
 - **Objective:** Explain cloud computing characteristics, service models, deployment models and shared responsibility.
 - **Core concepts and vocabulary:** on-demand self-service, broad network access, resource pooling, elasticity, measured service; IaaS/PaaS/SaaS with examples and control boundaries; public/private/hybrid/community deployment; region/AZ/edge concepts; capex/opex and vendor lock-in; shared responsibility model; availability/durability basics. Vocabulary: *cloud computing, IaaS, PaaS, SaaS, region, availability zone, elasticity, shared responsibility, vendor lock-in*.
 - **Assumes:** OS + Networking prerequisites. **Examples:** classify email SaaS vs VM IaaS vs managed app PaaS; map who secures what for a VM vs object storage; choose cloud vs on-prem for a small app; read a sample SLA/availability statement critically.
@@ -1215,7 +1215,7 @@ Existing lessons use comprehension (`choice`), classification (`matching`), reca
 - **Library:** `debian`, `ubuntu`, `fedora`, `nextdns`, `fastmail`, `proton-mail` (service examples), `proxmox-ve`.
 
 #### 7.2 Virtualization and Virtual Machines
-- **ID:** `virtualization-and-virtual-machines` · **Position:** 2 of 10 · **Status:** Planned.
+- **ID:** `virtualization-and-virtual-machines` · **Position:** 2 of 10 · **Status:** Implemented.
 - **Objective:** Explain hypervisors, VM lifecycle, resource allocation, isolation and snapshots/backups.
 - **Core concepts and vocabulary:** virtual machine, hypervisor type 1/type 2, host vs guest, virtual CPU/memory/disk/network devices, KVM/bhyve examples, hardware virtualization extensions, isolation boundary, VM image/template, clone/snapshot vs backup difference, migration/HA concept, density/overcommit caveats. Vocabulary: *virtual machine, hypervisor, host, guest, virtual CPU, snapshot, template, clone, live migration, overcommit*.
 - **Assumes:** cloud models (7.1), OS processes/files (OS Track), CPU modes/memory (Architecture recommended). **Examples:** run two VMs on one host and map isolation; snapshot before risky patch vs backup to separate storage; allocate vCPU/RAM from requirements; compare VM startup with container; failure of a host and restart/migration concept.
@@ -1224,16 +1224,16 @@ Existing lessons use comprehension (`choice`), classification (`matching`), reca
 - **Library:** `kvm`, `bhyve`, `proxmox-ve`, `linux-kernel`, `zfs`, `btrfs`.
 
 #### 7.3 Containers and Container Images
-- **ID:** `containers-and-container-images` · **Position:** 3 of 10 · **Status:** Planned.
+- **ID:** `containers-and-container-images` · **Position:** 3 of 10 · **Status:** Implemented.
 - **Objective:** Explain container namespaces/cgroups, images/layers/registries, Dockerfile/compose ideas and container vs VM trade-offs.
 - **Core concepts and vocabulary:** container vs VM, kernel namespaces/cgroups/root filesystem, OCI image concept, layers/caching, registry, image tag/digest, container lifecycle, volumes vs bind mounts, network namespaces/ports preview, Podman/rootless model, compose/orchestration overview, image supply-chain/scanning preview, stateless vs stateful. Vocabulary: *container, image, layer, registry, namespace, cgroups, volume, rootless, OCI, orchestration*.
 - **Assumes:** VM/virtualization (7.2), OS processes/filesystems/permissions, networking ports. **Examples:** package an app into an image vs VM; trace create/start/stop/remove; stateless web container + external database volume; why rootless containers reduce risk; image layer cache; compute resource limits.
 - **Practice:** `matching` VM/container property; `ordering` build→push→pull→run→stop; `choice` stateful data handling; `fill_blank` namespace/volume; guided local Podman/Docker concept command checklist.
 - **Outcome → next:** Can choose VMs or containers appropriately; next designs cloud networking and access boundaries.
-- **Library:** `podman`, `systemd`, `alpine-linux`, `busybox`, `linux-kernel`, `nginx`.
+- **Library:** `podman`, `systemd`, `alpine-linux`, `busybox`, `linux-kernel`, `nginx`, `kubernetes`.
 
 #### 7.4 Cloud Networking and Access Control
-- **ID:** `cloud-networking-and-access-control` · **Position:** 4 of 10 · **Status:** Planned.
+- **ID:** `cloud-networking-and-access-control` · **Position:** 4 of 10 · **Status:** Implemented.
 - **Objective:** Design a segmented virtual network and least-privilege identity/access model for cloud resources.
 - **Core concepts and vocabulary:** virtual network/VPC, subnets/route tables, internet gateway/NAT/load balancer concepts, security groups/network ACLs/firewall rules, public vs private subnets, bastion/jump host and SSH remote access, DNS/load balancing, identity providers, principals/roles/policies, least privilege, service accounts, secrets management, audit logs preview, zero-trust idea. Vocabulary: *virtual network, VPC, subnet, route table, internet gateway, load balancer, security group, IAM, principal, role, least privilege, secret*.
 - **Assumes:** cloud models/VMs/containers (7.1–7.3) and Networking Track (subnets/routing/DNS/TLS/ports). **Examples:** place web tier public subnet, app private subnet, database isolated subnet; write a minimal firewall rule rationale; design roles (deployer/reader/admin); avoid long-lived root keys; trace request through load balancer to private app; explain metadata service risk.
@@ -1242,7 +1242,7 @@ Existing lessons use comprehension (`choice`), classification (`matching`), reca
 - **Library:** `firewalld`, `openssh`, `nginx`, `tls`, `dns`, `apparmor`, `selinux`, `opnsense`, `pfsense`.
 
 #### 7.5 Distributed Storage and Backups
-- **ID:** `distributed-storage-and-backups` · **Position:** 5 of 10 · **Status:** Planned.
+- **ID:** `distributed-storage-and-backups` · **Position:** 5 of 10 · **Status:** Implemented.
 - **Objective:** Compare block/file/object storage, replication/durability, snapshots and backup/restore strategies.
 - **Core concepts and vocabulary:** block vs file vs object storage, bucket/object lifecycle, local vs distributed storage, replication factor/consistency/durability basics, RAID vs replication vs backups, snapshot vs backup, backup 3-2-1 principle, restore testing, encryption at rest, lifecycle/retention/cost, WORM/archival preview. Vocabulary: *block storage, file storage, object storage, replication, durability, availability, snapshot, backup, restore, 3-2-1, lifecycle*.
 - **Assumes:** VM/container storage (7.2–7.3), OS filesystems (OS Track), cloud services (7.1). **Examples:** choose object storage for static assets vs block volume for database; SQLite/small DB backup and restore procedure; snapshot on same disk is not a backup; calculate copies/availability; lifecycle deletion policy; cached content example.
@@ -1251,49 +1251,49 @@ Existing lessons use comprehension (`choice`), classification (`matching`), reca
 - **Library:** `zfs`, `btrfs`, `truenas`, `openmediavault`, `archivebox`, `common-crawl` (dataset/distribution context).
 
 #### 7.6 Deployment and Infrastructure as Code
-- **ID:** `deployment-and-infrastructure-as-code` · **Position:** 6 of 10 · **Status:** Planned.
+- **ID:** `deployment-and-infrastructure-as-code` · **Position:** 6 of 10 · **Status:** Implemented.
 - **Objective:** Explain reproducible deployment, declarative configuration, IaC workflow, CI/CD and environment promotion.
 - **Core concepts and vocabulary:** imperative vs declarative, infrastructure as code, desired state/plan/apply concept, idempotence, version control for infrastructure, environment/dev/staging/prod, build artifact vs deployment, CI/CD pipeline stages, configuration vs secrets separation, immutable deployment preview, rollback/versioning, drift concept, example provider-neutral YAML/Terraform-like pseudocode (labelled illustrative). Vocabulary: *infrastructure as code, declarative, idempotence, plan/apply, CI/CD, pipeline, environment, artifact, drift, rollback*.
 - **Assumes:** OS/Networking/containers (7.3–7.4), Software Engineering recommended (Git/tests/docs). **Examples:** manual server setup vs scripted reproducible setup; review a plan before apply; pipeline test→build image→deploy staging→approval→prod; store secrets outside repository; rollback previous version; detect config drift.
 - **Practice:** `ordering` change pipeline/IaC workflow; `choice` imperative vs declarative/best rollback; `matching` CI/CD stage/role; `fill_blank` for idempotence/declarative; guided deployment checklist.
 - **Outcome → next:** Can make deployments repeatable; next manages running infrastructure safely and automations.
-- **Library:** `git`, `nginx`, `podman`, `systemd`, `debian`, `ubuntu`.
+- **Library:** `git`, `nginx`, `podman`, `systemd`, `debian`, `ubuntu`, `opentofu`.
 
 #### 7.7 Infrastructure Management and Automation
-- **ID:** `infrastructure-management-and-automation` · **Position:** 7 of 10 · **Status:** Planned.
+- **ID:** `infrastructure-management-and-automation` · **Position:** 7 of 10 · **Status:** Implemented.
 - **Objective:** Manage servers/cloud resources through remote access, configuration automation, inventories and safe change practices.
 - **Core concepts and vocabulary:** inventory/asset management, bootstrap vs configuration management, SSH/remote execution and key management, package/patch management, service management, cron/scheduled jobs, runbooks vs automation, configuration drift, secrets rotation, access review, audit logs, blast radius, least automation privilege, change windows. Vocabulary: *inventory, bootstrap, configuration management, idempotence, remote execution, patch management, runbook, drift, audit log, blast radius*.
 - **Assumes:** IaC/deployment (7.6), Linux OS administration, cloud networking/access. **Examples:** check package updates across two servers; automate safe log rotation; use a runbook to restart a service; avoid hardcoded SSH keys; review an automation script for dangerous wildcard deletion; rollback a bad change.
 - **Practice:** `matching` task to automation approach; `choice` safe action/blast radius; `ordering` inventory→plan→execute→verify→document; `fill_blank` for idempotence/runbook; guided operations checklist.
 - **Outcome → next:** Can operate systems repeatably; next observes health and failures.
-- **Library:** `openssh`, `systemd`, `cockpit`, `firewalld`, `git`, `debian`, `alpine-linux`.
+- **Library:** `openssh`, `systemd`, `cockpit`, `firewalld`, `git`, `debian`, `alpine-linux`, `ansible`.
 
 #### 7.8 Monitoring, Logging and Observability
-- **ID:** `monitoring-logging-and-observability` · **Position:** 8 of 10 · **Status:** Planned.
+- **ID:** `monitoring-logging-and-observability` · **Position:** 8 of 10 · **Status:** Implemented.
 - **Objective:** Define health signals, structured logs/metrics/traces and alerting that informs action without noise.
 - **Core concepts and vocabulary:** observability pillars (logs/metrics/traces), resource vs application vs business metrics, counters/gauges/histograms, logging levels and structured logs, correlation/request ID, health checks, SLI/SLO/error budget, alert fatigue, symptom vs cause, dashboards, retention/privacy. Vocabulary: *observability, metric, log, trace, health check, SLI, SLO, error budget, alert, retention*.
 - **Assumes:** deployment/operations (7.6–7.7), containers/network. **Examples:** choose four useful signals for a web service (latency, error rate, traffic, saturation); differentiate CPU high but healthy vs user-facing errors; design alert “checkout failures > threshold for 5 min”; scrub personal data from logs; trace a request ID across services.
 - **Practice:** `matching` signal to question; `choice` better alert/metric; `ordering` detect→diagnose→mitigate→postmortem; `fill_blank` for SLI/SLO; guided dashboard/plan checklist.
 - **Outcome → next:** Can observe and alert meaningfully; next addresses reliability, scaling and cost.
-- **Library:** `nginx`, `systemd`, `wireshark`, `cockpit`, `security-onion` (log/monitoring context).
+- **Library:** `nginx`, `systemd`, `wireshark`, `cockpit`, `security-onion` (log/monitoring context), `prometheus`.
 
 #### 7.9 Reliability, Scaling and Cost
-- **ID:** `reliability-scaling-and-cost` · **Position:** 9 of 10 · **Status:** Planned.
+- **ID:** `reliability-scaling-and-cost` · **Position:** 9 of 10 · **Status:** Implemented.
 - **Objective:** Apply redundancy, failure domains, scaling strategies, capacity and cost trade-offs to a small architecture.
 - **Core concepts and vocabulary:** reliability vs availability vs durability, redundancy and single point of failure, failure domains/regions/zones, load balancing/health checks, horizontal vs vertical scaling, stateless vs stateful scaling, autoscaling/cold start, queue/backpressure/batch preview, caching trade-offs, RTO/RPO, capacity planning, cost drivers (compute/storage/egress), right-sizing, reserved vs on-demand budget concept, FinOps basics. Vocabulary: *reliability, availability, durability, single point of failure, failure domain, horizontal scaling, vertical scaling, autoscaling, RTO, RPO, right-sizing, cost driver*.
 - **Assumes:** monitoring (7.8), storage/networking/deployment (7.4–7.6). **Examples:** single-server vs multi-AZ web stack; scale static web tier horizontally, scale database thoughtfully; choose cache to cut cost/latency and name invalidation risk; calculate availability chain and cost drivers; define RTO/RPO for small app; avoid overprovisioning.
 - **Practice:** `choice` scaling bottleneck/solution; `text_input` numeric availability/cost calculation; `matching` trade-off to risk; `ordering` capacity plan steps; guided reliability/cost worksheet with hints.
 - **Outcome → next:** Can justify architecture trade-offs; final lesson synthesises a full deployment design.
-- **Library:** `nginx`, `zfs`, `proxmox-ve`, `btrfs`, `podman`, `kvm`, `truenas`.
+- **Library:** `nginx`, `zfs`, `proxmox-ve`, `btrfs`, `podman`, `kvm`, `truenas`, `prometheus`, `opentofu`.
 
 #### 7.10 Cloud Infrastructure Capstone
-- **ID:** `cloud-infrastructure-capstone` · **Position:** 10 of 10 · **Status:** Planned.
+- **ID:** `cloud-infrastructure-capstone` · **Position:** 10 of 10 · **Status:** Implemented.
 - **Objective:** Produce a complete provider-neutral cloud architecture and operations plan with explicit trade-offs, risks and costs.
 - **Core concepts and vocabulary:** requirements/NFRs, architecture diagram, network/IAM/storage/deployment/monitoring/backup/scaling/cost decisions, shared responsibility, threat/risk notes, migration/rollback, documentation/runbook, architecture decision records. Vocabulary: *requirements, non-functional requirement, architecture diagram, runbook, decision record, risk, trade-off, cost estimate*.
 - **Assumes:** all prior Cloud lessons and required prerequisites. **Examples:** deploy a small stateless web app + database with object storage and backups; choose VM vs container; place tiers in private subnets; define roles; alerting/SLO; budget estimate; disaster recovery scenario; optional local Podman/VM lab.
 - **Practice:** `ordering` design workflow; `choice` architecture decision with justification; `matching` requirement to control; `fill_blank` terms; `steps` rubric and peer-review checklist.
 - **Outcome → next:** Completes Track; supports Cybersecurity cloud case studies and AI inference deployment.
-- **Library:** `proxmox-ve`, `kvm`, `bhyve`, `podman`, `nginx`, `tls`, `firewalld`, `openssh`, `zfs`, `btrfs`, `truenas`, `openmediavault`, `debian`, `ubuntu`.
+- **Library:** `proxmox-ve`, `kvm`, `bhyve`, `podman`, `nginx`, `tls`, `firewalld`, `openssh`, `zfs`, `btrfs`, `truenas`, `openmediavault`, `debian`, `ubuntu`, `ansible`, `opentofu`, `kubernetes`, `prometheus`.
 
 #### D. Exercise progression
 
@@ -1316,7 +1316,7 @@ Existing lessons use comprehension (`choice`), classification (`matching`), reca
 
 #### F. Library integration
 
-**Existing anchors:** `kvm`, `bhyve`, `podman`, `systemd`, `nginx`, `tls`, `firewalld`, `openssh`, `zfs`, `btrfs`, `truenas`, `openmediavault`, `proxmox-ve`, `debian`, `ubuntu`, `alpine-linux`, `busybox`, `cockpit`, `git`, `apparmor`, `selinux`, `truenas`. Use as real component/platform examples after provider-neutral concepts. **Library gaps:** no provider-neutral Kubernetes/orchestration or IaC reference; recommend future study only if sourced and revisited; cloud lessons must not assume any single paid provider or account.
+**Existing anchors:** `kvm`, `bhyve`, `podman`, `systemd`, `nginx`, `tls`, `firewalld`, `openssh`, `zfs`, `btrfs`, `truenas`, `openmediavault`, `proxmox-ve`, `debian`, `ubuntu`, `alpine-linux`, `busybox`, `cockpit`, `git`, `apparmor`, `selinux`, plus the sourced `opentofu`, `kubernetes`, `ansible` and `prometheus` component references added for this Track. Use as real component/platform examples after provider-neutral concepts. **Library gaps:** the earlier orchestration/IaC gap was addressed by sourced OpenTofu and Kubernetes references; remaining provider-neutral architecture or service-specific cloud concepts should be added only if reusable and well sourced, and cloud lessons must not assume any single paid provider or account.
 
 ---
 
@@ -2276,7 +2276,7 @@ Existing lessons use comprehension (`choice`), classification (`matching`), reca
 ### 6.1 Integration principles
 
 1. **Teach concepts directly; Library links are further reading, not a substitute for explanation.**
-2. **Use only real existing IDs** in lessons and docs; verify against `data/library/<id>.json` before publishing. This document's existing anchors were checked against the current 265-entry catalog.
+2. **Use only real existing IDs** in lessons and docs; verify against `data/library/<id>.json` before publishing. This document's existing anchors were checked against the current 269-entry catalog.
 3. **Prefer the dedicated component pages** for reusable technical building blocks (`systemd`, `apt`, `linux-kernel`, `kvm`, `btrfs`, `tls` component resources, engine pages and so on) and ordinary resource pages for systems/applications/tools.
 4. **No lesson becomes a link list**; typically 1–4 optional “see it in practice” links per relevant lesson, with a short context sentence.
 5. **Future Library additions are proposals only** in this mission; no new Library JSON is created and no existing entries are modified.
@@ -2291,7 +2291,7 @@ Existing lessons use comprehension (`choice`), classification (`matching`), reca
 | Computer Architecture & Digital Systems | `linux-kernel`, `glibc`, `gcc`, `mesa`, `x-org`, `wayland`, `kvm`, `bhyve`, `zfs`, `btrfs`, `linux-from-scratch` | CPU/ISA or logic reference only if reusable/sourced |
 | Operating Systems & Linux | `linux-kernel`, `systemd`, `openrc`, `runit`, `sysvinit`, `apt`, `dnf`, `pacman`, `btrfs`, `zfs`, `apparmor`, `selinux`, `cockpit`, `debian`, `fedora`, `alpine-linux`, `nixos`, `bash` | Troubleshooting concept entry (optional) |
 | Computer Networking | `dns`, `http`, `tls`, `curl`, `wireshark`, `openssh`, `firewalld`, `nginx`, `openwrt`, `opnsense`, `pfsense`, `vyos`, `unbound`, `bind-9`, `pi-hole`, `lets-encrypt`, `tcp-ip`, `dhcp` | Ethernet/IPv6/router concepts only if reusable; mostly sufficient |
-| Cloud & Infrastructure | `kvm`, `bhyve`, `podman`, `systemd`, `nginx`, `firewalld`, `openssh`, `zfs`, `btrfs`, `truenas`, `openmediavault`, `proxmox-ve`, `debian`, `alpine-linux`, `cockpit` | Provider-neutral orchestration/IaC reference if sourced; no vendor stubs |
+| Cloud & Infrastructure | `kvm`, `bhyve`, `podman`, `systemd`, `nginx`, `firewalld`, `openssh`, `zfs`, `btrfs`, `truenas`, `openmediavault`, `proxmox-ve`, `debian`, `alpine-linux`, `cockpit`, `opentofu`, `kubernetes`, `ansible`, `prometheus` | Provider-neutral orchestration/IaC/configuration/observability references delivered; add only reusable sourced gaps; no vendor stubs |
 | Web Development | `http`, `tls`, `mozilla-firefox`, `chromium-browser`, `gecko`, `v8`, `spidermonkey`, `javascriptcore`, `playwright`, `web-platform-tests`, `mozilla-observatory`, `securityheaders`, `nginx`, `curl` | **HTML, CSS, JavaScript language and web accessibility references** |
 | Software Engineering | `git`, `openssh`, `gcc`, `glibc`, `nginx`, `playwright`, `web-platform-tests`, `curl`, `wireshark`, `http-toolkit` | Python (shared), testing/code-review concepts (optional) |
 | Data & Databases | `common-crawl`, `internet-archive`, `archivebox`, `wayback-machine`, `git`, `zfs`, `btrfs`, `tls`, `unbound`, `searxng`, `nextdns` | **SQL / relational database / SQLite or PostgreSQL resource** |
@@ -2301,7 +2301,7 @@ Existing lessons use comprehension (`choice`), classification (`matching`), reca
 
 ### 6.3 Criteria for future Library additions
 
-Only add a Library entry when it is a reusable, documentable subject with authoritative sources, not a one-off lesson link. Prioritize shared gaps: SQL/data (Data, Web/API, Cloud), Web platform basics HTML/CSS/JavaScript/accessibility (Web), microcontrollers/electronics (Embedded), AI/ML concepts (AI). The shared Python reference was delivered on 2026-12-15 for Programming Foundations and remains useful to Software Engineering and AI; GNU Bash was added on 2026-12-16 for Operating Systems & Linux, and sourced `tcp-ip` and `dhcp` protocol references were added on 2026-12-16 for Computer Networking. Do not create duplicate entries for concepts already covered by existing component pages (for example `systemd`, `apt`, `tls`, `http`, `dns`, `kvm`, `podman`).
+Only add a Library entry when it is a reusable, documentable subject with authoritative sources, not a one-off lesson link. Prioritize shared gaps: SQL/data (Data, Web/API, Cloud), Web platform basics HTML/CSS/JavaScript/accessibility (Web), microcontrollers/electronics (Embedded), AI/ML concepts (AI). The shared Python reference was delivered on 2026-12-15 for Programming Foundations and remains useful to Software Engineering and AI; GNU Bash was added on 2026-12-16 for Operating Systems & Linux, and sourced `tcp-ip` and `dhcp` protocol references were added on 2026-12-16 for Computer Networking; sourced `opentofu`, `kubernetes`, `ansible` and `prometheus` component references were added on 2026-12-16 for Cloud & Infrastructure. Do not create duplicate entries for concepts already covered by existing component pages (for example `systemd`, `apt`, `tls`, `http`, `dns`, `kvm`, `podman`).
 
 ---
 
@@ -2322,7 +2322,7 @@ Full phase scopes, deliverables, dependencies and definitions of done are in [RO
 | 8 | **Computer Architecture & Digital Systems** | Independent entry; ideally delivered before Electronics (recommended); can run in parallel with OS/Networking. |
 | 9 | **Cybersecurity & Privacy** | Recommended OS/Networking/Web; deliver after their canonical concepts exist so recaps are accurate. |
 | 10 | **Electronics & Embedded Systems** | Required Programming, recommended Architecture; practical/hardware risk; needs simulator fallback guidance before authoring labs. |
-| 11 | **Cloud & Infrastructure** | Requires OS + Networking; benefits from Software Engineering/Data/Security; deliver after those prerequisites. |
+| 11 | **Cloud & Infrastructure** ✅ done (2026-12-16; 10 lessons) | Requires OS + Networking; benefits from Software Engineering/Data/Security; delivered after Phase 3 as the M9 mission without requiring a paid provider or account. |
 | 12 | **Artificial Intelligence Foundations** | Requires Programming; benefits from Algorithms/Data/Security; place last to maximize cross-track reuse and source review. |
 
 **Parallel opportunities without pedagogical inconsistency:** after Phase 1, pair (Operating Systems & Linux ↔ Computer Architecture) and (Web Development ↔ Algorithms) with shared terminology/ID review; after OS+Networking, Cloud can be authored alongside Cybersecurity once canonical recaps are frozen; Documentation/QA and Library gap research can run alongside content phases. Do **not** publish placeholder Tracks or public manifest entries before full lesson content and validation pass.
@@ -2349,7 +2349,7 @@ Full phase scopes, deliverables, dependencies and definitions of done are in [RO
 - Required prerequisite graph is acyclic; no Track has an artificial required chain. Digital Fundamentals remains optional/recommended rather than a hidden gate.
 - Shared concepts have one canonical owner; duplication watch-list and knowledge gaps documented.
 - Existing implemented Track/lesson IDs are preserved; no public manifest or lesson files were modified in this mission.
-- All Library IDs listed as anchors/lesson references exist in the current 265-entry Library; missing Library subjects are explicitly recommendations, not invented IDs.
+- All Library IDs listed as anchors/lesson references exist in the current 269-entry Library; missing Library subjects are explicitly recommendations, not invented IDs.
 - Cross-document links resolve to root repository files; root-level convention is documented (there is no `docs/` directory).
 
 ---
@@ -2363,7 +2363,7 @@ Full phase scopes, deliverables, dependencies and definitions of done are in [RO
 5. **Security labs/ethics:** all assessment labs must be owned/local/hypothetical; future content reviewers should confirm no offensive instructions or unauthorized scanning guidance leak into examples.
 6. **Assessment progress:** current engine has no persistent assessment or file submission; final projects rely on self-check rubrics. Any future progress/export feature needs a separate privacy-first decision; do not add localStorage/cookies implicitly.
 7. **Manifest metadata gap:** prerequisites/difficulty/effort/outcomes are documentation metadata today; UI rendering requires a future deliberate engine change and must remain backward compatible.
-8. **Library gap prioritization:** SQL/database references are the highest-value future addition; HTML/CSS/JavaScript/Web accessibility, AI/ML and microcontroller/electronics references follow. Python, GNU Bash, TCP/IP and DHCP references have already been delivered for their Tracks. Do not create low-value stubs.
+8. **Library gap prioritization:** SQL/database references are the highest-value future addition; HTML/CSS/JavaScript/Web accessibility, AI/ML and microcontroller/electronics references follow. Python, GNU Bash, TCP/IP, DHCP, OpenTofu, Kubernetes, Ansible and Prometheus references have already been delivered for their Tracks. Do not create low-value stubs.
 9. **Existing seed quality (resolved for Programming Foundations):** `what-is-programming` and `variables` were expanded in place with stable IDs, titles and routes. Future content review should check pacing, exercise clarity and source freshness as with every Track.
 10. **Future progress/track discovery:** curated collections, cross-links from Library to Tracks and progress indicators remain separate roadmap work; this curriculum does not implement them.
 11. **Manual browser pass:** once Tracks are authored, perform the manual checks in [TEST_PLAN.md](TEST_PLAN.md), including keyboard/theme/mobile/exercise feedback and project checklist readability.

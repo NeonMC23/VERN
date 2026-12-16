@@ -1,6 +1,6 @@
 # VΞRN — Resource Inventory
 
-**Snapshot:** 2026-12-16, `main` after the Phase 3 Computer Networking implementation.
+**Snapshot:** 2026-12-16, `main` after the Cloud & Infrastructure implementation.
 
 This is an inventory of what can be reused. Before proposing a new dependency, asset or content
 format, check whether an equivalent already exists here.
@@ -13,23 +13,23 @@ format, check whether an equivalent already exists here.
 
 | Measure | Value |
 | --- | --- |
-| Catalogued entries | 265 (211 resources + 54 components) |
-| JSON files in `data/library/` | 272 (265 catalogued + 6 test fixtures + generated `_relations.json`) |
+| Catalogued entries | 269 (211 resources + 58 components) |
+| JSON files in `data/library/` | 276 (269 catalogued + 6 test fixtures + generated `_relations.json`) |
 | Total size | ~3.8 MB of catalogued JSON |
-| Average sections per entry | 13.9 (max 25) |
-| Average sources per entry | 8.2 (none has zero) |
+| Average sections per entry | 13.8 (max 25) |
+| Average sources per entry | 8.1 (none has zero) |
 | Verified date range | 2026-09-19 → 2026-12-16 |
-| Entries with a category | 265 / 265 |
-| Entries with all required fields | 265 / 265 |
-| Licences recorded | 194 / 265 |
-| Platforms recorded | 178 / 265 |
+| Entries with a category | 269 / 269 |
+| Entries with all required fields | 269 / 269 |
+| Licences recorded | 198 / 269 |
+| Platforms recorded | 182 / 269 |
 
 **By catalog category**
 
 | Category | Count |
 | --- | --- |
 | Operating System | 110 |
-| Component | 54 |
+| Component | 58 |
 | Browser | 21 |
 | Web Tool | 19 |
 | Website | 17 |
@@ -43,7 +43,7 @@ format, check whether an equivalent already exists here.
 | Type | Count |
 | --- | --- |
 | operating_system | 109 |
-| component | 54 |
+| component | 58 |
 | browser | 21 |
 | application | 21 |
 | service | 19 |
@@ -54,24 +54,24 @@ format, check whether an equivalent already exists here.
 | standard | 2 |
 | framework | 1 |
 
-**Component kinds:** 54 components across 33 `component_type` values, including `package_manager` (5),
+**Component kinds:** 58 components across 37 `component_type` values, including `package_manager` (5),
 `init_system` (4), `desktop_environment` (4), `javascript_engine` (3), `security_module` (2),
 `hypervisor` (2), `filesystem` (2), `web_engine` (2), `display_manager` (2), `boot_loader` (2),
-`application_format` (2), `system_installer` (2), `library` (2) and 20 single-entry kinds.
+`application_format` (2), `system_installer` (2), `library` (2) and 24 single-entry kinds.
 
-**Status values:** `active` 262, `discontinued` 3.
+**Status values:** `active` 266, `discontinued` 3.
 
-**Most common section keys:** `introduction` (265), `verdict` (219), `what_is_it` (205),
-`who_is_it_for`/`who_is_it_not_for` (202 each), with legacy editorial sections retained across the
+**Most common section keys:** `introduction` (269), `verdict` (223), `what_is_it` (209),
+`who_is_it_for`/`who_is_it_not_for` (206 each), with legacy editorial sections retained across the
 original corpus.
 
-**Reference graph:** 1,221 component/relation references: 642 `components` entries and 568
-navigable `relations` entries (plus 11 descriptive-only relations without an ID). 799 resolve to a
-catalogued entry; 411 target 393 undocumented IDs. The curated 54 components cover the reusable core;
+**Reference graph:** 1,232 component/relation references: 642 `components` entries and 579
+navigable `relations` entries (plus 11 descriptive-only relations without an ID). 811 resolve to a
+catalogued entry; 410 target 392 undocumented IDs. The curated 58 components cover the reusable core;
 vendor-specific one-off names remain inert rather than becoming stubs.
 
 **Reverse index:** `data/library/_relations.json` is generated from canonical relationships and
-currently indexes 538 targets for component backlinks. It is not hand-edited.
+currently indexes 541 targets for component backlinks. It is not hand-edited.
 
 **Legacy data conventions:** 37 `relations` entries use the historical `type` key instead of the
 canonical `relation` key. The 11 relations without an ID remain descriptive-only and non-navigable
@@ -81,7 +81,7 @@ canonical `relation` key. The 11 relations without an ID remain descriptive-only
 
 | Item | File | Size | Blocks | Notes |
 | --- | --- | --- | --- | --- |
-| Track manifest | `data/tracks/index.json` | — | — | 5 entries, 43 lesson entries; 4 tracks and 42 lessons are public, the widget lab is development-only |
+| Track manifest | `data/tracks/index.json` | — | — | 6 entries, 53 lesson entries; 5 tracks and 52 lessons are public, the widget lab is development-only |
 | Digital Fundamentals / Understanding the Digital World | `data/tracks/digital-fundamentals/hardware-and-software.json` | 13.8 KB | 34 | ~1,400 words; choice + matching |
 | Digital Fundamentals / How Computers Work | `data/tracks/digital-fundamentals/how-computers-work.json` | 18.2 KB | 41 | ~1,750 words; matching + choice + fill-in |
 | Digital Fundamentals / Understanding Operating Systems | `data/tracks/digital-fundamentals/understanding-operating-systems.json` | 17.7 KB | 40 | ~1,550 words; choice + matching + fill-in |
@@ -124,6 +124,16 @@ canonical `relation` key. The 11 relations without an ID remain descriptive-only
 | Computer Networking / Encryption and Secure Network Connections | `data/tracks/computer-networking/encryption-and-secure-connections.json` | 34.1 KB | 45 | 7 exercises; TLS/certificates, VPN/firewall boundaries, segmentation |
 | Computer Networking / Network Troubleshooting | `data/tracks/computer-networking/network-troubleshooting.json` | 31.4 KB | 45 | 7 exercises; layered evidence, captures, MTU, incident reporting |
 | Computer Networking / Network Design Case Study | `data/tracks/computer-networking/network-design-case-study.json` | 48.4 KB | 56 | 6 exercises; small network design and troubleshooting portfolio |
+| Cloud & Infrastructure / Cloud Computing and Service Models | `data/tracks/cloud-infrastructure/cloud-computing-and-service-models.json` | 36.4 KB | 43 | 7 exercises; characteristics, IaaS/PaaS/SaaS, deployment models, shared responsibility |
+| Cloud & Infrastructure / Virtualization and Virtual Machines | `data/tracks/cloud-infrastructure/virtualization-and-virtual-machines.json` | 32.3 KB | 37 | 7 exercises; hypervisors, VM lifecycle, isolation, snapshots vs backups |
+| Cloud & Infrastructure / Containers and Container Images | `data/tracks/cloud-infrastructure/containers-and-container-images.json` | 34.6 KB | 42 | 7 exercises; namespaces/cgroups, OCI layers/digests, volumes, Containerfile |
+| Cloud & Infrastructure / Cloud Networking and Access Control | `data/tracks/cloud-infrastructure/cloud-networking-and-access-control.json` | 40.8 KB | 43 | 8 exercises; VPC/subnets/routes, gateways, security groups, IAM, secrets, metadata |
+| Cloud & Infrastructure / Distributed Storage and Backups | `data/tracks/cloud-infrastructure/distributed-storage-and-backups.json` | 38.3 KB | 41 | 7 exercises; block/file/object storage, replication, snapshots, 3-2-1, RPO/RTO |
+| Cloud & Infrastructure / Deployment and Infrastructure as Code | `data/tracks/cloud-infrastructure/deployment-and-infrastructure-as-code.json` | 37.6 KB | 41 | 8 exercises; declarative IaC, plan/apply, state, drift, CI/CD, rollback |
+| Cloud & Infrastructure / Infrastructure Management and Automation | `data/tracks/cloud-infrastructure/infrastructure-management-and-automation.json` | 37.8 KB | 44 | 7 exercises; inventory, SSH/keys, Ansible, patching, runbooks, blast radius |
+| Cloud & Infrastructure / Monitoring, Logging and Observability | `data/tracks/cloud-infrastructure/monitoring-logging-and-observability.json` | 39.7 KB | 46 | 8 exercises; logs/metrics/traces, health checks, SLIs/SLOs, error budgets, alerts |
+| Cloud & Infrastructure / Reliability, Scaling and Cost | `data/tracks/cloud-infrastructure/reliability-scaling-and-cost.json` | 44.5 KB | 43 | 8 exercises; availability, failure domains, scaling, capacity, FinOps/cost math |
+| Cloud & Infrastructure / Cloud Infrastructure Capstone | `data/tracks/cloud-infrastructure/cloud-infrastructure-capstone.json` | 82.0 KB | 66 | 8 exercises; provider-neutral deployment architecture project and rubric |
 | Widget Laboratory (dev) | `data/tracks/lab/widget-laboratory.json` | 28,099 B | 63 | 25 sections, every widget, **not a lesson**; marked `development: true` and hidden from the public list |
 
 Digital Fundamentals uses headings, text, lists, definitions, tables, callouts, code, steps,
@@ -133,22 +143,27 @@ across 12 lessons). Operating Systems & Linux adds 76 exercises across 12 lesson
 examples, explicit safe/modifying command guidance and the Linux System Workshop runbook project.
 Computer Networking adds 79 exercises across 12 lessons, worked subnet/IPv6/routing/DNS/DHCP/TLS
 examples, read-only versus authorised-lab command guidance, safe capture boundaries and the Small
-Network Design and Troubleshooting Portfolio. All five exercise types appear across all four public
-Tracks (237 exercises total).
+Network Design and Troubleshooting Portfolio. Cloud & Infrastructure adds 75 exercises across 10
+lessons, provider-neutral infrastructure examples, read-only versus local-lab/conceptual guidance,
+official sources and the Cloud Infrastructure Capstone. All five exercise types appear across all
+five public Tracks (312 exercises total).
 
-**Tracks curriculum and Phase 3 implementation (2026-12-16):** `TRACKS-CURRICULUM.md` defines the
+**Tracks curriculum and Cloud & Infrastructure implementation (2026-12-16):** `TRACKS-CURRICULUM.md` defines the
 definitive 13-Track, 144-lesson curriculum. Public implementation now contains Digital Fundamentals
 (6 lessons), Programming Foundations (12 lessons, 65 exercises and the Study Session Log project),
-Operating Systems & Linux (12 lessons, 76 exercises and the Linux System Workshop runbook project)
-and Computer Networking (12 lessons, 79 exercises and the Small Network Design and Troubleshooting
-Portfolio), for 42 implemented lessons across 4 public Tracks; the hidden widget laboratory remains
-outside the public list. Nine Tracks are planned: Algorithms & Data Structures, Computer Architecture
-& Digital Systems, Cloud & Infrastructure, Web Development, Software Engineering, Data & Databases,
+Operating Systems & Linux (12 lessons, 76 exercises and the Linux System Workshop runbook project),
+Computer Networking (12 lessons, 79 exercises and the Small Network Design and Troubleshooting
+Portfolio) and Cloud & Infrastructure (10 lessons, 75 exercises and the provider-neutral Cloud
+Infrastructure Capstone), for 52 implemented lessons across 5 public Tracks; the hidden widget
+laboratory remains outside the public list. Eight Tracks are planned: Algorithms & Data Structures,
+Computer Architecture & Digital Systems, Web Development, Software Engineering, Data & Databases,
 Cybersecurity & Privacy, Artificial Intelligence Foundations and Electronics & Embedded Systems. The
 Python, GNU Bash, TCP/IP and DHCP Library gaps identified by the curriculum were addressed with
 `data/library/python.json`, `data/library/bash.json`, `data/library/tcp-ip.json` and
-`data/library/dhcp.json`; remaining recommendations (SQL/databases, HTML/CSS/JavaScript/accessibility,
-AI/ML and electronics/microcontrollers) are future work only.
+`data/library/dhcp.json`; Cloud & Infrastructure added sourced `data/library/opentofu.json`,
+`data/library/kubernetes.json`, `data/library/ansible.json` and `data/library/prometheus.json`.
+Remaining recommendations (SQL/databases, HTML/CSS/JavaScript/accessibility, AI/ML and
+electronics/microcontrollers) are future work only.
 
 **Course integration notes**
 
@@ -163,7 +178,12 @@ AI/ML and electronics/microcontrollers) are future work only.
   uses network/service/protocol references (`http`, `tls`, `dns`, `curl`, `wireshark`, `openssh`,
   `firewalld`, `nginx`, `openwrt`, `opnsense`, `pfsense`, `vyos`, `unbound`, `bind-9`, `pi-hole`,
   `nextdns`, `cloudflare-1-1-1-1`, `google-public-dns`, `quad9`, `lets-encrypt`, `certbot`,
-  `tor-daemon`, `tor-browser`, `tcp-ip`, `dhcp`), plus the Library catalog.
+  `tor-daemon`, `tor-browser`, `tcp-ip`, `dhcp`); Cloud & Infrastructure uses virtualization,
+  container, service, storage and observability references (`proxmox-ve`, `kvm`, `bhyve`, `podman`,
+  `systemd`, `nginx`, `tls`, `firewalld`, `openssh`, `zfs`, `btrfs`, `truenas`, `openmediavault`,
+  `debian`, `ubuntu`, `alpine-linux`, `busybox`, `cockpit`, `git`, `apparmor`, `selinux`, `nextdns`,
+  `fastmail`, `proton-mail`, `common-crawl`, `archivebox`, `opentofu`, `kubernetes`, `ansible`,
+  `prometheus`), plus the Library catalog.
 - External sources used: RFC 1034, RFC 8200, RFC 8446, RFC 9110, MDN HTTP/TLS pages, the NIST
   glossary, OWASP Top 10; official Python documentation/tutorial/PEP 8/`json`/`unittest`/`pathlib`;
   Linux kernel documentation, Linux man-pages, systemd manual pages, Debian/Fedora/Ubuntu
@@ -171,11 +191,17 @@ AI/ML and electronics/microcontrollers) are future work only.
   Computer Networking adds IETF RFCs (including 768, 791, 792, 826, 1034/1035, 1122, 1812, 1918,
   2131/2132, 4033, 4193, 4271, 4291, 4861, 5280, 5737, 5905, 6335, 8200, 8415, 8446, 8484, 8499,
   9000), IANA port/address registries, Linux man-pages/kernel docs, Wireshark User's Guide, BIND,
-  OpenWrt/OPNsense/pfSense/VyOS, nginx, Let's Encrypt, WireGuard and Cloudflare documentation.
+  OpenWrt/OPNsense/pfSense/VyOS, nginx, Let's Encrypt, WireGuard and Cloudflare documentation;
+  Cloud & Infrastructure adds NIST SP 800-145/146/125/207/34/209, AWS Well-Architected and
+  Azure/Google Cloud architecture/shared-responsibility/IAM/VPC references (examples labelled),
+  KVM/libvirt/QEMU/Proxmox/FreeBSD virtualization docs, OCI/Podman/Linux namespaces/cgroups,
+  Kubernetes, OpenTofu, Ansible, Prometheus, OpenTelemetry, Google SRE, OpenZFS/Btrfs and SQLite
+  backup/integrity documentation.
 - Content limitations: no custom diagrams in most lessons; some explanations are deliberately
   simplified and flagged in callouts. Progress and completion are not stored. Digital Fundamentals,
-  Programming Foundations, Operating Systems & Linux and Computer Networking are complete with
-  project/workshop/design-portfolio briefs; nine curriculum Tracks remain planned.
+  Programming Foundations, Operating Systems & Linux, Computer Networking and Cloud & Infrastructure
+  are complete with project/workshop/design-portfolio/architecture briefs; eight curriculum Tracks
+  remain planned.
 
 ### 1.3 Design and editorial material
 
@@ -283,7 +309,7 @@ No package manifest, lockfile, test runner, linter config or CI workflow exists.
 
 ### External references in content
 
-The Library JSON contains roughly 3,567 external URLs. The most frequent hosts are:
+The Library JSON contains roughly 3,595 external URLs. The most frequent hosts are:
 
 ```
 raw.githubusercontent.com   318
@@ -323,18 +349,19 @@ These are citations, not runtime dependencies. No link-rot check is currently au
 ## 7. Gaps in the resource base
 
 1. **Learning content**, not rendering capability, remains the largest gap: Digital Fundamentals,
-   Programming Foundations, Operating Systems & Linux and Computer Networking are complete
-   (42 lessons), but nine curriculum Tracks are planned.
+   Programming Foundations, Operating Systems & Linux, Computer Networking and Cloud & Infrastructure
+   are complete (52 lessons), but eight curriculum Tracks are planned.
 2. **Library coverage gaps** remain for SQL/databases, HTML/CSS/JavaScript/accessibility, AI/ML and
    electronics/microcontrollers; kernels, package managers, init systems, filesystems, display
-   protocols, tools, Python, GNU Bash, TCP/IP and DHCP are now represented.
-3. **Exercises** appear across all four public Tracks (237 total: 17 in Digital Fundamentals, 65 in
-   Programming Foundations, 76 in Operating Systems & Linux and 79 in Computer Networking); the widget
-   laboratory remains development-only.
+   protocols, tools, Python, GNU Bash, TCP/IP, DHCP, OpenTofu, Kubernetes, Ansible and Prometheus are
+   now represented.
+3. **Exercises** appear across all five public Tracks (312 total: 17 in Digital Fundamentals, 65 in
+   Programming Foundations, 76 in Operating Systems & Linux, 79 in Computer Networking and 75 in Cloud
+   & Infrastructure); the widget laboratory remains development-only.
 4. **Media** is one SVG diagram in the hidden laboratory; most lessons use text, tables and code but
    no custom diagrams.
 5. **No progress model** or exported state format exists.
-6. **No compact catalog index** exists; the catalog fetches all 265 resource documents.
+6. **No compact catalog index** exists; the catalog fetches all 269 resource documents.
 7. **No repository license or formal contribution guide** exists yet.
-8. **393 undocumented reference targets** remain in the Library graph (down from 631 before the
+8. **392 undocumented reference targets** remain in the Library graph (down from 631 before the
    component curation), both a gap and a backlog.

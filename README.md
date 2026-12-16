@@ -12,11 +12,11 @@ Three pillars carry it:
 
 | Pillar | Purpose | Status (2026-12-16) |
 | --- | --- | --- |
-| **TRACKS** | Guided learning paths through a subject. | Engine implemented (hash router, data layer, 17 widget types, 5 exercise types). Digital Fundamentals is a complete six-lesson course, Programming Foundations is a complete twelve-lesson Python course ending in the Study Session Log project, Operating Systems & Linux is a complete twelve-lesson practical administration course ending in a workspace runbook, and Computer Networking is a complete twelve-lesson layered networking course ending in a network design and troubleshooting portfolio. The definitive 13-Track, 144-lesson curriculum is documented in `TRACKS-CURRICULUM.md`; nine Tracks remain planned and are not yet public. |
-| **LIBRARY** | Reference documentation, one entry per technology. | Implemented and JSON-driven: 265 catalogued entries in `data/library/` (211 resources and 54 technical components). |
+| **TRACKS** | Guided learning paths through a subject. | Engine implemented (hash router, data layer, 17 widget types, 5 exercise types). Digital Fundamentals is a complete six-lesson course, Programming Foundations is a complete twelve-lesson Python course ending in the Study Session Log project, Operating Systems & Linux is a complete twelve-lesson practical administration course ending in a workspace runbook, Computer Networking is a complete twelve-lesson layered networking course ending in a network design and troubleshooting portfolio, and Cloud & Infrastructure is a complete ten-lesson provider-neutral infrastructure course ending in a cloud deployment architecture capstone. The definitive 13-Track, 144-lesson curriculum is documented in `TRACKS-CURRICULUM.md`; eight Tracks remain planned and are not yet public. |
+| **LIBRARY** | Reference documentation, one entry per technology. | Implemented and JSON-driven: 269 catalogued entries in `data/library/` (211 resources and 58 technical components). |
 | **TOOLS** | Practical utilities and resources. | Honest planned-tools page. No tool implemented yet. |
 
-The site is therefore **Library-complete, with four complete public learning Tracks and a capable Tracks engine**. Tools remains planned.
+The site is therefore **Library-complete, with five complete public learning Tracks and a capable Tracks engine**. Tools remains planned.
 
 ### Documentation map
 
@@ -64,6 +64,7 @@ The site is therefore **Library-complete, with four complete public learning Tra
 │       ├── digital-fundamentals/
 │       ├── operating-systems-linux/
 │       ├── computer-networking/
+│       ├── cloud-infrastructure/
 │       └── lab/            # Widget laboratory fixture (development only)
 ├── scripts/
 │   ├── dev-server.py       # Official local dev server (dynamic routing)
@@ -260,7 +261,9 @@ Operating Systems & Linux is a complete twelve-lesson course covering OS archite
 
 Computer Networking is a complete twelve-lesson layered course covering network fundamentals, topologies/devices/media, Ethernet/data link, IPv4 subnetting, IPv6 planning, routing/gateways, TCP/UDP/ports, DNS, DHCP/NAT/network services, TLS/certificates/VPN/firewall boundaries, troubleshooting and a small network design and troubleshooting portfolio. Commands distinguish read-only inspection from configuration changes, and practical network changes/captures are confined to owned or authorised labs or conceptual alternatives.
 
-The definitive 13-Track, 144-lesson curriculum — including prerequisites, shared-concept ownership, final projects and Library mapping — is documented in [TRACKS-CURRICULUM.md](TRACKS-CURRICULUM.md); the remaining nine Tracks are planned and not yet public. The 28 KB `data/tracks/lab/widget-laboratory.json` is a development fixture and must not be read as a lesson. It is marked `"development": true` in the manifest and is filtered out of the public track list. On a local server only, it can be opened explicitly at `/tracks/?dev=1#widget-lab`.
+Cloud & Infrastructure is a complete ten-lesson provider-neutral course covering cloud service and deployment models, virtualization and virtual machines, containers and OCI images, cloud networking and least-privilege access control, distributed storage and backups, Infrastructure as Code and CI/CD, infrastructure management and automation, monitoring/logging/observability, reliability/scaling/cost, and a provider-neutral cloud deployment architecture capstone. Examples use no required commercial cloud account or paid resources; read-only inspection and local-lab/conceptual alternatives are clearly separated, and VΞRN never provisions infrastructure or executes infrastructure code.
+
+The definitive 13-Track, 144-lesson curriculum — including prerequisites, shared-concept ownership, final projects and Library mapping — is documented in [TRACKS-CURRICULUM.md](TRACKS-CURRICULUM.md); the remaining eight Tracks are planned and not yet public. The 28 KB `data/tracks/lab/widget-laboratory.json` is a development fixture and must not be read as a lesson. It is marked `"development": true` in the manifest and is filtered out of the public track list. On a local server only, it can be opened explicitly at `/tracks/?dev=1#widget-lab`.
 
 ## 4. Adding a Library resource
 
@@ -550,7 +553,7 @@ node --check assets/js/library-builder.js   # JS syntax (repeat for every .js fi
 python3 -m py_compile scripts/*.py          # Python syntax
 ```
 
-As of 2026-12-16 the language guard reports `CONFORME` over **265 catalogued entries** (211 resources and 54 components). `scripts/validate-library.py` validates all Library JSON files, catalog coverage, references, reverse links, source URLs and generated internal routes; `scripts/validate-tracks.py` validates the Tracks manifest, lesson JSON, supported blocks/containers, exercise schemas, provenance and local media. Six `test-*` fixtures remain outside the Library catalog and validation. There is still no full browser test framework or CI workflow. See `TEST_PLAN.md` and `PROJECT_STATUS.md` for current checks and limits.
+As of 2026-12-16 the language guard reports `CONFORME` over **269 catalogued entries** (211 resources and 58 components). `scripts/validate-library.py` validates all Library JSON files, catalog coverage, references, reverse links, source URLs and generated internal routes; `scripts/validate-tracks.py` validates the Tracks manifest, lesson JSON, supported blocks/containers, exercise schemas, provenance and local media. Six `test-*` fixtures remain outside the Library catalog and validation. There is still no full browser test framework or CI workflow. See `TEST_PLAN.md` and `PROJECT_STATUS.md` for current checks and limits.
 
 ### Do not use VS Code Live Server / Live Preview for Library routes
 
