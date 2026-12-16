@@ -1,0 +1,583 @@
+{
+  "schema_version": 1,
+  "id": "dhcp-nat-and-network-services",
+  "title": "DHCP, NAT and Network Services",
+  "description": "DHCP/DHCPv6 leases and DORA, NAT/PAT, NTP time sync, forward/reverse proxies and safe service inspection.",
+  "content": [
+    {
+      "type": "text",
+      "text": "A host needs more than a cable connection: it needs an IP address, a prefix/mask, a default gateway, DNS servers and usually accurate time. Doing this manually for every phone and laptop does not scale. DHCP automates address configuration, NAT lets many private IPv4 hosts share a public address and supporting services such as NTP and proxies keep small networks manageable."
+    },
+    {
+      "type": "heading",
+      "text": "Learning objectives"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Explain DHCP scopes, leases, reservations, relay agents and the DORA exchange.",
+        "Distinguish SLAAC, stateless DHCPv6 and stateful DHCPv6 in IPv6 configuration.",
+        "Explain how NAT/PAT rewrites addresses and ports and how it interacts with routing, firewalls and inbound services.",
+        "Describe NTP time synchronisation and why clocks matter to certificates, logs and distributed systems.",
+        "Compare forward proxies and reverse proxies, including TLS termination and trust implications, and perform safe read-only configuration checks."
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "note",
+      "title": "Before you start",
+      "content": [
+        {
+          "type": "text",
+          "text": "You need IP addressing, routing, TCP/UDP/ports and DNS from lessons 4–8. Any DHCP server, NAT or proxy configuration changes network state; only modify an authorised lab/VM. Commands shown for inspection are read-only where labelled."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "DHCP: automatic host configuration"
+    },
+    {
+      "type": "text",
+      "text": "DHCP is a client-server application protocol. A client requests configuration and a server leases an IPv4 address from a configured scope/pool along with options such as subnet mask, default gateway/router, DNS servers, domain name and NTP servers. A lease has a finite lifetime; clients renew before expiry, so addresses can be reused when devices leave. A reservation ties a stable address to a client identifier/MAC while still delivering options automatically; static configuration assigns addresses manually (common for servers, routers and some printers).",
+      "source_ref": "rfc2131"
+    },
+    {
+      "type": "table",
+      "caption": "DHCPv4 DORA exchange",
+      "columns": [
+        "Message",
+        "Direction / addressing",
+        "Purpose"
+      ],
+      "rows": [
+        [
+          "Discover",
+          "Client → broadcast (or relay) UDP 67 from source 0.0.0.0:68",
+          "Client asks any available server for configuration"
+        ],
+        [
+          "Offer",
+          "Server → client/relay",
+          "Server proposes an address, mask, gateway, DNS and lease options"
+        ],
+        [
+          "Request",
+          "Client → broadcast/unicast/relay",
+          "Client requests the offered configuration (and indicates chosen server)"
+        ],
+        [
+          "Acknowledge (ACK)",
+          "Server → client/relay",
+          "Server commits the lease and options; client configures interface"
+        ],
+        [
+          "Release/Decline/Renew",
+          "Later exchanges",
+          "Client can release, decline invalid address or renew/extend lease"
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "text": "A client without an address cannot communicate across subnets, so initial Discover uses limited broadcast (or link-layer broadcast) and a DHCP relay agent on another subnet forwards it to the server with relay information. The server chooses a scope based on the incoming interface/relay giaddr and offers an address. Example read-only clues after successful DHCP include an interface with a dynamic address and a default route learned via DHCP; journal or NetworkManager logs may show the exchange, but exact logs/tools vary across distributions."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "ip -brief address\nip route\n# Example indicators, not a DHCP packet trace:\n# enp3s0 UP 192.168.10.37/24 ... dynamic\n# default via 192.168.10.1 dev enp3s0 proto dhcp"
+    },
+    {
+      "type": "text",
+      "text": "If a client has no DHCP server, it may assign an IPv4 link-local address in 169.254.0.0/16 (often called APIPA) and lack a working default route/DNS. Seeing 169.254.x.x on a LAN that should use DHCP is a clue to check link/VLAN, DHCP scope/server availability, relay and firewall rules—not a reason to assign a random static address without understanding the network. DHCP also conveys security-sensitive parameters: a rogue DHCP server could hand out a malicious gateway/DNS server, which is why managed switches use DHCP snooping/trusted ports and guest/untrusted segments are isolated. No configuration change is shown here; setting up a DHCP server belongs in a dedicated lab."
+    },
+    {
+      "type": "heading",
+      "text": "IPv6 configuration: SLAAC and DHCPv6"
+    },
+    {
+      "type": "text",
+      "text": "IPv6 does not always use stateful DHCP. A router normally sends Router Advertisements (ICMPv6 NDP) containing a /64 prefix and default route information; hosts using SLAAC generate an interface identifier, often randomised/privacy-oriented, and can reach other hosts via Neighbor Discovery. Router Advertisement flags can request stateful DHCPv6 (managed address assignment) and/or stateless DHCPv6 for extra options such as DNS servers. A network may use SLAAC, stateless DHCPv6, stateful DHCPv6, static addressing or a deliberate combination.",
+      "source_ref": "rfc4861"
+    },
+    {
+      "type": "text",
+      "text": "DHCPv6 uses a different message format and UDP ports (client 546, server 547) and can operate with or without SLAAC. It supports leases, prefixes/addresses, DNS options and rapid commit in some deployments; it is not simply “DHCPv4 on IPv6.” Check actual Router Advertisement configuration and host status when troubleshooting an IPv6 network, and remember link-local addresses autoconfigure without any DHCP server at all."
+    },
+    {
+      "type": "heading",
+      "text": "NAT and PAT"
+    },
+    {
+      "type": "text",
+      "text": "Network Address Translation (NAT) rewrites IP address fields in packets; Port Address Translation (PAT/NAPT) also rewrites transport port numbers so many private IPv4 hosts can share one public IPv4 address. A typical home/office gateway uses private RFC 1918 addresses on the LAN and a public WAN address from the ISP. When an internal host opens a connection to the Internet, the router replaces the source (private IP, internal source port) with (public WAN IP, translated source port), records the mapping in a state table and sends the packet. Returning packets matching that mapping are translated back to the internal host.",
+      "source_ref": "rfc1918"
+    },
+    {
+      "type": "table",
+      "caption": "Example PAT translation table on a gateway",
+      "columns": [
+        "Internal host:port",
+        "Translated WAN source",
+        "Remote destination",
+        "Mapping note"
+      ],
+      "rows": [
+        [
+          "192.168.50.20:51234",
+          "203.0.113.5:40001",
+          "198.51.100.80:443",
+          "Outbound client flow; reply mapped back to .20:51234"
+        ],
+        [
+          "192.168.50.75:49812",
+          "203.0.113.5:40002",
+          "203.0.113.90:443",
+          "Different internal host shares WAN IP via different port"
+        ],
+        [
+          "192.168.50.20:51235",
+          "203.0.113.5:40003",
+          "198.51.100.80:443",
+          "New source port/new conversation"
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "text": "NAT/PAT is separate from routing and firewall policy: the router still routes the packet, and the stateful translation table only permits returning replies to flows it knows about. Inbound connections from the Internet to an internal server require explicit port forwarding (or a DMZ/reverse proxy/VPN) and a firewall rule; this increases exposure, so expose only necessary services with hardening/TLS/authentication. Port forwarding is not “opening the firewall” for everything, and UPnP/NAT-PMP automatic mappings from untrusted apps should be disabled or controlled. NAT hides internal addresses from the public side but is not a replacement for firewall/host security, and it can complicate peer-to-peer, VoIP and IPsec protocols that embed addresses."
+    },
+    {
+      "type": "text",
+      "text": "IPv6 deployments usually do not use NAT because globally unique addresses are abundant; firewalls still control which inbound connections are allowed. Dual-stack hosts may have IPv4 NAT and native IPv6 at the same time, so check which address family an application actually used. A device behind NAT can still initiate outbound connections and can be reached via relay/rendezvous or an overlay/VPN; NAT is not anonymity either."
+    },
+    {
+      "type": "heading",
+      "text": "Time synchronisation with NTP"
+    },
+    {
+      "type": "text",
+      "text": "Network Time Protocol (NTP) synchronises clocks across devices over UDP port 123 (with NTS/other mechanisms for authentication in modern deployments). Clients query one or more time servers and discipline their local clock using round-trip measurements and statistical filtering; servers are arranged in strata from reference clocks downward. Accurate, consistent time is operationally important: TLS certificate validity checks compare certificate notBefore/notAfter against the local clock, authentication protocols and logs need timestamps, distributed systems order events and correlation requires consistent timezones. A clock far in the past cannot validate modern certificates and causes confusing “not yet valid” errors.",
+      "source_ref": "rfc5905"
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "timedatectl status\ndate -u\n# If chrony is installed:\n# chronyc tracking\n# If systemd-timesyncd is used, timedatectl shows NTP/synchronised status"
+    },
+    {
+      "type": "text",
+      "text": "These inspection commands are read-only where present; exact output and services vary by distribution (systemd-timesyncd, chrony, openntpd or others). Timezone presentation (local time) differs from the underlying UTC clock; use UTC in logs and distributed coordination. Do not manually set clocks backwards/forwards on production systems to work around certificate errors; investigate time sync and certificate validity instead. Attackers can spoof unauthenticated NTP, so networks may restrict/authenticate time sources; treat time as infrastructure."
+    },
+    {
+      "type": "heading",
+      "text": "Forward proxies and reverse proxies"
+    },
+    {
+      "type": "text",
+      "text": "A forward proxy is configured by clients to send their outbound requests through an intermediary. It can cache responses, filter content, log requests, or provide an egress point for a network; clients must trust it, and HTTPS through a forward proxy often uses CONNECT tunnels (proxy sees destination/SNI rather than encrypted body) or requires interception with a trusted certificate—interception weakens end-to-end protection and should be explicit. Tor/proxies are not identical: a proxy forwards on your behalf, while anonymity depends on threat model and network design (Cybersecurity Track)."
+    },
+    {
+      "type": "text",
+      "text": "A reverse proxy sits in front of servers and accepts traffic on behalf of them. It can terminate TLS/HTTPS, route by hostname/path, load-balance, cache static content, compress responses and hide internal server addresses. Nginx is a common reverse proxy/web server example. A TLS-terminating reverse proxy sees plaintext HTTP after decryption before forwarding internally (unless it re-encrypts); that places strong trust and key-protection requirements on the proxy. Forwarding headers/real client IP configuration must be correct and only trusted proxies should be believed. Proxy is not the same as VPN or encryption: a proxy may inspect plaintext, while a VPN encrypts the client-to-VPN-gateway path.",
+      "source_ref": "nginx-docs"
+    },
+    {
+      "type": "table",
+      "caption": "Network services quick mapping",
+      "columns": [
+        "Service",
+        "Question it answers",
+        "Safety/trust note"
+      ],
+      "rows": [
+        [
+          "DHCP/DHCPv6",
+          "What IP prefix, gateway, DNS and other options should this client use?",
+          "Rogue servers/rogue options can misdirect clients; restrict on managed switches"
+        ],
+        [
+          "NAT/PAT",
+          "How do private IPv4 clients share a public WAN address and receive return traffic?",
+          "Not a firewall substitute; inbound port forwarding needs minimal exposure and authentication/TLS"
+        ],
+        [
+          "DNS",
+          "Which IP addresses/services correspond to a name?",
+          "Cache/trust path; DNSSEC validates authenticity, DoH/DoT encrypt resolver path"
+        ],
+        [
+          "NTP",
+          "What is the accurate current time?",
+          "Clock errors break TLS/logs/auth; restrict/authenticate time sources"
+        ],
+        [
+          "Forward proxy",
+          "How can client outbound requests be routed/cached/filtered through an intermediary?",
+          "Client trusts proxy; TLS interception changes trust; not anonymity by default"
+        ],
+        [
+          "Reverse proxy",
+          "How can incoming service requests be routed/TLS-terminated/load-balanced to backends?",
+          "Proxy sees decrypted traffic if terminating TLS; secure keys and trust boundaries"
+        ]
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "warning",
+      "title": "Lab changes only",
+      "content": [
+        {
+          "type": "text",
+          "text": "Starting a DHCP server, changing router NAT/port-forwarding, configuring a proxy or altering system time/clock settings changes shared state and can lock users out or expose services. Practise these only in a virtual/isolated lab network; keep management access out-of-band and restore snapshots after experiments."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Safe read-only service inspection checklist"
+    },
+    {
+      "type": "steps",
+      "items": [
+        {
+          "title": "Inspect address and routes",
+          "content": [
+            {
+              "type": "text",
+              "text": "On Linux run ip -brief address and ip route (and ip -6 route if IPv6 is in scope). Note whether an address is dynamic, whether a default gateway exists and whether 169.254.x.x indicates failed DHCPv4."
+            }
+          ]
+        },
+        {
+          "title": "Check name resolution and time",
+          "content": [
+            {
+              "type": "text",
+              "text": "Use dig/getent for permitted DNS queries and timedatectl/date for time status where available. Correlation of time across logs requires UTC clarity."
+            }
+          ]
+        },
+        {
+          "title": "Check local listeners/proxies",
+          "content": [
+            {
+              "type": "text",
+              "text": "Use ss -ltn to see local listening services and ports. If nginx/reverse proxy configuration is present, read its config and docs rather than changing it; running nginx -T may require permissions and must not expose private keys in shared output."
+            }
+          ]
+        },
+        {
+          "title": "Document before modifying",
+          "content": [
+            {
+              "type": "text",
+              "text": "For any DHCP/NAT/proxy/port-forward/NTP change, record current configuration, scope, addresses, ports, trust boundaries and rollback. Test in a lab, use TLS for exposed services and never enable broad open inbound rules."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Check your understanding"
+    },
+    {
+      "type": "ordering",
+      "prompt": "Put the DHCPv4 DORA exchange messages in order.",
+      "items": [
+        {
+          "id": "ack",
+          "text": "ACK — server confirms lease and options"
+        },
+        {
+          "id": "discover",
+          "text": "Discover — client broadcasts looking for a server"
+        },
+        {
+          "id": "offer",
+          "text": "Offer — server proposes address and configuration"
+        },
+        {
+          "id": "request",
+          "text": "Request — client requests the offered configuration"
+        }
+      ],
+      "answer": [
+        "discover",
+        "offer",
+        "request",
+        "ack"
+      ],
+      "explanation": "A DHCP client broadcasts Discover, server Offers an address/options, client Requests them, and server Acknowledges the lease. Relays may forward messages between subnets.",
+      "hint": "Discover, Offer, Request, Acknowledge."
+    },
+    {
+      "type": "choice",
+      "prompt": "Two internal clients use PAT through one public IPv4 address. How does the gateway distinguish their returning traffic?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "It tracks translated source ports in a state table and maps each reply back to the correct internal IP:port",
+          "feedback": "Correct: PAT uses port translation/state so many flows can share one public address."
+        },
+        {
+          "id": "b",
+          "text": "It assigns each client a different public IP address automatically",
+          "feedback": "With PAT the clients share one public address using different translated source ports, not separate public IPs."
+        },
+        {
+          "id": "c",
+          "text": "It relies on DNS to route replies to the right client",
+          "feedback": "DNS resolves names to addresses; stateful NAT translation uses transport/IP tuple state for return traffic."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "PAT rewrites source IP and source port for outbound flows, stores mappings, and reverses them for matching replies. Multiple clients can share one public IP through different port mappings.",
+      "hint": "What fields does the gateway rewrite for outbound traffic and reverse for replies?"
+    },
+    {
+      "type": "matching",
+      "prompt": "Match each network service with its primary role.",
+      "pairs": [
+        {
+          "left": "DHCP",
+          "right": "Automates IP address, gateway and DNS option assignment with leases"
+        },
+        {
+          "left": "NTP",
+          "right": "Synchronises clocks with reference time servers"
+        },
+        {
+          "left": "Reverse proxy",
+          "right": "Accepts client requests on behalf of backend servers, optionally terminating TLS"
+        },
+        {
+          "left": "NAT/PAT",
+          "right": "Rewrites addresses/ports so private hosts can share a public IPv4 address"
+        }
+      ],
+      "explanation": "DHCP assigns host configuration via leases; NTP synchronises time; a reverse proxy fronts backend servers and can terminate TLS/routing; NAT/PAT translates addresses and ports for IPv4 sharing.",
+      "hint": "One assigns addresses, one gives time, one fronts servers and one translates addresses/ports."
+    },
+    {
+      "type": "fill_blank",
+      "prompt": "Complete the sentence: a DHCP client normally receives its IPv4 address, netmask, default ______ and DNS server addresses from the DHCP server.",
+      "content": [
+        {
+          "blank": true,
+          "accept": [
+            "gateway",
+            "router"
+          ],
+          "size": 8
+        },
+        " and DNS server addresses."
+      ],
+      "explanation": "DHCP commonly supplies address/prefix, default gateway/router, DNS servers and optional domain/NTP server options via DHCP options. Exact options are configured in the server scope.",
+      "hint": "The router address hosts use for off-subnet destinations."
+    },
+    {
+      "type": "text_input",
+      "prompt": "A DHCP server issues 24-hour leases. Under the common T1 renewal convention, at how many hours does a client first try to renew (50% of lease)? Enter just the number.",
+      "accept": [
+        "12"
+      ],
+      "explanation": "Using the common T1 timer of half the lease duration, a client starts trying to renew after 12 hours. Exact timers can be configured and include T2/rebinding later.",
+      "compare": "numeric",
+      "hint": "50% of 24 hours.",
+      "placeholder": "number",
+      "input": "number"
+    },
+    {
+      "type": "text_input",
+      "prompt": "Which Linux command shows whether systemd-managed time/date settings and NTP synchronisation are enabled and synchronised?",
+      "accept": [
+        "timedatectl",
+        "timedatectl status"
+      ],
+      "explanation": "timedatectl (or timedatectl status) shows local time, UTC, RTC, timezone and NTP/synchronised status on many systemd Linux systems. Alternatives like chronyc tracking exist where chrony is used.",
+      "compare": "ci",
+      "hint": "It combines systemd 'time', 'date' and control.",
+      "placeholder": "command"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why might a host with a valid IP and route fail to load an HTTPS website with a certificate 'not yet valid' error?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "The host clock may be wrong or unsynchronised, so certificate validity dates fail even if the certificate is current",
+          "feedback": "Correct: TLS checks notBefore/notAfter against local time; check NTP/time settings."
+        },
+        {
+          "id": "b",
+          "text": "HTTPS never checks dates when TCP connects",
+          "feedback": "TLS certificate validation includes validity dates; a wrong clock can cause errors."
+        },
+        {
+          "id": "c",
+          "text": "DHCP always encrypts certificates and changes the date",
+          "feedback": "DHCP supplies network options, not certificate dates or encryption; time sync is a separate service."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "Certificate validation compares current local time with notBefore/notAfter. Unsynchronised clocks can cause “not yet valid” or expired errors; check NTP/timedatectl and fix time sync, not bypass validation.",
+      "hint": "Which service preserves accurate date/time for certificate validity checks?"
+    },
+    {
+      "type": "heading",
+      "text": "Recap"
+    },
+    {
+      "type": "callout",
+      "variant": "key-points",
+      "title": "Remember these ideas",
+      "content": [
+        {
+          "type": "text",
+          "text": "DHCP uses DORA (Discover, Offer, Request, ACK) to lease an IPv4 address plus mask, gateway, DNS and options; scopes/pools, reservations, leases and relays design a working service."
+        },
+        {
+          "type": "text",
+          "text": "IPv6 configuration often uses Router Advertisement/SLAAC and/or DHCPv6; DHCPv6 is not automatically present on every IPv6 network."
+        },
+        {
+          "type": "text",
+          "text": "NAT rewrites addresses; PAT also rewrites ports using a state table so many private IPv4 hosts share a public address. NAT is separate from routing/firewalls and is not anonymity."
+        },
+        {
+          "type": "text",
+          "text": "NTP synchronises clocks; accurate UTC matters for TLS certificates, logs and authentication. Proxies are intermediaries: forward proxies serve clients, reverse proxies front servers and may terminate TLS and see plaintext."
+        },
+        {
+          "type": "text",
+          "text": "Inspect address/route/time/listeners read-only; configure DHCP, NAT, proxies and clock sources only in isolated authorised labs with a rollback plan."
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "content": [
+        "Library references include ",
+        {
+          "type": "link",
+          "text": "DHCP",
+          "href": "library/dhcp/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "Pi-hole",
+          "href": "library/pi-hole/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "Technitium DNS Server",
+          "href": "library/technitium-dns-server/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "NextDNS",
+          "href": "library/nextdns/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "OpenDNS",
+          "href": "library/opendns/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "OpenSSH",
+          "href": "library/openssh/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "nginx",
+          "href": "library/nginx/"
+        },
+        " and ",
+        {
+          "type": "link",
+          "text": "TCP/IP",
+          "href": "library/tcp-ip/"
+        },
+        ". Next, you will protect network connections with encryption, certificates, VPNs and firewalls—while understanding what each control actually protects."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Next: Encryption and Secure Network Connections"
+    }
+  ],
+  "sources": [
+    {
+      "id": "rfc2131",
+      "title": "RFC 2131 — Dynamic Host Configuration Protocol",
+      "url": "https://www.rfc-editor.org/rfc/rfc2131.html",
+      "publisher": "Internet Engineering Task Force",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "rfc2132",
+      "title": "RFC 2132 — DHCP Options and BOOTP Vendor Extensions",
+      "url": "https://www.rfc-editor.org/rfc/rfc2132.html",
+      "publisher": "Internet Engineering Task Force",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "rfc8415",
+      "title": "RFC 8415 — DHCP for IPv6 (DHCPv6)",
+      "url": "https://www.rfc-editor.org/rfc/rfc8415.html",
+      "publisher": "Internet Engineering Task Force",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "rfc4861",
+      "title": "RFC 4861 — Neighbor Discovery for IPv6",
+      "url": "https://www.rfc-editor.org/rfc/rfc4861.html",
+      "publisher": "Internet Engineering Task Force",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "rfc5905",
+      "title": "RFC 5905 — Network Time Protocol Version 4",
+      "url": "https://www.rfc-editor.org/rfc/rfc5905.html",
+      "publisher": "Internet Engineering Task Force",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "rfc1918",
+      "title": "RFC 1918 — Address Allocation for Private Internets",
+      "url": "https://www.rfc-editor.org/rfc/rfc1918.html",
+      "publisher": "Internet Engineering Task Force",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "nginx-docs",
+      "title": "nginx Documentation",
+      "url": "https://nginx.org/en/docs/",
+      "publisher": "nginx project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "bind-docs",
+      "title": "BIND 9 Documentation",
+      "url": "https://bind9.readthedocs.io/",
+      "publisher": "Internet Systems Consortium",
+      "accessed": "2026-12-16"
+    }
+  ]
+}

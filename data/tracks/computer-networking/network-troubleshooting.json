@@ -1,0 +1,644 @@
+{
+  "schema_version": 1,
+  "id": "network-troubleshooting",
+  "title": "Network Troubleshooting",
+  "description": "Layered diagnosis, interface/route/DNS/service checks, ping/traceroute interpretation, capture filters, MTU and incident reporting.",
+  "content": [
+    {
+      "type": "text",
+      "text": "Networks fail in layers: a loose cable or disabled interface, a wrong IP/gateway, a broken route, a DNS resolver issue, a blocked port, an expired certificate or a slow application. Random commands rarely locate the cause efficiently. This lesson builds a structured, safe troubleshooting method using read-only evidence first, then targeted verification in an authorised environment."
+    },
+    {
+      "type": "heading",
+      "text": "Learning objectives"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Define the symptom and scope, then apply a layered troubleshooting workflow from link to application.",
+        "Use read-only interface, route, neighbor, DNS and socket tools to gather evidence and explain what each result does and does not prove.",
+        "Interpret ping/traceroute, latency/packet loss/jitter and path-MTU observations without overclaiming.",
+        "Use packet capture tools such as Wireshark/tcpdump only on owned/authorised traffic with appropriate filters and safety.",
+        "Document a concise incident report/runbook with evidence, hypothesis, fix, verification and prevention."
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "note",
+      "title": "Before you start",
+      "content": [
+        {
+          "type": "text",
+          "text": "This lesson draws on all previous networking lessons. Use commands only on your own machine, your own services, an explicitly permitted destination or an isolated authorised lab. Capturing traffic on shared or third-party networks is not part of this course."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Method before commands"
+    },
+    {
+      "type": "text",
+      "text": "Start by stating the exact symptom and scope: what should happen, what happens instead, which host/user/service is affected, when it started, whether it is one device or an entire subnet, and what recently changed (new cable, config edit, update, ISP outage). Reproduce the failure with a minimal safe test. Then work through layers using evidence, form one hypothesis at a time and verify the result of any change. Keep a timeline with UTC timestamps and command outputs; redact secrets before sharing.",
+      "source_ref": "rfc1122"
+    },
+    {
+      "type": "table",
+      "caption": "Layered network troubleshooting model",
+      "columns": [
+        "Layer / stage",
+        "Questions to ask",
+        "Safe evidence examples"
+      ],
+      "rows": [
+        [
+          "Physical/link",
+          "Is the interface up? Cable/Wi-Fi associated? VLAN/port active? Any errors/drops?",
+          "ip -brief link, ip -s link, access point status, physical inspection"
+        ],
+        [
+          "Local IP config",
+          "Does the host have a valid IP/prefix? Is it APIPA 169.254? Duplicate address? DHCP working?",
+          "ip -brief address, OS network config, DHCP logs on owned server"
+        ],
+        [
+          "Local network / gateway",
+          "Can the host reach its gateway/local peers? ARP cache correct? Gateway MAC reachable?",
+          "ip neigh, ping local gateway (ICMP may be filtered), switch/VLAN config on owned lab"
+        ],
+        [
+          "Routing / Internet",
+          "Does a route exist? Is default gateway correct? Where does a trace stop/loop?",
+          "ip route, ip route get, traceroute/tracepath to owned/permitted destination"
+        ],
+        [
+          "DNS / name resolution",
+          "Does the name resolve? Which resolver? What does system NSS see vs direct DNS?",
+          "dig/nslookup, getent ahosts, /etc/resolv.conf read-only, resolver config"
+        ],
+        [
+          "Transport / ports / firewall",
+          "Is the destination port reachable? Is local service listening? Firewall/NAT state?",
+          "ss -ltn, curl -v, service logs, firewall status on owned systems, lab capture"
+        ],
+        [
+          "TLS / application",
+          "Certificate valid/hostname correct/time synced? HTTP status? Application logs?",
+          "curl -vI, browser DevTools, timedatectl, service/app logs"
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "text": "You do not always need to start at layer 1. If only one HTTPS site fails while other sites work, evidence points to DNS/TLS/app for that destination; if every app on one laptop fails, local link/IP/DHCP/gateway is more likely. Bottom-up is systematic; top-down or following the most recent change can be faster. The key is to gather evidence that distinguishes hypotheses rather than changing multiple layers at once."
+    },
+    {
+      "type": "definition",
+      "items": [
+        {
+          "term": "Symptom",
+          "definition": "The observable problem such as timeout, wrong page, delayed traffic or unreachable host."
+        },
+        {
+          "term": "Scope",
+          "definition": "Which users, hosts, applications, subnets, times or destinations are affected."
+        },
+        {
+          "term": "Link state",
+          "definition": "Whether an interface has carrier/association and is administratively up."
+        },
+        {
+          "term": "Gateway",
+          "definition": "The local router address used for off-subnet destinations."
+        },
+        {
+          "term": "Route",
+          "definition": "A prefix/next-hop entry telling the host/router where to send packets."
+        },
+        {
+          "term": "DNS failure",
+          "definition": "Name resolution yields no/wrong answer, SERVFAIL, NXDOMAIN, timeout or wrong resolver/cache state."
+        },
+        {
+          "term": "Port/service test",
+          "definition": "Checking whether a service is listening and accepting connections on an expected port/protocol."
+        },
+        {
+          "term": "Packet capture",
+          "definition": "Recording frames/packets on an interface for analysis; contains sensitive content and requires authorization."
+        },
+        {
+          "term": "Display vs capture filter",
+          "definition": "Wireshark display filters hide/select from captured packets; capture filters (BPF) limit what is recorded in the first place."
+        },
+        {
+          "term": "Latency / packet loss / jitter",
+          "definition": "Delay, fraction of packets not delivered and variation in delay; each affects applications differently."
+        },
+        {
+          "term": "MTU / path MTU",
+          "definition": "Maximum packet payload on a link/path; mismatches cause fragmentation or dropped large packets when discovery fails."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Link, IP configuration and gateway checks"
+    },
+    {
+      "type": "text",
+      "text": "On Linux, ip -brief link shows whether an interface is UP and has carrier/lower-up; Wi-Fi association might need NetworkManager/nmcli or iw on an owned system (commands availability varies). If a wired port has no carrier, check cable, switch port and VLAN before changing IP settings. ip -brief address shows whether an interface has a valid address and prefix. An IPv4 address starting 169.254.x.x (APIPA/link-local) often means DHCPv4 did not succeed, but some isolated lab links deliberately use link-local; confirm against expected design. Duplicate IPs or two DHCP servers cause intermittent failures; inspect switch/DHCP/server evidence on an authorised network.",
+      "source_ref": "ip-man"
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "ip -brief link\nip -brief address\nip route\nip neigh\nping -c 3 127.0.0.1\nping -c 3 192.168.10.1"
+    },
+    {
+      "type": "text",
+      "text": "These are read-only/local tests on your own machine and gateway (the last line depends on your actual gateway; use your address). Example interpretation: 127.0.0.1 ping proves local IP stack works, not the network; pinging the local gateway tests local link/ARP/gateway reachability, but some gateways filter ICMP so failure is not proof the gateway is dead. ip neigh shows neighbor cache entries and reachability states; incomplete entries can indicate ARP failure/duplicate IP. ip route shows whether a default route exists and through which interface. If default route is missing/wrong, external names/IPs fail even though the cable is up. Do not assign random static addresses or restart network services on a production host as a first move; confirm expected configuration."
+    },
+    {
+      "type": "heading",
+      "text": "Routing and reachability diagnostics"
+    },
+    {
+      "type": "text",
+      "text": "Ping sends ICMP Echo requests and measures RTT/loss if replies are permitted. ICMP is often filtered by firewalls or rate-limited, so a timeout does not automatically mean the host is down; absence of ping replies and lack of a working service are different observations. Test an IP address directly (for example a permitted public resolver or your lab server) to separate name resolution from IP reachability. traceroute/tracepath show hop paths using TTL/hop-limit expiry; asterisks can mean no reply, not necessarily a black hole. Compare paths, look for increasing latency/loss at a particular hop, and remember middle-hop ICMP filtering may hide routers while traffic still flows."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "ping -c 4 203.0.113.80\n# Use an address you own/permitted; example destination:\ntraceroute 203.0.113.80\ntracepath 203.0.113.80\nip route get 203.0.113.80"
+    },
+    {
+      "type": "text",
+      "text": "Example ping/traceroute output concept (illustrative addresses):"
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "4 packets transmitted, 4 received, 0% packet loss, time 3005ms\nrtt min/avg/max/mdev = 18.2/19.1/20.4/1.1 ms\n1 gateway (192.168.10.1) 1.1 ms\n2 * * *\n3 isp-edge.example (198.51.100.1) 14.2 ms\n4 target.example (203.0.113.80) 19.0 ms"
+    },
+    {
+      "type": "text",
+      "text": "Notice hop 2 does not reply but traffic reaches hop 3/target; do not blame hop 2 for outage. For a service failure to one destination, compare local gateway, an IP reachable path and the specific service port. For a site path, latency can be normal while packet loss causes TCP retransmissions and slow page loads; for real-time UDP media, jitter/loss affects quality even if average ping looks fine. Pinpointing loss requires careful tests to owned/authorised targets, not flooding third-party hosts."
+    },
+    {
+      "type": "heading",
+      "text": "DNS and service/application checks"
+    },
+    {
+      "type": "text",
+      "text": "If an IP works but a hostname fails, focus on name resolution. Check configured resolver addresses/dns settings on your own host, then query DNS directly with dig/nslookup and check what the system NSS returns with getent ahosts. dig bypasses /etc/hosts; getent follows NSS (often files + DNS), so a hosts-file entry can explain why an app resolves differently from dig. Read response status: NOERROR with no answer, NXDOMAIN (name does not exist), SERVFAIL (resolver/validation/timeout failure) and timeouts mean different things. Remember cached TTLs and negative caching; an old/wrong DNS answer can be a cache/zone issue rather than local network failure. Do not edit /etc/resolv.conf directly if NetworkManager/systemd-resolved manages it; use distribution-appropriate configuration only in a lab/with authorization.",
+      "source_ref": "dig-docs"
+    },
+    {
+      "type": "text",
+      "text": "For a service on your own host/server, verify the listener and port/protocol with ss -ltn (TCP) or ss -lun (UDP) on that server, then test from the client with a permitted tool such as curl -vI https://service.example/ or curl --connect-timeout. curl -v reveals where it fails: DNS resolution, TCP connect, TLS handshake/certificate, or HTTP status; an HTTPS service on port 443 does not prove the application returned a correct page. Use service logs on the server to see whether requests arrived and what errors occurred. Firewall/NAT/security groups can silently drop packets (timeouts) or reject them (connection refused/ICMP unreachable); inspect policy only on systems you own with read-only status commands, and do not disable a firewall to “test” on a real network."
+    },
+    {
+      "type": "heading",
+      "text": "Packet capture and interpretation"
+    },
+    {
+      "type": "text",
+      "text": "Packet capture is powerful for seeing ARP/DNS/TCP/TLS handshakes and retransmissions, but it records sensitive metadata/content and may require elevated privileges or special permissions. Capture only on your own machine, your own service or an explicitly authorised isolated lab; never intercept shared/third-party traffic. Wireshark's capture filters (BPF, e.g. udp port 53) limit what is recorded; display filters select what you see from a capture (e.g. dns, arp, tcp.flags.syn == 1, tcp.port == 443). tcpdump is a command-line capture tool with BPF syntax; running it usually needs root/capabilities and writes captures that must be protected. Choose the correct interface from ip -brief link and capture briefly for the specific test.",
+      "source_ref": "wireshark-docs"
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "# Example display filters to apply in Wireshark's display-filter bar:\ndns\narp\ntcp.flags.syn == 1\ntcp.port == 443\nicmp\n\n# Example tcpdump capture on an OWNED lab interface (privileges may be needed):\n# sudo tcpdump -i eth0 -c 20 'udp port 53'\n# sudo tcpdump -i eth0 -c 20 'tcp port 443'"
+    },
+    {
+      "type": "table",
+      "caption": "Capture symptom patterns to interpret carefully",
+      "columns": [
+        "Observation",
+        "Plausible interpretation",
+        "Caveats"
+      ],
+      "rows": [
+        [
+          "SYN sent, no SYN-ACK",
+          "Server not reachable/firewall dropping/listening service absent/return path blocked",
+          "Could also be packet loss or SYN cookies/rate limiting; verify server listener/logs and targeted lab"
+        ],
+        [
+          "SYN sent, RST returned",
+          "Destination reachable but no listener on that port or policy reject",
+          "Some middleboxes send resets; check actual server/service"
+        ],
+        [
+          "DNS query sent, no response or SERVFAIL",
+          "Resolver unreachable/filtered or failure resolving",
+          "Try getent/dig against appropriate resolver in lab; check firewall/resolver logs"
+        ],
+        [
+          "Repeated TCP retransmissions / duplicate ACKs",
+          "Packet loss/latency/congestion or middlebox interference",
+          "Can be normal retransmission under loss; correlate with endpoints/loss tests"
+        ],
+        [
+          "TLS ClientHello then alert/failure",
+          "Certificate hostname/time/negotiation mismatch or interception/policy",
+          "Check certificate chain, clock, client/server logs"
+        ],
+        [
+          "ARP requests for own IP / duplicate replies",
+          "IP conflict or another device claiming same address",
+          "Wireless/roaming/VLAN/proxy ARP may complicate; inspect owned network"
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "text": "Encrypted HTTPS payload is not readable in a capture without TLS keys (and decrypting others' traffic is unauthorized); you can still see endpoints, ports, TCP handshake/retransmissions and TLS handshake metadata. SSH, VPN and TLS protect payloads, so capture analysis focuses on connection establishment, timing, retransmission and policy at the boundary. Wireless captures may require monitor mode/authorization and may show management/control frames plus protected payloads; do not attempt to capture other users' wireless traffic."
+    },
+    {
+      "type": "heading",
+      "text": "MTU, fragmentation and encapsulation"
+    },
+    {
+      "type": "text",
+      "text": "If small pings/requests work but large transfers or some HTTPS pages hang, an MTU/path-MTU mismatch is one possible cause. Standard Ethernet MTU is 1500 bytes; VPNs, tunnels, PPPoE and other encapsulations may reduce effective path MTU. IPv4 routers can fragment packets when needed (though DF/PMTUD is preferred), while IPv6 routers do not fragment; source hosts rely on Path MTU Discovery (PMTUD), which depends on ICMPv6 Packet Too Big (and ICMPv4 Fragmentation Needed) messages getting back to the sender. If ICMP is blocked or a middlebox drops large packets, a PMTU black hole occurs: TCP handshake works with small packets but large data stalls/retransmits. Diagnosing this safely is nuanced; use owned lab/tools, check interface MTU and firewall ICMP policy, and avoid probing third-party networks with large packets. tracepath can sometimes report discovered PMTU on permitted paths."
+    },
+    {
+      "type": "callout",
+      "variant": "tip",
+      "title": "Captures need context",
+      "content": [
+        {
+          "type": "text",
+          "text": "A missing packet in a capture may be because you captured the wrong interface, the CPU dropped it, NAT changed addresses, encryption hides content, or traffic took another path. Correlate captures with endpoint logs and tool results before claiming a root cause."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Incident report and safe fixes"
+    },
+    {
+      "type": "text",
+      "text": "A concise incident report records: symptom/scope, environment (OS/interface/addresses/network type), what worked/failed, timestamped evidence and commands, hypothesis/root cause, exact change made (if any), verification results, rollback/backup note, and prevention/follow-up. Avoid pasting passwords, tokens, private keys or personal data; redact logs/captures. Escalate when evidence crosses into an administrator's/provider's domain (ISP outage, upstream BGP/routing, managed switch/VLAN, certificate authority issue). Fix the cause, not just the symptom, and change one thing at a time in an authorised lab/change window with a rollback plan."
+    },
+    {
+      "type": "callout",
+      "variant": "warning",
+      "title": "Do not troubleshoot destructively",
+      "content": [
+        {
+          "type": "text",
+          "text": "Do not reboot routers, flush all DNS/firewall rules, disable TLS verification, run packet floods, or scan networks you do not own. Read-only checks first; infer and verify layer by layer; make one controlled change with backup/rollback only when authorised. A clean network capture/config may contain sensitive data, so store and share it responsibly."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Check your understanding"
+    },
+    {
+      "type": "ordering",
+      "prompt": "Put a typical layered troubleshooting workflow in a safe order from symptom to verified fix.",
+      "items": [
+        {
+          "id": "verify",
+          "text": "Verify the original scenario and check for side effects"
+        },
+        {
+          "id": "scope",
+          "text": "Define the symptom, scope and recent changes"
+        },
+        {
+          "id": "change",
+          "text": "Make one backed-up change in an authorised environment if needed"
+        },
+        {
+          "id": "evidence",
+          "text": "Gather link/IP/route/DNS/service evidence read-only"
+        },
+        {
+          "id": "hypothesis",
+          "text": "Choose the most likely layer/cause and expected test"
+        }
+      ],
+      "answer": [
+        "scope",
+        "evidence",
+        "hypothesis",
+        "change",
+        "verify"
+      ],
+      "explanation": "Start with a precise symptom/scope and read-only layered evidence, form one testable hypothesis, make one controlled backed-up change only if needed, then verify the original scenario and side effects.",
+      "hint": "Define the problem, gather evidence, form a hypothesis, then change and verify."
+    },
+    {
+      "type": "choice",
+      "prompt": "A user can reach an IP address directly but https://portal.example.test fails with a name-resolution error. Which layer/tool should you check first?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "DNS resolution: check dig/getent and configured resolvers",
+          "feedback": "Correct: IP works while hostname fails points to name resolution rather than physical link/IP."
+        },
+        {
+          "id": "b",
+          "text": "Replace the Ethernet cable and assign a new IP",
+          "feedback": "If direct IP reachability works, the local cable/IP path is likely functional; changing them does not address the observed name-resolution failure."
+        },
+        {
+          "id": "c",
+          "text": "Disable HTTPS/TLS on the server",
+          "feedback": "A name-resolution error occurs before TLS; disabling encryption is unsafe and unrelated."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "The direct IP test bypasses DNS, so a hostname-only failure points to DNS/NSS/resolver configuration or cache. Check the system resolver with getent/dig before changing addressing or TLS.",
+      "hint": "What differs between using the IP address and using the hostname?"
+    },
+    {
+      "type": "matching",
+      "prompt": "Match each diagnostic tool with the question it primarily answers.",
+      "pairs": [
+        {
+          "left": "ip -brief address / ip route",
+          "right": "Does this host have an IP/prefix and default route?"
+        },
+        {
+          "left": "dig / getent ahosts",
+          "right": "Does DNS/name resolution return the expected address?"
+        },
+        {
+          "left": "ss -ltn",
+          "right": "Is a local TCP service listening on the expected port?"
+        },
+        {
+          "left": "curl -vI https://service",
+          "right": "Where does an HTTPS request fail: DNS, TCP, TLS or HTTP?"
+        }
+      ],
+      "explanation": "ip shows local interface addressing/routes; dig/getent test name resolution via DNS/NSS; ss lists local listening sockets; curl -vI exercises DNS, TCP, TLS and HTTP stages and shows where it fails.",
+      "hint": "Separate local IP/route, DNS, local listeners and end-to-end HTTPS request stages."
+    },
+    {
+      "type": "fill_blank",
+      "prompt": "Complete the common Wireshark display filter that shows only DNS packets from a capture: ______",
+      "content": [
+        {
+          "blank": true,
+          "accept": [
+            "dns"
+          ],
+          "size": 3
+        }
+      ],
+      "explanation": "Typing dns in Wireshark's display-filter bar displays DNS packets already captured. A capture filter (for example udp port 53) decides what is recorded in the first place; display filters only select from recorded packets.",
+      "hint": "It is the protocol name in lowercase."
+    },
+    {
+      "type": "text_input",
+      "prompt": "Which IPv4 link-local prefix commonly appears on an interface when DHCPv4 fails and automatic private addressing assigns an address?",
+      "accept": [
+        "169.254.0.0/16",
+        "169.254"
+      ],
+      "explanation": "169.254.0.0/16 is the IPv4 link-local/APIPA range often self-assigned when DHCPv4 fails. Seeing it on a network that expects DHCP is a clue to check link/VLAN/DHCP server/relay, not proof of a specific single cause.",
+      "compare": "ci",
+      "hint": "It is the APIPA/link-local range 169.254.0.0/16.",
+      "placeholder": "a.b.c.d/len"
+    },
+    {
+      "type": "choice",
+      "prompt": "Ping to a web server times out, but HTTPS on port 443 works normally. What is the best conclusion?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "ICMP Echo may be filtered or rate-limited; timeout alone does not prove the host or service is down",
+          "feedback": "Correct: ICMP is often blocked separately from TCP 443; base conclusions on the actual service test and evidence."
+        },
+        {
+          "id": "b",
+          "text": "The web server is definitely down because ping failed",
+          "feedback": "ICMP filtering is common; HTTPS working proves the server/path is reachable for that service."
+        },
+        {
+          "id": "c",
+          "text": "DNS must be broken",
+          "feedback": "DNS returned the address needed for HTTPS to work; a ping timeout does not indicate DNS failure."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "Many firewalls/gateways filter or rate-limit ICMP Echo while allowing TCP 443. Treat ping timeout as one piece of evidence, not proof of a service outage; verify with the actual service/protocol and server logs.",
+      "hint": "Is ICMP Echo guaranteed to be allowed and equivalent to TCP 443 service availability?"
+    },
+    {
+      "type": "choice",
+      "prompt": "A capture on your own lab client shows repeated TCP SYN packets to a lab server on port 443 with no SYN-ACK. Which is the most reasonable next step?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "Check the lab server's listening socket/service logs and firewall/routing path before changing the client",
+          "feedback": "Correct: no SYN-ACK suggests reachability/listener/filter/return-path issue; inspect server evidence."
+        },
+        {
+          "id": "b",
+          "text": "Immediately disable TLS on the server and expose another port",
+          "feedback": "You have not yet established why handshake packets get no response; disabling security is risky and premature."
+        },
+        {
+          "id": "c",
+          "text": "Start capturing other people's Wi-Fi traffic to see if their packets arrive",
+          "feedback": "Unauthorised capture of others' traffic is inappropriate and unnecessary; use owned lab evidence only."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "Check on the owned lab server whether the service listens (ss -ltn), whether firewall rules drop packets and whether routing/return path works; correlate with server logs. Make one targeted change only after evidence; never capture others' traffic or disable TLS as a guess.",
+      "hint": "No SYN-ACK means the server did not complete the TCP handshake; what evidence is missing?"
+    },
+    {
+      "type": "heading",
+      "text": "Recap"
+    },
+    {
+      "type": "callout",
+      "variant": "key-points",
+      "title": "Remember these ideas",
+      "content": [
+        {
+          "type": "text",
+          "text": "Troubleshooting is evidence-based: define detailed symptom and scope, gather layered read-only evidence, form one hypothesis, change safely with rollback, verify and document."
+        },
+        {
+          "type": "text",
+          "text": "Check link state/interface IP/gateway/route first for broad failures; ip -brief link/address, ip route, ip neigh, ping to 127.0.0.1/gateway help, remembering ICMP may be filtered and 169.254 suggests DHCP failure."
+        },
+        {
+          "type": "text",
+          "text": "If IP works but names fail, check DNS/NSS with dig/getent and resolver config; if one service fails, check listener/port with ss, test with curl -v, and read server/service logs."
+        },
+        {
+          "type": "text",
+          "text": "ping/traceroute measure reachability/path imperfectly (ICMP filtering, middle-hop *); latency, loss, jitter and path-MTU mismatches affect applications differently."
+        },
+        {
+          "type": "text",
+          "text": "Capture only owned/authorised traffic with capture/display filters, protect captures as sensitive data, and write concise incident/runbook notes with redaction and escalation boundaries."
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "content": [
+        "Library references for diagnostics include ",
+        {
+          "type": "link",
+          "text": "Wireshark",
+          "href": "library/wireshark/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "curl",
+          "href": "library/curl/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "HTTP",
+          "href": "library/http/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "DNS",
+          "href": "library/dns/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "TLS",
+          "href": "library/tls/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "OpenSSH",
+          "href": "library/openssh/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "Pi-hole",
+          "href": "library/pi-hole/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "Unbound",
+          "href": "library/unbound/"
+        },
+        " and ",
+        {
+          "type": "link",
+          "text": "TCP/IP",
+          "href": "library/tcp-ip/"
+        },
+        ". Next, the final lesson brings everything together in a complete small-network design and troubleshooting portfolio."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Next: Network Design Case Study"
+    }
+  ],
+  "sources": [
+    {
+      "id": "rfc1122",
+      "title": "RFC 1122 — Requirements for Internet Hosts",
+      "url": "https://www.rfc-editor.org/rfc/rfc1122.html",
+      "publisher": "Internet Engineering Task Force",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "rfc792",
+      "title": "RFC 792 — Internet Control Message Protocol",
+      "url": "https://www.rfc-editor.org/rfc/rfc792.html",
+      "publisher": "Internet Engineering Task Force",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "ip-man",
+      "title": "ip(8) — Linux manual page",
+      "url": "https://man7.org/linux/man-pages/man8/ip.8.html",
+      "publisher": "Linux man-pages project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "ss-man",
+      "title": "ss(8) — Linux manual page",
+      "url": "https://man7.org/linux/man-pages/man8/ss.8.html",
+      "publisher": "Linux man-pages project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "ping-man",
+      "title": "ping(8) — Linux manual page",
+      "url": "https://man7.org/linux/man-pages/man8/ping.8.html",
+      "publisher": "Linux man-pages project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "traceroute-man",
+      "title": "traceroute(8) — Linux manual page",
+      "url": "https://man7.org/linux/man-pages/man8/traceroute.8.html",
+      "publisher": "Linux man-pages project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "tracepath-man",
+      "title": "tracepath(8) — Linux manual page",
+      "url": "https://man7.org/linux/man-pages/man8/tracepath.8.html",
+      "publisher": "Linux man-pages project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "curl-man",
+      "title": "curl(1) — Linux manual page",
+      "url": "https://man7.org/linux/man-pages/man1/curl.1.html",
+      "publisher": "Linux man-pages project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "dig-docs",
+      "title": "dig(1) — BIND 9 Utilities",
+      "url": "https://bind9.readthedocs.io/en/latest/manpages.html",
+      "publisher": "Internet Systems Consortium",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "wireshark-docs",
+      "title": "Wireshark User's Guide",
+      "url": "https://www.wireshark.org/docs/wsug_html_chunked/",
+      "publisher": "Wireshark project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "tcpdump-man",
+      "title": "tcpdump(8) — Linux manual page",
+      "url": "https://man7.org/linux/man-pages/man8/tcpdump.8.html",
+      "publisher": "Linux man-pages project",
+      "accessed": "2026-12-16"
+    }
+  ]
+}

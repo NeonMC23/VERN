@@ -1,0 +1,992 @@
+{
+  "schema_version": 1,
+  "id": "network-design-case-study",
+  "title": "Network Design Case Study",
+  "description": "Small network design portfolio: topology, IPv4/IPv6 plans, services, security, packet flow, troubleshooting and rubric.",
+  "content": [
+    {
+      "type": "text",
+      "text": "You have built a layered model of networks from bits and frames to routing, transport, DNS, DHCP/NAT, security controls and troubleshooting. The final project asks you to apply those skills as a network designer: choose requirements, plan IPv4 and IPv6 addressing, select topology/devices/protocols, justify security controls and produce a troubleshooting portfolio for a small network."
+    },
+    {
+      "type": "heading",
+      "text": "Learning objectives"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Translate a small organisation's needs into requirements, assumptions, scope and trade-offs.",
+        "Design a topology, device/media plan and non-overlapping IPv4/IPv6 address plan with worked subnet tables.",
+        "Explain DHCP, DNS, NAT/PAT, routing/gateway, firewall, segmentation and TLS/VPN roles for the design.",
+        "Trace a complete packet/web request flow across layers and devices.",
+        "Document 4–5 layered troubleshooting scenarios with evidence, expected results and a completion rubric."
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "note",
+      "title": "Before you start",
+      "content": [
+        {
+          "type": "text",
+          "text": "Complete lessons 1–11 or use them as reference. This project is a design and simulated/conceptual portfolio primarily; if you run optional lab commands, use only your own machine, an isolated authorised lab or a virtual router/network simulator. Do not change a real router, enterprise WAN, DNS/DHCP service or firewall on a shared network. VΞRN does not run commands or collect project files."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Project brief: small network design and troubleshooting portfolio"
+    },
+    {
+      "type": "text",
+      "text": "You are designing a small network for a realistic setting: a home office/studio, a school computer lab or a small non-profit office. Choose one setting and state assumptions. Produce a design report with a topology, device/media choices, an IPv4 subnet plan and IPv6 approach, DHCP/DNS/NAT/routing/gateway plan, security segmentation/firewall/TLS/VPN role explanations, a packet-flow walkthrough for a web request and a troubleshooting portfolio. Use documentation prefixes clearly, label conceptual configuration, and justify trade-offs (cost, simplicity, security, growth, redundancy)."
+    },
+    {
+      "type": "definition",
+      "items": [
+        {
+          "term": "Requirements",
+          "definition": "Functional/technical needs and constraints such as users, devices, services, security, budget, growth and availability."
+        },
+        {
+          "term": "Address plan",
+          "definition": "A complete non-overlapping allocation of IPv4/IPv6 prefixes, gateways, host ranges, DHCP pools and static/reserved addresses."
+        },
+        {
+          "term": "Segmentation",
+          "definition": "Dividing users/devices/services into separate VLANs/subnets/zones with intentional firewall/routing policy."
+        },
+        {
+          "term": "DMZ",
+          "definition": "A demilitarised zone/segment for services exposed to untrusted networks, separated from internal zones by policy."
+        },
+        {
+          "term": "Firewall policy",
+          "definition": "Explicit allow/deny rules between zones/services, with least privilege/default deny and documented rationale."
+        },
+        {
+          "term": "Redundancy",
+          "definition": "Extra paths/devices/power/backups to survive failures, balanced against cost and complexity."
+        },
+        {
+          "term": "Runbook",
+          "definition": "Documented steps, commands, expected results, rollback and escalation for operating/troubleshooting the network."
+        },
+        {
+          "term": "Service level",
+          "definition": "An agreed expectation for availability/performance/support, often expressed as target and measurement/response."
+        },
+        {
+          "term": "VLAN / DHCP scope / NAT",
+          "definition": "Logical layer-2 segmentation / server address pool and options / address-port translation plan for IPv4 Internet sharing."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Chosen design scenario and requirements"
+    },
+    {
+      "type": "text",
+      "text": "The worked example below uses a small creative studio/home office with about 12–20 human-operated devices, guest Wi-Fi for visitors, a few Internet-of-Things devices, a wired NAS/printer and a small local server. You may adapt it to a school lab or small office, but keep it small enough for a beginner to explain every component. The design uses private IPv4 and documented IPv6 prefixes for clarity; replace them with your own unique private/allocated prefixes in a real deployment."
+    },
+    {
+      "type": "table",
+      "caption": "Worked scenario: requirements and assumptions",
+      "columns": [
+        "Requirement",
+        "Decision for the example",
+        "Rationale / trade-off"
+      ],
+      "rows": [
+        [
+          "Users/devices",
+          "~15 work devices (laptops/desktops/phones), ~10 guest devices, ~8 IoT, wired NAS/printer, one local server",
+          "Small enough for a /24 split into /26 segments; allows growth within /26"
+        ],
+        [
+          "Primary connectivity",
+          "One ISP fibre/ONT handoff to a router/firewall with integrated switch and two wired access points or one AP",
+          "Simple, affordable; single WAN is a single point of failure (acceptable with documented risk/backup plan)"
+        ],
+        [
+          "Wired vs wireless",
+          "Wired Ethernet for NAS/desktop/server; Wi-Fi for laptops/phones/guests with WPA3 where supported",
+          "Wired offers reliable throughput; Wi-Fi mobility/convenience"
+        ],
+        [
+          "Segmentation",
+          "Four VLAN/subnets: Work, Guest, IoT, Servers/Management",
+          "Guest/IoT cannot reach servers/work directly; firewall controls required flows"
+        ],
+        [
+          "Addressing IPv4",
+          "Private 192.168.50.0/24 split into four /26 subnets",
+          "Non-overlapping; 62 usable hosts each; demonstrates subnetting and room for growth"
+        ],
+        [
+          "Addressing IPv6",
+          "Dual-stack design using four /64 prefixes from a /48 site allocation; example uses documentation 2001:db8:abcd::/48",
+          "Plan /64 per segment; SLAAC/DHCPv6 options documented; no NAT required for IPv6"
+        ],
+        [
+          "Core services",
+          "Router provides NAT/PAT for IPv4 WAN, DHCPv4 per VLAN, local recursive DNS/forwarder, NTP; firewall default-deny inbound",
+          "Centralised small-network services; each has trust/failure implications"
+        ],
+        [
+          "Remote administration",
+          "VPN into management (or SSH only from management subnet/local), MFA/SSH keys where supported, TLS for web admin",
+          "No public router admin or port forwarding; remote access least privilege"
+        ],
+        [
+          "Backups/operations",
+          "Configuration export, snapshots/backup of router/server/NAS, documented update cadence and runbook",
+          "Recover from misconfiguration/failure; single-WAN risk noted"
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Topology and device choices"
+    },
+    {
+      "type": "text",
+      "text": "Draw a topology diagram (boxes and labelled links) and a logical VLAN/subnet diagram. The example topology is a star: ISP/ONT → router/firewall (WAN + LAN trunk) → managed switch (or router-integrated switch with VLAN support) → wired access points, NAS/server and wired workstations; wireless clients associate to access points on Work, Guest or IoT SSIDs mapped to corresponding VLANs. If your chosen router cannot do VLANs/guest isolation, either choose appropriate hardware or document a simpler topology with its security limitation; do not claim isolation that the devices cannot enforce."
+    },
+    {
+      "type": "table",
+      "caption": "Logical zones and traffic policy for the example",
+      "columns": [
+        "Zone / VLAN",
+        "Devices",
+        "Allowed outbound/flows",
+        "Blocked/inspection notes"
+      ],
+      "rows": [
+        [
+          "Work VLAN 10",
+          "Staff laptops/phones, wired workstations, printer",
+          "Internet via router, DNS to local resolver, NAS/server services as needed, management only via authorised admin",
+          "No direct access to Guest/IoT; host firewalls and patching still required"
+        ],
+        [
+          "Guest VLAN 20",
+          "Visitor phones/laptops",
+          "Internet only, plus DNS to local resolver if offered; client isolation on Wi-Fi if available",
+          "Blocked from Work/IoT/Servers/router admin; no lateral guest-to-guest traffic by policy/isolation"
+        ],
+        [
+          "IoT VLAN 30",
+          "Smart devices/cameras/sensors",
+          "Only Internet/cloud endpoints required by vendor plus DNS/NTP if needed; consider restricting outbound allow-list",
+          "Blocked from Work/Servers/Guest; default-deny inbound; update firmware and avoid exposing admin interfaces"
+        ],
+        [
+          "Servers/Management VLAN 40",
+          "NAS, local DNS/NTP/server, router management interface",
+          "Required service ports from Work (file/web), DNS/NTP from allowed zones, backups; admin via VPN/management",
+          "No Internet inbound unless explicit DMZ/reverse proxy design; update/monitor; least user privileges"
+        ],
+        [
+          "WAN",
+          "ISP/ONT to router firewall",
+          "NAT/PAT outbound from LANs, IPv6 firewall policy; no unsolicited inbound",
+          "No port forwarding by default; if published service is required use DMZ/reverse proxy/TLS/authentication and document risk"
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Worked IPv4 address plan"
+    },
+    {
+      "type": "text",
+      "text": "Use documentation/private planning carefully: private ranges are not globally routable, while documentation ranges should not be used on production networks. The table below uses 192.168.50.0/24 as an example private plan for this small lab/office; choose a private range that does not overlap an existing VPN/remote network or ISP-managed LAN. Each /26 has 64 addresses, 62 usable hosts (.1–.62 relative to network). The router gateway takes the first usable address by convention; DHCP pools stay strictly inside usable ranges and exclude gateways/static/reservations."
+    },
+    {
+      "type": "table",
+      "caption": "IPv4 /26 address plan for 192.168.50.0/24",
+      "columns": [
+        "VLAN / subnet",
+        "Network/prefix",
+        "Gateway",
+        "Usable host range",
+        "Broadcast",
+        "DHCP pool / static notes"
+      ],
+      "rows": [
+        [
+          "Work VLAN 10",
+          "192.168.50.0/26",
+          "192.168.50.1",
+          "192.168.50.1 – .62",
+          "192.168.50.63",
+          "DHCP pool .10–.50; gateway .1 reserved; printer/reservations outside pool"
+        ],
+        [
+          "Guest VLAN 20",
+          "192.168.50.64/26",
+          "192.168.50.65",
+          "192.168.50.65 – .126",
+          "192.168.50.127",
+          "DHCP pool .70–.120; short leases; client isolation"
+        ],
+        [
+          "IoT VLAN 30",
+          "192.168.50.128/26",
+          "192.168.50.129",
+          "192.168.50.129 – .190",
+          "192.168.50.191",
+          "DHCP pool .140–.170 or static/reservations; restricted egress"
+        ],
+        [
+          "Servers/Management VLAN 40",
+          "192.168.50.192/26",
+          "192.168.50.193",
+          "192.168.50.193 – .254",
+          "192.168.50.255",
+          "No DHCP or small pool; static NAS .200, server .201, DNS/resolver .202 etc as planned"
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "text": "Check the plan: Work network .0/26 contains .0–.63 with usable .1–.62; Guest .64–.127; IoT .128–.191; Servers .192–.255. No pool includes a network, broadcast, gateway or another subnet's address. For example, Work DHCP pool .10–.50 is inside usable .1–.62; Guest pool .70–.120 is inside .65–.126. Ensure every address is either inside the intended pool, reserved by MAC/client-id or statically assigned to a device; document DNS/NTP addresses and avoid assigning .63/.127/.191/.255 to hosts. If the router cannot do multiple DHCP scopes per VLAN, a small local server/router role must provide them; do not run competing DHCP servers on the same segment."
+    },
+    {
+      "type": "heading",
+      "text": "IPv6 plan and dual stack"
+    },
+    {
+      "type": "text",
+      "text": "Plan IPv6 separately with valid prefixes. The example uses a /48 site allocation (documentation prefix 2001:db8:abcd::/48), assigning a /64 to each VLAN: Work 2001:db8:abcd:10::/64, Guest 2001:db8:abcd:20::/64, IoT 2001:db8:abcd:30::/64, Servers/Management 2001:db8:abcd:40::/64. Gateways commonly use ::1 in each /64 by convention (for example 2001:db8:abcd:10::1), but any interface address works if advertised/configured consistently. Each /64 has 64 interface-identifier bits—huge compared with the VLAN's client count—so avoid arbitrary additional subnetting without a clear design reason. In a real deployment use an allocated global prefix from your ISP/RIR, or explicit unique-local prefixes for isolated lab use; keep documentation examples clearly marked."
+    },
+    {
+      "type": "table",
+      "caption": "IPv6 example approach",
+      "columns": [
+        "VLAN",
+        "IPv6 prefix",
+        "Example gateway",
+        "Address configuration approach"
+      ],
+      "rows": [
+        [
+          "Work",
+          "2001:db8:abcd:10::/64",
+          "2001:db8:abcd:10::1",
+          "Router Advertisement prefix for SLAAC with privacy addresses; DNS via RDNSS/stateless DHCPv6, or stateful DHCPv6 if managed addressing chosen"
+        ],
+        [
+          "Guest",
+          "2001:db8:abcd:20::/64",
+          "2001:db8:abcd:20::1",
+          "SLAAC; isolate clients; IPv6 firewall default deny inbound"
+        ],
+        [
+          "IoT",
+          "2001:db8:abcd:30::/64",
+          "2001:db8:abcd:30::1",
+          "SLAAC or stateful DHCPv6 depending device support; strict firewall policy"
+        ],
+        [
+          "Servers/Management",
+          "2001:db8:abcd:40::/64",
+          "2001:db8:abcd:40::1",
+          "Static addresses/reservations for servers; management access only via VPN/policy"
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "text": "IPv6 does not require NAT; firewall policy still filters inbound/unsolicited flows and controls which zones can reach servers. Dual-stack clients will prefer IPv6 when both paths work; ensure firewall/routing/AAAA records are consistent so one family does not silently bypass intended policy. If you choose not to deploy IPv6 in your design, state that explicitly as a scope decision and describe how the network would be dual-stack-ready; do not accidentally leave unmanaged IPv6 Router Advertisements enabled."
+    },
+    {
+      "type": "heading",
+      "text": "Services: DHCP, DNS, NAT, routing, NTP and security"
+    },
+    {
+      "type": "text",
+      "text": "For the example, the router/firewall provides inter-VLAN routing and a default route to the ISP, PAT for IPv4 LAN traffic to the WAN address and stateful firewall rules between zones. A local DHCPv4 server/relay provides four scopes matching the VLANs; each scope advertises the zone gateway, DNS resolver(s) and NTP server(s), with failover/availability noted as a limitation for a single appliance. The local DNS resolver (for example an Unbound/Pi-hole-style small server or router DNS forwarder; choose software based on your skill/support) forwards from LANs to a trusted upstream resolver, caches responses and may block unwanted domains—understand that a DNS blocker is not a firewall and can be bypassed if clients use other resolvers. NTP synchronisation is important for certificate validation and log correlation; point clients to a reliable time source and monitor clock status. NAT/PAT provides IPv4 Internet access; no inbound port forwarding is enabled by default, and IPv6 gets an explicit firewall policy."
+    },
+    {
+      "type": "text",
+      "text": "Remote administration should use SSH keys limited to the management network or a VPN to the router/firewall, with updates and strong unique credentials/MFA where supported. Web admin interfaces should use HTTPS/TLS with valid certificates and never be exposed publicly. If a service must be reachable from the Internet (for example a small web server), place it in a DMZ/reverse-proxy design with only required ports forwarded, TLS termination/validation, authentication/rate limits and patching; prefer VPN access over exposing management. Document trade-offs: single WAN/router is a single point of failure; optional second WAN or backup LTE/5G router can be considered in extensions, with cost/complexity. Firewalls cannot protect a compromised allowed endpoint or application-layer flaw by themselves; patches, least privilege accounts and host firewalls remain necessary."
+    },
+    {
+      "type": "heading",
+      "text": "Packet-flow walkthrough: guest laptop loading an HTTPS page"
+    },
+    {
+      "type": "text",
+      "text": "Trace a complete flow at each layer to prove the design is coherent. Example: guest laptop receives 192.168.50.75/26 and default gateway 192.168.50.65 from Guest DHCP; its local DNS resolver is on Servers VLAN (say 192.168.50.202). The Guest firewall policy must allow DNS queries to that resolver (UDP/TCP 53) and Internet web traffic via WAN, while blocking Work/Servers management beyond DNS."
+    },
+    {
+      "type": "table",
+      "caption": "Web request walkthrough across layers and zones",
+      "columns": [
+        "Step",
+        "Layer / protocol",
+        "What happens in the design"
+      ],
+      "rows": [
+        [
+          "1",
+          "Link / Ethernet & Wi-Fi",
+          "Guest laptop associates to Guest SSID/VLAN 20, receives frame path to gateway; AP switches frames within VLAN 20"
+        ],
+        [
+          "2",
+          "IPv4 DHCP / IPv6 RA",
+          "DHCPv4 DORA on VLAN 20 gives .75/26, gateway .65, DNS .202; Router Advertisement provides /64 prefix/gateway if dual-stack configured"
+        ],
+        [
+          "3",
+          "DNS",
+          "Laptop sends DNS query for www.example.org to resolver .202: resolver checks cache, recursively resolves via upstream, returns A/AAAA; firewall allows Guest→DNS .202:53 only as policy requires"
+        ],
+        [
+          "4",
+          "Routing",
+          "Laptop compares destination; remote destination matches default route via .65; sends frame to gateway's MAC (ARP for .65 if needed). Router routes from VLAN 20 to WAN; inter-VLAN firewall denies Guest→Work/Servers except DNS"
+        ],
+        [
+          "5",
+          "NAT/PAT",
+          "Router translates source 192.168.50.75:ephemeral to public WAN IP:translated port; records state; return traffic mapped back"
+        ],
+        [
+          "6",
+          "TCP / TLS",
+          "Laptop opens TCP SYN/SYN-ACK/ACK to destination port 443; TLS handshake validates server certificate chain, hostname, validity dates (clock via NTP); keys derived"
+        ],
+        [
+          "7",
+          "HTTP / return path",
+          "HTTP request travels inside TLS; server response returns through NAT state and routing to Guest VLAN; AP delivers frame to laptop; application renders page"
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "text": "The walkthrough reveals policy questions: Guest must reach DNS resolver on another VLAN, so allow that specific flow and no other server traffic; if you block guest access to local resolver but only allow public DNS, guest privacy/policy changes and firewall rules/TCP 53 handling must match. Reply traffic from WAN is allowed by NAT/firewall state; unsolicited inbound from Internet to Guest/Servers is denied. For a Work laptop using a file server on Servers VLAN, allow only required SMB/HTTP service ports from Work subnet to server IPs, not all Services VLAN traffic. Include one example of a blocked flow (for example Guest→NAS port 445 denied) and explain where the packet is evaluated/dropped and what log/appears (firewall logs may show drop)."
+    },
+    {
+      "type": "heading",
+      "text": "Troubleshooting portfolio: required scenarios"
+    },
+    {
+      "type": "text",
+      "text": "Include 4–5 troubleshooting scenarios in a table or runbook. Each scenario must state symptoms, likely layer, read-only evidence commands you would run (on the relevant owned host/lab), expected results, decision logic, safe fix/rollback, and what not to conclude. Use only permitted destinations/your lab; no unauthorized scanning/capture. Example scenarios to adapt or replace:"
+    },
+    {
+      "type": "table",
+      "caption": "Example troubleshooting scenarios for the portfolio",
+      "columns": [
+        "Scenario",
+        "Symptom / likely layer",
+        "Evidence to gather",
+        "Expected result / decision guide",
+        "Safe fix and verification"
+      ],
+      "rows": [
+        [
+          "Guest cannot get an address",
+          "No IP or 169.254.x.x; link/DHCP/VLAN",
+          "ip -brief link/address on guest; check AP SSID→VLAN mapping; on owned router/AP inspect DHCP scope/logs; ip route",
+          "Link up but no DHCP offer → check VLAN tagging, scope availability/exhaustion, DHCP relay/server; if link down → cable/Wi-Fi association",
+          "Fix VLAN/scope/config in lab backup, renew client; verify client gets .64/26 usable address/gateway and route"
+        ],
+        [
+          "Names fail but IP works",
+          "HTTPS fails with name error; DNS/resolver/policy",
+          "dig www.example.org @configured-resolver; getent ahosts; ip route; check DNS server logs/listener and Guest firewall rule to resolver",
+          "Direct IP reachable; DNS times out/NXDOMAIN/SERVFAIL → inspect resolver reachability/scope, firewall rule Guest→DNS:53, upstream/records/cache",
+          "Correct policy/scope/resolver in lab, flush/renew appropriately, verify getent/dig and curl -I"
+        ],
+        [
+          "Workstation cannot reach web server after rule change",
+          "Port 443 timeout; firewall/routing/NAT/listener",
+          "ip route gateway; ping to IP (remember ICMP filtering); ss -ltn on server; firewall rule/state logs; curl -v from workstation",
+          "Work subnets route via router; server listens 443; if firewall drops Work→Servers:443 → allow specific rule, verify state/return route",
+          "Restore previous config if change failed, apply minimal allow rule, test curl -I/HTTPS from correct subnet and confirm denied Guest still blocked"
+        ],
+        [
+          "IoT device works intermittently",
+          "Slow/disconnects; Wi-Fi coverage/interference/firewall/cloud",
+          "AP signal/client logs on owned lab; DHCP lease/renewal; ping gateway from IoT if possible; firewall drops/logs; NTP/time",
+          "Distinguish weak signal/roaming vs gateway/DNS/cloud blocked or firmware issue; do not expose broad IoT→Work/Servers rule as fix",
+          "Adjust AP channel/placement/power in lab; allow only documented cloud/DNS/NTP flows; patch/reboot device safely; verify stability/logs"
+        ],
+        [
+          "Site slow but pings normal",
+          "Large downloads slow; path MTU/TLS/server/latency/queueing",
+          "Ping/tcpdump/curl -v timings; check MTU/PMTU and TCP retransmissions on owned capture; server/ISP status; latency/jitter",
+          "Small packets fine, large TLS/data stalls with retransmits → possible MTU/VPN/tunnel/PMTU or congestion; distinguish ISP/server latency",
+          "Verify interface/VPN MTU and ICMP policy in lab, adjust MTU safely or route, re-test large transfers; don't disable TLS or flood probes"
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "text": "You may choose 4–5 scenarios that best fit your chosen design; ensure they cover at least link/DHCP, routing, DNS, firewall/service port and one performance/TLS/application angle. A scenario is stronger when it names exact documentation/private addresses from your plan, correct VLAN/zone, expected command output format and why a misleading result (ICMP filtered, cached DNS, middle-hop *) is not conclusive."
+    },
+    {
+      "type": "heading",
+      "text": "Progressive implementation plan"
+    },
+    {
+      "type": "steps",
+      "items": [
+        {
+          "title": "1 — Define scenario, assumptions and requirements",
+          "content": [
+            {
+              "type": "text",
+              "text": "Write the organisation/use case, number of users/devices/zones, services, budget/simplicity, security/privacy needs, growth, availability and what is out of scope. State that lab configuration is conceptual/isolated and no production network will be modified."
+            }
+          ]
+        },
+        {
+          "title": "2 — Design logical zones and topology",
+          "content": [
+            {
+              "type": "text",
+              "text": "List VLANs/subnets, zone names, devices, wired/wireless links and security boundaries. Draw both a physical topology and a logical VLAN/subnet diagram. Explain why you chose /26s or other prefixes and where a single point of failure exists."
+            }
+          ]
+        },
+        {
+          "title": "3 — Build IPv4/IPv6 address plan",
+          "content": [
+            {
+              "type": "text",
+              "text": "Create a subnet table with network/prefix, mask, gateway, usable range, broadcast, DHCP pool and static/reservations. Show worked subnet math. Add valid IPv6 prefixes/notation, gateway approach, SLAAC/DHCPv6 decision and dual-stack or no-IPv6 rationale; verify no overlaps."
+            }
+          ]
+        },
+        {
+          "title": "4 — Plan services and protocols",
+          "content": [
+            {
+              "type": "text",
+              "text": "Specify DHCPv4 scopes/options, DNS resolver/forwarding/caching, NAT/PAT and routing/default gateway, NTP, wired/wireless choices. For each, state purpose, trust/failure notes and what would be read-only check vs modifying lab command."
+            }
+          ]
+        },
+        {
+          "title": "5 — Define security policy and trade-offs",
+          "content": [
+            {
+              "type": "text",
+              "text": "Write firewall/segmentation policy per zone pairs, remote administration/VPN/SSH/TLS approach, management access restriction, firmware/update/backup plan and risks (single WAN, no redundancy, rogue DHCP, DNS blocker limits, etc). Explain which controls are TLS vs VPN vs firewall vs segmentation."
+            }
+          ]
+        },
+        {
+          "title": "6 — Trace packet flows and write troubleshooting portfolio",
+          "content": [
+            {
+              "type": "text",
+              "text": "Document the guest web request flow through link/DHCP/DNS/routing/NAT/TCP/TLS/HTTP and one denied flow. Write 4–5 scenarios from the table with symptoms, evidence commands on owned/lab systems, expected results/decision guide, fix/rollback and what not to conclude."
+            }
+          ]
+        },
+        {
+          "title": "7 — Validate, self-assess and present",
+          "content": [
+            {
+              "type": "text",
+              "text": "Check all subnet math, no overlapping networks, consistent gateways/DNS/ports, valid IPv6 notation, bounded security claims (no VPN/TLS myths), layered evidence and rubric completeness. Include a concise README/index and optional diagram/media if helpful; present assumptions and limitations honestly."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Relevant safe commands and conceptual configuration"
+    },
+    {
+      "type": "text",
+      "text": "The project is primarily a design/analysis artifact. If you build an optional isolated lab using virtual machines/containers/router simulator, you may use read-only commands to capture evidence, and modifying commands only within that lab snapshots. Recommended read-only checks from earlier lessons are summarised here; do not run router/firewall/DHCP changes on a real shared network."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "cat /etc/os-release\nip -brief link\nip -brief address\nip route\nip -6 route\nip neigh\nss -ltn\nss -lun\ncurl -vI https://example.org\ndig example.org A\ngetent ahosts example.org\ntimedatectl status\nsystemctl status <unit> --no-pager   # systemd systems only"
+    },
+    {
+      "type": "text",
+      "text": "On a lab router platform such as OpenWrt, OPNsense, pfSense or VyOS, configuration syntax differs significantly from Linux desktop commands; use the official platform documentation and a virtual/isolated instance, keep a configuration backup and out-of-band console. In the design report, label which commands are conceptual configuration (not executed) and which were read-only lab evidence. Never copy firewall/NAT/DHCP from an untrusted tutorial without understanding zones, interfaces and rollback. No command in this lesson should be pasted against a production network."
+    },
+    {
+      "type": "table",
+      "caption": "Design deliverables checklist (expected result)",
+      "columns": [
+        "Deliverable",
+        "Must contain"
+      ],
+      "rows": [
+        [
+          "Scenario & requirements",
+          "Users/devices/services, growth, budget/security/availability assumptions, scope and safety/lab note"
+        ],
+        [
+          "Topology",
+          "Physical and logical/VLAN diagram or clear table, devices/media, ISP/WAN path, single points of failure"
+        ],
+        [
+          "IPv4 plan",
+          "Worked subnet table with network/prefix/mask/gateway/usable/broadcast, DHCP pools/statics/reservations, no overlaps, math checks"
+        ],
+        [
+          "IPv6 plan",
+          "Valid usage of prefixes/compression, /64 per zone, gateway/autoconfiguration decision, firewall/no-NAT explanation or explicit no-IPv6 scope rationale"
+        ],
+        [
+          "Services & routing",
+          "DHCPv4/v6 options, DNS resolver plan/caching, NAT/PAT and default gateway/inter-VLAN routing, NTP, addresses consistent"
+        ],
+        [
+          "Security & trade-offs",
+          "Zone firewall policy, remote admin/VPN/SSH/TLS, guest/IoT/server isolation, least privilege, risks/alternatives and bounded claims"
+        ],
+        [
+          "Packet-flow walkthrough",
+          "HTTP over TLS request from Guest through link/DHCP/DNS/routing/NAT/TLS to return path plus a denied flow"
+        ],
+        [
+          "Troubleshooting portfolio",
+          "4–5 layered scenarios with evidence commands, expected results, decision guide, safe fix/rollback and caveats"
+        ],
+        [
+          "Reflection & rubric",
+          "Assumptions/limitations, cost/redundancy trade-offs, completed self-assessment, optional extensions plan"
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Validation and troubleshooting guidance for your design"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Recompute every subnet: each /26 has 64 addresses, 62 usable, correct network/broadcast/gateway; no DHCP pool includes reserved/broadcast/other-subnet addresses.",
+        "Check address uniqueness and consistency: every zone gateway, DNS/NTP server, static device and DHCP range matches the topology and firewall rules; do not place the same static IP in a DHCP pool.",
+        "Check IPv6 notation: one :: only, valid hex groups, /64 per zone, documentation/allocated prefix clearly identified; explain SLAAC vs DHCPv6/static choice.",
+        "Check routing and policy: default route to WAN, inter-VLAN routing where intended, Guest/IoT cannot reach Work/Servers except explicitly documented flows, no public admin/port forwarding by default.",
+        "Check security accuracy: TLS protects channel/server identity not content truth; VPN shifts trust and is not anonymity; firewall cannot fix compromised allowed endpoint; DNS blocker is not a firewall.",
+        "Check packet flow and troubleshooting steps: commands are read-only or clearly lab-only, expected outputs explained, no unauthorized scanning/capture, no secret data in report.",
+        "Have another learner trace one packet flow and one failure scenario using only your runbook; update missing assumptions or ambiguous addresses."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Completion rubric"
+    },
+    {
+      "type": "table",
+      "caption": "Self-assessment rubric for the network design portfolio",
+      "columns": [
+        "Criterion",
+        "Meets expectations",
+        "Needs work"
+      ],
+      "rows": [
+        [
+          "Requirements & scope",
+          "Clear scenario, users/devices/services, constraints, growth/security/availability trade-offs and safety boundaries",
+          "Vague requirements, unexplained assumptions or unsafe production changes"
+        ],
+        [
+          "Topology & devices",
+          "Clear physical/logical diagrams/tables, appropriate media/devices, WAN path, single points of failure explained",
+          "Missing links/zones or devices mismatched to layers/roles"
+        ],
+        [
+          "IPv4 subnet plan",
+          "Correct worked subnet math, non-overlapping prefixes, gateways/ranges/pools/statics consistent and documented",
+          "Arithmetic errors, overlapping subnets, invalid host assignments or unexplained addresses"
+        ],
+        [
+          "IPv6 plan",
+          "Valid notation/prefixes/compression, /64 zone plan, gateway/configuration approach and firewall/no-NAT rationale",
+          "Invalid IPv6 syntax or unsupported assumptions (e.g. DHCPv6 always required)"
+        ],
+        [
+          "Services & flows",
+          "Coherent DHCP/DNS/NAT/routing/NTP plan plus accurate packet-flow walkthrough for allowed and denied traffic",
+          "Contradictory gateways/ports/DNS/NAT or a flow that bypasses policy silently"
+        ],
+        [
+          "Security & trade-offs",
+          "Least-privilege segmentation/firewall/remote-access/TLS/VPN plan with bounded claims, risks and cost/redundancy choices",
+          "Open allow-all, exposed admin, TLS/VPN myths, or no policy rationale"
+        ],
+        [
+          "Troubleshooting portfolio",
+          "4–5 layered scenarios with realistic evidence, expected results, decision logic, safe fix/rollback and caveats",
+          "Generic guesses, destructive steps, unauthorized capture/scan or missing verification"
+        ],
+        [
+          "Documentation & validation",
+          "Reproducible diagrams/tables, math/trace self-checks, assumptions/limitations, clear limitations and rubric reflection",
+          "Unclear addresses, no validation, missing assumptions or copied unsupported claims"
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Optional extensions"
+    },
+    {
+      "type": "list",
+      "items": [
+        "In an isolated owned lab, capture a DNS query and TCP handshake with Wireshark and annotate fields (filter dns, tcp.flags.syn == 1); never capture shared/third-party traffic.",
+        "Simulate an OpenWrt/OPNsense/VyOS topology in a virtual network and show a read-only interface/route status excerpt with configuration backup/rollback.",
+        "Add a remote-access scenario using SSH keys and/or site-to-site VPN with explicit trust boundaries and an MFA/key-management policy.",
+        "Compare a single-WAN design with a redundant WAN/dual-router or UPS/power plan, estimating cost, complexity and failure scenarios.",
+        "Design a small DMZ/reverse-proxy service with TLS certificate renewal (ACME/Let's Encrypt/internal CA), least-privilege firewall and logging; explain TLS termination trust.",
+        "Add IPv6 stateful DHCPv6 vs SLAAC comparison for your devices and test in a lab; document Router Advertisement flags and firewall policy.",
+        "Create a read-only Bash/Python audit script for your lab state (interfaces/routes/DNS/sockets) and a one-page incident runbook."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Check your understanding"
+    },
+    {
+      "type": "choice",
+      "prompt": "In the example /26 plan, Work uses 192.168.50.0/26 and Guest uses 192.168.50.64/26. Which statement is correct?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "Guest usable host addresses begin at .65 and end at .126; .127 is Guest broadcast; .64 is the Guest network",
+          "feedback": "Correct: /26 block spans .64–.127, gateway/usable begin .65, broadcast .127."
+        },
+        {
+          "id": "b",
+          "text": "Guest usable addresses include .64 and .127 because /26 has no network/broadcast addresses",
+          "feedback": "Conventional IPv4 /26 subnets reserve all-zero network and all-ones broadcast; .64 is network and .127 is broadcast."
+        },
+        {
+          "id": "c",
+          "text": "Work and Guest share one broadcast domain because they are in the same 192.168.50.0/24",
+          "feedback": "They are separate /26 VLANs/subnets; routing/policy is needed between them, not a shared broadcast domain."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "192.168.50.64/26 covers .64 through .127: .64 is the network address, .127 the broadcast, and .65–.126 the 62 usable host addresses. Work .0/26 is separate; inter-VLAN routing/firewall policy controls traffic.",
+      "hint": "A /26 block has 64 addresses; the first is network, the last broadcast, the middle 62 usable."
+    },
+    {
+      "type": "matching",
+      "prompt": "Match each design requirement with the most appropriate control.",
+      "pairs": [
+        {
+          "left": "Guests must not reach work laptops or NAS",
+          "right": "VLAN segmentation plus firewall policy between Guest and Work/Servers"
+        },
+        {
+          "left": "Protect HTTP login data on the public Internet",
+          "right": "HTTPS/TLS with valid certificates and proper validation"
+        },
+        {
+          "left": "Remote administrators should reach management without exposing it publicly",
+          "right": "VPN or restricted management path with SSH keys and MFA where supported"
+        },
+        {
+          "left": "Clients need gateway/DNS configuration automatically",
+          "right": "DHCPv4 scopes/options per VLAN and SLAAC/DHCPv6 plan for IPv6"
+        }
+      ],
+      "explanation": "Segmentation+firewall restrict Guest lateral reach; TLS protects HTTPS data/authenticates server; VPN/restricted SSH provides remote admin without public exposure; DHCP/SLAAC/DHCPv6 auto-configures clients.",
+      "hint": "Separate segmentation, channel encryption/authentication, remote-access path and automatic host configuration."
+    },
+    {
+      "type": "ordering",
+      "prompt": "Put the design workflow steps in a logical order.",
+      "items": [
+        {
+          "id": "validate",
+          "text": "Validate subnet math, IPv6 notation, flows and rubric completeness"
+        },
+        {
+          "id": "requirements",
+          "text": "Define scenario, requirements, assumptions and trade-offs"
+        },
+        {
+          "id": "addressing",
+          "text": "Build the IPv4/IPv6 address and subnet plans"
+        },
+        {
+          "id": "topology",
+          "text": "Design physical/logical topology and choose devices/media"
+        },
+        {
+          "id": "services",
+          "text": "Plan DHCP, DNS, NAT/routing, NTP and security policy"
+        },
+        {
+          "id": "flows",
+          "text": "Document packet-flow walkthrough and troubleshooting scenarios"
+        }
+      ],
+      "answer": [
+        "requirements",
+        "topology",
+        "addressing",
+        "services",
+        "flows",
+        "validate"
+      ],
+      "explanation": "A coherent design starts with requirements/assumptions, chooses topology and devices, builds non-overlapping addressing, defines services/security, then proves it with packet flows/troubleshooting and validates all tables/rubric.",
+      "hint": "Requirements first, then topology/address plan/services, then flows/troubleshooting and final validation."
+    },
+    {
+      "type": "fill_blank",
+      "prompt": "Complete the design sentence: splitting Guest, Work, IoT and Servers into separate VLANs/subnets with firewall rules is called network ______.",
+      "content": [
+        {
+          "blank": true,
+          "accept": [
+            "segmentation"
+          ],
+          "size": 12
+        },
+        "."
+      ],
+      "explanation": "Network segmentation divides devices/services into separate VLANs/subnets/zones with controlled routing/firewall policy. It limits lateral movement if one zone is compromised but does not encrypt traffic or replace host security.",
+      "hint": "The practice of dividing a network into zones to limit lateral movement."
+    },
+    {
+      "type": "text_input",
+      "prompt": "In the example 192.168.50.0/24 split into /26 subnets, which subnet contains the guest host 192.168.50.75/26? Enter network/prefix.",
+      "accept": [
+        "192.168.50.64/26"
+      ],
+      "explanation": "The /26 blocks are .0, .64, .128 and .192. .75 lies in 192.168.50.64/26 (usable .65–.126, broadcast .127).",
+      "compare": "ci",
+      "hint": "/26 block size is 64; 75 falls in the block starting at 64.",
+      "placeholder": "a.b.c.d/26"
+    },
+    {
+      "type": "choice",
+      "prompt": "Which statement about the proposed dual-stack design is accurate?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "IPv6 clients can use SLAAC/DHCPv6 within assigned /64s and need an IPv6 firewall policy; IPv6 normally does not use NAT",
+          "feedback": "Correct: each VLAN has a /64, client configuration follows RA/DHCPv6 choices, and firewall policy controls inbound/zone access without NAT."
+        },
+        {
+          "id": "b",
+          "text": "IPv6 requires NAT between every VLAN just like IPv4 private ranges",
+          "feedback": "IPv6 uses globally unique addresses with firewall policy; NAT is not required for IPv6 address sharing, though firewall/routing policy still matters."
+        },
+        {
+          "id": "c",
+          "text": "Enabling IPv6 automatically bypasses the firewall rules and isolates guests",
+          "feedback": "Firewalls must explicitly handle IPv6; enabling IPv6 without policy can expose services or weaken segmentation."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "The design assigns a /64 per VLAN from a /48 for SLAAC/DHCPv6 and applies IPv6 firewall policy; IPv6 does not need NAT for address conservation, but firewall policy is still essential and must not be overlooked when enabling dual stack.",
+      "hint": "Does IPv6 need NAT to conserve addresses? How are inbound/zone flows controlled?"
+    },
+    {
+      "type": "heading",
+      "text": "Recap"
+    },
+    {
+      "type": "callout",
+      "variant": "key-points",
+      "title": "Remember these ideas",
+      "content": [
+        {
+          "type": "text",
+          "text": "A network design starts with requirements, assumptions and trade-offs, then chooses topology/devices/media and non-overlapping IPv4/IPv6 address plans."
+        },
+        {
+          "type": "text",
+          "text": "Worked /26 plan 192.168.50.0/24: Work .0/26, Guest .64/26, IoT .128/26, Servers .192/26; network/broadcast/gateway/usable ranges and pools must stay consistent."
+        },
+        {
+          "type": "text",
+          "text": "IPv6 uses /64 per zone with valid prefix notation, SLAAC/DHCPv6/static choices and explicit firewall policy; IPv6 does not normally require NAT."
+        },
+        {
+          "type": "text",
+          "text": "Services (DHCP scopes/options, DNS resolver/caching, NAT/PAT and routing, NTP) and security controls (zone firewall policy, remote-access VPN/SSH keys, TLS, least privilege) must fit the zone plan."
+        },
+        {
+          "type": "text",
+          "text": "Prove the design with a layered web-request walkthrough, one denied flow, 4–5 evidence-based troubleshooting scenarios, validation checks, rubric reflection and safe lab/conceptual boundaries."
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "content": [
+        "The Library has system and protocol references for further study: ",
+        {
+          "type": "link",
+          "text": "OpenWrt",
+          "href": "library/openwrt/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "OPNsense",
+          "href": "library/opnsense/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "pfSense",
+          "href": "library/pfsense/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "VyOS",
+          "href": "library/vyos/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "Nginx",
+          "href": "library/nginx/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "firewalld",
+          "href": "library/firewalld/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "TLS",
+          "href": "library/tls/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "DNS",
+          "href": "library/dns/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "DHCP",
+          "href": "library/dhcp/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "OpenSSH",
+          "href": "library/openssh/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "Wireshark",
+          "href": "library/wireshark/"
+        },
+        " and ",
+        {
+          "type": "link",
+          "text": "TCP/IP",
+          "href": "library/tcp-ip/"
+        },
+        ". You have completed Computer Networking; continue with Cloud & Infrastructure or Cybersecurity & Privacy when ready."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Finishing Computer Networking"
+    }
+  ],
+  "sources": [
+    {
+      "id": "rfc1918",
+      "title": "RFC 1918 — Address Allocation for Private Internets",
+      "url": "https://www.rfc-editor.org/rfc/rfc1918.html",
+      "publisher": "Internet Engineering Task Force",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "rfc5737",
+      "title": "RFC 5737 — IPv4 Address Blocks Reserved for Documentation",
+      "url": "https://www.rfc-editor.org/rfc/rfc5737.html",
+      "publisher": "Internet Engineering Task Force",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "rfc3849",
+      "title": "RFC 3849 — IPv6 Address Prefix Reserved for Documentation",
+      "url": "https://www.rfc-editor.org/rfc/rfc3849.html",
+      "publisher": "Internet Engineering Task Force",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "rfc2131",
+      "title": "RFC 2131 — Dynamic Host Configuration Protocol",
+      "url": "https://www.rfc-editor.org/rfc/rfc2131.html",
+      "publisher": "Internet Engineering Task Force",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "rfc1034",
+      "title": "RFC 1034 — Domain Names: Concepts and Facilities",
+      "url": "https://www.rfc-editor.org/rfc/rfc1034.html",
+      "publisher": "Internet Engineering Task Force",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "rfc8446",
+      "title": "RFC 8446 — The Transport Layer Security (TLS) Protocol Version 1.3",
+      "url": "https://www.rfc-editor.org/rfc/rfc8446.html",
+      "publisher": "Internet Engineering Task Force",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "rfc9293",
+      "title": "RFC 9293 — Transmission Control Protocol (TCP)",
+      "url": "https://www.rfc-editor.org/rfc/rfc9293.html",
+      "publisher": "Internet Engineering Task Force",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "nginx-docs",
+      "title": "nginx Documentation",
+      "url": "https://nginx.org/en/docs/",
+      "publisher": "nginx project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "wireshark-docs",
+      "title": "Wireshark User's Guide",
+      "url": "https://www.wireshark.org/docs/wsug_html_chunked/",
+      "publisher": "Wireshark project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "cloudflare-tls",
+      "title": "What is TLS? — Cloudflare Learning",
+      "url": "https://www.cloudflare.com/learning/ssl/what-is-ssl/",
+      "publisher": "Cloudflare",
+      "accessed": "2026-12-16"
+    }
+  ]
+}

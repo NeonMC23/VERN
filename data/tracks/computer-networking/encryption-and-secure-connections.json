@@ -1,0 +1,702 @@
+{
+  "schema_version": 1,
+  "id": "encryption-and-secure-connections",
+  "title": "Encryption and Secure Network Connections",
+  "description": "TLS and certificates, HTTPS limits, VPNs/tunnels, firewalls/ACLs, segmentation, proxies and safe inspection.",
+  "content": [
+    {
+      "type": "text",
+      "text": "A network carries valuable data across shared and untrusted paths. Encryption, certificates, VPNs and firewalls add specific protections, but each has clear boundaries. This lesson explains what TLS, certificates, VPNs, firewalls and segmentation do—and what they do not protect—so you can design secure connections without myths."
+    },
+    {
+      "type": "heading",
+      "text": "Learning objectives"
+    },
+    {
+      "type": "list",
+      "items": [
+        "State the security goals confidentiality, integrity, authentication and availability, and map common network threats to them.",
+        "Explain TLS's position relative to TCP/UDP, HTTP and IP, and how certificate chains, hostname validation and TLS termination work.",
+        "Explain what HTTPS/TLS hides and what metadata or endpoint trust remains exposed.",
+        "Compare VPN tunnels, firewalls/ACLs and network segmentation, including limits of each control.",
+        "Use read-only certificate/connection/status inspection safely and avoid insecure practices or anonymity myths."
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "note",
+      "title": "Before you start",
+      "content": [
+        {
+          "type": "text",
+          "text": "You need TCP/UDP/ports, DNS and routing from lessons 4–9. No cryptography mathematics is required. Inspect only your own services or permitted destinations; do not capture, intercept or test third-party networks."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Security goals and threat model"
+    },
+    {
+      "type": "text",
+      "text": "Network security starts with goals and a threat model, not with a product. Confidentiality prevents unauthorised reading of data; integrity prevents undetected modification; authentication establishes the identity of one or both endpoints; availability keeps services reachable; authorization controls what an authenticated identity may do. Common network threats include passive eavesdropping, on-path manipulation/spoofing, DNS/name spoofing, credential theft, unauthorised access to services, malware or compromised endpoints, denial of service and misconfiguration. Encryption is one control among several; it cannot fix a compromised endpoint, stolen credentials, a malicious application or a dishonest server whose certificate is valid.",
+      "source_ref": "rfc8446"
+    },
+    {
+      "type": "table",
+      "caption": "Goal-to-control mapping examples",
+      "columns": [
+        "Goal",
+        "Example network control",
+        "Limits / caveat"
+      ],
+      "rows": [
+        [
+          "Confidentiality",
+          "TLS for HTTPS/other protocols; VPN tunnel between sites/clients",
+          "Endpoints and TLS-terminating proxies see plaintext; metadata may remain"
+        ],
+        [
+          "Integrity",
+          "TLS record authentication, cryptographic hashes/signatures, DNSSEC for DNS data",
+          "Does not guarantee application content is truthful or bug-free"
+        ],
+        [
+          "Authentication",
+          "Server certificates in TLS, client certificates/mTLS, SSH host/user keys, multi-factor auth",
+          "Key/cert management and correct hostname/policy validation are essential"
+        ],
+        [
+          "Authorization / least privilege",
+          "Firewalls, ACLs, network segmentation, service accounts, role-based access",
+          "A flat network or overly broad rule allows lateral movement after compromise"
+        ],
+        [
+          "Availability",
+          "Redundancy, rate limits, DoS protections, monitoring, backups",
+          "Complex/expensive; encryption alone does not stop resource exhaustion"
+        ]
+      ]
+    },
+    {
+      "type": "definition",
+      "items": [
+        {
+          "term": "Confidentiality",
+          "definition": "Preventing unauthorised disclosure of data."
+        },
+        {
+          "term": "Integrity",
+          "definition": "Detecting unauthorised modification of data."
+        },
+        {
+          "term": "Authentication",
+          "definition": "Verifying the identity of a peer/user/device, often via certificates or keys."
+        },
+        {
+          "term": "Encryption",
+          "definition": "Transforming plaintext into ciphertext so only authorised parties can recover it."
+        },
+        {
+          "term": "Symmetric / asymmetric cryptography",
+          "definition": "Symmetric uses a shared secret for efficient bulk encryption; asymmetric uses public/private key pairs for key exchange and signatures."
+        },
+        {
+          "term": "TLS",
+          "definition": "Transport Layer Security: protocol providing encrypted, integrity-protected, server-authenticated application channels (TLS 1.3 current major version)."
+        },
+        {
+          "term": "Certificate",
+          "definition": "A signed data structure binding a public key and identity/names to a subject, usually X.509 in TLS."
+        },
+        {
+          "term": "Certificate authority (CA)",
+          "definition": "Entity whose certificate/root key signs certificates that clients trust; browsers/OS ship trust stores."
+        },
+        {
+          "term": "Trust chain",
+          "definition": "Leaf/server certificate → intermediate CA certificate(s) → trusted root CA in client trust store."
+        },
+        {
+          "term": "TLS termination",
+          "definition": "Endpoint where TLS is decrypted/re-encrypted, such as a reverse proxy or load balancer; that endpoint sees plaintext."
+        },
+        {
+          "term": "VPN",
+          "definition": "Virtual Private Network: an encrypted tunnel carrying traffic between a client and VPN gateway or between sites."
+        },
+        {
+          "term": "Firewall / ACL",
+          "definition": "Policy/rules permitting or denying traffic based on addresses, ports, protocol and sometimes application/state."
+        },
+        {
+          "term": "Segmentation",
+          "definition": "Dividing a network into zones/subnets/VLANs with controlled routing/firewall policy between them."
+        },
+        {
+          "term": "Metadata",
+          "definition": "Observable information about communication even when payload is encrypted, such as IPs, ports, timing, volume, often SNI/DNS names."
+        },
+        {
+          "term": "Endpoint",
+          "definition": "The device/application holding data or terminating encryption; its compromise defeats protections at that endpoint."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "TLS in the network stack"
+    },
+    {
+      "type": "text",
+      "text": "TLS sits between a reliable transport (usually TCP) and an application protocol. HTTPS is HTTP carried inside a TLS session; other protocols such as SMTP, IMAP and LDAP can also use TLS variants. TLS 1.3 (RFC 8446) performs a handshake in which endpoints negotiate version/cipher suites, authenticate the server (usually with an X.509 certificate), derive shared traffic keys and then protect application records with authenticated encryption. Modern TLS requires forward-secret key exchange so captured traffic is not decryptable later from a server's long-term private key alone. TLS 1.0/1.1 are deprecated; configure 1.2/1.3 with modern suites and keep software updated.",
+      "source_ref": "rfc8446"
+    },
+    {
+      "type": "text",
+      "text": "SSH is a different secure protocol for remote login, command execution and tunnelling; it uses its own transport/key exchange and host/user keys, not TLS certificates or port 443. HTTP/3 uses QUIC over UDP, with TLS 1.3 integrated into QUIC rather than TLS layered over TCP. Do not confuse protocol layers: “HTTPS” is HTTP over TLS, while “TCP” is transport; TLS does not route packets or assign addresses. TLS can also be used with DTLS for UDP applications, though many UDP services use application-specific security or none."
+    },
+    {
+      "type": "table",
+      "caption": "Where protocols sit for a web request",
+      "columns": [
+        "Layer/sub-protocol",
+        "Classic HTTPS (HTTP/1.1 or HTTP/2)",
+        "HTTP/3 example"
+      ],
+      "rows": [
+        [
+          "Application",
+          "HTTP request/response headers/body",
+          "HTTP/3 framing over QUIC streams"
+        ],
+        [
+          "Security",
+          "TLS 1.2/1.3 record layer/handshake",
+          "TLS 1.3 integrated in QUIC handshake/keys"
+        ],
+        [
+          "Transport",
+          "TCP (reliable ordered stream)",
+          "QUIC over UDP provides reliability/ordering/multiplexing"
+        ],
+        [
+          "Network",
+          "IP packets (IPv4/IPv6)",
+          "IP packets (IPv4/IPv6)"
+        ],
+        [
+          "Link",
+          "Ethernet/Wi-Fi frames",
+          "Ethernet/Wi-Fi frames"
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Certificates, trust chains and hostnames"
+    },
+    {
+      "type": "text",
+      "text": "A TLS server presents a certificate (often a leaf certificate plus intermediate certificates). The client verifies the digital signature chain up to a root CA it trusts in its operating system/browser/trust store, checks the certificate's validity dates, key usage and whether the requested hostname matches a Subject Alternative Name/CN in the certificate. The server proves possession of the private key during the handshake. If any of these checks fail—untrusted CA, expired/not-yet-valid date, wrong hostname, revoked/unacceptable key—the client should not quietly proceed.",
+      "source_ref": "rfc5280"
+    },
+    {
+      "type": "text",
+      "text": "Let's Encrypt and similar CAs issue publicly trusted certificates to domain owners after automated domain validation, commonly via the ACME protocol; certbot and other clients request/renew certificates before expiry. Private/internal PKI uses an organisation's own CA installed in managed device trust stores. Self-signed certificates are useful for controlled testing but are not trusted by ordinary clients by default; they are not a production substitute for proper identity unless the custom CA is deliberately deployed and managed. Never teach users to click through certificate warnings or use curl --insecure as a normal fix: those warnings indicate failed identity/validity checks and may be a real on-path attack."
+    },
+    {
+      "type": "text",
+      "text": "Certificate revocation is imperfect in practice (CRL/OCSP mechanisms vary, clients may soft-fail), which is why short-lived certificates and automated renewal are valuable. TLS 1.3 encrypts most of the handshake; with TLS 1.2 and earlier, certificate details/SNI may be visible to network observers. Encrypted Client Hello (ECH) is an emerging extension with limited deployment; do not assume TLS always hides the website name from the local network—DNS queries and SNI often reveal it."
+    },
+    {
+      "type": "heading",
+      "text": "What HTTPS/TLS protects—and what it does not"
+    },
+    {
+      "type": "text",
+      "text": "With properly validated HTTPS, a passive observer on the path between client and server cannot read or modify the HTTP request/response body unnoticed, and a client can verify it is talking to the certificate's named server (assuming a trustworthy endpoint/CA and no malware/keys stolen). This protects credentials and content in transit over public Wi-Fi or ISP links, assuming the application doesn't leak data elsewhere."
+    },
+    {
+      "type": "text",
+      "text": "TLS does not make a website's content or software trustworthy; phishing sites can obtain valid certificates. It does not protect data before encryption or after decryption at the client/server/terminating proxy. It does not hide all metadata: destination IP address(es), port, timing/packet sizes, usually DNS queries unless DoH/DoT is used, and often SNI hostnames remain visible. It does not stop application vulnerabilities (XSS, SQL injection, malicious downloads), endpoint compromise, malware, or a certificate authority/CA misissuance. HTTPS is a channel property, not a complete security or privacy guarantee. A VPN is similar: it moves trust to the VPN endpoint, not into a magical private pipe end-to-end."
+    },
+    {
+      "type": "callout",
+      "variant": "warning",
+      "title": "TLS warning bypasses are not a fix",
+      "content": [
+        {
+          "type": "text",
+          "text": "A certificate warning can mean expiry, wrong hostname, missing intermediate certificate, self-signed test cert, or an active interception attempt. Investigate the certificate chain/hostname/time/issuer instead of clicking through or disabling verification. Tools like curl --insecure or browser bypasses hide evidence and weaken connections; use only in deliberately isolated tests and understand the risk."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "VPNs and encrypted tunnels"
+    },
+    {
+      "type": "text",
+      "text": "A VPN builds an encrypted tunnel between a client and a VPN server (remote-access VPN) or between network gateways (site-to-site VPN). One common model: all or selected traffic is routed through a virtual tunnel interface to the VPN endpoint, encapsulated/encrypted, then decrypted and forwarded on the other side. WireGuard is a modern VPN protocol using public/private keys and a compact set of primitives; IPsec is a family used widely in site-to-site/enterprise VPNs; TLS-based VPNs (OpenVPN, SSL VPNs) also exist. Configuration, key exchange and routing/policy are part of the details, but the core concept is encrypted encapsulation between endpoints.",
+      "source_ref": "wireguard"
+    },
+    {
+      "type": "table",
+      "caption": "VPN types and what they protect",
+      "columns": [
+        "VPN type",
+        "Typical purpose",
+        "Trust / protection boundary"
+      ],
+      "rows": [
+        [
+          "Remote-access VPN",
+          "An individual device securely reaches a private network or shifts traffic to a gateway",
+          "Encrypts client↔VPN gateway; VPN server/gateway and destination endpoint see traffic after decryption; VPN operator may see metadata/content"
+        ],
+        [
+          "Site-to-site VPN",
+          "Connect office/data-centre/cloud networks over an untrusted WAN",
+          "Encrypts traffic between gateways; internal networks remain separate networks routed appropriately; each side trusts its network"
+        ],
+        [
+          "WireGuard/IPsec/TLS VPN",
+          "Protocol choices for tunnels",
+          "Different algorithms/management; all require key distribution, updates and access policy"
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "text": "A VPN does not make you anonymous. A VPN provider/endpoint sees your original IP, destination traffic (when it exits the tunnel), and metadata; websites see the VPN exit IP rather than your home IP. If the VPN is running on a compromised device or browser leaks WebRTC/DNS, privacy can fail. Corporate/remote VPNs generally protect access to internal services and enforce policy, while commercial privacy VPNs shift trust to a provider; neither hides destination IP from the network between the exit and destination. VPNs are useful for confidentiality on untrusted local networks and secure remote access, but pair them with HTTPS/TLS, authentication, endpoint security and least-privilege access. “VPN = privacy/anonymity” is an oversimplification."
+    },
+    {
+      "type": "heading",
+      "text": "Firewalls, ACLs and segmentation"
+    },
+    {
+      "type": "text",
+      "text": "A firewall enforces a policy over network traffic. A stateless packet filter/ACL matches source/destination addresses, protocol, ports, flags and interfaces per packet; a stateful firewall tracks established connections (for example outbound TCP SYN creating state that permits returning packets) and applies rules to new flows. Host firewalls (nftables/ufw/firewalld depending on distribution), network gateways and cloud security groups all implement policy at different points. A default-deny inbound policy allowing only required services is safer than exposing everything and trying to block bad traffic. Rules must be ordered/correct because first-match/priority semantics vary by platform."
+    },
+    {
+      "type": "text",
+      "text": "Segmentation divides the network into zones using VLANs/subnets/firewalls so that compromise of a guest laptop or Internet-of-Things camera cannot directly reach servers, management interfaces or workstations. Common patterns include separate guest/IoT/work VLANs, a DMZ for externally reachable servers, and management access restricted to a dedicated segment/VPN. Firewalls between segments permit only required flows (for example guest→Internet, guest→DNS server, IoT→vendor cloud, administrator→management via VPN). Segmentation is not encryption—traffic inside a segment may be plaintext—and firewall rules cannot protect against a compromised allowed endpoint or application-layer attacks in encrypted traffic unless there is a deliberate application proxy. Pair segmentation with least privilege, patching and monitoring."
+    },
+    {
+      "type": "table",
+      "caption": "Network security controls compared",
+      "columns": [
+        "Control",
+        "Primary job",
+        "Does not replace"
+      ],
+      "rows": [
+        [
+          "TLS/HTTPS",
+          "Channel encryption, integrity, server authentication",
+          "Firewall policy, endpoint security, content truthfulness"
+        ],
+        [
+          "VPN tunnel",
+          "Encrypted path between client/gateway or sites",
+          "HTTPS end-to-end to destination, anonymity, endpoint security"
+        ],
+        [
+          "Firewall/ACL",
+          "Permit/deny flows by policy and state",
+          "Authentication/authorization inside allowed services, patching"
+        ],
+        [
+          "Segmentation/VLAN",
+          "Limit lateral movement by network zones",
+          "Encryption, access control inside a zone, malware protection"
+        ],
+        [
+          "Reverse proxy/TLS termination",
+          "Centralise HTTPS, routing, load balancing",
+          "End-to-end encryption past proxy; proxy becomes trusted decryption point"
+        ],
+        [
+          "Authentication/MFA/keys",
+          "Verify users/devices and authorize actions",
+          "Encryption of data in transit (both are needed)"
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Inspecting secure connections safely"
+    },
+    {
+      "type": "text",
+      "text": "Useful read-only checks on your own systems or ordinary permitted websites include viewing the certificate chain/hostname/validity in browser developer tools, curl -vI https://example.org (prints TLS handshake/certificate details and headers; output may be verbose), and OpenSSL s_client for a specific own server or permitted endpoint. On a server you manage, ss -ltn shows listening ports; check whether admin services listen only on loopback/private interfaces or are exposed publicly. Firewall status commands vary: ufw status, firewall-cmd --state/--list-all, nft list ruleset may require root and reveal sensitive rules; only inspect systems you own/are authorized to administer."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "curl -vI https://example.org\n# Inspect a certificate chain (example: a service you manage/allowed endpoint):\nopenssl s_client -connect example.org:443 -servername example.org -brief </dev/null\n# Local listeners on your own Linux host:\nss -ltn"
+    },
+    {
+      "type": "text",
+      "text": "Example curl -v output includes lines showing TCP connection, TLS handshake, subject/SAN/issuer/expiry and HTTP response status. openssl s_client shows protocol/cipher and verification result if tools are installed; avoid piping private keys or sensitive data into shared logs. Verification failures should be diagnosed: check hostname/SAN with the name you requested, check system clock (NTP), check intermediate chain, check certificate expiry/renewal on the server. For a service you control, configure TLS 1.2/1.3 with automated certificate renewal (for example Let's Encrypt/ACME or an internal PKI), redirect HTTP to HTTPS where appropriate, and keep private keys protected with restrictive file permissions (lesson 7) and no unnecessary copies."
+    },
+    {
+      "type": "callout",
+      "variant": "warning",
+      "title": "Use security controls, not myths",
+      "content": [
+        {
+          "type": "text",
+          "text": "Do not use a VPN as an excuse to skip HTTPS, disable certificate verification, expose admin interfaces broadly for convenience, or treat a firewall as a substitute for patching/authentication. Every control has a boundary and trust assumption; document them and test only your own authorised environment."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Check your understanding"
+    },
+    {
+      "type": "matching",
+      "prompt": "Match each control with the security goal it primarily supports.",
+      "pairs": [
+        {
+          "left": "TLS encryption",
+          "right": "Confidentiality of application data in transit"
+        },
+        {
+          "left": "Certificate validation",
+          "right": "Authenticating the server's identity and detecting tampering"
+        },
+        {
+          "left": "Firewall/ACL",
+          "right": "Limiting which network flows are permitted by policy"
+        },
+        {
+          "left": "Network segmentation",
+          "right": "Reducing lateral movement between guest/IoT/work/system zones"
+        }
+      ],
+      "explanation": "TLS encrypts data; certificate validation authenticates the peer/integrity; firewalls enforce flow policy; segmentation limits reachability between zones to contain compromise.",
+      "hint": "Separate confidentiality, identity/integrity, flow permission and lateral containment."
+    },
+    {
+      "type": "choice",
+      "prompt": "Which statement about HTTPS/TLS is accurate?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "It protects HTTP data in transit and authenticates the server certificate, but does not guarantee the website's content is truthful or hide all metadata",
+          "feedback": "Correct: TLS is channel security and endpoint authentication, not a truth/anonymity guarantee."
+        },
+        {
+          "id": "b",
+          "text": "It makes the website immune to malware and phishing because the address bar shows a lock",
+          "feedback": "Any attacker can obtain a valid certificate for a phishing domain; lock icons indicate channel security, not trustworthy content."
+        },
+        {
+          "id": "c",
+          "text": "It encrypts the entire path end-to-end through every router and proxy without any endpoint seeing plaintext",
+          "feedback": "TLS terminates at the server or TLS-terminating proxy; endpoints/proxies see plaintext unless re-encrypted, and metadata remains visible."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "TLS provides confidentiality/integrity/channel authentication for data between endpoints, plus server certificate validation. It does not guarantee truthful content, phishing resistance, anonymity or hide all metadata.",
+      "hint": "Separate channel properties from content trust and metadata."
+    },
+    {
+      "type": "ordering",
+      "prompt": "Put the main TLS server-authentication and key-establishment flow in a simplified logical order.",
+      "items": [
+        {
+          "id": "verify",
+          "text": "Client verifies certificate chain, hostname and validity, then both derive shared traffic keys"
+        },
+        {
+          "id": "hello",
+          "text": "Client sends ClientHello with supported versions/ciphers/SNI; server responds with ServerHello/parameters"
+        },
+        {
+          "id": "data",
+          "text": "Application data is exchanged over the authenticated encrypted channel"
+        },
+        {
+          "id": "cert",
+          "text": "Server provides its certificate chain and proves possession of the matching private key"
+        }
+      ],
+      "answer": [
+        "hello",
+        "cert",
+        "verify",
+        "data"
+      ],
+      "explanation": "The endpoint negotiation selects parameters, the server presents its certificate and proof of private key, the client validates trust/hostname/dates and derives shared keys, then encrypted application data flows. TLS 1.3 combines some handshake messages for efficiency.",
+      "hint": "Negotiate, authenticate server certificate, verify/derive keys, then transfer protected application data."
+    },
+    {
+      "type": "choice",
+      "prompt": "What does using a VPN provider typically hide from the websites you visit?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "Your home IP address (sites see the VPN exit IP), while the VPN provider and destination still see traffic/metadata after the tunnel",
+          "feedback": "Correct: trust shifts to the VPN endpoint; the destination sees the exit IP, and VPN provider sees the traffic leaving its tunnel."
+        },
+        {
+          "id": "b",
+          "text": "Everything, including the destination website and your VPN provider",
+          "feedback": "A VPN cannot hide the destination from the network beyond the exit, and the VPN provider terminates the tunnel; HTTPS metadata/endpoints still exist."
+        },
+        {
+          "id": "c",
+          "text": "Malware or application bugs on your device",
+          "feedback": "A VPN encrypts transport between endpoints; it does not secure a compromised device or application-layer vulnerabilities."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "A remote-access VPN encrypts client↔VPN gateway traffic and typically sends traffic out from the VPN exit, so sites see the exit IP. The VPN provider/gateway can observe flow metadata/content after decryption depending on encryption boundaries; it is not anonymity or endpoint security.",
+      "hint": "Where does the tunnel end, and who sees traffic after decryption?"
+    },
+    {
+      "type": "fill_blank",
+      "prompt": "Complete the sentence: a TLS server certificate is trusted through a chain of signatures leading to a trusted root certificate authority stored in the client's trust ______.",
+      "content": [
+        {
+          "blank": true,
+          "accept": [
+            "store",
+            "trust store"
+          ],
+          "size": 8
+        },
+        "."
+      ],
+      "explanation": "Clients ship/store trusted root CA certificates. The server sends a leaf certificate and often intermediate certificates; the client builds a chain to a trusted root, validates signatures, dates and hostname.",
+      "hint": "Browsers and operating systems maintain a collection of trusted root certificates."
+    },
+    {
+      "type": "fill_blank",
+      "prompt": "Complete the sentence: a ______ is an encrypted tunnel between a client and a gateway or between two network sites, shifting trust to its endpoints but not providing anonymity by itself.",
+      "content": [
+        {
+          "blank": true,
+          "accept": [
+            "VPN",
+            "virtual private network"
+          ],
+          "size": 4
+        },
+        "."
+      ],
+      "explanation": "A VPN creates an encrypted tunnel between endpoints (client↔gateway or site↔site). It protects that segment and shifts trust to the VPN endpoints; it does not make a user anonymous or replace HTTPS end-to-end.",
+      "hint": "Three-letter acronym for a virtual private network tunnel."
+    },
+    {
+      "type": "choice",
+      "prompt": "Which firewall design is generally safest for an Internet-facing host?",
+      "multiple": false,
+      "options": [
+        {
+          "id": "a",
+          "text": "Default deny inbound, allow only the required services and management paths, stateful return traffic, with authentication/TLS on exposed services",
+          "feedback": "Correct: least exposure and explicit policy reduce attack surface."
+        },
+        {
+          "id": "b",
+          "text": "Allow all inbound traffic so connectivity is never blocked",
+          "feedback": "Allow-all exposes services to unnecessary attack; default deny with explicit needed rules is safer."
+        },
+        {
+          "id": "c",
+          "text": "Disable the host firewall and rely only on the application's password",
+          "feedback": "Defense in depth matters; a single control/password is not sufficient."
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "Default deny with explicit allow rules for needed ports/services, stateful inspection of return flows and strong authentication/TLS on exposed services is standard least-privilege practice. Allow-all or disabling controls increases exposure.",
+      "hint": "What is the policy principle for inbound Internet services?"
+    },
+    {
+      "type": "heading",
+      "text": "Recap"
+    },
+    {
+      "type": "callout",
+      "variant": "key-points",
+      "title": "Remember these ideas",
+      "content": [
+        {
+          "type": "text",
+          "text": "Network security goals include confidentiality, integrity, authentication, availability and authorization; map controls to goals and remember each has boundaries."
+        },
+        {
+          "type": "text",
+          "text": "TLS sits between a transport (TCP, or integrated in QUIC) and an application; HTTPS is HTTP over TLS, while SSH is a separate secure protocol. TLS 1.3 is current; deprecated versions should be disabled."
+        },
+        {
+          "type": "text",
+          "text": "Certificates bind keys/names and chain to trusted roots; clients validate signatures, validity dates, hostname/SAN and key usage. Do not bypass warnings as a normal fix."
+        },
+        {
+          "type": "text",
+          "text": "HTTPS/TLS protects data in transit and server identity but not truthful content, endpoints, application bugs or all metadata; VPNs encrypt tunnels and shift trust, not anonymity."
+        },
+        {
+          "type": "text",
+          "text": "Firewalls/ACLs, segmentation and reverse proxies/TLS termination have distinct roles; use least privilege, default-deny, authentication/TLS, patching and safe read-only inspection."
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "content": [
+        "Library references include ",
+        {
+          "type": "link",
+          "text": "TLS",
+          "href": "library/tls/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "OpenSSH",
+          "href": "library/openssh/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "Let's Encrypt",
+          "href": "library/lets-encrypt/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "Certbot",
+          "href": "library/certbot/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "firewalld",
+          "href": "library/firewalld/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "Tor daemon",
+          "href": "library/tor-daemon/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "Tor Browser",
+          "href": "library/tor-browser/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "Wireshark",
+          "href": "library/wireshark/"
+        },
+        ", ",
+        {
+          "type": "link",
+          "text": "Nginx",
+          "href": "library/nginx/"
+        },
+        " and ",
+        {
+          "type": "link",
+          "text": "TCP/IP",
+          "href": "library/tcp-ip/"
+        },
+        ". Next, you will apply a structured layered troubleshooting workflow using logs, commands, captures and safe change practices."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Next: Network Troubleshooting"
+    }
+  ],
+  "sources": [
+    {
+      "id": "rfc8446",
+      "title": "RFC 8446 — The Transport Layer Security (TLS) Protocol Version 1.3",
+      "url": "https://www.rfc-editor.org/rfc/rfc8446.html",
+      "publisher": "Internet Engineering Task Force",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "rfc5280",
+      "title": "RFC 5280 — Internet X.509 Public Key Infrastructure Certificate",
+      "url": "https://www.rfc-editor.org/rfc/rfc5280.html",
+      "publisher": "Internet Engineering Task Force",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "rfc9293",
+      "title": "RFC 9293 — Transmission Control Protocol (TCP)",
+      "url": "https://www.rfc-editor.org/rfc/rfc9293.html",
+      "publisher": "Internet Engineering Task Force",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "rfc768",
+      "title": "RFC 768 — User Datagram Protocol",
+      "url": "https://www.rfc-editor.org/rfc/rfc768.html",
+      "publisher": "Internet Engineering Task Force",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "wireguard",
+      "title": "WireGuard",
+      "url": "https://www.wireguard.com/",
+      "publisher": "WireGuard project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "letsencrypt-docs",
+      "title": "Let's Encrypt Documentation",
+      "url": "https://letsencrypt.org/docs/",
+      "publisher": "Internet Security Research Group",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "nginx-https",
+      "title": "nginx: Configuring HTTPS Servers",
+      "url": "https://nginx.org/en/docs/http/configuring_https_servers.html",
+      "publisher": "nginx project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "cloudflare-tls",
+      "title": "What is TLS? — Cloudflare Learning",
+      "url": "https://www.cloudflare.com/learning/ssl/what-is-ssl/",
+      "publisher": "Cloudflare",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "openssl-docs",
+      "title": "OpenSSL Documentation",
+      "url": "https://docs.openssl.org/",
+      "publisher": "OpenSSL project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "id": "firewalld",
+      "title": "firewalld Documentation",
+      "url": "https://firewalld.org/documentation/",
+      "publisher": "firewalld project",
+      "accessed": "2026-12-16"
+    }
+  ]
+}
