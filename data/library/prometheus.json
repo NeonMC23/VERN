@@ -1,0 +1,110 @@
+{
+  "id": "prometheus",
+  "name": "Prometheus",
+  "type": "component",
+  "category": "Component",
+  "component_type": "monitoring_system",
+  "summary": "An open-source metrics monitoring and alerting system that scrapes time-series samples from instrumented targets and evaluates PromQL queries and alerting rules.",
+  "tags": [
+    "monitoring",
+    "observability",
+    "metrics",
+    "time-series",
+    "promql",
+    "alerting",
+    "cloud-native",
+    "open-source"
+  ],
+  "status": "active",
+  "platforms": [
+    "Linux",
+    "macOS",
+    "Windows"
+  ],
+  "license": "Apache License 2.0",
+  "content": {
+    "introduction": "Monitoring a running service requires more than checking whether a process is alive. Operators need trends and rates for request volume, latency, errors, resource saturation and capacity. Prometheus is an open-source monitoring system designed around time-series metrics, service discovery and a pull-based scrape model, with a query language and alerting rules.",
+    "what_is_it": "Prometheus collects numeric time-series samples identified by a metric name and labels, stores them in a local time-series database, and exposes PromQL for querying and aggregation. Alerting rules evaluate PromQL expressions and send firing alerts to the Alertmanager component, which groups, routes, silences and notifies people. Prometheus is primarily a metrics system; it is not a general log store, distributed tracing backend or user-facing application dashboard on its own.",
+    "role": "Teams deploy Prometheus to monitor servers, containers, databases, proxies and application endpoints, often with exporters that expose metrics for systems that do not natively instrument themselves. In Kubernetes environments, service discovery can discover scrape targets automatically, while ad hoc service discovery and static target configuration cover VMs and fixed services. Dashboards and alerting connect Prometheus metrics to day-to-day operations.",
+    "how_it_works": "Prometheus periodically sends HTTP requests to configured targets, scraping text-formatted or protocol-buffered metric samples. Instrumented applications expose counters, gauges, histograms or summaries; exporters bridge systems that lack native metrics. The server stores samples with timestamps and labels; PromQL computes rates, aggregations and ratios over ranges. The pull model makes target health visible and allows the monitoring server to control scrape load, but it requires network reachability, target discovery and careful handling of ephemeral jobs and secrets.",
+    "metrics_and_queries": "A counter only increases (for example request count) and is usually analysed with rate() or increase(); a gauge can go up or down (for example memory usage or queue depth); histograms and summaries summarize distributions such as request durations, with histogram buckets enabling aggregation across instances. Labels describe dimensions such as method, status, instance and route; high-cardinality labels such as user IDs can cause serious memory and query problems. Alerts should usually target user-visible symptoms or error-budget burn and include a runbook, owner and threshold window rather than paging on every CPU spike.",
+    "operations_and_limits": "A single Prometheus server's local storage is not a highly available long-term archive. Production deployments often run redundant servers, use remote write to a long-term storage system and plan retention by volume, query needs and privacy obligations. Scrape targets, exporters and Alertmanager are parts of the operational surface and need access controls, backups or reconstruction plans and monitoring themselves. Metrics can leak internal topology or user dimensions, so labels, retention and access should be reviewed. Logs and traces require complementary tooling that can be correlated through shared identifiers and timestamps.",
+    "advantages": [
+      "Pull-based metric collection and service discovery suit dynamic server and container environments",
+      "PromQL supports powerful rate, aggregation and alerting expressions over labeled time series",
+      "Open-source ecosystem with exporters, client libraries and broad integration support",
+      "Alerting rules and Alertmanager provide grouping, routing, silencing and notification workflows"
+    ],
+    "disadvantages": [
+      "Local storage is single-node and not a long-term clustered archive by itself; remote write and retention need planning",
+      "High-cardinality labels can consume large amounts of memory and storage and slow queries",
+      "It focuses on metrics; logs, traces and user-facing dashboards need separate systems",
+      "Alerting quality depends on good SLIs, thresholds, runbooks and ownership, not just installing the software"
+    ],
+    "who_is_it_for": [
+      "Operations, platform and SRE teams monitoring servers, services and container platforms",
+      "Learners studying metrics, PromQL, service discovery and symptom-based alerting"
+    ],
+    "who_is_it_not_for": [
+      "Teams looking for a single tool to store logs, traces, full request payloads and business analytics",
+      "Environments that cannot meet scrape reachability, target discovery or label-cardinality discipline"
+    ],
+    "verdict": "Prometheus is a capable open-source metrics platform and alerting ecosystem when cardinality, retention, high availability and separate logs/traces responsibilities are designed deliberately. Its strength is quantitative operational signals, not a complete observability product in one binary."
+  },
+  "links": {
+    "documentation": "https://prometheus.io/docs/introduction/overview/",
+    "data_model": "https://prometheus.io/docs/concepts/data_model/",
+    "source_code": "https://github.com/prometheus/prometheus"
+  },
+  "relations": [
+    {
+      "id": "kubernetes",
+      "name": "Kubernetes",
+      "relation": "related",
+      "note": "Prometheus service discovery can find scrape targets across Kubernetes nodes, Pods and Services."
+    },
+    {
+      "id": "nginx",
+      "name": "nginx",
+      "relation": "related",
+      "note": "A metrics exporter or instrumented proxy can expose nginx request and latency statistics to Prometheus."
+    },
+    {
+      "id": "systemd",
+      "name": "systemd",
+      "relation": "related",
+      "note": "Host-level metrics exporters and systemd service logs complement Prometheus monitoring for server health."
+    }
+  ],
+  "sources": [
+    {
+      "title": "Prometheus Overview",
+      "url": "https://prometheus.io/docs/introduction/overview/",
+      "type": "official_documentation",
+      "publisher": "Prometheus project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "title": "Prometheus Data Model",
+      "url": "https://prometheus.io/docs/concepts/data_model/",
+      "type": "official_documentation",
+      "publisher": "Prometheus project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "title": "Prometheus Querying Basics",
+      "url": "https://prometheus.io/docs/prometheus/latest/querying/basics/",
+      "type": "official_documentation",
+      "publisher": "Prometheus project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "title": "Prometheus source repository",
+      "url": "https://github.com/prometheus/prometheus",
+      "type": "source_repository",
+      "publisher": "Prometheus project",
+      "accessed": "2026-12-16"
+    }
+  ],
+  "last_verified": "2026-12-16"
+}

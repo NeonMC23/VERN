@@ -1,0 +1,109 @@
+{
+  "id": "kubernetes",
+  "name": "Kubernetes",
+  "type": "component",
+  "category": "Component",
+  "component_type": "container_orchestrator",
+  "summary": "An open-source container orchestration platform that schedules containers across a cluster and manages their desired state, networking and scaling through declarative APIs.",
+  "tags": [
+    "containers",
+    "orchestration",
+    "cluster",
+    "scheduling",
+    "scalability",
+    "declarative",
+    "cloud-native",
+    "open-source"
+  ],
+  "status": "active",
+  "platforms": [
+    "Linux",
+    "Windows"
+  ],
+  "license": "Apache License 2.0",
+  "content": {
+    "introduction": "Containers package applications and their dependencies, but running many containers reliably across several machines requires scheduling, service discovery, health checks, rolling updates and desired-state reconciliation. Kubernetes is a widely used open-source platform for that orchestration layer. It is not a container engine: it schedules workloads onto nodes where a compatible container runtime executes them.",
+    "what_is_it": "Kubernetes is a distributed control plane and set of node components that expose a declarative API. Operators submit objects such as Pods, Deployments, Services, ConfigMaps, Secrets, Ingress resources and PersistentVolumeClaims; controllers continuously reconcile observed cluster state toward the declared desired state. Its core is vendor-neutral and extensible, while managed Kubernetes services bundle provider-specific control-plane and integration choices.",
+    "role": "Kubernetes is used to operate containerized services across a cluster, automate rollouts and rollbacks, expose services through stable virtual IPs and load balancing, and provide horizontal pod autoscaling and self-healing scheduling. It is a platform with a steep learning curve: a small single-server deployment may be simpler with plain containers and a process manager, while a multi-tenant or multi-service system may benefit from orchestration.",
+    "how_it_works": "The control plane includes an API server, a consistent datastore (etcd in typical deployments), a scheduler that places Pods on nodes and controllers that reconcile resources. Each worker node runs an agent (kubelet) and a container runtime interface implementation; kube-proxy or another dataplane implementation handles Service networking depending on the cluster configuration. Pods are the smallest deployable unit and share a network namespace; controllers create, replace and scale Pods according to declared specs.",
+    "core_objects": "Deployments describe replicated stateless Pods and rolling updates; StatefulSets provide stable identities and ordered storage for stateful workloads; DaemonSets run one Pod per selected node; Services select Pods by labels and provide stable ClusterIP or load-balanced access; Ingress or Gateway API resources describe HTTP routing where an ingress controller implements it; ConfigMaps and Secrets inject configuration, though Secrets are base64-encoded by default and require encryption-at-rest and RBAC controls. PersistentVolumeClaims request storage from StorageClasses and drivers. NetworkPolicies restrict traffic only when the cluster network plugin enforces them.",
+    "operations_and_limits": "Kubernetes automates reconciliation, not application correctness, backups or security. Operators must manage control-plane availability, upgrades, node maintenance, RBAC, admission policies, resource requests and limits, image provenance and observability. A Pod restart is not a backup; stateful data needs independent backups and restore tests. Security defaults and multi-tenancy depend heavily on distribution, configuration and add-ons, so never assume a cluster is secure without explicit policy and review.",
+    "advantages": [
+      "Declarative desired-state model and controllers automate scheduling, self-healing and rolling updates",
+      "Portable API and large ecosystem across self-managed and managed clusters",
+      "Service discovery, stable virtual IPs, scaling primitives and storage abstractions support multi-service deployments",
+      "Extensible admission, policy, networking and observability ecosystem"
+    ],
+    "disadvantages": [
+      "High operational and conceptual complexity; control plane, networking, storage and security need specialist care",
+      "Many features are optional add-ons whose behavior and maturity vary across distributions",
+      "Resource requests/limits, node sizing and cluster upgrades require ongoing capacity planning and cost control",
+      "Running a cluster for a small single-service workload can be more expensive and fragile than simpler container or VM deployment"
+    ],
+    "who_is_it_for": [
+      "Platform and infrastructure teams operating multiple containerized services that need scheduling and automation",
+      "Learners studying desired-state orchestration after understanding containers, networking and storage"
+    ],
+    "who_is_it_not_for": [
+      "Readers who have not yet learned containers, images, networking and basic service operations; it is not a beginner substitute for those concepts",
+      "Every small application by default; a single VM or process manager may be cheaper and easier to operate"
+    ],
+    "verdict": "Kubernetes is a powerful, vendor-neutral orchestration platform for teams with the operational capacity to run it well. Its declarative API is valuable, but its complexity, optional ecosystem and security responsibilities should be justified by actual requirements."
+  },
+  "links": {
+    "documentation": "https://kubernetes.io/docs/home/",
+    "concepts": "https://kubernetes.io/docs/concepts/overview/",
+    "source_code": "https://github.com/kubernetes/kubernetes"
+  },
+  "relations": [
+    {
+      "id": "podman",
+      "name": "Podman",
+      "relation": "related",
+      "note": "Container engines run OCI images on nodes or workstations; Kubernetes orchestrates workloads across nodes through a container runtime interface."
+    },
+    {
+      "id": "nginx",
+      "name": "nginx",
+      "relation": "related",
+      "note": "nginx is commonly used as a reverse proxy or ingress controller in front of Kubernetes Services."
+    },
+    {
+      "id": "opentofu",
+      "name": "OpenTofu",
+      "relation": "related",
+      "note": "Infrastructure as Code can provision cluster infrastructure and some Kubernetes resources, while Kubernetes schedules workloads."
+    }
+  ],
+  "sources": [
+    {
+      "title": "Kubernetes Documentation",
+      "url": "https://kubernetes.io/docs/home/",
+      "type": "official_documentation",
+      "publisher": "The Kubernetes Authors",
+      "accessed": "2026-12-16"
+    },
+    {
+      "title": "Kubernetes Concepts Overview",
+      "url": "https://kubernetes.io/docs/concepts/overview/",
+      "type": "official_documentation",
+      "publisher": "The Kubernetes Authors",
+      "accessed": "2026-12-16"
+    },
+    {
+      "title": "Kubernetes Components",
+      "url": "https://kubernetes.io/docs/concepts/overview/components/",
+      "type": "official_documentation",
+      "publisher": "The Kubernetes Authors",
+      "accessed": "2026-12-16"
+    },
+    {
+      "title": "Kubernetes source repository",
+      "url": "https://github.com/kubernetes/kubernetes",
+      "type": "source_repository",
+      "publisher": "The Kubernetes Authors",
+      "accessed": "2026-12-16"
+    }
+  ],
+  "last_verified": "2026-12-16"
+}

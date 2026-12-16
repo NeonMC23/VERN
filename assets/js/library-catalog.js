@@ -280,6 +280,10 @@ var LIBRARY_RESOURCES = [
   "wayland",
   "x-org",
   "xfce",
+  "opentofu",
+  "kubernetes",
+  "ansible",
+  "prometheus",
   "zfs",
   "zypper"
 ];

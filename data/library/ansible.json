@@ -1,0 +1,109 @@
+{
+  "id": "ansible",
+  "name": "Ansible",
+  "type": "component",
+  "category": "Component",
+  "component_type": "configuration_management",
+  "summary": "An agentless automation and configuration management tool that applies idempotent tasks to managed hosts from YAML playbooks over transports such as SSH.",
+  "tags": [
+    "automation",
+    "configuration-management",
+    "agentless",
+    "ssh",
+    "idempotence",
+    "playbooks",
+    "devops",
+    "open-source"
+  ],
+  "status": "active",
+  "platforms": [
+    "Linux",
+    "macOS",
+    "Windows"
+  ],
+  "license": "GPL-3.0-or-later",
+  "content": {
+    "introduction": "Managing packages, services, users, configuration files and application deployments by hand across several servers is slow and inconsistent. Ansible is an open-source automation tool that describes desired tasks in YAML playbooks and applies them to managed hosts, usually over ordinary SSH sessions. Its agentless model lowers the setup burden compared with tools requiring a resident agent on every host.",
+    "what_is_it": "Ansible automates configuration management, application deployment, task orchestration and some cloud provisioning through modules and collections. An inventory defines managed hosts and groups, playbooks map tasks to hosts, roles package reusable content, and variables parameterize environments. Modules are designed around idempotence so repeatedly applying the same play should converge to the same result rather than repeating work blindly.",
+    "role": "Operators use Ansible to standardize host configuration, install and update packages, manage systemd services, deploy configuration files and run controlled multi-step maintenance tasks. It works well for mutable servers and small-to-medium fleets, and can be called from CI/CD pipelines or run from a control node. It can also interact with cloud APIs, but cloud APIs have no SSH agents and require API credentials with careful scoping.",
+    "how_it_works": "The control node parses an inventory and a playbook, connects to each target using a connection plugin (SSH is common, with WinRM or other transports for Windows), copies small Python interpreter modules or executes them remotely, and collects JSON results. A typical play declares hosts, privilege escalation and tasks such as package, service and template modules. Handlers run only when notified, for example restarting a service after a configuration file changes. Check mode previews many changes, but module support is not universal and some modules may still make partial changes, so test in isolated environments first.",
+    "playbooks_and_idempotence": "Playbooks should be readable, versioned and tested with linting and staging. Avoid shell or command tasks when a purpose-built module exists: modules report changed state, support check mode more consistently and are safer to rerun. Idempotence means a task converges toward a declared state—for example, ensuring a package is present or a service is enabled and running—rather than blindly incrementing or deleting. Secrets should come from external secret managers or encrypted vault data with strict access controls, not plain text in a repository. Inventory limits, serial batches and explicit rollback or backup steps reduce blast radius.",
+    "advantages": [
+      "Agentless operation reuses SSH and existing account controls on many Linux/Unix hosts",
+      "YAML playbooks are human-readable and reusable through roles, collections and inventories",
+      "Idempotent modules make repeatable configuration and service management easier than ad hoc shell scripts",
+      "Broad module ecosystem covers operating systems, services, files, packages and network appliances"
+    ],
+    "disadvantages": [
+      "Agentless SSH execution can be slower than local agent models at very large fleets and depends on remote interpreters",
+      "Not every module supports full check mode or perfect idempotence; custom shell tasks can hide risk",
+      "Playbooks are executable code with privileged access, so repositories, inventories and secrets need strong governance",
+      "It complements rather than replaces declarative infrastructure provisioning, service orchestration or full observability"
+    ],
+    "who_is_it_for": [
+      "Linux/Unix administrators and platform teams automating repeatable configuration and maintenance",
+      "Learners practising safe, idempotent server automation in isolated lab environments"
+    ],
+    "who_is_it_not_for": [
+      "Teams expecting a single tool to replace Kubernetes orchestration, cloud resource state management and application tracing",
+      "Operators who intend to run unrestricted privileged playbooks against production without review, inventory limits and backups"
+    ],
+    "verdict": "Ansible is a pragmatic, readable automation tool well suited to idempotent host configuration and controlled operational tasks. Its low agent footprint does not remove the need for versioned code, secret hygiene, limited inventories and careful review of privileged changes."
+  },
+  "links": {
+    "documentation": "https://docs.ansible.com/ansible/latest/index.html",
+    "getting_started": "https://docs.ansible.com/ansible/latest/getting_started/index.html",
+    "source_code": "https://github.com/ansible/ansible"
+  },
+  "relations": [
+    {
+      "id": "openssh",
+      "name": "OpenSSH",
+      "relation": "related",
+      "note": "SSH connections commonly carry Ansible modules from the control node to managed Linux/Unix hosts."
+    },
+    {
+      "id": "systemd",
+      "name": "systemd",
+      "relation": "related",
+      "note": "Ansible service modules commonly ensure systemd units are enabled and running and restart them through handlers."
+    },
+    {
+      "id": "git",
+      "name": "Git",
+      "relation": "related",
+      "note": "Playbooks, roles, inventories and variables are normally reviewed and versioned in Git."
+    }
+  ],
+  "sources": [
+    {
+      "title": "Ansible Documentation",
+      "url": "https://docs.ansible.com/ansible/latest/index.html",
+      "type": "official_documentation",
+      "publisher": "Red Hat / Ansible community",
+      "accessed": "2026-12-16"
+    },
+    {
+      "title": "Ansible Getting Started",
+      "url": "https://docs.ansible.com/ansible/latest/getting_started/index.html",
+      "type": "official_documentation",
+      "publisher": "Red Hat / Ansible community",
+      "accessed": "2026-12-16"
+    },
+    {
+      "title": "Ansible Playbook Guide",
+      "url": "https://docs.ansible.com/ansible/latest/playbook_guide/index.html",
+      "type": "official_documentation",
+      "publisher": "Red Hat / Ansible community",
+      "accessed": "2026-12-16"
+    },
+    {
+      "title": "Ansible source repository",
+      "url": "https://github.com/ansible/ansible",
+      "type": "source_repository",
+      "publisher": "Ansible community",
+      "accessed": "2026-12-16"
+    }
+  ],
+  "last_verified": "2026-12-16"
+}

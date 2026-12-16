@@ -1,0 +1,103 @@
+{
+  "id": "opentofu",
+  "name": "OpenTofu",
+  "type": "component",
+  "category": "Component",
+  "component_type": "infrastructure_as_code",
+  "summary": "An open-source Infrastructure as Code tool that plans and applies declarative infrastructure changes from versioned configuration files and a shared state.",
+  "tags": [
+    "infrastructure-as-code",
+    "iac",
+    "provisioning",
+    "automation",
+    "declarative",
+    "open-source",
+    "devops"
+  ],
+  "status": "active",
+  "platforms": [
+    "Linux",
+    "macOS",
+    "Windows"
+  ],
+  "license": "Mozilla Public License 2.0",
+  "content": {
+    "introduction": "OpenTofu is a community-governed, open-source Infrastructure as Code tool. Operators describe the desired state of infrastructure in configuration files, review a plan of proposed changes, and apply those changes to supported platforms through providers. It is an independent fork of the Terraform codebase and uses HCL-compatible configuration and a state file to connect declared resources with real infrastructure.",
+    "what_is_it": "OpenTofu is a command-line tool for provisioning and changing infrastructure declaratively. Configuration files declare providers, inputs, resources, modules and outputs. The tool builds a dependency graph, compares the desired configuration with existing state, and produces a plan before applying changes. OpenTofu is not itself a cloud provider or an orchestration platform; it manages resources exposed by providers such as virtualization platforms, container platforms and infrastructure services.",
+    "role": "Teams use OpenTofu to version infrastructure definitions alongside application code, review changes before they take effect and reproduce similar environments. It is commonly placed in a CI/CD pipeline where a plan is generated for review and an approved apply runs with narrowly scoped credentials. It can also be used locally in a disposable lab or against a provider that requires no commercial account.",
+    "how_it_works": "A configuration typically contains a terraform or OpenTofu block for required versions and providers, provider configuration, variables, resource blocks, modules and outputs. Commands such as init prepare provider plugins and working files, validate checks syntax and basic configuration, plan reads existing remote objects through providers and shows a proposed diff, and apply executes the approved changes. The database of managed objects and their attributes is stored in a state file; remote backends can store state centrally with locking and encryption so that a team does not race against the same resources.",
+    "plan_and_apply": "The plan step is the key safety boundary: a reviewer should inspect create, update and destroy operations, replacement flags, identity changes and provider constraints before applying. Plans can include -out to save a specific plan and apply should use the reviewed plan where workflow policy requires it. Some changes are destructive or force replacement; deleting a state entry does not delete the remote object, and manually changing a managed object can create drift that appears on the next plan. Secrets can leak into configuration, logs or state, so sensitive values need careful handling and state requires access controls and encryption.",
+    "state_and_providers": "Providers are plugins that translate OpenTofu operations into platform APIs, while modules package reusable sets of resources. Provider versions, module sources and lock files affect reproducibility and should be pinned and reviewed. State may contain sensitive attributes and infrastructure identifiers; use a remote backend with access control, locking and backups, and never commit unencrypted state with credentials to a public repository. Import can adopt an existing resource into state, while terraform or OpenTofu workspaces and separate root modules can isolate environments—access boundaries matter more than workspace names.",
+    "advantages": [
+      "Declarative configuration and a reviewable plan make infrastructure changes visible before they are applied",
+      "Open-source, community governance and broad provider ecosystem reduce dependence on a single vendor workflow",
+      "Configuration can be versioned, reviewed, tested and reused through modules",
+      "State and dependency graph support repeatable provisioning of connected resources"
+    ],
+    "disadvantages": [
+      "You must manage state, provider credentials, locking and backups carefully; state can contain sensitive data",
+      "Plans can show large or surprising diffs after manual changes or provider upgrades, so continuous drift review is needed",
+      "Infrastructure as Code does not eliminate application deployment, configuration management, database migrations or operational judgment",
+      "Provider and module quality varies, and some changes force destructive replacement"
+    ],
+    "who_is_it_for": [
+      "Platform, infrastructure and DevOps teams who want reviewed and reproducible provisioning",
+      "Learners practising declarative infrastructure workflows with local or isolated providers"
+    ],
+    "who_is_it_not_for": [
+      "Teams expecting a tool to safely run unattended without review, credential scoping, state protection or rollback planning",
+      "Readers looking for a Kubernetes-specific package manager or application deployment controller; OpenTofu provisions infrastructure through providers instead"
+    ],
+    "verdict": "OpenTofu is a strong open-source choice for declarative infrastructure provisioning when teams treat plans, state and credentials as production assets. Its value comes from disciplined review and scoped workflows, not from bypassing operational change control."
+  },
+  "links": {
+    "documentation": "https://opentofu.org/docs/",
+    "language": "https://opentofu.org/docs/language/",
+    "source_code": "https://github.com/opentofu/opentofu"
+  },
+  "relations": [
+    {
+      "id": "git",
+      "name": "Git",
+      "relation": "related",
+      "note": "Infrastructure configuration and module versions are commonly reviewed and versioned in Git."
+    },
+    {
+      "id": "kubernetes",
+      "name": "Kubernetes",
+      "relation": "related",
+      "note": "OpenTofu providers can manage cluster infrastructure and Kubernetes resources; it does not replace Kubernetes workload scheduling."
+    }
+  ],
+  "sources": [
+    {
+      "title": "OpenTofu Documentation",
+      "url": "https://opentofu.org/docs/",
+      "type": "official_documentation",
+      "publisher": "OpenTofu project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "title": "OpenTofu: Introduction",
+      "url": "https://opentofu.org/docs/intro/",
+      "type": "official_documentation",
+      "publisher": "OpenTofu project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "title": "OpenTofu Language Documentation",
+      "url": "https://opentofu.org/docs/language/",
+      "type": "official_documentation",
+      "publisher": "OpenTofu project",
+      "accessed": "2026-12-16"
+    },
+    {
+      "title": "OpenTofu source repository",
+      "url": "https://github.com/opentofu/opentofu",
+      "type": "source_repository",
+      "publisher": "OpenTofu project",
+      "accessed": "2026-12-16"
+    }
+  ],
+  "last_verified": "2026-12-16"
+}
