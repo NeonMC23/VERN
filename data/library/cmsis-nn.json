@@ -1,0 +1,87 @@
+{
+  "id": "cmsis-nn",
+  "name": "CMSIS-NN",
+  "type": "component",
+  "category": "Component",
+  "summary": "Arm's CMSIS-NN is a collection of optimized neural-network kernels for Arm Cortex-M microcontrollers, providing integer/quantized convolution, fully-connected, pooling, activation and softmax functions for TinyML inference.",
+  "tags": [
+    "ai-edge-acceleration",
+    "tinyml",
+    "microcontroller",
+    "embedded",
+    "arm",
+    "dsp",
+    "open-source",
+    "ai"
+  ],
+  "status": "active",
+  "component_type": "embedded_kernel_library",
+  "platforms": [
+    "Embedded",
+    "ARM Cortex-M"
+  ],
+  "license": "Apache-2.0",
+  "content": {
+    "introduction": "Arm's CMSIS-NN is a collection of optimized neural-network kernels for Arm Cortex-M microcontrollers, providing integer/quantized convolution, fully-connected, pooling, activation and softmax functions for TinyML inference. This entry covers an edge/mobile/embedded AI runtime, NPU/GPU/accelerator SDK or toolchain, TinyML framework or hardware-aware optimization/deployment resource.",
+    "what_is_it": "CMSIS-NN is associated with Arm and CMSIS-NN contributors. It is catalogued here as a edge/mobile/embedded inference runtime, accelerator toolchain or hardware-aware optimization resource for TinyML inference on microcontrollers and low-power embedded devices using quantized neural networks. Its summary and feature list capture the main purpose, audience and capability boundaries.",
+    "key_capabilities": {
+      "overview": "Main capabilities and characteristics recorded for CMSIS-NN.",
+      "capabilities": [
+        "Optimized int8/int16 (and limited float) neural-network kernels for Cortex-M/MVE",
+        "Integration with TensorFlow Lite Micro/CMSIS-DSP and bare-metal/RTOS projects",
+        "DSP/vector extensions support where hardware provides them",
+        "Small memory-footprint C APIs with example/test infrastructure",
+        "Apache-2.0 open source maintained in Arm CMSIS ecosystem"
+      ]
+    },
+    "how_it_works": "Edge AI deploys models on mobile devices, embedded MCUs, NPUs/TPUs, FPGAs and Jetson/edge boxes. Toolchains convert/quantize/compile models (ONNX/TFLite/OpenVINO/TensorRT/ExecuTorch/NCNN/MNN/CMSIS-NN) for target hardware, trading accuracy, memory, latency, power and operator coverage. Distinguish general inference runtimes, vendor hardware SDKs (CUDA/ROCm/oneAPI/Metal/Qualcomm/Hailo/Jetson/Intel), TinyML/microcontroller runtimes and FPGA/accelerator compilers; hardware compatibility must be verified per device/toolkit version.",
+    "ecosystem_and_integrations": "Edge AI ecosystems connect model training/conversion, quantization/pruning/distillation, target hardware (Arm CPUs/NPUs, NVIDIA Jetson, Intel CPU/GPU/NPU, Qualcomm, Apple, AMD, FPGAs, MCUs), embedded OSes/RTOS, sensor pipelines and fleet update/deployment/observability. Formats (ONNX/OpenVINO IR/TFLite/TensorRT engines/GGUF) and vendor SDKs mediate deployment; laptop/desktop runtimes differ from device-certified stacks. Structured relationships below point to compatible or complementary entries in this Library.",
+    "compatibility_and_platforms": "Documented platform metadata: Embedded, ARM Cortex-M. Compatibility is highly hardware/OS/SDK-specific: CUDA requires NVIDIA GPUs, ROCm supported AMD GPUs/Linux, oneAPI Intel CPU/GPU/NPU, Metal/Core ML Apple hardware, OpenVINO Intel CPU/GPU/NPU plus select Arm targets via plugins, NCNN/MNN/ExecuTorch/LiteRT mobile/embedded targets, JetPack Linux on Jetson, TinyML on microcontrollers. Quantization/operator coverage/driver/firmware versions and memory limits often constrain models; verify official support matrices rather than assuming portability. Platform support, architecture requirements and version compatibility should be confirmed in official documentation for the release being evaluated.",
+    "licensing_and_business_model": "Apache-2.0. It is open-source software: source code can be inspected, modified and redistributed under the stated license. Hosted or commercial editions may add paid features or support.",
+    "privacy_and_control": "Runs locally on hardware you control, so project files and execution can stay on your machine. Network features, updates, extensions or account services may still contact external servers depending on defaults and settings; review telemetry, update and extension behavior for sensitive work.",
+    "advantages": [
+      "Highly optimized low-level kernels for Arm Cortex-M with small footprint",
+      "Apache-2.0 and standard foundation for MCU ML deployment"
+    ],
+    "disadvantages": [
+      "Kernel library only—not a full model runtime/compiler; requires TFLite Micro or custom integration",
+      "Supports limited operator/model types and quantized formats; microcontrollers have extreme memory/compute constraints and need specialized profiling"
+    ],
+    "who_is_it_for": "CMSIS-NN is intended for embedded/edge AI engineers, mobile developers, robotics/IoT builders, hardware-software co-designers and technical architects. It fits especially when the project needs TinyML inference on microcontrollers and low-power embedded devices using quantized neural networks and the listed platform, licensing and workflow constraints match the team.",
+    "who_is_it_not_for": "Teams that cannot accept the first limitation above (Kernel library only—not a full model runtime/compiler; requires TFLite Micro or custom integration) should compare alternatives before adopting CMSIS-NN. It is also a poor fit when its documented platform or licensing model conflicts with project requirements.",
+    "verdict": "CMSIS-NN is a credible option for TinyML inference on microcontrollers and low-power embedded devices using quantized neural networks. Compare it against the related alternatives below on license, platform support, workflow fit, maintenance and data-control needs; the right choice depends on the project rather than a universal ranking."
+  },
+  "relations": [
+    {
+      "id": "tflite-micro",
+      "name": "TensorFlow Lite for Microcontrollers (LiteRT Micro)",
+      "relation": "alternative"
+    },
+    {
+      "id": "tensorflow",
+      "name": "TensorFlow",
+      "relation": "related"
+    }
+  ],
+  "links": {
+    "homepage": "https://arm-software.github.io/CMSIS-NN/main/index.html",
+    "source_repository": "https://github.com/ARM-software/CMSIS-NN"
+  },
+  "sources": [
+    {
+      "title": "Official website",
+      "url": "https://arm-software.github.io/CMSIS-NN/main/index.html",
+      "type": "official_site",
+      "publisher": "Arm and CMSIS-NN contributors",
+      "accessed": "2026-12-17"
+    },
+    {
+      "title": "Official source repository",
+      "url": "https://github.com/ARM-software/CMSIS-NN",
+      "type": "source_repository",
+      "publisher": "Arm and CMSIS-NN contributors",
+      "accessed": "2026-12-17"
+    }
+  ],
+  "last_verified": "2026-12-17"
+}

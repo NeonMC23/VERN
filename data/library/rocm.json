@@ -1,0 +1,116 @@
+{
+  "id": "rocm",
+  "name": "AMD ROCm",
+  "type": "component",
+  "category": "Component",
+  "summary": "AMD ROCm is an open software platform and toolchain for GPU computing on AMD accelerators (Instinct/Radeon), providing HIP programming, math libraries, compilers, profiling and framework backends for AI/HPC workloads.",
+  "tags": [
+    "ai-edge-acceleration",
+    "gpu-computing",
+    "rocm",
+    "amd",
+    "open-source",
+    "acceleration",
+    "ai"
+  ],
+  "status": "active",
+  "component_type": "gpu_computing_toolkit",
+  "platforms": [
+    "Linux",
+    "Windows"
+  ],
+  "license": "MIT and other open-source licences for many components; proprietary firmware/tools and third-party components vary",
+  "content": {
+    "introduction": "AMD ROCm is an open software platform and toolchain for GPU computing on AMD accelerators (Instinct/Radeon), providing HIP programming, math libraries, compilers, profiling and framework backends for AI/HPC workloads. This entry covers an edge/mobile/embedded AI runtime, NPU/GPU/accelerator SDK or toolchain, TinyML framework or hardware-aware optimization/deployment resource.",
+    "what_is_it": "AMD ROCm is associated with AMD. It is catalogued here as a edge/mobile/embedded inference runtime, accelerator toolchain or hardware-aware optimization resource for GPU-accelerated AI/HPC training and inference on supported AMD GPUs as an alternative to CUDA. Its summary and feature list capture the main purpose, audience and capability boundaries.",
+    "key_capabilities": {
+      "overview": "Main capabilities and characteristics recorded for AMD ROCm.",
+      "capabilities": [
+        "HIP programming model and ROCm compilers/libraries (rocBLAS/MIOpen/RCCL etc.)",
+        "PyTorch/TensorFlow/JAX/vLLM/llama.cpp/ONNX Runtime ROCm backends for supported GPUs",
+        "Profiling/debugging and container/OS packages",
+        "Support varies by GPU architecture, Linux kernel/driver and framework version",
+        "Open-source components with some proprietary firmware/ecosystem tools"
+      ]
+    },
+    "how_it_works": "Edge AI deploys models on mobile devices, embedded MCUs, NPUs/TPUs, FPGAs and Jetson/edge boxes. Toolchains convert/quantize/compile models (ONNX/TFLite/OpenVINO/TensorRT/ExecuTorch/NCNN/MNN/CMSIS-NN) for target hardware, trading accuracy, memory, latency, power and operator coverage. Distinguish general inference runtimes, vendor hardware SDKs (CUDA/ROCm/oneAPI/Metal/Qualcomm/Hailo/Jetson/Intel), TinyML/microcontroller runtimes and FPGA/accelerator compilers; hardware compatibility must be verified per device/toolkit version.",
+    "ecosystem_and_integrations": "Edge AI ecosystems connect model training/conversion, quantization/pruning/distillation, target hardware (Arm CPUs/NPUs, NVIDIA Jetson, Intel CPU/GPU/NPU, Qualcomm, Apple, AMD, FPGAs, MCUs), embedded OSes/RTOS, sensor pipelines and fleet update/deployment/observability. Formats (ONNX/OpenVINO IR/TFLite/TensorRT engines/GGUF) and vendor SDKs mediate deployment; laptop/desktop runtimes differ from device-certified stacks. Structured relationships below point to compatible or complementary entries in this Library.",
+    "compatibility_and_platforms": "Documented platform metadata: Linux, Windows. Compatibility is highly hardware/OS/SDK-specific: CUDA requires NVIDIA GPUs, ROCm supported AMD GPUs/Linux, oneAPI Intel CPU/GPU/NPU, Metal/Core ML Apple hardware, OpenVINO Intel CPU/GPU/NPU plus select Arm targets via plugins, NCNN/MNN/ExecuTorch/LiteRT mobile/embedded targets, JetPack Linux on Jetson, TinyML on microcontrollers. Quantization/operator coverage/driver/firmware versions and memory limits often constrain models; verify official support matrices rather than assuming portability. Platform support, architecture requirements and version compatibility should be confirmed in official documentation for the release being evaluated.",
+    "licensing_and_business_model": "MIT and other open-source licences for many components; proprietary firmware/tools and third-party components vary. It is open-source software: source code can be inspected, modified and redistributed under the stated license. Hosted or commercial editions may add paid features or support. Many ROCm repositories/libraries are open source (often MIT), but drivers/firmware and some tools carry proprietary or different licences; verify component terms and supported GPU list.",
+    "privacy_and_control": "Runs locally on hardware you control, so project files and execution can stay on your machine. Network features, updates, extensions or account services may still contact external servers depending on defaults and settings; review telemetry, update and extension behavior for sensitive work.",
+    "advantages": [
+      "Open-source-centric GPU compute stack with growing PyTorch/vLLM/llama.cpp support",
+      "Can use AMD Instinct/Radeon accelerators without NVIDIA/CUDA lock-in"
+    ],
+    "disadvantages": [
+      "Hardware/OS/kernel/framework support matrix is narrower and more version-sensitive than CUDA; some models/kernels lack optimized paths",
+      "Installation/troubleshooting complex and feature parity varies across libraries; Windows support is limited compared with Linux"
+    ],
+    "who_is_it_for": "AMD ROCm is intended for embedded/edge AI engineers, mobile developers, robotics/IoT builders, hardware-software co-designers and technical architects. It fits especially when the project needs GPU-accelerated AI/HPC training and inference on supported AMD GPUs as an alternative to CUDA and the listed platform, licensing and workflow constraints match the team.",
+    "who_is_it_not_for": "Teams that cannot accept the first limitation above (Hardware/OS/kernel/framework support matrix is narrower and more version-sensitive than CUDA; some models/kernels lack optimized paths) should compare alternatives before adopting AMD ROCm. It is also a poor fit when its documented platform or licensing model conflicts with project requirements.",
+    "verdict": "AMD ROCm is a credible option for GPU-accelerated AI/HPC training and inference on supported AMD GPUs as an alternative to CUDA. Compare it against the related alternatives below on license, platform support, workflow fit, maintenance and data-control needs; the right choice depends on the project rather than a universal ranking."
+  },
+  "relations": [
+    {
+      "id": "cuda",
+      "name": "NVIDIA CUDA Toolkit",
+      "relation": "alternative"
+    },
+    {
+      "id": "metal",
+      "name": "Apple Metal",
+      "relation": "alternative"
+    },
+    {
+      "id": "intel-oneapi",
+      "name": "Intel oneAPI Toolkits",
+      "relation": "alternative"
+    },
+    {
+      "id": "pytorch",
+      "name": "PyTorch",
+      "relation": "related"
+    },
+    {
+      "id": "vllm",
+      "name": "vLLM",
+      "relation": "related"
+    },
+    {
+      "id": "llama-cpp",
+      "name": "llama.cpp",
+      "relation": "related"
+    },
+    {
+      "id": "onnx-runtime",
+      "name": "ONNX Runtime",
+      "relation": "related"
+    },
+    {
+      "id": "triton-lang",
+      "name": "OpenAI Triton",
+      "relation": "related"
+    }
+  ],
+  "links": {
+    "homepage": "https://www.amd.com/en/products/software/rocm.html",
+    "documentation": "https://rocm.docs.amd.com/en/latest/"
+  },
+  "sources": [
+    {
+      "title": "Official website",
+      "url": "https://www.amd.com/en/products/software/rocm.html",
+      "type": "official_site",
+      "publisher": "AMD",
+      "accessed": "2026-12-17"
+    },
+    {
+      "title": "Official documentation",
+      "url": "https://rocm.docs.amd.com/en/latest/",
+      "type": "official_documentation",
+      "publisher": "AMD",
+      "accessed": "2026-12-17"
+    }
+  ],
+  "last_verified": "2026-12-17"
+}

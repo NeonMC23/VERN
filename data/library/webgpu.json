@@ -1,0 +1,113 @@
+{
+  "id": "webgpu",
+  "name": "WebGPU",
+  "type": "standard",
+  "category": "Standard",
+  "summary": "WebGPU is a W3C web standard and browser API exposing modern GPU compute and rendering capabilities to JavaScript/WebAssembly applications, enabling in-browser ML inference and GPU-accelerated AI demos such as WebLLM.",
+  "tags": [
+    "ai-edge-acceleration",
+    "web-standards",
+    "gpu",
+    "web",
+    "browser",
+    "inference",
+    "open-standard",
+    "ai"
+  ],
+  "status": "active",
+  "platforms": [
+    "Web"
+  ],
+  "license": "W3C specification (implementations and browser engines vary)",
+  "content": {
+    "introduction": "WebGPU is a W3C web standard and browser API exposing modern GPU compute and rendering capabilities to JavaScript/WebAssembly applications, enabling in-browser ML inference and GPU-accelerated AI demos such as WebLLM. This entry covers an edge/mobile/embedded AI runtime, NPU/GPU/accelerator SDK or toolchain, TinyML framework or hardware-aware optimization/deployment resource.",
+    "what_is_it": "WebGPU is associated with W3C GPU for the Web Community Group / W3C. It is catalogued here as a edge/mobile/embedded inference runtime, accelerator toolchain or hardware-aware optimization resource for GPU-accelerated in-browser inference/compute and web AI applications without server-side GPUs. Its summary and feature list capture the main purpose, audience and capability boundaries.",
+    "key_capabilities": {
+      "overview": "Main capabilities and characteristics recorded for WebGPU.",
+      "capabilities": [
+        "WGSL shading language and GPU compute/render pipelines for web apps",
+        "Explicit buffers/textures/bind groups and asynchronous queue submission",
+        "WebIDL/JavaScript API implemented in modern browsers with platform GPU backends",
+        "Compatibility with WebAssembly/JS and libraries such as Transformers.js/WebLLM/ONNX Runtime Web",
+        "Security/sandboxing model controlled by browser and GPU process"
+      ]
+    },
+    "how_it_works": "Edge AI deploys models on mobile devices, embedded MCUs, NPUs/TPUs, FPGAs and Jetson/edge boxes. Toolchains convert/quantize/compile models (ONNX/TFLite/OpenVINO/TensorRT/ExecuTorch/NCNN/MNN/CMSIS-NN) for target hardware, trading accuracy, memory, latency, power and operator coverage. Distinguish general inference runtimes, vendor hardware SDKs (CUDA/ROCm/oneAPI/Metal/Qualcomm/Hailo/Jetson/Intel), TinyML/microcontroller runtimes and FPGA/accelerator compilers; hardware compatibility must be verified per device/toolkit version.",
+    "ecosystem_and_integrations": "Edge AI ecosystems connect model training/conversion, quantization/pruning/distillation, target hardware (Arm CPUs/NPUs, NVIDIA Jetson, Intel CPU/GPU/NPU, Qualcomm, Apple, AMD, FPGAs, MCUs), embedded OSes/RTOS, sensor pipelines and fleet update/deployment/observability. Formats (ONNX/OpenVINO IR/TFLite/TensorRT engines/GGUF) and vendor SDKs mediate deployment; laptop/desktop runtimes differ from device-certified stacks. Structured relationships below point to compatible or complementary entries in this Library.",
+    "compatibility_and_platforms": "Documented platform metadata: Web. Compatibility is highly hardware/OS/SDK-specific: CUDA requires NVIDIA GPUs, ROCm supported AMD GPUs/Linux, oneAPI Intel CPU/GPU/NPU, Metal/Core ML Apple hardware, OpenVINO Intel CPU/GPU/NPU plus select Arm targets via plugins, NCNN/MNN/ExecuTorch/LiteRT mobile/embedded targets, JetPack Linux on Jetson, TinyML on microcontrollers. Quantization/operator coverage/driver/firmware versions and memory limits often constrain models; verify official support matrices rather than assuming portability. Platform support, architecture requirements and version compatibility should be confirmed in official documentation for the release being evaluated.",
+    "licensing_and_business_model": "W3C specification (implementations and browser engines vary). The specification is publicly documented; implementations, compilers and tools can carry their own licenses and compatibility constraints.",
+    "privacy_and_control": "This is a published standard or specification. Privacy and data control depend on the implementations, tools or hosted services you choose; the specification itself does not process user data.",
+    "advantages": [
+      "Open W3C standard bringing cross-platform GPU compute to browsers",
+      "Enables local/private browser AI workloads when hardware/browser support is present"
+    ],
+    "disadvantages": [
+      "Browser/OS/GPU/driver support and feature/limits coverage vary; not available in all browsers/environments",
+      "Memory limits, shader compilation overhead and model size/download constraints; not a native/embedded GPU replacement and browser security policies affect access"
+    ],
+    "who_is_it_for": "WebGPU is intended for embedded/edge AI engineers, mobile developers, robotics/IoT builders, hardware-software co-designers and technical architects. It fits especially when the project needs GPU-accelerated in-browser inference/compute and web AI applications without server-side GPUs and the listed platform, licensing and workflow constraints match the team.",
+    "who_is_it_not_for": "Teams that cannot accept the first limitation above (Browser/OS/GPU/driver support and feature/limits coverage vary; not available in all browsers/environments) should compare alternatives before adopting WebGPU. It is also a poor fit when its documented platform or licensing model conflicts with project requirements.",
+    "verdict": "WebGPU is a credible option for GPU-accelerated in-browser inference/compute and web AI applications without server-side GPUs. Compare it against the related alternatives below on license, platform support, workflow fit, maintenance and data-control needs; the right choice depends on the project rather than a universal ranking."
+  },
+  "relations": [
+    {
+      "id": "webnn",
+      "name": "Web Neural Network API (WebNN)",
+      "relation": "alternative"
+    },
+    {
+      "id": "webassembly",
+      "name": "WebAssembly",
+      "relation": "alternative"
+    },
+    {
+      "id": "webllm",
+      "name": "WebLLM",
+      "relation": "related"
+    },
+    {
+      "id": "onnx-runtime",
+      "name": "ONNX Runtime",
+      "relation": "related"
+    },
+    {
+      "id": "mlc-llm",
+      "name": "MLC LLM",
+      "relation": "related"
+    },
+    {
+      "id": "transformers",
+      "name": "Hugging Face Transformers",
+      "relation": "related"
+    }
+  ],
+  "links": {
+    "homepage": "https://www.w3.org/TR/webgpu/",
+    "documentation": "https://gpuweb.github.io/gpuweb/",
+    "source_repository": "https://github.com/gpuweb/gpuweb"
+  },
+  "sources": [
+    {
+      "title": "Official website",
+      "url": "https://www.w3.org/TR/webgpu/",
+      "type": "official_site",
+      "publisher": "W3C GPU for the Web Community Group / W3C",
+      "accessed": "2026-12-17"
+    },
+    {
+      "title": "W3C WebGPU specification editor's draft",
+      "url": "https://gpuweb.github.io/gpuweb/",
+      "type": "official_documentation",
+      "publisher": "W3C GPU for the Web Community Group / W3C",
+      "accessed": "2026-12-17"
+    },
+    {
+      "title": "Official source repository",
+      "url": "https://github.com/gpuweb/gpuweb",
+      "type": "source_repository",
+      "publisher": "W3C GPU for the Web Community Group / W3C",
+      "accessed": "2026-12-17"
+    }
+  ],
+  "last_verified": "2026-12-17"
+}

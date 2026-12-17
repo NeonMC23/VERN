@@ -1791,7 +1791,23 @@ var LIBRARY_RESOURCES = [
   "pyav",
   "pytorchvideo",
   "animatediff",
-  "open-sora"
+  "open-sora",
+  "executorch",
+  "litert",
+  "mediapipe",
+  "ncnn",
+  "mnn",
+  "cmsis-nn",
+  "tflite-micro",
+  "coremltools",
+  "ai-edge-torch",
+  "cuda",
+  "rocm",
+  "metal",
+  "webgpu",
+  "webnn",
+  "nvidia-jetpack",
+  "qualcomm-ai-hub-models"
 ];
 
 (function () {

@@ -1,0 +1,131 @@
+{
+  "id": "cuda",
+  "name": "NVIDIA CUDA Toolkit",
+  "type": "component",
+  "category": "Component",
+  "summary": "NVIDIA's proprietary CUDA Toolkit provides the compiler, runtime, libraries (cuBLAS/cuDNN/NCCL/TensorRT integrations) and profiling tools for GPU-accelerated computing that underpin most NVIDIA AI training and inference software.",
+  "tags": [
+    "ai-edge-acceleration",
+    "gpu-computing",
+    "cuda",
+    "nvidia",
+    "toolkit",
+    "acceleration",
+    "ai"
+  ],
+  "status": "active",
+  "component_type": "gpu_computing_toolkit",
+  "platforms": [
+    "Linux",
+    "Windows"
+  ],
+  "license": "Proprietary NVIDIA CUDA Toolkit License / EULA; free download, not open source",
+  "content": {
+    "introduction": "NVIDIA's proprietary CUDA Toolkit provides the compiler, runtime, libraries (cuBLAS/cuDNN/NCCL/TensorRT integrations) and profiling tools for GPU-accelerated computing that underpin most NVIDIA AI training and inference software. This entry covers an edge/mobile/embedded AI runtime, NPU/GPU/accelerator SDK or toolchain, TinyML framework or hardware-aware optimization/deployment resource.",
+    "what_is_it": "NVIDIA CUDA Toolkit is associated with NVIDIA. It is catalogued here as a edge/mobile/embedded inference runtime, accelerator toolchain or hardware-aware optimization resource for building/running GPU-accelerated AI workloads and compiling custom CUDA/C++ kernels on NVIDIA hardware. Its summary and feature list capture the main purpose, audience and capability boundaries.",
+    "key_capabilities": {
+      "overview": "Main capabilities and characteristics recorded for NVIDIA CUDA Toolkit.",
+      "capabilities": [
+        "nvcc compiler, CUDA runtime/driver APIs and NVCC/PTX tooling",
+        "Optimized math/communication libraries (cuBLAS/cuFFT/cuSPARSE/NCCL and ecosystem components)",
+        "Profiling/debugging tools (Nsight, Compute Sanitizer) and developer SDKs",
+        "Support for NVIDIA GPU generations with versioned architectures and driver requirements",
+        "Foundation for PyTorch/TensorFlow/JAX/vLLM/TensorRT/llama.cpp CUDA backends"
+      ]
+    },
+    "how_it_works": "Edge AI deploys models on mobile devices, embedded MCUs, NPUs/TPUs, FPGAs and Jetson/edge boxes. Toolchains convert/quantize/compile models (ONNX/TFLite/OpenVINO/TensorRT/ExecuTorch/NCNN/MNN/CMSIS-NN) for target hardware, trading accuracy, memory, latency, power and operator coverage. Distinguish general inference runtimes, vendor hardware SDKs (CUDA/ROCm/oneAPI/Metal/Qualcomm/Hailo/Jetson/Intel), TinyML/microcontroller runtimes and FPGA/accelerator compilers; hardware compatibility must be verified per device/toolkit version.",
+    "ecosystem_and_integrations": "Edge AI ecosystems connect model training/conversion, quantization/pruning/distillation, target hardware (Arm CPUs/NPUs, NVIDIA Jetson, Intel CPU/GPU/NPU, Qualcomm, Apple, AMD, FPGAs, MCUs), embedded OSes/RTOS, sensor pipelines and fleet update/deployment/observability. Formats (ONNX/OpenVINO IR/TFLite/TensorRT engines/GGUF) and vendor SDKs mediate deployment; laptop/desktop runtimes differ from device-certified stacks. Structured relationships below point to compatible or complementary entries in this Library.",
+    "compatibility_and_platforms": "Documented platform metadata: Linux, Windows. Compatibility is highly hardware/OS/SDK-specific: CUDA requires NVIDIA GPUs, ROCm supported AMD GPUs/Linux, oneAPI Intel CPU/GPU/NPU, Metal/Core ML Apple hardware, OpenVINO Intel CPU/GPU/NPU plus select Arm targets via plugins, NCNN/MNN/ExecuTorch/LiteRT mobile/embedded targets, JetPack Linux on Jetson, TinyML on microcontrollers. Quantization/operator coverage/driver/firmware versions and memory limits often constrain models; verify official support matrices rather than assuming portability. Platform support, architecture requirements and version compatibility should be confirmed in official documentation for the release being evaluated.",
+    "licensing_and_business_model": "Proprietary NVIDIA CUDA Toolkit License / EULA; free download, not open source. It is free to use under its documented terms. Verify whether paid business editions, hosted plans or separate support contracts exist and which limitations they remove. CUDA Toolkit/drivers are proprietary NVIDIA software under EULA; free downloads do not grant open-source rights or redistribution permissions.",
+    "privacy_and_control": "Runs locally on hardware you control, so project files and execution can stay on your machine. Network features, updates, extensions or account services may still contact external servers depending on defaults and settings; review telemetry, update and extension behavior for sensitive work.",
+    "advantages": [
+      "Dominant GPU compute platform with mature compilers/libraries and broad framework support",
+      "Strong performance/tooling ecosystem for training/inference on NVIDIA GPUs"
+    ],
+    "disadvantages": [
+      "Proprietary licence/EULA and NVIDIA GPU hardware required; version/driver/architecture compatibility matrices are strict",
+      "Toolkit/driver mismatch and closed-source stack create vendor lock-in; not usable on AMD/Apple/Intel-only hardware and newer CUDA versions may drop older GPUs"
+    ],
+    "who_is_it_for": "NVIDIA CUDA Toolkit is intended for embedded/edge AI engineers, mobile developers, robotics/IoT builders, hardware-software co-designers and technical architects. It fits especially when the project needs building/running GPU-accelerated AI workloads and compiling custom CUDA/C++ kernels on NVIDIA hardware and the listed platform, licensing and workflow constraints match the team.",
+    "who_is_it_not_for": "Teams that cannot accept the first limitation above (Proprietary licence/EULA and NVIDIA GPU hardware required; version/driver/architecture compatibility matrices are strict) should compare alternatives before adopting NVIDIA CUDA Toolkit. It is also a poor fit when its documented platform or licensing model conflicts with project requirements.",
+    "verdict": "NVIDIA CUDA Toolkit is a credible option for building/running GPU-accelerated AI workloads and compiling custom CUDA/C++ kernels on NVIDIA hardware. Compare it against the related alternatives below on license, platform support, workflow fit, maintenance and data-control needs; the right choice depends on the project rather than a universal ranking."
+  },
+  "relations": [
+    {
+      "id": "rocm",
+      "name": "AMD ROCm",
+      "relation": "alternative"
+    },
+    {
+      "id": "metal",
+      "name": "Apple Metal",
+      "relation": "alternative"
+    },
+    {
+      "id": "intel-oneapi",
+      "name": "Intel oneAPI Toolkits",
+      "relation": "alternative"
+    },
+    {
+      "id": "pytorch",
+      "name": "PyTorch",
+      "relation": "related"
+    },
+    {
+      "id": "tensorflow",
+      "name": "TensorFlow",
+      "relation": "related"
+    },
+    {
+      "id": "jax",
+      "name": "JAX",
+      "relation": "related"
+    },
+    {
+      "id": "tensorrt",
+      "name": "TensorRT",
+      "relation": "related"
+    },
+    {
+      "id": "vllm",
+      "name": "vLLM",
+      "relation": "related"
+    },
+    {
+      "id": "flash-attention",
+      "name": "FlashAttention",
+      "relation": "related"
+    },
+    {
+      "id": "triton-lang",
+      "name": "OpenAI Triton",
+      "relation": "related"
+    },
+    {
+      "id": "llama-cpp",
+      "name": "llama.cpp",
+      "relation": "related"
+    }
+  ],
+  "links": {
+    "homepage": "https://developer.nvidia.com/cuda-toolkit",
+    "documentation": "https://docs.nvidia.com/cuda/"
+  },
+  "sources": [
+    {
+      "title": "Official website",
+      "url": "https://developer.nvidia.com/cuda-toolkit",
+      "type": "official_site",
+      "publisher": "NVIDIA",
+      "accessed": "2026-12-17"
+    },
+    {
+      "title": "Official documentation",
+      "url": "https://docs.nvidia.com/cuda/",
+      "type": "official_documentation",
+      "publisher": "NVIDIA",
+      "accessed": "2026-12-17"
+    }
+  ],
+  "last_verified": "2026-12-17"
+}
