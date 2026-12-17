@@ -749,7 +749,15 @@ var LIBRARY_RESOURCES = [
   "wix",
   "squarespace",
   "grav",
-  "publii"
+  "publii",
+  "blink",
+  "webkit",
+  "servo",
+  "libweb",
+  "cloudflare-workers",
+  "ladybird",
+  "netsurf",
+  "qutebrowser"
 ];
 
 (function () {
