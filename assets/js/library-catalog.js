@@ -1825,7 +1825,18 @@ var LIBRARY_RESOURCES = [
   "llm-guard",
   "presidio",
   "modelscan",
-  "skops"
+  "skops",
+  "opacus",
+  "flower",
+  "fate",
+  "shap",
+  "captum",
+  "interpretml",
+  "lime",
+  "fairlearn",
+  "aif360",
+  "adversarial-robustness-toolbox",
+  "textattack"
 ];
 
 (function () {
