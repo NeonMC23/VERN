@@ -899,7 +899,22 @@ var LIBRARY_RESOURCES = [
   "scylladb",
   "ferretdb",
   "apache-druid",
-  "apache-pinot"
+  "apache-pinot",
+  "dbgate",
+  "mysql-workbench",
+  "mongodb-compass",
+  "redisinsight",
+  "another-redis-desktop-manager",
+  "studio-3t",
+  "sqlpro-studio",
+  "sqlitestudio",
+  "cloudbeaver",
+  "bytebase",
+  "schemaspy",
+  "dbvisualizer",
+  "pgcli",
+  "mycli",
+  "usql"
 ];
 
 (function () {
