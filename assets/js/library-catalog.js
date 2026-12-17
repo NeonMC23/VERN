@@ -1687,7 +1687,19 @@ var LIBRARY_RESOURCES = [
   "hydroshare",
   "pangaea",
   "plecs",
-  "psim"
+  "psim",
+  "llama",
+  "mistral-models",
+  "qwen",
+  "deepseek-models",
+  "gemma",
+  "phi-models",
+  "olmo",
+  "smollm",
+  "whisper",
+  "clip",
+  "stable-diffusion",
+  "mamba"
 ];
 
 (function () {
