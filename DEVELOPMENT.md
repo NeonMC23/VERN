@@ -99,6 +99,40 @@ Source-available licences (BSL, Elastic License, custom community licences, Redi
 must be labelled distinctly from OSI-approved open source, and model/dataset licences recorded separately
 where relevant.
 
+### Creative & Media Production conventions (Library Expansion P4)
+
+Library Expansion P4 keeps the existing nine categories, technical types and five status values. Creative
+entries carry the umbrella tag `creative` plus one canonical P4 discipline tag (or two where a product
+genuinely spans disciplines):
+
+`creative-image-editing`, `creative-vector-publishing`, `creative-video-production`,
+`creative-audio-production`, `creative-3d-rendering`, `creative-animation-pixel-art`,
+`creative-streaming-capture`, `creative-assets-resources`, `creative-asset-management`.
+
+**Taxonomy audit decision (2026-12-17):** existing `category` values already describe broad delivery/functional
+groups (`Application`, `Website`, `Web Service`, `Component`, `Web Technology`, `Extension`), so
+creative software, hosted repositories/services, plugin/component ecosystems and standards are placed
+there; a new `Creative`/`Media` category was rejected because it would mix a subject domain with the
+existing functional axis, overlap `Application`/`Website`/`Web Service`, require UI colour/filter list
+and validator changes, and complicate future cross-domain entries. Existing `type` values cover desktop
+applications (`application`), hosted services (`service`), asset websites (`website`), components,
+standards and extensions; a speculative `asset_repository` type was rejected because asset repositories
+are distribution/business-model classifications better represented by tags and category. Existing
+`status` values (`active`, `maintained`, `experimental`, `discontinued`, `deprecated`) were retained:
+archived/unmaintained projects use `discontinued` with a `status_note`, early-stage/beta projects use
+`experimental`, and stable low-activity tools use `maintained`; adding `archived`/`beta` values was
+rejected to avoid breaking validator/UI conventions that already express those distinctions. Tags carry
+domain, workflow, format, license/hosting and capability metadata using consistent lowercase hyphenated
+terms such as `open-source`, `proprietary`, `self-hosted`, `raw-processing`, `photo-management`,
+`desktop-publishing`, `typography`, `color-management`, `nle`, `compositing`, `transcoding`, `daw`,
+`midi`, `music-notation`, `3d-modeling`, `sculpting`, `rendering`, `texturing`, `pixel-art`,
+`screen-recording`, `asset-repository`, `stock-media`, `sound-effects`, `textures`, `hdri`, `dam` and
+`interchange`.
+
+The P4 tag `creative-assets-resources` always documents per-asset licences and distinguishes free
+availability from open-source/public-domain permissions; hosted marketplaces, subscription libraries and
+per-file community licences must not be described as automatically open or unrestricted.
+
 ### Section headings (`SECTION_TITLES`)
 
 `content` keys are structural: they are quoted by the audits under `research/verify/` and the
