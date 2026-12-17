@@ -1776,7 +1776,22 @@ var LIBRARY_RESOURCES = [
   "automatic1111",
   "paddleocr",
   "tesseract",
-  "llava"
+  "llava",
+  "faster-whisper",
+  "whisper-cpp",
+  "coqui-tts",
+  "piper",
+  "sherpa-onnx",
+  "vosk",
+  "torchaudio",
+  "librosa",
+  "essentia",
+  "demucs",
+  "pyannote-audio",
+  "pyav",
+  "pytorchvideo",
+  "animatediff",
+  "open-sora"
 ];
 
 (function () {
