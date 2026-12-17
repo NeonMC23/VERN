@@ -1,6 +1,6 @@
 # VΞRN — Resource Inventory
 
-**Snapshot:** 2026-12-17, `main` after Library Expansion P2 (Web Development, Browsers & Accessibility).
+**Snapshot:** 2026-12-17, `main` after Library Expansion P3 (Data, Databases & AI/ML).
 
 This is an inventory of what can be reused. Before proposing a new dependency, asset or content
 format, check whether an equivalent already exists here.
@@ -13,26 +13,26 @@ format, check whether an equivalent already exists here.
 
 | Measure | Value |
 | --- | --- |
-| Catalogued entries | 857 (765 resources + 92 components) |
-| JSON files in `data/library/` | 864 (857 catalogued + 6 test fixtures + generated `_relations.json`) |
-| Total size | ~7.3 MB of catalogued JSON |
+| Catalogued entries | 1,147 (1,054 resources + 93 components) |
+| JSON files in `data/library/` | 1,154 (1,147 catalogued + 6 test fixtures + generated `_relations.json`) |
+| Total size | ~9.0 MB of catalogued JSON |
 | Average sections per entry | 13.3 (max 25) |
-| Average sources per entry | 4.3 (none has zero) |
+| Average sources per entry | 3.9 (none has zero) |
 | Verified date range | 2026-09-19 → 2026-12-17 |
-| Entries with a category | 857 / 857 |
-| Entries with all required fields | 857 / 857 |
-| Licences recorded | 786 / 857 |
-| Platforms recorded | 770 / 857 |
+| Entries with a category | 1,147 / 1,147 |
+| Entries with all required fields | 1,147 / 1,147 |
+| Licences recorded | 1,076 / 1,147 |
+| Platforms recorded | 1,060 / 1,147 |
 
 **By catalog category**
 
 | Category | Count |
 | --- | --- |
-| Application | 405 |
-| Web Service | 124 |
+| Application | 659 |
+| Web Service | 147 |
 | Operating System | 110 |
-| Component | 92 |
-| Website | 42 |
+| Component | 93 |
+| Website | 54 |
 | Extension | 28 |
 | Browser | 24 |
 | Web Tool | 21 |
@@ -42,11 +42,11 @@ format, check whether an equivalent already exists here.
 
 | Type | Count |
 | --- | --- |
-| application | 419 |
-| service | 129 |
+| application | 673 |
+| service | 152 |
 | operating_system | 109 |
-| component | 92 |
-| website | 39 |
+| component | 93 |
+| website | 51 |
 | browser_extension | 28 |
 | browser | 24 |
 | standard | 7 |
@@ -54,30 +54,31 @@ format, check whether an equivalent already exists here.
 | protocol | 4 |
 | framework | 1 |
 
-**Component kinds:** 92 components across 49 `component_type` values: `runtime` (11),
-`package_manager` (5), `interpreter` (5), `init_system` (4), `desktop_environment` (4),
-`browser_engine` (4), `javascript_engine` (3), `compiler_toolchain` (3), `toolchain` (3), ten kinds
-with 2 entries each (`web_engine`, `application_format`, `boot_loader`, `filesystem`, `library`,
-`display_manager`, `security_module`, `hypervisor`, `system_installer`, `sdk`) and 30 single-entry
-kinds.
+**Component kinds:** 93 components across 50 `component_type` values: `runtime` (11),
+`package_manager` (5), `interpreter` (5), `init_system` (4), `browser_engine` (4),
+`desktop_environment` (4), `javascript_engine` (3), `compiler_toolchain` (3), `toolchain` (3), ten
+kinds with 2 entries each (`web_engine`, `application_format`, `boot_loader`, `filesystem`, `library`,
+`display_manager`, `security_module`, `hypervisor`, `system_installer`, `sdk`) and 31 single-entry
+kinds (P3 added `protocol_sdk` for Model Context Protocol SDKs).
 
-**Status values:** `active` 843, `discontinued` 8, `experimental` 3, `maintained` 3. Discontinued
-entries include Highlight.io (standalone service ended 2026) and P1 historical/comparative tools
-(Phabricator, JetBrains Fleet, JetBrains Space, Gitpod Classic) alongside pre-existing discontinued
-entries. P2 also marks Ladybird, Servo and LibWeb as experimental, and Adobe XD and tota11y as
-maintained with explicit status notes.
+**Status values:** `active` 1,125, `discontinued` 13, `experimental` 4, `maintained` 5. Discontinued
+entries include P3 historical/retired products (Flowise, Neptune.ai, Amundsen, Papers with Code,
+TorchServe), P2 Highlight.io and P1 tools (Phabricator, JetBrains Fleet, JetBrains Space, Gitpod
+Classic) alongside pre-existing discontinued entries. Experimental entries include P3 PowerInfer and
+P2 Ladybird/Servo/LibWeb; maintained entries include Luigi, Apache Hadoop, Adobe XD, tota11y and
+pre-existing Gogs.
 
-**Most common section keys:** `introduction` (857), `verdict` (811), `what_is_it` (797),
-`who_is_it_for`/`who_is_it_not_for` (794 each), `advantages`/`disadvantages` (748 each),
-`how_it_works` (652), with legacy editorial sections retained across the original corpus.
+**Most common section keys:** `introduction` (1,147), `verdict` (1,101), `what_is_it` (1,087),
+`who_is_it_for`/`who_is_it_not_for` (1,084 each), `advantages`/`disadvantages` (1,038 each),
+`how_it_works` (942), with legacy editorial sections retained across the original corpus.
 
-**Reference graph:** 4,584 component/relation references: 642 `components` entries and 3,931
-navigable `relations` entries (plus 11 descriptive-only relations without an ID). 4,168 resolve to a
-catalogued entry; 405 target 387 undocumented IDs. The curated 92 components cover the reusable core;
+**Reference graph:** 6,220 component/relation references: 642 `components` entries and 5,567
+navigable `relations` entries (plus 11 descriptive-only relations without an ID). 5,804 resolve to a
+catalogued entry; 405 target 387 undocumented IDs. The curated 93 components cover the reusable core;
 vendor-specific one-off names remain inert rather than becoming stubs.
 
 **Reverse index:** `data/library/_relations.json` is generated from canonical relationships and
-currently indexes 1,128 targets for component backlinks. It is not hand-edited.
+currently indexes 1,402 targets for component backlinks. It is not hand-edited.
 
 **Legacy data conventions:** 37 `relations` entries use the historical `type` key instead of the
 canonical `relation` key. The 11 relations without an ID remain descriptive-only and non-navigable
@@ -172,6 +173,65 @@ is MIT Expat outside `ee/`; PostHog is MIT outside `ee/`; GoatCounter uses a mod
 Highlight.io is marked discontinued (hosted service ended 28 February 2026 after LaunchDarkly
 acquisition), Adobe XD and tota11y are marked maintained with notes, and Ladybird/Servo/LibWeb are
 experimental. The archived `webextension-polyfill` repository was omitted rather than promoted.
+
+### 1.1.3 Data, Databases & AI/ML catalogue (Library Expansion P3)
+
+Library Expansion P3 added **290 new entries** across all 15 scoped data/AI subcategories, bringing the
+Library to **1,147 entries** (1,054 resources and 93 components). Twenty-four existing entries were
+enriched instead of duplicated: 15 received P3 tags/relationships (8 database clients plus Django, DVC,
+RStudio, Positron, Spyder, VS Code and OpenTelemetry), while SQL, Conda, Prometheus, Python, R, Julia,
+.NET SDK, Java and Ray received cross-links. No schema change was required.
+
+| Subcategory | Canonical tag | New entries tagged | Total entries with tag |
+| --- | --- | ---: | ---: |
+| Database management systems | `database-systems` | 26 | 26 |
+| Database clients and administration | `database-clients` | 15 | 23 |
+| Database development, ORM and migrations | `database-development-tooling` | 20 | 21 |
+| Data engineering, ETL and orchestration | `data-engineering-etl` | 19 | 20 |
+| Data processing and query engines | `data-processing-query` | 17 | 17 |
+| Data science and notebook environments | `data-notebooks` | 14 | 18 |
+| Business intelligence and visualization | `business-intelligence-visualization` | 22 | 22 |
+| Machine learning frameworks | `machine-learning-frameworks` | 24 | 24 |
+| AI development frameworks and agents | `ai-development-frameworks` | 22 | 22 |
+| Local AI runtimes and interfaces | `local-ai-runtimes` | 23 | 23 |
+| Model serving and inference infrastructure | `model-serving-inference` | 22 | 22 |
+| Vector databases and retrieval | `vector-databases-retrieval` | 20 | 20 |
+| Model hubs and datasets | `model-hubs-datasets` | 13 | 13 |
+| MLOps, evaluation and observability | `mlops-evaluation-observability` | 22 | 24 |
+| Data quality, governance and streaming | `data-quality-governance-streaming` | 25 | 25 |
+
+Fourteen new entries carry two justified P3 tags (DuckDB, Redis, Kaggle, Transformers, MLX, tinygrad,
+Candle, ONNX Runtime, OpenVINO, Core ML, TensorRT, Accelerate, LiteLLM and LocalAI), so tag counts sum
+to 304 across 290 unique entries. Every new entry has at least two official sources, a licence and
+platform metadata.
+
+**Relationships and sources:** new entries contribute **1,538** structured outgoing relations
+(652 `alternative`, 876 `related`, 6 `partial_alternative`, 4 `complementary_technology`), all
+targeting catalogued IDs. Enrichment/cross-linking added 98 relations to existing entries; the Library
+now has 5,567 navigable relations. New sources total **778** (total 4,445; average 3.9 per entry; all 290 new entries have at least two
+sources). HTTP verification covered 762 unique new URLs plus second README sources for 15 entries;
+broken documentation links in 17 entries were repaired or replaced and transient connection failures
+resolved on retry; a few bot-protected official endpoints returned
+403/406/429 while remaining live.
+
+**Licensing and status findings:** source-available and custom licences are recorded distinctly from
+OSI open source: P3 examples include CockroachDB Software License, MongoDB SSPL, Dragonfly DSAL,
+ArangoDB/SurrealDB/Materialize BSL 1.1, Open WebUI's custom licence, Dify/LobeHub modified Apache
+conditions, Arize Phoenix/Soda Core/Airbyte ELv2, Redpanda Community Edition, Redis 8 tri-licensing and
+TimescaleDB's mixed Apache/Timescale License (alongside P2 findings such as Directus MSCL, Sentry FSL and
+WebPageTest PolyForm). Flowise, Neptune.ai, Amundsen, Papers with Code and TorchServe are marked
+`discontinued` with migration/status notes; PowerInfer is `experimental` and Luigi/Apache Hadoop are
+marked `maintained`.
+
+**Local AI and inference coverage:** the local AI subcategory separates low-level engines (llama.cpp,
+ExLlamaV2, mistral.rs, MLC LLM), model managers/servers (Ollama, LocalAI, llama-box, TabbyAPI,
+Aphrodite), desktop applications (LM Studio, Jan, GPT4All, KoboldCpp) and self-hosted chat interfaces
+(Open WebUI, AnythingLLM, LibreChat, LobeChat). Model formats (GGUF, safetensors, EXL2, MLX),
+accelerator backends (CPU, CUDA, ROCm, Metal, Vulkan, WebGPU, etc. where verified), quantization, API
+compatibility and hardware/deployment constraints are stated with explicit caveats rather than
+universal compatibility claims. Serving coverage distinguishes vLLM/SGLang/TGI/TensorRT-LLM/Triton,
+Kubernetes/autoscaling stacks (KServe, Ray Serve, llm-d, Dynamo), BentoML/OpenLLM/MLServer and managed
+GPU clouds (Baseten, Modal, RunPod, Inferless).
 
 ### 1.2 Tracks content
 
@@ -408,14 +468,14 @@ No package manifest, lockfile, test runner, linter config or CI workflow exists.
 
 ### External references in content
 
-The Library JSON contains roughly 6,405 external URL references from `links` and `sources`. The most
+The Library JSON contains roughly 7,961 external URL references from `links` and `sources`. The most
 frequent hosts are:
 
 ```
-github.com                 1,108
+github.com                 1,672
 raw.githubusercontent.com    318
+learn.microsoft.com           85
 distrowatch.com               78
-learn.microsoft.com           77
 api.github.com                68
 www.jetbrains.com             52
 en.opensuse.org               46
@@ -451,22 +511,20 @@ These are citations, not runtime dependencies. No link-rot check is currently au
 1. **Learning content**, not rendering capability, remains the largest gap: Digital Fundamentals,
    Programming Foundations, Operating Systems & Linux, Computer Networking and Cloud & Infrastructure
    are complete (52 lessons), but eight curriculum Tracks are planned.
-2. **Library coverage gaps** remain for database-specific systems, AI/ML, creative/media tools and
-   electronics/microcontrollers. Development & Programming P1 now covers languages, editors, IDEs,
-   forges, version control, toolchains, build/package managers, debugging, testing, API/database
-   clients, documentation, collaboration, CI/CD and learning platforms; Web Development, Browsers &
-   Accessibility P2 covers frontend/full-stack/backend frameworks, CMS/site builders, browsers and
-   engines, devtools, accessibility/assistive technology, design tools, standards/reference, build
-   tooling, web testing, hosting/deployment, extensions and web performance/analytics. Long-tail
-   candidates (niche languages/editors, enterprise/cloud IDE editions, additional database/creative
-   tools) should be added only with reliable sources.
+2. **Library coverage gaps** now center on creative/media tools, electronics/microcontrollers, GIS/
+   geospatial, CAD/engineering and enterprise commercial databases not in the P3 candidate list
+   (for example SQL Server, Oracle Database, Db2). P3 now covers database engines/clients/ORMs, ETL,
+   query engines, notebooks, BI/visualization, ML/AI frameworks, local inference, serving, vector
+   retrieval, model hubs, MLOps/evaluation and data quality/governance/streaming. Long-tail candidates
+   intentionally omitted or left for later include several niche databases and inference engines
+   without sufficient verification sources; add them only with reliable official documentation.
 3. **Exercises** appear across all five public Tracks (312 total: 17 in Digital Fundamentals, 65 in
    Programming Foundations, 76 in Operating Systems & Linux, 79 in Computer Networking and 75 in Cloud
    & Infrastructure); the widget laboratory remains development-only.
 4. **Media** is one SVG diagram in the hidden laboratory; most lessons use text, tables and code but
    no custom diagrams.
 5. **No progress model** or exported state format exists.
-6. **No compact catalog index** exists; the catalog fetches all 857 resource documents.
+6. **No compact catalog index** exists; the catalog fetches all 1,147 resource documents.
 7. **No repository license or formal contribution guide** exists yet.
 8. **387 undocumented reference targets** (405 reference pairs) remain in the Library graph (down from
    631 before the component curation), both a gap and a backlog.

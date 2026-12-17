@@ -66,7 +66,8 @@ belong to two subcategories, such as design-to-site builders or visual testing s
 
 Library Expansion P2 added 205 entries and enriched 65 existing entries (plus web-platform cross-links on
 JavaScript, TypeScript, HTML, CSS, WebAssembly and HTTP) with the new tags and structured relationships
-rather than duplicating them. Browser entries
+rather than duplicating them. Library Expansion P3 added 290 entries and enriched 24 existing entries
+(15 tagged with P3 subcategories plus 9 relation cross-links) using the database/data/AI tags below. Browser entries
 must point to their actual engine (`gecko`, `blink`, `webkit`, `v8`, `spidermonkey`, `javascriptcore`,
 `libweb`, `servo`) and must not present Chromium-based browsers as independent rendering engines.
 Relationships use the existing `relations` array and canonical `relation` key (`alternative`,
@@ -441,13 +442,13 @@ not part of what a visitor sees, so they are not scanned. Nothing is written: th
 input file it reads before and after, and reports a mismatch instead of staying quiet.
 
 ```bash
-node scripts/check-language.js                    # 857 catalogued entries, no options needed
+node scripts/check-language.js                    # 1,147 catalogued entries, no options needed
 node scripts/check-language.js --titles           # also the section-label register
 node scripts/check-language.js --only debian      # one resource
 node scripts/check-language.js --help             # options and documented limits
 ```
 
-The current expected result is `CONFORME` with 857/857 entries rendered. The count grows when an
+The current expected result is `CONFORME` with 1,147/1,147 entries rendered. The count grows when an
 entry is added to `LIBRARY_RESOURCES`.
 
 | State | Exit code | Meaning |

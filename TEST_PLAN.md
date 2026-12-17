@@ -3,7 +3,7 @@
 **Purpose:** record the checks that matter for the public surface and the checks that still need a
 real browser session. This is not an automated test suite.
 
-**Last updated:** 2026-12-17 (Library Expansion P2 — Web Development, Browsers & Accessibility)
+**Last updated:** 2026-12-17 (Library Expansion P3 — Data, Databases & AI/ML)
 
 ---
 
@@ -32,7 +32,7 @@ python3 scripts/build-pages.py
 git diff --check
 ```
 
-Expected current language-guard result: **857/857 entries rendered, 0 render errors, 0 detections,
+Expected current language-guard result: **1,147/1,147 entries rendered, 0 render errors, 0 detections,
 exit 0** (with 40/40 approved section labels under `--titles`). Expected library validation: **0
 errors**, 44 warnings (32 legacy HTTP source URLs, 11 descriptive-only relations and 1 aggregate
 warning for 405 unresolved reference pairs across 387 target IDs). `--strict-refs` intentionally
@@ -309,18 +309,36 @@ Manual checks still required are listed in §3.
 
 Manual checks still required are listed in §3.
 
+### Library Expansion P3 validation (2026-12-17)
+
+| Check | Result |
+| --- | --- |
+| Subcategory coverage | Pass — 290 new entries across all 15 data/AI subcategories (26 database systems, 15 database clients, 20 ORM/query/migration tools, 19 data engineering/orchestration, 17 processing/query engines, 14 notebooks, 22 BI/visualization, 24 ML frameworks, 22 AI development/app platforms, 23 local AI runtimes/interfaces, 22 serving/inference tools, 20 vector/retrieval tools, 13 model hubs/datasets, 22 MLOps/evaluation/observability tools, 25 data quality/governance/streaming tools); 14 entries carry two justified P3 tags (tag sum 304) |
+| Schema and catalog integrity | Pass — 1,147 entries (1,054 resources, 93 components), 1,147 catalog IDs with no duplicates/missing/unlisted non-test files; 1,154 JSON files; no schema/category/type changes; all 290 new entries have at least two official sources, licence and platform metadata |
+| Existing-entry enrichment | Pass — 24 existing entries enriched without duplication: 15 with P3 tags/relationships (DBeaver, Beekeeper Studio, TablePlus, DataGrip, pgAdmin, Adminer, DB Browser for SQLite, HeidiSQL, Django, DVC, RStudio, Positron, Spyder, VS Code, OpenTelemetry) plus SQL, Conda, Prometheus, Python, R, Julia, .NET SDK, Java and Ray cross-links |
+| Structured relationships | Pass — 1,538 new outgoing relations use canonical `relation` keys and resolve to catalogued IDs (652 alternative, 876 related, 6 partial_alternative, 4 complementary_technology); enrichment added 98 more; total navigable relations 5,567; reverse index regenerated with 1,402 targets and fresh; no new unresolved targets |
+| Sources and URLs | Pass — 778 new official sources (2.68 per new entry; 4,445 total; all 290 new entries have at least two sources); HTTP sweep of 762 unique new URLs with broken links in 17 entries repaired/replaced (BentoML, FerretDB, Candle, KServe, Semantic Kernel, Marquez, Neptune, SQLMesh, Fluvio, CloudBeaver, DeepEval, Quarto, DbVisualizer, NVIDIA NGC, SQLPro Studio, Flowise, Velox), plus 15 second README sources added and verified; transient failures cleared on retry; bot-protected endpoints returned 403/406/429 while live |
+| Licensing and status | Pass — source-available/custom terms separated (CockroachDB, MongoDB SSPL, Dragonfly DSAL, ArangoDB/SurrealDB/Materialize BSL, Open WebUI/Dify/LobeChat custom/modified terms, Arize Phoenix/Soda/Airbyte ELv2, Redpanda Community, Redis 8 tri-license, TimescaleDB mixed license); Flowise, Neptune.ai, Amundsen, Papers with Code and TorchServe marked discontinued; PowerInfer experimental; Luigi/Apache Hadoop maintained; corrected Jan (Apache-2.0), KoboldCpp/llama-box/PowerInfer (MIT) |
+| Local AI/inference accuracy | Pass — entries distinguish engines, model managers, desktop apps and chat UIs; formats/backends/quantization/API compatibility/hardware caveats recorded without universal CUDA/ROCm/Metal/GGUF claims; managed inference clouds separated from self-hosted serving; no models/datasets downloaded |
+| Library validation | Pass — `validate-library.py` exit 0: 1,147 entries, 93 components, 0 errors, 44 warnings (32 legacy HTTP source URLs, 11 descriptive-only relations, 1 aggregate warning), 0 duplicate display names, 405 unresolved pairs / 387 IDs (unchanged from P2; no new unresolved targets) |
+| Language guard | Pass — `check-language.js --titles` exit 0: `CONFORME`, 1,147/1,147 rendered, 0 detections, 40 approved section labels |
+| Tracks regression | Pass — `validate-tracks.py` 0 errors / 0 warnings over 6 total / 5 public tracks and 52 public lessons; Tracks files unchanged |
+| Syntax and generated shells | Pass — all JS syntax checks and `py_compile` pass; `build-pages.py` reproduces the six generated shells byte-for-byte; `git diff --check` clean; dynamic counts updated to 1,147 |
+| Manual/browser coverage | Not run for the 1,147-row catalog; full browser interaction, visual, keyboard, console and loading-performance checks remain in §3 |
+
+Manual checks still required are listed in §3.
+
 ### Known visual-check limits
 
-The full 857-row catalog was **not** rendered in a real browser session after the P2 expansion. The
+The full 1,147-row catalog was **not** rendered in a real browser session after the P3 expansion. The
 pre-expansion 269-row baseline had its complete row markup and filter states serialized from the
 real renderer into static previews, and its search/filter/sort logic exercised against all 269
-documents in a Node DOM harness. The expanded 857-entry catalogue needs a fresh full-dataset
-browser/DOM harness pass, especially for the new web subcategory tags, filter panel, tag scrolling,
-relationship/backlink cards, discontinued/successor/fork status presentation, long descriptions and
-source links, light/dark themes, mobile layouts, keyboard focus, console errors and loading
-performance.
+documents in a Node DOM harness. The expanded 1,147-entry catalogue needs a fresh full-dataset
+browser/DOM harness pass, especially for the new data/AI tags, filter panel, tag scrolling, database/
+AI relationship and backlink cards, licence/status notes, long descriptions and source links,
+light/dark themes, mobile layouts, keyboard focus, console errors and loading/filtering performance.
 
-The 1,359-value tag filter deliberately uses a scrollable chip area; an in-filter text search is not
+The 1,697-value tag filter deliberately uses a scrollable chip area; an in-filter text search is not
 implemented yet.
 
 ## 3. Still to verify in a full browser session
@@ -329,10 +347,10 @@ These were not automated. They should be checked manually after deployment or be
 
 1. **Home call to action:** clicking “Start with Digital Fundamentals” opens the Digital Fundamentals
    track and the first lesson can be opened.
-2. **Library catalog:** all 857 rows render after loading; search, every filter group (including
-   Type and the new web subcategory tags), every sort mode, active-filter removal, Clear
+2. **Library catalog:** all 1,147 rows render after loading; search, every filter group (including
+   Type and the new data/AI subcategory tags), every sort mode, active-filter removal, Clear
    filters, Clear all filters, the filter panel open/close state and the empty state behave correctly.
-3. **Tag filter:** scroll the 1,359-value list, select/remove a tag, and confirm the long licence chips’
+3. **Tag filter:** scroll the 1,697-value list, select/remove a tag, and confirm the long licence chips’
    tooltips reveal their full value.
 3a. **Expanded development catalogue (P1):** open representative entries across all 15 P1 subcategories
    (for example `rust`, `visual-studio-code`, `gitlab`, `cargo`, `pytest`, `dbeaver`, `mkdocs`,
@@ -358,7 +376,26 @@ These were not automated. They should be checked manually after deployment or be
    sources and many relationships (for example `directus`, `sentry`, `wordpress`, `mozilla-firefox`,
    `webflow`, `cloudflare-workers`, `axe-devtools`); verify source links, metadata, long text wrapping,
    light and dark themes, 390 px narrow viewport, keyboard navigation/visible focus, no browser
-   console errors, and measure catalogue load/filter responsiveness at 857 entries.
+   console errors, and measure catalogue load/filter responsiveness at 1,147 entries.
+3e. **Data/AI search and filters (P3):** search representative entries from all 15 P3 subcategories
+   (for example PostgreSQL, DBeaver, Prisma, Apache Airflow, Polars, JupyterLab, Metabase, PyTorch,
+   LangChain, llama.cpp, vLLM, Qdrant, Hugging Face Hub, MLflow, Apache Kafka) and filter by each P3
+   tag (`database-systems`, `database-clients`, `database-development-tooling`, `data-engineering-etl`,
+   `data-processing-query`, `data-notebooks`, `business-intelligence-visualization`,
+   `machine-learning-frameworks`, `ai-development-frameworks`, `local-ai-runtimes`,
+   `model-serving-inference`, `vector-databases-retrieval`, `model-hubs-datasets`,
+   `mlops-evaluation-observability`, `data-quality-governance-streaming`); test combined search/filter
+   states and active-chip removal.
+3f. **Database, AI and inference relationships/status:** verify relationship cards for
+   PostgreSQL↔MySQL, SQLite↔DuckDB, Redis↔Valkey, ClickHouse↔Druid↔Pinot, Airflow↔Dagster↔Prefect,
+   pandas↔Polars↔Dask, Metabase↔Superset↔Redash, PyTorch↔TensorFlow↔JAX, LangChain↔LlamaIndex↔Haystack,
+   llama.cpp↔Ollama↔LM Studio↔Jan, vLLM↔SGLang↔TGI, Qdrant↔Milvus↔Weaviate↔Chroma, MLflow↔W&B↔Aim and
+   Kafka↔Redpanda↔Pulsar; verify local AI app vs inference-engine distinctions and reverse-index
+   backlinks. Confirm `neptune`, `flowise`, `amundsen`, `papers-with-code` and `torchserve` show
+   discontinued status/notes, `powerinfer` experimental, `luigi`/`apache-hadoop` maintained, and
+   source-available/custom licence notes render clearly on long entries such as `sentry`, `dify`,
+   `open-webui`, `arize-phoenix`, `soda-core`, `materialize`, `mongodb`, `redis`, `cockroachdb` and
+   `bentoml`.
 4. **Library heading outline:** catalog rows are `h2` and the filter controls do not introduce a
    skipped heading.
 5. **Tracks list:** exactly five public tracks appear; Digital Fundamentals shows six lessons,
@@ -429,5 +466,5 @@ These were not automated. They should be checked manually after deployment or be
 - Automated unit or integration tests.
 - Automated external citation link checking (P2 source URLs were checked ad hoc; no ongoing link checker).
 - Full screen-reader certification.
-- Performance measurement of the 857-document catalog fetch.
+- Performance measurement of the 1,147-document catalog fetch.
 - Progress persistence or completion tracking.
