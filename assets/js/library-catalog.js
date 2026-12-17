@@ -809,7 +809,27 @@ var LIBRARY_RESOURCES = [
   "http-archive",
   "state-of-js",
   "state-of-css",
-  "open-web-docs"
+  "open-web-docs",
+  "vite",
+  "webpack",
+  "rollup",
+  "esbuild",
+  "parcel",
+  "turbopack",
+  "rspack",
+  "farm",
+  "swc",
+  "babel",
+  "lightningcss",
+  "postcss",
+  "tailwindcss",
+  "unocss",
+  "sass",
+  "less",
+  "stylus",
+  "css-modules",
+  "linaria",
+  "vanilla-extract"
 ];
 
 (function () {
