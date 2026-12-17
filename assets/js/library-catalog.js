@@ -1049,7 +1049,26 @@ var LIBRARY_RESOURCES = [
   "flowise",
   "langflow",
   "ragflow",
-  "kotaemon"
+  "kotaemon",
+  "llama-cpp",
+  "ollama",
+  "lm-studio",
+  "jan",
+  "gpt4all",
+  "localai",
+  "llamafile",
+  "koboldcpp",
+  "mlc-llm",
+  "exllamav2",
+  "mistral-rs",
+  "llama-box",
+  "tabbyapi",
+  "aphrodite-engine",
+  "powerinfer",
+  "open-webui",
+  "anythingllm",
+  "librechat",
+  "lobechat"
 ];
 
 (function () {
