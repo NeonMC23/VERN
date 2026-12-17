@@ -1613,7 +1613,32 @@ var LIBRARY_RESOURCES = [
   "circt",
   "verible",
   "uvm",
-  "upf"
+  "upf",
+  "matpower",
+  "pandapower",
+  "pypsa",
+  "powermodels-jl",
+  "opendss",
+  "gridlab-d",
+  "siemens-pss-e",
+  "powerworld-simulator",
+  "digsilent-powerfactory",
+  "iec-61850",
+  "entso-e-transparency-platform",
+  "eia-opendata",
+  "nrel-sam",
+  "pysam",
+  "pvwatts",
+  "homer-pro",
+  "pvsyst",
+  "pybamm",
+  "battery-archive",
+  "energyplus",
+  "openstudio",
+  "modelica-buildings",
+  "trnsys",
+  "openems-energy-management",
+  "emoncms"
 ];
 
 (function () {
