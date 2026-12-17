@@ -21,7 +21,7 @@ development.
 │      ├── assets/css/vern.css        design system               │
 │      ├── assets/js/vern-ui.js       nav, theme, header          │
 │      │                                                          │
-│      ├── Library page ──► library-catalog.js ──► 1,322 JSON entries │
+│      ├── Library page ──► library-catalog.js ──► 1,516 JSON entries │
 │      ├── Library route ─► library-builder.js ──► one JSON file  │
 │      └── Tracks page ───► tracks-*.js ─────────► tracks JSON    │
 │                                                                 │
@@ -70,7 +70,7 @@ development.
 │           └── tracks-app.js
 │
 ├── data/
-│   ├── library/*.json          Library source of truth (1,322 entries + 6 fixtures + generated index)
+│   ├── library/*.json          Library source of truth (1,516 entries + 6 fixtures + generated index)
 │   └── tracks/
 │       ├── index.json          Track/lesson manifest
 │       ├── digital-fundamentals/*.json
@@ -189,13 +189,13 @@ Required fields:
 id, name, type, summary, tags, status, content, sources, last_verified
 ```
 
-`category` is the broad catalog classification (one of nine fixed values: `Operating System`,
+`category` is the broad catalog classification (one of ten fixed values: `Operating System`,
 `Application`, `Browser`, `Extension`, `Website`, `Web Service`, `Web Tool`, `Web Technology`,
-`Component`) and is present in all 1,322 catalogued entries, although the builder does not reject a
-document without it. `type` is the technical kind (`operating_system`, `application`, `browser`,
-`browser_extension`, `service`, `website`, `framework`, `project`, `technology`, `protocol`,
-`standard`, `component`). Entries with `type: "component"` use `category: "Component"` and carry a
-lowercase snake_case `component_type` (101 entries across 57 component types).
+`Standard`, `Component`) and is present in all 1,516 catalogued entries, although the builder does
+not reject a document without it. `type` is the technical kind (`operating_system`, `application`,
+`browser`, `browser_extension`, `service`, `website`, `framework`, `project`, `technology`,
+`protocol`, `standard`, `component`). Entries with `type: "component"` use `category: "Component"`
+and carry a lowercase snake_case `component_type` (134 entries across 70 component types).
 
 Optional fields: `platforms`, `license`, `components`, `relations`, `variants`, `links`, `articles`.
 Unknown top-level fields are still rendered generically.
@@ -329,6 +329,26 @@ justified P4 discipline tags; the umbrella tag is `creative` (P4 additions repla
 with creative cross-tags/relationships instead of duplication. Eight new components were added across
 seven new `component_type` values. The reverse index remains generated solely from `components` and
 `relations`.
+
+### 4.9 CAD, Engineering, Electronics, Simulation & GIS expansion (Library Expansion P5)
+
+Library Expansion P5 added 194 entries across 18 canonical discipline tags (`cad-mechanical-design`,
+`cad-architecture-bim`, `fabrication-additive-manufacturing`, `electronics-eda`,
+`electronics-circuit-simulation`, `embedded-systems`, `fpga-hdl`, `simulation-fea`, `simulation-cfd`,
+`simulation-mesh-visualization`, `simulation-multiphysics`, `scientific-numerical-computing`,
+`robotics-control-automation`, `gis-geospatial`, `web-mapping`, `remote-sensing-photogrammetry`,
+`cartography-surveying`, `engineering-standards-formats`) with umbrella tags `engineering` and
+`geospatial`. Unlike earlier expansions, P5 made one compatible taxonomy addition: a new functional
+`Standard` category for technical specifications/formats (validator enum, fixed catalog category list,
+CSS colour token and docs updated together), and explicitly reclassified the seven existing
+`type: standard` entries from `Web Technology` into `Standard`. No top-level schema fields, technical
+types, statuses, renderer contracts or Tracks code changed. Subject-domain categories, new types and
+new statuses were rejected as documented in `DEVELOPMENT.md`; discipline granularity lives in tags
+and in 13 new `component_type` values for CAD/BIM/geospatial/scientific/visualisation libraries,
+physics engines, embedded runtimes and printer firmware. Four P5 entries carry two discipline tags.
+Thirteen pre-P5 entries were enriched with engineering/geospatial tags, context and cross-links,
+and P5 entries were cross-linked with tools and standards. The reverse index remains generated solely
+from `components` and `relations`.
 
 ---
 
@@ -531,7 +551,7 @@ There is no unit-test framework, no JSON Schema file, no HTML validator and no C
 | Trade-off | Consequence |
 | --- | --- |
 | Dynamic Library route via 404 fallback | Works without a build step; GitHub Pages returns HTTP 404 and crawlers skip it. |
-| Catalog fetches all JSON | Zero index duplication and instant local search; 1,322 requests and ~10.2 MB on first load. |
+| Catalog fetches all JSON | Zero index duplication and instant local search; 1,516 requests and ~11.5 MB on first load. |
 | No build step | Simple contribution model; no place to generate a compact index, sitemap or hashed assets. |
 | Google Fonts | Consistent typography with no font files in the repo; external request and CDN dependency. |
 | No persistence | Strong privacy default; no resume/progress experience yet. |

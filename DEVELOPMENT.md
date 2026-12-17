@@ -150,15 +150,18 @@ functional/delivery axis and would overlap `Application`, `Component`, `Website`
 Discipline context is carried by tags, while functional category/type remains Application,
 Component, Standard, Website, Web Service or (for RTOSes) Operating System.
 
-P5 entries carry an umbrella tag (`engineering` for CAD/EDA/embedded/simulation/robotics and
-`geospatial` for GIS/remote sensing/cartography) plus one canonical discipline tag (or two where a
-resource genuinely spans disciplines):
+Library Expansion P5 added 194 new entries and enriched 13 pre-P5 entries with engineering/geospatial
+context and relationships rather than duplicating them; the catalogue grew from 1,322 to 1,516 entries
+(1,382 resources, 134 components). P5 entries carry an umbrella tag (`engineering` for
+CAD/EDA/embedded/simulation/robotics and `geospatial` for GIS/remote sensing/cartography) plus one
+canonical discipline tag (or two where a resource genuinely spans disciplines):
 
 `cad-mechanical-design`, `cad-architecture-bim`, `fabrication-additive-manufacturing`,
 `electronics-eda`, `electronics-circuit-simulation`, `embedded-systems`, `fpga-hdl`,
 `simulation-fea`, `simulation-cfd`, `simulation-mesh-visualization`, `scientific-numerical-computing`,
 `robotics-control-automation`, `gis-geospatial`, `web-mapping`, `remote-sensing-photogrammetry`,
-`cartography-surveying`, `engineering-standards-formats`.
+`cartography-surveying`, `engineering-standards-formats`. `simulation-multiphysics` covers coupled
+multiphysics/EM/acoustic tools; `simulation-fea`/`simulation-cfd` cover structural/fluid solvers.
 
 Existing taxonomies were audited and retained: existing types already distinguish applications,
 components/libraries/SDKs/kernels, standards, frameworks, services, websites and operating systems,
@@ -511,13 +514,13 @@ not part of what a visitor sees, so they are not scanned. Nothing is written: th
 input file it reads before and after, and reports a mismatch instead of staying quiet.
 
 ```bash
-node scripts/check-language.js                    # 1,322 catalogued entries, no options needed
+node scripts/check-language.js                    # 1,516 catalogued entries, no options needed
 node scripts/check-language.js --titles           # also the section-label register
 node scripts/check-language.js --only debian      # one resource
 node scripts/check-language.js --help             # options and documented limits
 ```
 
-The current expected result is `CONFORME` with 1,322/1,322 entries rendered. The count grows when an
+The current expected result is `CONFORME` with 1,516/1,516 entries rendered. The count grows when an
 entry is added to `LIBRARY_RESOURCES`.
 
 | State | Exit code | Meaning |

@@ -1,6 +1,6 @@
 # VΞRN — Resource Inventory
 
-**Snapshot:** 2026-12-17, `main` after Library Expansion P4 (Creative & Media Production).
+**Snapshot:** 2026-12-17, `main` after Library Expansion P5 (CAD, Engineering, Electronics, Simulation & GIS).
 
 This is an inventory of what can be reused. Before proposing a new dependency, asset or content
 format, check whether an equivalent already exists here.
@@ -13,76 +13,80 @@ format, check whether an equivalent already exists here.
 
 | Measure | Value |
 | --- | --- |
-| Catalogued entries | 1,322 (1,221 resources + 101 components) |
-| JSON files in `data/library/` | 1,329 (1,322 catalogued + 6 test fixtures + generated `_relations.json`) |
-| Total size | ~10.2 MB of catalogued JSON |
+| Catalogued entries | 1,516 (1,382 resources + 134 components) |
+| JSON files in `data/library/` | 1,523 (1,516 catalogued + 6 test fixtures + generated `_relations.json`) |
+| Total size | ~11.5 MB of catalogued JSON |
 | Average sections per entry | 13.2 (max 25) |
-| Average sources per entry | 3.7 (none has zero) |
+| Average sources per entry | 3.5 (none has zero) |
 | Verified date range | 2026-09-19 → 2026-12-17 |
-| Entries with a category | 1,322 / 1,322 |
-| Entries with all required fields | 1,322 / 1,322 |
-| Licences recorded | 1,251 / 1,322 |
-| Platforms recorded | 1,235 / 1,322 |
+| Entries with a category | 1,516 / 1,516 |
+| Entries with all required fields | 1,516 / 1,516 |
+| Licences recorded | 1,445 / 1,516 |
+| Platforms recorded | 1,429 / 1,516 |
 
 **By catalog category**
 
 | Category | Count |
 | --- | --- |
-| Application | 800 |
-| Web Service | 157 |
-| Operating System | 110 |
-| Component | 101 |
-| Website | 70 |
+| Application | 921 |
+| Web Service | 164 |
+| Component | 134 |
+| Operating System | 114 |
+| Website | 72 |
+| Standard | 34 |
 | Extension | 28 |
 | Browser | 24 |
 | Web Tool | 21 |
-| Web Technology | 11 |
+| Web Technology | 4 |
 
 **By technical type**
 
 | Type | Count |
 | --- | --- |
-| application | 814 |
-| service | 162 |
-| operating_system | 109 |
-| component | 101 |
-| website | 67 |
+| application | 926 |
+| service | 169 |
+| operating_system | 113 |
+| component | 134 |
+| website | 68 |
+| standard | 34 |
 | browser_extension | 28 |
 | browser | 24 |
-| standard | 7 |
-| project | 5 |
+| framework | 10 |
+| project | 6 |
 | protocol | 4 |
-| framework | 1 |
 
-**Component kinds:** 101 components across 57 `component_type` values: `runtime` (11),
-`package_manager` (5), `interpreter` (5), `init_system` (4), `browser_engine` (4),
-`desktop_environment` (4), `javascript_engine` (3), `compiler_toolchain` (3), `toolchain` (3), eleven
-kinds with 2 entries each (`web_engine`, `application_format`, `boot_loader`, `filesystem`, `library`,
-`display_manager`, `security_module`, `hypervisor`, `system_installer`, `sdk`, `icon_library`) and 37
-single-entry kinds. P3 added `protocol_sdk` for Model Context Protocol SDKs; P4 added 7 kinds
-(`animation_runtime`, `audio_server`, `color_management_library`, `font_library`, `icon_library`,
-`media_framework`, `media_interchange_library`).
+**Component kinds:** 134 components across 70 `component_type` values. Largest kinds are `runtime`
+(11), `geospatial_library` (9), `mapping_library` (6), `package_manager` (5), `interpreter` (5),
+`init_system` (4), `browser_engine` (4), `desktop_environment` (4) and `numerical_library` (4), with
+`javascript_engine`/`compiler_toolchain`/`toolchain` (3 each), 15 two-entry kinds and 43 single-entry
+kinds. P3 added `protocol_sdk`; P4 added 7 kinds (`animation_runtime`, `audio_server`,
+`color_management_library`, `font_library`, `icon_library`, `media_framework`,
+`media_interchange_library`); P5 added 13 kinds (`bim_library`, `cad_kernel`, `embedded_runtime`,
+`geospatial_database_extension`, `geospatial_library`, `mapping_library`, `numerical_library`,
+`physics_engine`, `point_cloud_library`, `printer_firmware`, `remote_sensing_library`,
+`scientific_library`, `visualization_library`).
 
-**Status values:** `active` 1,298, `discontinued` 13, `experimental` 5, `maintained` 6. Discontinued
-entries include P3 historical/retired products (Flowise, Neptune.ai, Amundsen, Papers with Code,
-TorchServe), P2 Highlight.io and P1 tools (Phabricator, JetBrains Fleet, JetBrains Space, Gitpod
-Classic) alongside pre-existing discontinued entries. Experimental entries include P4 Olive, P3
-PowerInfer and P2 Ladybird/Servo/LibWeb; maintained entries include P4 Peek, Luigi, Apache Hadoop,
-Adobe XD, tota11y and pre-existing Gogs.
+**Status values:** `active` 1,485, `discontinued` 16, `experimental` 5, `maintained` 10.
+Discontinued entries include P5 Autodesk EAGLE (standalone EOL June 2026), Mbed OS (Arm EOL July
+2026) and gEDA (legacy project; forks continue), P3 historical/retired products (Flowise, Neptune.ai,
+Amundsen, Papers with Code, TorchServe), P2 Highlight.io and P1 tools (Phabricator, JetBrains Fleet,
+JetBrains Space, Gitpod Classic) plus pre-existing entries. Experimental entries include P4 Olive,
+P3 PowerInfer and P2 Ladybird/Servo/LibWeb; maintained entries include P5 Qucs, Orocos, gvSIG Desktop
+and SAGA GIS plus P4 Peek, Luigi, Apache Hadoop, Adobe XD, tota11y and Gogs.
 
-**Most common section keys:** `introduction` (1,322), `verdict` (1,276), `what_is_it` (1,262),
-`who_is_it_for`/`who_is_it_not_for` (1,259 each), `advantages`/`disadvantages` (1,213 each),
-`how_it_works` (1,117), `key_capabilities`/`ecosystem_and_integrations`/`compatibility_and_platforms`/
-`licensing_and_business_model` (1,053 each), with legacy editorial sections retained across the
+**Most common section keys:** `introduction` (1,516), `verdict` (1,470), `what_is_it` (1,456),
+`who_is_it_for`/`who_is_it_not_for` (1,453 each), `advantages`/`disadvantages` (1,407 each),
+`how_it_works` (1,311), `key_capabilities`/`ecosystem_and_integrations`/`compatibility_and_platforms`/
+`licensing_and_business_model` (1,247 each), with legacy editorial sections retained across the
 original corpus.
 
-**Reference graph:** 7,043 component/relation references: 642 `components` entries, 6,390 navigable
-`relations` entries and 11 descriptive-only relations without an ID. 6,628 resolve to a catalogued
-entry; 404 target 386 undocumented IDs. The curated 101 components cover the reusable core;
+**Reference graph:** 8,370 component/relation references: 642 `components` entries, 7,717 navigable
+`relations` entries and 11 descriptive-only relations without an ID. 7,955 resolve to a catalogued
+entry; 404 target 386 undocumented IDs. The curated 134 components cover the reusable core;
 vendor-specific one-off names remain inert rather than becoming stubs.
 
 **Reverse index:** `data/library/_relations.json` is generated from canonical relationships and
-currently indexes 1,568 targets for component backlinks. It is not hand-edited.
+currently indexes 1,756 targets for component backlinks. It is not hand-edited.
 
 **Legacy data conventions:** 37 `relations` entries use the historical `type` key instead of the
 canonical `relation` key. The 11 relations without an ID remain descriptive-only and non-navigable
@@ -293,6 +297,83 @@ licenses (not CC0), Free Music Archive mixed CC, Incompetech CC BY, Google Fonts
 licences, Adobe Fonts subscription/no redistribution, Font Squirrel per-font licences, Font Awesome
 mixed CC BY/OFL/MIT plus Pro, Sketchfab/BlenderKit/Textures.com proprietary terms, and CC0
 repositories Poly Haven, ambientCG and Kenney. Olive is marked `experimental`; Peek is `maintained`.
+
+### 1.1.5 CAD, Engineering, Electronics, Simulation & GIS catalogue (Library Expansion P5)
+
+Library Expansion P5 added **194 new entries** (161 resources and 33 components) across 18 canonical
+P5 discipline tags, bringing the Library to **1,516 entries** (1,382 resources and 134 components).
+Four entries carry two P5 tags (Elmer FEM and COMSOL Multiphysics: FEA + multiphysics; GeoJSON and
+Cloud Optimized GeoTIFF: web mapping + engineering/geospatial standards), so P5 tag counts sum to
+198 across 194 unique entries. Umbrella tags are `engineering` (139 entries) and `geospatial` (55
+entries). P5 entries map to existing functional categories plus the new `Standard` category:
+Application 121, Component 33, Web Service 7, Operating System 4 (RTOSes), Standard 27 and Website
+2. By top-level type they are 112 applications, 33 components, 9 frameworks, 7 services, 4 operating
+systems, 27 standards, 1 website and 1 project.
+
+| Discipline / area | Canonical tag | New entries tagged | Total entries with tag |
+| --- | --- | ---: | ---: |
+| Mechanical and parametric CAD | `cad-mechanical-design` | 16 | 16 |
+| Architecture, BIM and construction | `cad-architecture-bim` | 6 | 6 |
+| 3D printing and fabrication | `fabrication-additive-manufacturing` | 9 | 10 |
+| Electronic design automation / PCB | `electronics-eda` | 12 | 12 |
+| Circuit simulation / SPICE | `electronics-circuit-simulation` | 6 | 6 |
+| Embedded systems and MCUs | `embedded-systems` | 15 | 16 |
+| FPGA and hardware description languages | `fpga-hdl` | 14 | 14 |
+| Mesh generation and visualisation | `simulation-mesh-visualization` | 5 | 6 |
+| Finite element analysis | `simulation-fea` | 11 | 11 |
+| Computational fluid dynamics | `simulation-cfd` | 6 | 6 |
+| Multiphysics, EM and acoustics | `simulation-multiphysics` | 6 | 6 |
+| Scientific and numerical computing | `scientific-numerical-computing` | 10 | 16 |
+| Robotics, control and automation | `robotics-control-automation` | 12 | 12 |
+| Desktop GIS, spatial databases and processing | `gis-geospatial` | 20 | 23 |
+| Web mapping and tile serving | `web-mapping` | 14 | 14 |
+| Remote sensing and photogrammetry | `remote-sensing-photogrammetry` | 11 | 11 |
+| Cartography, geodesy and surveying | `cartography-surveying` | 2 | 2 |
+| Engineering/geospatial standards and formats | `engineering-standards-formats` | 23 | 23 |
+
+**Enrichment:** 13 pre-P5 entries were enriched instead of duplicated: Python, Julia, MATLAB,
+PostgreSQL, SQLite, R, Blender, MeshLab, Arduino IDE, Fortran, Plotly and Spack received
+engineering/geospatial tags, context text and relationships; pandas received GeoPandas/Shapely
+cross-links. These anchors gained 66 relations. P5 entries were also cross-linked among themselves
+and to standards/formats (217 further relations), for **1,261** total P5 outgoing relations (928
+`related`, 333 `alternative`), all resolving to catalogued IDs. Navigable relations rose from 6,390
+to **7,717** (plus 11 descriptive-only relations); the reverse index now indexes **1,756** targets.
+P5 introduced no unresolved references; legacy unresolved targets remain 404 pairs/386 IDs.
+
+**Sources and URL verification:** P5 entries contribute **479** official sources (2.47 per new
+entry; **5,359** sources total; average 3.5 per entry). Every P5 entry has at least two distinct
+official sources plus licence and platform metadata. An HTTP sweep of 471 unique new URLs found 24
+broken/404 URLs, which were replaced along with other unreachable or bot-blocked documentation/home
+links across 34 entries; the final sweep returned no 404/503 responses. A further 37 endpoints were
+bot-protected 403 responses, 4 returned 202 and 2 returned 429 rate limits; four official vendor
+pages on STMicroelectronics and Analog Devices domains returned connection resets from the audit
+environment and remain explicitly unverified.
+
+**Taxonomy and standards:** P5's audit added the functional `Standard` category and reclassified
+the seven existing `type: standard` entries (CSS, CSS Modules, HTML, WebAssembly, SQL, TCP/IP,
+Memento Web) from Web Technology to Standard; validator, fixed category filter, CSS colour and docs
+were updated together. No new top-level types or statuses were added; 13 new `component_type` values
+describe CAD kernels, BIM/GIS/scientific/visualisation/point-cloud libraries, embedded runtimes,
+printer firmware and physics engines. Subject-domain categories (`Engineering`, `CAD`, `Electronics`,
+`Simulation`, `Geospatial`, `GIS`, `scientific-computing`) and `archived`/`beta` statuses were
+rejected as explained in `DEVELOPMENT.md`. P5 added 27 standards-format entries (10 geospatial formats,
+13 engineering/CAD/EDA/manufacturing standards and the three HDL standards plus web-mapping PMTiles)
+covering STEP, IGES, STL, 3MF, IFC, DXF, DWG, Gerber/Excellon, IPC PCB standards, SPICE, G-code,
+Modelica, FMI, GeoJSON, GeoPackage, Shapefile, FlatGeobuf, GeoTIFF, Cloud Optimized GeoTIFF, KML, GML,
+LAS/LAZ, OGC Simple Features/WKT/WKB and EPSG registry reference alongside the EPSG Registry entry.
+
+**Licensing and lifecycle findings:** Autodesk EAGLE is `discontinued` (standalone sales/support
+ended 7 June 2026; Fusion Electronics successor); Mbed OS is `discontinued` (Arm end-of-life July
+2026, repository archived/retained); gEDA is `discontinued` (legacy project, primary website
+unavailable; Lepton EDA, gerbv and Icarus Verilog continue separately). Qucs, Orocos, gvSIG Desktop
+and SAGA GIS are `maintained` with lifecycle notes. OpenSees core uses the UC Regents OpenSees
+licence with a non-commercial distribution restriction (source-available for research/internal use,
+not standard OSI permissive); SpatiaLite uses an MPL-1.1/GPL-2.0+/LGPL-2.1+ tri-licence; Orfeo
+Toolbox is Apache-2.0; Mapbox GL JS v2+ is proprietary source-available versus BSD-3-Clause
+MapLibre GL JS; CoppeliaSim EDU is free only for qualifying non-commercial education; Onshape's free
+plan requires public documents; NVIDIA Isaac Sim combines Apache-2.0 code with NVIDIA Omniverse
+Kit/asset terms; LASzip/LAZ is LGPL-2.1; IPC standards are paid/licensed documents; ISO/OGC/IETF
+specifications retain their own publication/licence terms.
 
 ### 1.2 Tracks content
 
@@ -563,7 +644,7 @@ These are citations, not runtime dependencies. No link-rot check is currently au
   nesting tiers, optional `schema_version`, lesson-level `sources` and block `source_ref` (see
   `TRACKS-WIDGET-DESIGN.md`); validated by `scripts/validate-tracks.py`.
 - **Type accents:** semantic category/status colour attributes with neutral fallback.
-- **Categories:** 9 fixed catalog categories (including Component).
+- **Categories:** 10 fixed catalog categories (`Operating System`, `Application`, `Browser`, `Extension`, `Website`, `Web Service`, `Web Tool`, `Web Technology`, `Standard`, `Component`).
 
 ---
 
@@ -572,22 +653,22 @@ These are citations, not runtime dependencies. No link-rot check is currently au
 1. **Learning content**, not rendering capability, remains the largest gap: Digital Fundamentals,
    Programming Foundations, Operating Systems & Linux, Computer Networking and Cloud & Infrastructure
    are complete (52 lessons), but eight curriculum Tracks are planned.
-2. **Library coverage gaps** now center on electronics/microcontrollers, GIS/geospatial, CAD/engineering
-   and enterprise commercial databases not in the P3 candidate list (for example SQL Server, Oracle
-   Database, Db2), plus long-tail creative niches (game engines, VST plugin marketplaces, niche asset
-   services and specialist broadcast hardware/software) omitted from P4. P4 covers image/photography,
-   vector/publishing/typography/colour, video post-production, audio production, 3D creation/rendering,
-   animation/pixel art, streaming/capture, creative asset repositories and DAM/interchange. Long-tail
-   candidates intentionally omitted or left for later include several niche databases, inference
-   engines and creative tools without sufficient verification sources; add them only with reliable
-   official documentation.
+2. **Library coverage gaps** now center on enterprise commercial databases and specialist
+   SCADA/fieldbus/energy/building-simulation platforms, mining/geology/hydrology, semiconductor/IC
+   EDA and PDK-dependent tooling, GNSS/survey processing beyond EPSG/PROJ, regulatory/safety
+   standards (full ISO/ASME/IPC texts) and long-tail creative niches. P5 now covers mechanical/BIM CAD,
+   additive manufacturing, PCB EDA, circuit simulation, embedded/MCU, FPGA/HDL, FEA/CFD/multiphysics,
+   scientific/numerical computing, robotics/control/PLC, desktop GIS/PostGIS/web mapping, remote
+   sensing/photogrammetry, cartography/surveying and engineering/geospatial formats; long-tail
+   candidates intentionally omitted for lack of sufficient verification sources should be added only
+   with reliable official documentation.
 3. **Exercises** appear across all five public Tracks (312 total: 17 in Digital Fundamentals, 65 in
    Programming Foundations, 76 in Operating Systems & Linux, 79 in Computer Networking and 75 in Cloud
    & Infrastructure); the widget laboratory remains development-only.
 4. **Media** is one SVG diagram in the hidden laboratory; most lessons use text, tables and code but
    no custom diagrams.
 5. **No progress model** or exported state format exists.
-6. **No compact catalog index** exists; the catalog fetches all 1,322 resource documents.
+6. **No compact catalog index** exists; the catalog fetches all 1,516 resource documents.
 7. **No repository license or formal contribution guide** exists yet.
 8. **386 undocumented reference targets** (404 reference pairs) remain in the Library graph (down from
    631 before the component curation), both a gap and a backlog.
