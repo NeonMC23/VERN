@@ -1836,7 +1836,13 @@ var LIBRARY_RESOURCES = [
   "fairlearn",
   "aif360",
   "adversarial-robustness-toolbox",
-  "textattack"
+  "textattack",
+  "nist-ai-rmf",
+  "iso-iec-42001",
+  "iso-iec-23894",
+  "owasp-llm-top-10",
+  "mitre-atlas",
+  "eu-ai-act"
 ];
 
 (function () {
