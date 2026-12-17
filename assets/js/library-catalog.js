@@ -1068,7 +1068,24 @@ var LIBRARY_RESOURCES = [
   "open-webui",
   "anythingllm",
   "librechat",
-  "lobechat"
+  "lobechat",
+  "vllm",
+  "sglang",
+  "tgi",
+  "triton-inference-server",
+  "tensorrt-llm",
+  "ray-serve",
+  "kserve",
+  "bentoml",
+  "mlserver",
+  "torchserve",
+  "openllm",
+  "nvidia-dynamo",
+  "llm-d",
+  "baseten",
+  "modal",
+  "runpod",
+  "inferless"
 ];
 
 (function () {
