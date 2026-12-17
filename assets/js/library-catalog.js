@@ -914,7 +914,27 @@ var LIBRARY_RESOURCES = [
   "dbvisualizer",
   "pgcli",
   "mycli",
-  "usql"
+  "usql",
+  "prisma",
+  "drizzle-orm",
+  "typeorm",
+  "sequelize",
+  "mikroorm",
+  "kysely",
+  "knex",
+  "sqlalchemy",
+  "entity-framework-core",
+  "hibernate",
+  "jooq",
+  "diesel",
+  "seaorm",
+  "sqlx",
+  "alembic",
+  "flyway",
+  "liquibase",
+  "atlas",
+  "goose",
+  "dbmate"
 ];
 
 (function () {
