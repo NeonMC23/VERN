@@ -1229,7 +1229,31 @@ var LIBRARY_RESOURCES = [
   "subtitle-edit",
   "mediainfo",
   "mlt-framework",
-  "avid-media-composer"
+  "avid-media-composer",
+  "audacity",
+  "ardour",
+  "reaper",
+  "lmms",
+  "qtractor",
+  "carla",
+  "zrythm",
+  "musescore",
+  "hydrogen",
+  "sonic-visualiser",
+  "ableton-live",
+  "fl-studio",
+  "logic-pro",
+  "pro-tools",
+  "studio-one",
+  "bitwig-studio",
+  "mixxx",
+  "supercollider",
+  "pure-data",
+  "vcv-rack",
+  "musicbrainz-picard",
+  "sox",
+  "calf-studio-gear",
+  "jack-audio"
 ];
 
 (function () {
