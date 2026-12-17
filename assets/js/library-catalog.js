@@ -953,7 +953,23 @@ var LIBRARY_RESOURCES = [
   "pentaho-data-integration",
   "apache-hop",
   "dbt",
-  "sqlmesh"
+  "sqlmesh",
+  "apache-spark",
+  "apache-flink",
+  "apache-beam",
+  "apache-hadoop",
+  "trino",
+  "presto",
+  "polars",
+  "pandas",
+  "dask",
+  "ray",
+  "modin",
+  "daft",
+  "apache-datafusion",
+  "velox",
+  "apache-arrow",
+  "ibis"
 ];
 
 (function () {
