@@ -969,7 +969,21 @@ var LIBRARY_RESOURCES = [
   "apache-datafusion",
   "velox",
   "apache-arrow",
-  "ibis"
+  "ibis",
+  "jupyterlab",
+  "jupyter-notebook",
+  "jupyterhub",
+  "jupyterlite",
+  "google-colab",
+  "kaggle",
+  "deepnote",
+  "hex-analytics",
+  "observable",
+  "marimo",
+  "apache-zeppelin",
+  "quarto",
+  "r-markdown",
+  "pluto-jl"
 ];
 
 (function () {
