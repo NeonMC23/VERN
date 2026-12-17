@@ -1965,7 +1965,11 @@ var LIBRARY_RESOURCES = [
   "firely",
   "aidbox",
   "medplum",
-  "snowstorm"
+  "snowstorm",
+  "openmrs",
+  "openemr",
+  "gnu-health",
+  "bahmni"
 ];
 
 (function () {
