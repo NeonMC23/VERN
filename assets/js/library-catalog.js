@@ -1329,7 +1329,16 @@ var LIBRARY_RESOURCES = [
   "blenderkit",
   "textures-com",
   "lucide",
-  "font-awesome"
+  "font-awesome",
+  "adobe-bridge",
+  "resourcespace",
+  "pimcore",
+  "nuxeo",
+  "bynder",
+  "openasset",
+  "eagle",
+  "tagspaces",
+  "opentimelineio"
 ];
 
 (function () {
