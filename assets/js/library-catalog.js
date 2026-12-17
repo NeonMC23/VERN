@@ -1496,7 +1496,20 @@ var LIBRARY_RESOURCES = [
   "kepler-gl",
   "pmtiles",
   "martin",
-  "tegola"
+  "tegola",
+  "esa-snap",
+  "orfeo-toolbox",
+  "cloudcompare",
+  "pdal",
+  "opendronemap",
+  "webodm",
+  "micmac",
+  "agisoft-metashape",
+  "pix4d",
+  "copernicus-data-space",
+  "nasa-earthdata",
+  "epsg-registry",
+  "openstreetmap"
 ];
 
 (function () {
