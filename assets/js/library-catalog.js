@@ -1028,7 +1028,28 @@ var LIBRARY_RESOURCES = [
   "rapids",
   "cuml",
   "fastai",
-  "pytorch-lightning"
+  "pytorch-lightning",
+  "accelerate",
+  "langchain",
+  "langgraph",
+  "llamaindex",
+  "haystack",
+  "dspy",
+  "semantic-kernel",
+  "autogen",
+  "crewai",
+  "pydantic-ai",
+  "smolagents",
+  "guidance",
+  "outlines",
+  "instructor",
+  "litellm",
+  "model-context-protocol",
+  "dify",
+  "flowise",
+  "langflow",
+  "ragflow",
+  "kotaemon"
 ];
 
 (function () {
