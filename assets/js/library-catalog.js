@@ -1760,7 +1760,23 @@ var LIBRARY_RESOURCES = [
   "flashrank",
   "rerankers",
   "pgvectorscale",
-  "sqlite-vec"
+  "sqlite-vec",
+  "opencv",
+  "torchvision",
+  "detectron2",
+  "ultralytics",
+  "mmdetection",
+  "mmpose",
+  "segment-anything",
+  "sam2",
+  "timm",
+  "diffusers",
+  "comfyui",
+  "invokeai",
+  "automatic1111",
+  "paddleocr",
+  "tesseract",
+  "llava"
 ];
 
 (function () {
