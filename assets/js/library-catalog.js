@@ -1748,7 +1748,19 @@ var LIBRARY_RESOURCES = [
   "onnxruntime-genai",
   "webllm",
   "apache-mxnet",
-  "tensorrt-modelopt"
+  "tensorrt-modelopt",
+  "docling",
+  "unstructured",
+  "apache-tika",
+  "markitdown",
+  "chonkie",
+  "graphrag",
+  "lightrag",
+  "txtai",
+  "flashrank",
+  "rerankers",
+  "pgvectorscale",
+  "sqlite-vec"
 ];
 
 (function () {
