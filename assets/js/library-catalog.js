@@ -799,7 +799,17 @@ var LIBRARY_RESOURCES = [
   "uxpin",
   "axure-rp",
   "excalidraw",
-  "diagrams-net"
+  "diagrams-net",
+  "caniuse",
+  "whatwg",
+  "w3c",
+  "web-dev",
+  "chrome-for-developers",
+  "webhint",
+  "http-archive",
+  "state-of-js",
+  "state-of-css",
+  "open-web-docs"
 ];
 
 (function () {
