@@ -1699,7 +1699,26 @@ var LIBRARY_RESOURCES = [
   "whisper",
   "clip",
   "stable-diffusion",
-  "mamba"
+  "mamba",
+  "openai-agents-sdk",
+  "google-adk",
+  "agno",
+  "letta",
+  "mem0",
+  "zep",
+  "browser-use",
+  "openhands",
+  "swe-agent",
+  "aider",
+  "cline",
+  "open-interpreter",
+  "e2b",
+  "daytona",
+  "a2a-protocol",
+  "agent-client-protocol",
+  "agents-md",
+  "agentops",
+  "langwatch"
 ];
 
 (function () {
