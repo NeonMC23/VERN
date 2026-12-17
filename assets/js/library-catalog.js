@@ -1187,7 +1187,26 @@ var LIBRARY_RESOURCES = [
   "xnview-mp",
   "hugin",
   "luminance-hdr",
-  "mypaint"
+  "mypaint",
+  "inkscape",
+  "scribus",
+  "adobe-indesign",
+  "adobe-illustrator",
+  "coreldraw",
+  "canva",
+  "typst",
+  "sile",
+  "pandoc",
+  "fontforge",
+  "fontconfig",
+  "birdfont",
+  "glyphs",
+  "fontbase",
+  "displaycal",
+  "argyll-cms",
+  "littlecms",
+  "coolors",
+  "adobe-color"
 ];
 
 (function () {
