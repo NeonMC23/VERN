@@ -1,0 +1,114 @@
+{
+  "id": "verilator",
+  "name": "Verilator",
+  "type": "application",
+  "category": "Application",
+  "summary": "A high-performance open-source Verilog/SystemVerilog-to-C++ compiler and simulation tool used for fast RTL simulation, linting and verification, including open-source CPU/SoC workflows.",
+  "tags": [
+    "engineering",
+    "fpga-hdl",
+    "simulation",
+    "verilog",
+    "systemverilog",
+    "verification",
+    "open-source",
+    "eda"
+  ],
+  "status": "active",
+  "platforms": [
+    "Linux",
+    "Windows",
+    "macOS"
+  ],
+  "license": "LGPL-3.0-only",
+  "content": {
+    "introduction": "A high-performance open-source Verilog/SystemVerilog-to-C++ compiler and simulation tool used for fast RTL simulation, linting and verification, including open-source CPU/SoC workflows. This entry covers a hardware description language/standard, FPGA synthesis/place-and-route flow, logic simulator/verification tool or vendor FPGA design environment.",
+    "what_is_it": "Verilator is associated with Verilator contributors. It is catalogued here as a hardware description language (HDL), FPGA synthesis/place-and-route tool or logic simulator for fast RTL simulation, large regression/CI testing and open-source hardware verification. Its summary and feature list capture the main purpose, audience and capability boundaries.",
+    "key_capabilities": {
+      "overview": "Main capabilities and characteristics recorded for Verilator.",
+      "capabilities": [
+        "Compiles synthesizable Verilog/SystemVerilog into optimized C++/SystemC models",
+        "Fast cycle-based simulation, lint/warnings and coverage/assertion support",
+        "Testbench integration via C++/DPI/Python and Verilator-specific APIs",
+        "Widely used for open-source CPU/SoC verification and CI regressions"
+      ]
+    },
+    "how_it_works": "Digital hardware flows describe circuits in Verilog/SystemVerilog or VHDL (or higher-level constructs), simulate and formally verify behaviour, synthesise to gates/LUTs, map/place-and-route onto an FPGA or ASIC and generate bitstreams/timing reports. Distinguish language standards from EDA tools; open-source flows (Yosys, nextpnr, Verilator, GHDL, OpenLane/OpenROAD) suit specific devices/PDKs and research, while vendor suites provide certified timing, IP cores and full device support.",
+    "ecosystem_and_integrations": "FPGA/ASIC ecosystems connect HDL source, testbenches/formal tools (SymbiYosys), simulators, synthesis/place-and-route, vendor IP libraries, board constraints/clock/pin files, open silicon PDKs and hardware debug instruments. CI with simulation/formal checks and reproducible bitstream builds is growing, but vendor toolchains and IP licensing remain significant dependencies. Structured relationships below point to compatible or complementary entries in this Library.",
+    "compatibility_and_platforms": "Documented platform metadata: Linux, Windows, macOS. Vendor suites are OS-specific (mostly Windows/Linux, some AMD tooling on Windows/Linux) with large installs and device/licence requirements; open-source flows run on Linux primarily and support selected FPGA families/ASIC PDKs. HDL standard versions (Verilog-2005, SystemVerilog-2017/2023, VHDL-2008/2019) and synthesis/simulation coverage differ; timing closure depends on target device, constraints and tool version. Platform support, architecture requirements and version compatibility should be confirmed in official documentation for the release being evaluated.",
+    "licensing_and_business_model": "LGPL-3.0-only. It is open-source software: source code can be inspected, modified and redistributed under the stated license. Hosted or commercial editions may add paid features or support.",
+    "privacy_and_control": "Runs locally on hardware you control, so project files and execution can stay on your machine. Network features, updates, extensions or account services may still contact external servers depending on defaults and settings; review telemetry, update and extension behavior for sensitive work.",
+    "advantages": [
+      "Very fast simulation performance by compiling to native code",
+      "Free LGPL open-source tool with broad use/community and active development"
+    ],
+    "disadvantages": [
+      "Not a full event-driven four-state simulator for all testbench constructs; some non-synthesizable SystemVerilog/classes/UVM support partial",
+      "Requires C++ testbench/toolchain knowledge; timing/analog/mixed-signal and full verification IP ecosystems still need commercial tools"
+    ],
+    "who_is_it_for": "Verilator is intended for digital design/FPGA engineers, electronics students, hardware researchers, open-silicon developers and embedded/SoC teams. It fits especially when the project needs fast RTL simulation, large regression/CI testing and open-source hardware verification and the listed platform, licensing and workflow constraints match the team.",
+    "who_is_it_not_for": "Teams that cannot accept the first limitation above (Not a full event-driven four-state simulator for all testbench constructs; some non-synthesizable SystemVerilog/classes/UVM support partial) should compare alternatives before adopting Verilator. It is also a poor fit when its documented platform or licensing model conflicts with project requirements.",
+    "verdict": "Verilator is a credible option for fast RTL simulation, large regression/CI testing and open-source hardware verification. Compare it against the related alternatives below on license, platform support, workflow fit, maintenance and data-control needs; the right choice depends on the project rather than a universal ranking."
+  },
+  "relations": [
+    {
+      "id": "iverilog",
+      "name": "Icarus Verilog",
+      "relation": "alternative"
+    },
+    {
+      "id": "yosys",
+      "name": "Yosys",
+      "relation": "related"
+    },
+    {
+      "id": "symbiyosys",
+      "name": "SymbiYosys (sby)",
+      "relation": "related"
+    },
+    {
+      "id": "verilog",
+      "name": "Verilog HDL",
+      "relation": "related"
+    },
+    {
+      "id": "systemverilog",
+      "name": "SystemVerilog",
+      "relation": "related"
+    },
+    {
+      "id": "ghdl",
+      "name": "GHDL",
+      "relation": "related"
+    }
+  ],
+  "links": {
+    "homepage": "https://verilator.org/",
+    "documentation": "https://verilator.org/guide/latest/",
+    "source_repository": "https://github.com/verilator/verilator"
+  },
+  "sources": [
+    {
+      "title": "Official website",
+      "url": "https://verilator.org/",
+      "type": "official_site",
+      "publisher": "Verilator contributors",
+      "accessed": "2026-12-17"
+    },
+    {
+      "title": "Official documentation",
+      "url": "https://verilator.org/guide/latest/",
+      "type": "official_documentation",
+      "publisher": "Verilator contributors",
+      "accessed": "2026-12-17"
+    },
+    {
+      "title": "Official source repository",
+      "url": "https://github.com/verilator/verilator",
+      "type": "source_repository",
+      "publisher": "Verilator contributors",
+      "accessed": "2026-12-17"
+    }
+  ],
+  "last_verified": "2026-12-17"
+}
