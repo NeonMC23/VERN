@@ -1685,7 +1685,9 @@ var LIBRARY_RESOURCES = [
   "crystallography-open-database",
   "nist-chemistry-webbook",
   "hydroshare",
-  "pangaea"
+  "pangaea",
+  "plecs",
+  "psim"
 ];
 
 (function () {
