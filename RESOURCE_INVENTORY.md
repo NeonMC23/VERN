@@ -1,6 +1,6 @@
 # VΞRN — Resource Inventory
 
-**Snapshot:** 2026-12-17, `main` after Library Expansion P6 (Industrial Systems, Semiconductor Engineering, Energy & Earth Sciences).
+**Snapshot:** 2026-12-17, `main` after Library Expansion P7 (Artificial Intelligence & Intelligent Systems).
 
 This is an inventory of what can be reused. Before proposing a new dependency, asset or content
 format, check whether an equivalent already exists here.
@@ -13,27 +13,27 @@ format, check whether an equivalent already exists here.
 
 | Measure | Value |
 | --- | --- |
-| Catalogued entries | 1,671 (1,512 resources + 159 components) |
-| JSON files in `data/library/` | 1,678 (1,671 catalogued + 6 test fixtures + generated `_relations.json`) |
-| Total size | ~12.5 MB of catalogued JSON |
+| Catalogued entries | 1,849 (1,657 resources + 192 components) |
+| JSON files in `data/library/` | 1,856 (1,849 catalogued + 6 test fixtures + generated `_relations.json`) |
+| Total size | ~13.8 MB of catalogued JSON |
 | Average sections per entry | 13.1 (max 25) |
-| Average sources per entry | 3.4 (none has zero) |
+| Average sources per entry | 3.3 (none has zero) |
 | Verified date range | 2026-09-19 → 2026-12-17 |
-| Entries with a category | 1,671 / 1,671 |
-| Entries with all required fields | 1,671 / 1,671 |
-| Licences recorded | 1,600 / 1,671 |
-| Platforms recorded | 1,584 / 1,671 |
+| Entries with a category | 1,849 / 1,849 |
+| Entries with all required fields | 1,849 / 1,849 |
+| Licences recorded | 1,778 / 1,849 |
+| Platforms recorded | 1,762 / 1,849 |
 
 **By catalog category**
 
 | Category | Count |
 | --- | --- |
-| Application | 1,014 |
-| Web Service | 180 |
-| Component | 159 |
+| Application | 1,130 |
+| Web Service | 181 |
+| Component | 192 |
 | Operating System | 114 |
-| Website | 76 |
-| Standard | 51 |
+| Website | 88 |
+| Standard | 67 |
 | Extension | 28 |
 | Browser | 24 |
 | Web Tool | 21 |
@@ -43,48 +43,49 @@ format, check whether an equivalent already exists here.
 
 | Type | Count |
 | --- | --- |
-| application | 1,018 |
-| service | 185 |
+| application | 1,134 |
+| service | 186 |
 | operating_system | 113 |
-| component | 159 |
-| website | 72 |
-| standard | 43 |
+| component | 192 |
+| website | 84 |
+| standard | 52 |
 | browser_extension | 28 |
 | browser | 24 |
-| protocol | 12 |
-| framework | 11 |
+| protocol | 14 |
+| framework | 16 |
 | project | 6 |
 
-**Component kinds:** 159 components across 85 `component_type` values. Largest kinds remain
-`runtime` (11), `geospatial_library` (9), `mapping_library` (6), `package_manager` (5), `interpreter`
-(5), `init_system`/`desktop_environment`/`browser_engine`/`numerical_library` (4 each), plus
-`javascript_engine`/`compiler_toolchain`/`toolchain` (3 each), 17 two-entry kinds and 52 single-entry
-kinds. P3 added `protocol_sdk`; P4 added 7 kinds; P5 added 13 kinds; P6 added 15 kinds
-(`battery_modelling_library`, `compiler_framework`, `database_driver_library`,
-`energy_system_library`, `hdl_framework`, `hydrology_library`, `pdk`, `pdk_toolkit`,
-`power_system_library`, `protocol_stack`, `renewable_energy_library`, `science_library`,
-`scientific_data_format_library`, `simulation_library`, `thermophysical_library`).
+**Component kinds:** 192 components across 100 `component_type` values. Largest kinds are
+`foundation_model_family` (12), `runtime` (11), `geospatial_library` (9), `mapping_library` (6),
+`package_manager` (5), `interpreter` (5), `init_system`/`desktop_environment`/`browser_engine`/
+`numerical_library` (4 each), plus `javascript_engine`/`compiler_toolchain`/`toolchain`/
+`protocol_stack`/`pdk` (3 each), 20 two-entry kinds and 61 single-entry kinds. P3 added
+`protocol_sdk`; P4 added 7 kinds; P5 added 13 kinds; P6 added 15 kinds; P7 added 15 kinds
+(`audio_model_family`, `deep_learning_framework`, `edge_ai_platform`, `edge_inference_runtime`,
+`embedded_kernel_library`, `foundation_model_family`, `gpu_computing_api`, `gpu_computing_toolkit`,
+`inference_kernel_library`, `media_io_library`, `model_conversion_library`,
+`model_optimization_library`, `tensor_library`, `video_model_family`, `vision_model_family`).
 
-**Status values:** `active` 1,639, `discontinued` 16, `experimental` 5, `maintained` 11.
-Discontinued entries include P5 Autodesk EAGLE, Mbed OS and gEDA, P3 historical/retired products
-(Flowise, Neptune.ai, Amundsen, Papers with Code, TorchServe), P2 Highlight.io and P1 tools plus
-pre-existing entries. Experimental entries include P4 Olive, P3 PowerInfer and P2 Ladybird/Servo/
-LibWeb; maintained entries include P6 GRASSMARLIN plus P5 Qucs, Orocos, gvSIG Desktop and SAGA GIS,
-P4 Peek, Luigi, Apache Hadoop, Adobe XD, tota11y and Gogs.
+**Status values:** `active` 1,815, `discontinued` 18, `experimental` 5, `maintained` 11.
+Discontinued entries include P7 Apache MXNet and Demucs, P5 Autodesk EAGLE, Mbed OS and gEDA, P3
+historical/retired products (Flowise, Neptune.ai, Amundsen, Papers with Code, TorchServe), P2
+Highlight.io and P1 tools plus pre-existing entries. Experimental entries include P4 Olive, P3
+PowerInfer and P2 Ladybird/Servo/LibWeb; maintained entries include P6 GRASSMARLIN plus P5 Qucs,
+Orocos, gvSIG Desktop and SAGA GIS, P4 Peek, Luigi, Apache Hadoop, Adobe XD, tota11y and Gogs.
 
-**Most common section keys:** `introduction` (1,671), `verdict` (1,625), `what_is_it` (1,611),
-`who_is_it_for`/`who_is_it_not_for` (1,608 each), `advantages`/`disadvantages` (1,562 each),
-`how_it_works` (1,466), `key_capabilities`/`ecosystem_and_integrations`/`compatibility_and_platforms`/
-`licensing_and_business_model` (1,402 each), with legacy editorial sections retained across the
+**Most common section keys:** `introduction` (1,849), `verdict` (1,803), `what_is_it` (1,789),
+`who_is_it_for`/`who_is_it_not_for` (1,786 each), `advantages`/`disadvantages` (1,740 each),
+`how_it_works` (1,644), `key_capabilities`/`ecosystem_and_integrations`/`compatibility_and_platforms`/
+`licensing_and_business_model` (1,580 each), with legacy editorial sections retained across the
 original corpus.
 
-**Reference graph:** 9,492 component/relation references: 642 `components` entries, 8,839 navigable
-`relations` entries and 11 descriptive-only relations without an ID. 9,077 resolve to a catalogued
-entry; 404 target 386 undocumented IDs. The curated 159 components cover the reusable core;
+**Reference graph:** 11,373 component/relation references: 642 `components` entries, 10,720 navigable
+`relations` entries and 11 descriptive-only relations without an ID. 10,958 resolve to a catalogued
+entry; 404 target 386 undocumented IDs. The curated 192 components cover the reusable core;
 vendor-specific one-off names remain inert rather than becoming stubs.
 
 **Reverse index:** `data/library/_relations.json` is generated from canonical relationships and
-currently indexes 1,909 targets for component backlinks. It is not hand-edited.
+currently indexes 2,088 targets for component backlinks. It is not hand-edited.
 
 **Legacy data conventions:** 37 `relations` entries use the historical `type` key instead of the
 canonical `relation` key. The 11 relations without an ID remain descriptive-only and non-navigable
@@ -428,6 +429,67 @@ MIT/BSD/GPL scientific libraries, Apache-2.0 open PDKs, per-dataset Battery Arch
 HydroShare/EarthScope/COD terms). GRASSMARLIN is marked maintained/legacy; OPC UA/
 fieldbus/ISO/IEC standards and PDK/cloud/account terms are documented per entry.
 
+### 1.1.7 Artificial Intelligence & Intelligent Systems catalogue (Library Expansion P7)
+
+Library Expansion P7 added **178 new entries** (145 resources and 33 components) across 14 canonical
+AI tags, bringing the Library to **1,849 entries** (1,657 resources and 192 components). P7 entries
+map to existing functional categories/types: Application 116, Component 33, Standard 16, Website 12
+and Web Service 1; by type they are 116 applications, 33 components, 12 websites, 9 standards, 5
+frameworks, 2 protocols and 1 service. Statuses are 176 active and 2 discontinued (`apache-mxnet`,
+`demucs`). P7 made no category, type or status additions; the umbrella tag `ai` appears on 324
+entries.
+
+| AI domain / area | Canonical tag | New entries | Tagged entries |
+| --- | --- | ---: | ---: |
+| AI foundations, architectures and model families | `ai-foundations-models` | 12 | 30 |
+| AI agents, orchestration, protocols and sandboxes | `ai-agents-orchestration` | 19 | 30 |
+| Training, fine-tuning, alignment and data curation | `ai-training-fine-tuning` | 18 | 38 |
+| Model formats and interchange | `ai-model-formats` | 4 | 6 |
+| Inference engines, runtimes and serving | `ai-inference-serving` | 8 | 52 |
+| RAG, document parsing, embeddings and reranking | `ai-rag-retrieval` | 12 | 45 |
+| Computer vision, OCR and generative imaging | `ai-computer-vision` | 16 | 19 |
+| Audio, speech and music AI | `ai-audio-speech` | 11 | 12 |
+| Video, temporal and multimodal AI | `ai-video-multimodal` | 4 | 4 |
+| Edge AI, embedded AI and hardware acceleration | `ai-edge-acceleration` | 16 | 28 |
+| Evaluation, benchmarks and observability | `ai-evaluation-observability` | 8 | 27 |
+| AI security, privacy, safety and governance | `ai-security-governance` | 27 | 28 |
+| Datasets, research repositories and documentation | `ai-datasets-research` | 14 | 27 |
+| AI application infrastructure, UIs and gateways | `ai-app-infrastructure` | 9 | 27 |
+
+**Enrichment and relationships:** 143 pre-P7 entries were enriched without duplication across P3
+AI/ML, RAG, serving, vector databases, model hubs, MLOps/evaluation and adjacent development/
+simulation resources; they gained P7 tags, the `ai` umbrella, 338 tag assignments and **757** related
+links. P7 entries contribute **1,124** structured outgoing relations (693 `related`, 431
+`alternative`), all targeting catalogued IDs. Navigable relations rose from 8,839 to **10,720** (plus
+11 descriptive-only); the reverse index now indexes **2,088** targets. P7 introduced no unresolved
+references; legacy unresolved targets remain 404 pairs/386 IDs.
+
+**Sources and URL verification:** P7 entries add **401** official sources (2.25 per new entry;
+**6,107** sources total; 3.3 average per entry). Every P7 entry has at least two distinct official
+sources plus licence and platform metadata. Initial URL verification found broken/unreachable links
+(including 404s, one 400, an SSL failure and connection errors) and repaired/replaced them with
+verified official alternatives; project renames were reflected (Llama Stack → OGX, AI Edge Torch →
+LiteRT Torch, NVIDIA TensorRT Model Optimizer → NVIDIA Model Optimizer, NeMo repository moves). The
+final 399-URL sweep returned 392 HTTP 2xx responses and no 404/503: five bot-protected 403 responses
+(three ISO pages and two W3C TR pages, with the W3C pages also answering 200 on retry), one transient
+GitHub 429 that resolved on retry, and one connection failure for the ImageNet official site (which is
+supplemented by its arXiv paper source and flagged for manual verification).
+
+**Licensing, openness and lifecycle findings:** P7 distinguishes open-source software from
+open-weight models and hosted APIs. Open-weight licences include custom terms (Llama Community
+License, Gemma Terms of Use, Stable Diffusion OpenRAIL/Community licences) and permissive licences
+(Mistral/Qwen/OLMo/SmolLM and many Phi releases under Apache-2.0/MIT, Whisper/CLIP under MIT, Mamba
+under Apache-2.0); model weights and training data are documented separately from code licences.
+Local inference, self-hosted serving, proprietary/free hardware SDKs (CUDA, Metal, JetPack,
+Qualcomm AI Hub tooling) and commercial SaaS/enterprise editions are distinguished. Copyleft/free
+tooling (ComfyUI GPL-3.0, AUTOMATIC1111 AGPL-3.0, Essentia AGPL-3.0, current Piper GPL-3.0 vs
+archived MIT) and dual/commercial offerings (Ultralytics AGPL/enterprise, E2B/Daytona/Portkey/Zep)
+are explicit. Dataset entries document provenance, access and restrictions (LAION metadata vs linked
+images, LibriSpeech CC-BY-4.0, Common Voice CC0, COCO annotations vs image licences, ImageNet
+research/non-commercial terms, Dolma ODC-BY upstream rights) and standards/governance terms (NIST
+public domain, ISO paywalled standards, OWASP CC-BY-SA, MITRE ATLAS data Apache-2.0, EU legislation).
+Apache MXNet and Demucs are marked discontinued/archived.
+
 ### 1.2 Tracks content
 
 | Item | File | Size | Blocks | Notes |
@@ -706,22 +768,24 @@ These are citations, not runtime dependencies. No link-rot check is currently au
 1. **Learning content**, not rendering capability, remains the largest gap: Digital Fundamentals,
    Programming Foundations, Operating Systems & Linux, Computer Networking and Cloud & Infrastructure
    are complete (52 lessons), but eight curriculum Tracks are planned.
-2. **Library coverage gaps** now center on advanced semiconductor manufacturing/foundry/safety/PDK/
-   IP ecosystems, utility-scale EMT/market/real-time SCADA/DCS/edge devices, specialist geology/
-   mining/geophysics/hydrogeology commercial suites, niche engineering data repositories, regulatory/
-   safety standards beyond public summaries and long-tail proprietary tools. P6 now covers enterprise
-   databases and operations, industrial SCADA/HMI/PLC/DCS/OPC UA/fieldbus/OT security, IC EDA/
-   verification/open PDKs, power/renewable/storage/building-energy/power-electronics simulation,
-   geology/mining/geophysics, hydrogeology/hydrology, GNSS/geodesy/surveying and cross-domain
-   engineering data; long-tail candidates intentionally omitted for lack of sufficient verification
-   sources should be added only with reliable official documentation.
+2. **Library coverage gaps** now center on remaining AI gaps (additional frontier/multimodal model
+   families, vendor NPU/accelerator toolchains, large-scale distributed inference/agent operations,
+   formal assurance/certification and additional multilingual/domain datasets), advanced semiconductor
+   manufacturing/foundry/safety/PDK/IP ecosystems, utility-scale EMT/market/real-time SCADA/DCS/edge
+   devices, specialist geology/mining/geophysics/hydrogeology commercial suites, niche engineering
+   data repositories, regulatory/safety standards beyond public summaries and long-tail proprietary
+   tools. P7 now covers AI model families, agents/protocols, training/fine-tuning, inference/formats,
+   RAG, multimodal, edge acceleration, evaluation, security/governance, datasets and application
+   infrastructure; long-tail candidates intentionally omitted for lack of sufficient verification
+   sources should be added only with reliable official documentation. The agreed roadmap next turns to
+   P8 Life Sciences, Healthcare & Laboratory Informatics.
 3. **Exercises** appear across all five public Tracks (312 total: 17 in Digital Fundamentals, 65 in
    Programming Foundations, 76 in Operating Systems & Linux, 79 in Computer Networking and 75 in Cloud
    & Infrastructure); the widget laboratory remains development-only.
 4. **Media** is one SVG diagram in the hidden laboratory; most lessons use text, tables and code but
    no custom diagrams.
 5. **No progress model** or exported state format exists.
-6. **No compact catalog index** exists; the catalog fetches all 1,671 resource documents.
+6. **No compact catalog index** exists; the catalog fetches all 1,849 resource documents.
 7. **No repository license or formal contribution guide** exists yet.
 8. **386 undocumented reference targets** (404 reference pairs) remain in the Library graph (down from
    631 before the component curation), both a gap and a backlog.

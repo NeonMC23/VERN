@@ -1,6 +1,6 @@
 # VΞRN — Architecture
 
-**Scope:** the repository as of `e7b6a4e` (2026-11-27), audited 2026-12-10.  
+**Scope:** current repository after Library Expansion P7 (2026-12-17), originally audited at `e7b6a4e` (2026-11-27).
 **Status:** describes implemented code only. Planned work is in `ROADMAP.md`.
 
 ---
@@ -21,7 +21,7 @@ development.
 │      ├── assets/css/vern.css        design system               │
 │      ├── assets/js/vern-ui.js       nav, theme, header          │
 │      │                                                          │
-│      ├── Library page ──► library-catalog.js ──► 1,671 JSON entries │
+│      ├── Library page ──► library-catalog.js ──► 1,849 JSON entries │
 │      ├── Library route ─► library-builder.js ──► one JSON file  │
 │      └── Tracks page ───► tracks-*.js ─────────► tracks JSON    │
 │                                                                 │
@@ -70,7 +70,7 @@ development.
 │           └── tracks-app.js
 │
 ├── data/
-│   ├── library/*.json          Library source of truth (1,671 entries + 6 fixtures + generated index)
+│   ├── library/*.json          Library source of truth (1,849 entries + 6 fixtures + generated index)
 │   └── tracks/
 │       ├── index.json          Track/lesson manifest
 │       ├── digital-fundamentals/*.json
@@ -191,11 +191,11 @@ id, name, type, summary, tags, status, content, sources, last_verified
 
 `category` is the broad catalog classification (one of ten fixed values: `Operating System`,
 `Application`, `Browser`, `Extension`, `Website`, `Web Service`, `Web Tool`, `Web Technology`,
-`Standard`, `Component`) and is present in all 1,671 catalogued entries, although the builder does
+`Standard`, `Component`) and is present in all 1,849 catalogued entries, although the builder does
 not reject a document without it. `type` is the technical kind (`operating_system`, `application`,
 `browser`, `browser_extension`, `service`, `website`, `framework`, `project`, `technology`,
 `protocol`, `standard`, `component`). Entries with `type: "component"` use `category: "Component"`
-and carry a lowercase snake_case `component_type` (159 entries across 85 component types).
+and carry a lowercase snake_case `component_type` (192 entries across 100 component types).
 
 Optional fields: `platforms`, `license`, `components`, `relations`, `variants`, `links`, `articles`.
 Unknown top-level fields are still rendered generically.
@@ -365,6 +365,24 @@ values for protocol stacks, PDKs, power/energy/hydrology libraries, scientific d
 database driver libraries. Forty pre-P6 entries were enriched with P6 tags, context and cross-links;
 P6 entries were cross-linked to each other and existing workflows. The reverse index remains generated
 solely from `components` and `relations`.
+
+### 4.11 Artificial Intelligence & Intelligent Systems expansion (Library Expansion P7)
+
+Library Expansion P7 added 178 entries across 14 canonical AI tags (`ai-foundations-models`,
+`ai-agents-orchestration`, `ai-training-fine-tuning`, `ai-model-formats`, `ai-inference-serving`,
+`ai-rag-retrieval`, `ai-computer-vision`, `ai-audio-speech`, `ai-video-multimodal`,
+`ai-edge-acceleration`, `ai-evaluation-observability`, `ai-security-governance`,
+`ai-datasets-research`, `ai-app-infrastructure`) under the `ai` umbrella tag. P7 made **no** schema,
+category, type, status, validator, catalog UI/CSS, renderer or Tracks changes. It reused existing
+functional categories/types—including P5's `Standard` category for model formats/protocols/standards
+and governance/reference frameworks—and added 15 `component_type` values for model families,
+hardware/accelerator toolkits, edge runtimes/kernels, media/model-conversion libraries and related
+components. One hundred forty-three pre-P7 entries were enriched with P7 tags and cross-links (338 tag
+assignments and 757 related links); P7 entries were cross-linked to each other and to existing
+workflows. The reverse index remains generated solely from `components` and `relations` and now
+indexes 2,088 targets. Open-weight versus open-source licences, local versus hosted inference,
+proprietary/free hardware toolchains and dataset provenance/restrictions are recorded in content and
+sources rather than encoded as new schema fields.
 
 ---
 
@@ -567,7 +585,7 @@ There is no unit-test framework, no JSON Schema file, no HTML validator and no C
 | Trade-off | Consequence |
 | --- | --- |
 | Dynamic Library route via 404 fallback | Works without a build step; GitHub Pages returns HTTP 404 and crawlers skip it. |
-| Catalog fetches all JSON | Zero index duplication and instant local search; 1,671 requests and ~12.7 MB on first load. |
+| Catalog fetches all JSON | Zero index duplication and instant local search; 1,849 requests and ~13.8 MB on first load. |
 | No build step | Simple contribution model; no place to generate a compact index, sitemap or hashed assets. |
 | Google Fonts | Consistent typography with no font files in the repo; external request and CDN dependency. |
 | No persistence | Strong privacy default; no resume/progress experience yet. |

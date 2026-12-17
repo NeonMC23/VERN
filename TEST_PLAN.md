@@ -3,7 +3,7 @@
 **Purpose:** record the checks that matter for the public surface and the checks that still need a
 real browser session. This is not an automated test suite.
 
-**Last updated:** 2026-12-17 (Library Expansion P6 — Industrial Systems, Semiconductor Engineering, Energy & Earth Sciences)
+**Last updated:** 2026-12-17 (Library Expansion P7 — Artificial Intelligence & Intelligent Systems)
 
 ---
 
@@ -32,7 +32,7 @@ python3 scripts/build-pages.py
 git diff --check
 ```
 
-Expected current language-guard result: **1,671/1,671 entries rendered, 0 render errors, 0 detections,
+Expected current language-guard result: **1,849/1,849 entries rendered, 0 render errors, 0 detections,
 exit 0** (with 40/40 approved section labels under `--titles`). Expected library validation: **0
 errors**, 44 warnings (32 legacy HTTP source URLs, 11 descriptive-only relations and 1 aggregate
 warning for 404 unresolved reference pairs across 386 target IDs). `--strict-refs` intentionally
@@ -385,18 +385,37 @@ Manual checks still required are listed in §3.
 
 Manual checks still required are listed in §3.
 
+### Library Expansion P7 validation (2026-12-17)
+
+| Check | Result |
+| --- | --- |
+| Domain coverage | Pass — 178 new entries (145 resources, 33 components) across 14 canonical P7 tags: foundations/models 12, agents/orchestration 19, training/fine-tuning 18, model formats 4, inference/serving 8, RAG/retrieval 12, computer vision 16, audio/speech 11, video/multimodal 4, edge AI/acceleration 16, evaluation/observability 8, security/governance 27, datasets/research 14 and application infrastructure 9 |
+| Schema and catalog integrity | Pass — 1,849 entries (1,657 resources, 192 components), 1,849 catalog IDs with no duplicates/missing/unlisted non-test files; 1,856 JSON files; 192 components across 100 component types; all 178 new entries have at least two distinct official sources, licence and platform metadata |
+| Taxonomy audit | Pass — no new categories, types or statuses; reused existing functional categories/types (including P5 Standard for model formats, protocols, standards and governance frameworks); 14 canonical P7 tags + `ai` umbrella; 15 new component_type values; conventions documented in DEVELOPMENT.md |
+| Existing-entry enrichment | Pass — 143 pre-P7 entries enriched without duplication (P3 AI/ML, RAG, serving, vector-database, hubs, MLOps/evaluation and adjacent development/simulation resources); 338 tag assignments and 757 related links added |
+| Structured relationships | Pass — 1,124 new P7 outgoing relations (693 related, 431 alternative) resolve to catalogued IDs; with 757 anchor relations navigable relations rose 8,839→10,720 (plus 11 descriptive-only); reverse index regenerated with 2,088 targets and fresh; no new unresolved targets (404 pairs / 386 IDs unchanged) |
+| Sources and URLs | Pass — 401 new official sources (2.25 per new entry; 6,107 total; 3.3 avg per entry); initial sweep repaired broken/unreachable links and renamed projects; final 399-URL sweep returned 392 2xx and no 404/503, with five bot-protected 403s (three ISO pages, two W3C TR pages—W3C also 200 on retry), one transient GitHub 429 resolved on retry and one ImageNet official-site connection failure supplemented by its arXiv paper source and flagged |
+| Licensing, openness and lifecycle | Pass — open-weight vs open-source vs hosted distinctions (Llama/Gemma custom terms, Mistral/Qwen/OLMo/SmolLM/Phi MIT/Apache variants, Stable Diffusion custom/OpenRAIL, Whisper/CLIP/Mamba), proprietary/free hardware toolchains (CUDA/Metal/JetPack/Qualcomm), copyleft/dual/commercial tools (ComfyUI/A1111/Essentia/Piper, Ultralytics, E2B/Daytona/Portkey/Zep), dataset provenance/restrictions (LAION/LibriSpeech/Common Voice/COCO/ImageNet/Dolma) and standards terms documented; Apache MXNet and Demucs marked discontinued |
+| Library validation | Pass — `validate-library.py` exit 0: 1,849 entries, 192 components, 0 errors, 44 pre-existing warnings (32 legacy HTTP source URLs, 11 descriptive-only relations, 1 aggregate warning), 0 duplicate display names, 404 unresolved pairs / 386 IDs |
+| Language guard | Pass — `check-language.js --titles` exit 0: `CONFORME`, 1,849/1,849 rendered, 0 detections, 40 approved section labels |
+| Tracks regression | Pass — `validate-tracks.py` 0 errors / 0 warnings over 6 total / 5 public tracks and 52 public lessons; Tracks files unchanged |
+| Syntax and generated shells | Pass — all JS syntax checks and `py_compile` pass; `build-pages.py` reproduces the six generated shells byte-for-byte; `git diff --check` clean; dynamic counts updated to 1,849 |
+| Manual/browser coverage | Not run for the 1,849-row catalog or P7 entries; full browser interaction, visual, keyboard, console and loading-performance checks remain in §3 |
+
+Manual checks still required are listed in §3.
+
 ### Known visual-check limits
 
-The full 1,671-row catalog was **not** rendered in a real browser session after the P6 expansion. The
+The full 1,849-row catalog was **not** rendered in a real browser session after the P7 expansion. The
 pre-expansion 269-row baseline had its complete row markup and filter states serialized from the
 real renderer into static previews, and its search/filter/sort logic exercised against all 269
-documents in a Node DOM harness. The expanded 1,671-entry catalogue needs a fresh full-dataset
-browser/DOM harness pass, especially for the P6 industrial/energy/earth-science tags, filter panel,
-tag scrolling, relationship/backlink cards for standards and components, licence/lifecycle notes,
+documents in a Node DOM harness. The expanded 1,849-entry catalogue needs a fresh full-dataset
+browser/DOM harness pass, especially for the P7 AI tags, filter panel, tag scrolling,
+relationship/backlink cards for standards and components, licence/open-weight/dataset notes,
 long descriptions and source links, light/dark themes, mobile layouts, keyboard focus, console errors
 and loading/filtering performance.
 
-The 2,396-value tag filter deliberately uses a scrollable chip area; an in-filter text search is not
+The 2,643-value tag filter deliberately uses a scrollable chip area; an in-filter text search is not
 implemented yet.
 
 ## 3. Still to verify in a full browser session
@@ -405,11 +424,11 @@ These were not automated. They should be checked manually after deployment or be
 
 1. **Home call to action:** clicking “Start with Digital Fundamentals” opens the Digital Fundamentals
    track and the first lesson can be opened.
-2. **Library catalog:** all 1,671 rows render after loading; search, every filter group (including
-   Type and the new industrial/semiconductor/energy/earth-science tags and Standard category), every
+2. **Library catalog:** all 1,849 rows render after loading; search, every filter group (including
+   Type, the P7 AI tags and the industrial/semiconductor/energy/earth-science tags), every
    sort mode, active-filter removal, Clear filters, Clear all filters, the filter panel open/close
    state and the empty state behave correctly.
-3. **Tag filter:** scroll the 2,396-value list, select/remove a tag, and confirm the long licence chips’
+3. **Tag filter:** scroll the 2,643-value list, select/remove a tag, and confirm the long licence chips’
    tooltips reveal their full value.
 3a. **Expanded development catalogue (P1):** open representative entries across all 15 P1 subcategories
    (for example `rust`, `visual-studio-code`, `gitlab`, `cargo`, `pytest`, `dbeaver`, `mkdocs`,
@@ -435,7 +454,7 @@ These were not automated. They should be checked manually after deployment or be
    sources and many relationships (for example `directus`, `sentry`, `wordpress`, `mozilla-firefox`,
    `webflow`, `cloudflare-workers`, `axe-devtools`); verify source links, metadata, long text wrapping,
    light and dark themes, 390 px narrow viewport, keyboard navigation/visible focus, no browser
-   console errors, and measure catalogue load/filter responsiveness at 1,671 entries.
+   console errors, and measure catalogue load/filter responsiveness at 1,849 entries.
 3e. **Data/AI search and filters (P3):** search representative entries from all 15 P3 subcategories
    (for example PostgreSQL, DBeaver, Prisma, Apache Airflow, Polars, JupyterLab, Metabase, PyTorch,
    LangChain, llama.cpp, vLLM, Qdrant, Hugging Face Hub, MLflow, Apache Kafka) and filter by each P3
@@ -493,6 +512,27 @@ These were not automated. They should be checked manually after deployment or be
    Express, Oracle XE, Db2 Community, Ignition trial, commercial EDA/SCADA/energy/geology suites),
    dual-licence SOEM/OpenEMS, PDK/data licences and component backlinks on new components; test long
    P6 entries on mobile and both themes.
+3m. **AI search and filters (P7):** search representative entries from all 14 P7 canonical tags
+   (for example Llama, Mistral AI Models, LangGraph, Google ADK, PEFT, Axolotl, Safetensors, GGUF,
+   vLLM, FlashInfer, Docling, GraphRAG, FlashRank, OpenCV, Ultralytics, Diffusers, faster-whisper,
+   Piper, Coqui TTS, AnimateDiff, ExecuTorch, LiteRT, CUDA, ROCm, WebGPU, NVIDIA JetPack, LM
+   Evaluation Harness, Garak, PyRIT, NIST AI RMF, OWASP Top 10 for LLM Applications, LAION, LibriSpeech,
+   ComfyUI, Gradio, Streamlit, FastMCP) plus the `ai` umbrella and each P3 AI tag; test combined
+   search/filter states, active-chip removal, renamed entries (OGX, LiteRT Torch, NVIDIA Model
+   Optimizer, NVIDIA NeMo) and long tag/label wrapping.
+3n. **P7 relationships, licences and lifecycle:** verify relationship cards for Llama↔llama.cpp↔GGUF↔vLLM,
+   Transformers↔PEFT↔TRL↔Unsloth, LangGraph↔OpenAI Agents SDK↔Google ADK↔MCP↔FastMCP, Qdrant↔LightRAG↔
+   GraphRAG↔Ragas, Whisper↔faster-whisper↔whisper.cpp, CUDA↔ROCm↔Metal↔WebGPU↔WebNN,
+   MLflow↔W&B↔Langfuse↔Opik↔AgentOps, Garak↔PyRIT↔Giskard↔Guardrails AI↔Presidio and NIST AI RMF↔
+   ISO/IEC 42001↔MITRE ATLAS↔OWASP Top 10↔EU AI Act; check open-weight vs open-source/custom model
+   licence wording (Llama/Gemma/Stable Diffusion/Mistral/Phi), proprietary/free hardware toolchains,
+   dataset provenance/restriction notes (LAION, COCO, ImageNet, Common Voice, Dolma), discontinued
+   `apache-mxnet`/`demucs`, archived `demucs` and component backlinks on new components.
+3o. **P7 rendering and themes:** open long P7 entries and renamed/dataset/standards entries (for
+   example `llama-stack`, `tensorrt-modelopt`, `ai-edge-torch`, `nemo`, `laion`, `eu-ai-act`,
+   `openhands`, `vllm`) on desktop and 390 px mobile in both themes; verify sources,
+   metadata, relationship cards, long prose/tables wrapping, keyboard focus and no console errors.
+
 4. **Library heading outline:** catalog rows are `h2` and the filter controls do not introduce a
    skipped heading.
 5. **Tracks list:** exactly five public tracks appear; Digital Fundamentals shows six lessons,
@@ -563,5 +603,5 @@ These were not automated. They should be checked manually after deployment or be
 - Automated unit or integration tests.
 - Automated external citation link checking (P2 source URLs were checked ad hoc; no ongoing link checker).
 - Full screen-reader certification.
-- Performance measurement of the 1,671-document catalog fetch.
+- Performance measurement of the 1,849-document catalog fetch.
 - Progress persistence or completion tracking.

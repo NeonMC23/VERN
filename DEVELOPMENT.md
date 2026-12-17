@@ -203,6 +203,43 @@ libraries, PDKs, commercial tools, open datasets and hosted services. Relationsh
 and workflow ecosystems. Asset/data resources document per-dataset or per-item licences, attribution,
 registration and redistribution terms rather than treating free access as open source.
 
+### Artificial intelligence and intelligent-systems conventions (Library Expansion P7)
+
+Library Expansion P7 added 178 new entries and enriched 143 pre-P7 entries with tags and
+relationships rather than duplicating them; the catalogue grew from 1,671 to 1,849 entries (1,657
+resources, 192 components). P7 made **no new category, type, status, schema or validator changes**:
+existing functional categories and types cover AI resources, with `Standard` (introduced by P5) used
+for model formats, protocols, standards and governance/reference frameworks, `Component` for model
+families and technical building blocks, and `Application`/`Website`/`Web Service` for tools, data
+portals and hosted services. The five existing statuses cover active/maintained/experimental/
+discontinued/deprecated offerings, and `component_type` carries granular component roles through 15
+new values (`audio_model_family`, `deep_learning_framework`, `edge_ai_platform`,
+`edge_inference_runtime`, `embedded_kernel_library`, `foundation_model_family`, `gpu_computing_api`,
+`gpu_computing_toolkit`, `inference_kernel_library`, `media_io_library`, `model_conversion_library`,
+`model_optimization_library`, `tensor_library`, `video_model_family`, `vision_model_family`).
+
+P7 entries carry the `ai` umbrella tag plus one or more canonical AI tags (existing P3 entries were
+also enriched with `ai` and relevant canonical tags):
+
+`ai-foundations-models`, `ai-agents-orchestration`, `ai-training-fine-tuning`, `ai-inference-serving`,
+`ai-model-formats`, `ai-rag-retrieval`, `ai-computer-vision`, `ai-audio-speech`, `ai-video-multimodal`,
+`ai-edge-acceleration`, `ai-evaluation-observability`, `ai-security-governance`, `ai-datasets-research`,
+`ai-app-infrastructure`.
+
+Subject-domain categories such as `AI`, `LLM`, `Models`, `Agents` or `Hardware`, new types such as
+`model`/`dataset`/`benchmark`/`accelerator`, and new statuses were rejected for the same
+functional-axis/backward-compatibility reasons as P4–P6. Model families, model formats, inference
+engines, hardware toolchains, benchmark suites, governance frameworks and datasets are distinguished
+through category/type, `component_type`, tags, sources and relationships; relationships use existing
+`related`/`alternative` conventions, with no new relationship types added. Open-weight models are not
+described as OSI open-source software merely because weights are downloadable; software licences,
+model/weight licences, dataset terms and hardware support claims are recorded separately and only
+when verified. Dataset entries document provenance, consent/privacy, licence and redistribution
+restrictions, and standards/governance entries are reference frameworks rather than software tools.
+Source URLs use official documentation/repositories (at least two distinct sources per new entry);
+dead/unreachable links were replaced with verified official alternatives, renamed projects were
+updated and remaining bot-protected or unreachable sources are documented as caveats.
+
 ### Section headings (`SECTION_TITLES`)
 
 `content` keys are structural: they are quoted by the audits under `research/verify/` and the
@@ -546,13 +583,13 @@ not part of what a visitor sees, so they are not scanned. Nothing is written: th
 input file it reads before and after, and reports a mismatch instead of staying quiet.
 
 ```bash
-node scripts/check-language.js                    # 1,671 catalogued entries, no options needed
+node scripts/check-language.js                    # 1,849 catalogued entries, no options needed
 node scripts/check-language.js --titles           # also the section-label register
 node scripts/check-language.js --only debian      # one resource
 node scripts/check-language.js --help             # options and documented limits
 ```
 
-The current expected result is `CONFORME` with 1,671/1,671 entries rendered. The count grows when an
+The current expected result is `CONFORME` with 1,849/1,849 entries rendered. The count grows when an
 entry is added to `LIBRARY_RESOURCES`.
 
 | State | Exit code | Meaning |
