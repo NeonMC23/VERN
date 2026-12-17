@@ -934,7 +934,26 @@ var LIBRARY_RESOURCES = [
   "liquibase",
   "atlas",
   "goose",
-  "dbmate"
+  "dbmate",
+  "apache-airflow",
+  "dagster",
+  "prefect",
+  "kestra",
+  "flyte",
+  "argo-workflows",
+  "temporal",
+  "mage",
+  "luigi",
+  "apache-nifi",
+  "airbyte",
+  "meltano",
+  "singer",
+  "dlt",
+  "fivetran",
+  "pentaho-data-integration",
+  "apache-hop",
+  "dbt",
+  "sqlmesh"
 ];
 
 (function () {
