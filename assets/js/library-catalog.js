@@ -1865,7 +1865,21 @@ var LIBRARY_RESOURCES = [
   "llama-stack",
   "portkey-gateway",
   "xgrammar",
-  "fastmcp"
+  "fastmcp",
+  "biopython",
+  "bioconductor",
+  "galaxy",
+  "nextflow",
+  "snakemake",
+  "nf-core",
+  "common-workflow-language",
+  "biotite",
+  "pysam-bio",
+  "scikit-bio",
+  "scanpy",
+  "seurat",
+  "deseq2",
+  "edger"
 ];
 
 (function () {
