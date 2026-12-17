@@ -834,7 +834,26 @@ var LIBRARY_RESOURCES = [
   "testing-library",
   "testcafe",
   "percy",
-  "storybook-test-runner"
+  "storybook-test-runner",
+  "cloudflare-pages",
+  "vercel",
+  "netlify",
+  "github-pages",
+  "gitlab-pages",
+  "firebase-hosting",
+  "aws-amplify",
+  "render",
+  "railway",
+  "flyio",
+  "deno-deploy",
+  "digitalocean-app-platform",
+  "azure-static-web-apps",
+  "surge",
+  "coolify",
+  "dokku",
+  "caprover",
+  "caddy",
+  "traefik"
 ];
 
 (function () {
