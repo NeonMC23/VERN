@@ -1292,7 +1292,22 @@ var LIBRARY_RESOURCES = [
   "lottie-web",
   "toon-boom-harmony",
   "adobe-animate",
-  "tvpaint"
+  "tvpaint",
+  "obs-studio",
+  "streamlabs-desktop",
+  "xsplit-broadcaster",
+  "vmix",
+  "wirecast",
+  "camtasia",
+  "simplescreenrecorder",
+  "peek",
+  "screentogif",
+  "ndi-tools",
+  "casparcg",
+  "mediamtx",
+  "owncast",
+  "vlc",
+  "peertube"
 ];
 
 (function () {
