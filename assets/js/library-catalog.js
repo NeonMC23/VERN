@@ -1667,7 +1667,17 @@ var LIBRARY_RESOURCES = [
   "epa-swmm",
   "tuflow",
   "wrf-hydro",
-  "usgs-water-data"
+  "usgs-water-data",
+  "rtklib",
+  "gnss-sdr",
+  "csrs-ppp",
+  "auspos",
+  "opus",
+  "itrf",
+  "igs",
+  "trimble-business-center",
+  "leica-infinity",
+  "autodesk-civil-3d"
 ];
 
 (function () {
