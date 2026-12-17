@@ -1085,7 +1085,26 @@ var LIBRARY_RESOURCES = [
   "baseten",
   "modal",
   "runpod",
-  "inferless"
+  "inferless",
+  "qdrant",
+  "milvus",
+  "weaviate",
+  "chroma",
+  "lancedb",
+  "faiss",
+  "hnswlib",
+  "pgvector",
+  "elasticsearch",
+  "opensearch",
+  "vespa",
+  "typesense",
+  "meilisearch",
+  "pinecone",
+  "zilliz-cloud",
+  "sentence-transformers",
+  "fastembed",
+  "tei",
+  "flagembedding"
 ];
 
 (function () {
