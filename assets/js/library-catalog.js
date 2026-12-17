@@ -1984,7 +1984,18 @@ var LIBRARY_RESOURCES = [
   "ecdc",
   "oecd-health",
   "eurostat-health",
-  "world-bank-health"
+  "world-bank-health",
+  "pubchem",
+  "chembl",
+  "drugbank",
+  "bindingdb",
+  "zinc",
+  "chebi",
+  "open-targets",
+  "human-protein-atlas",
+  "physionet",
+  "dryad",
+  "dataverse"
 ];
 
 (function () {
