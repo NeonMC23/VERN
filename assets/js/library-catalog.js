@@ -859,7 +859,21 @@ var LIBRARY_RESOURCES = [
   "libredirect",
   "wxt",
   "plasmo",
-  "web-ext"
+  "web-ext",
+  "speedcurve",
+  "calibre",
+  "debugbear",
+  "sentry",
+  "glitchtip",
+  "opentelemetry",
+  "grafana-faro",
+  "highlight-io",
+  "umami",
+  "plausible",
+  "matomo",
+  "posthog",
+  "ackee",
+  "goatcounter"
 ];
 
 (function () {
