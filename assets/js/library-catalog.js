@@ -730,7 +730,26 @@ var LIBRARY_RESOURCES = [
   "gin",
   "echo-framework",
   "actix-web",
-  "axum"
+  "axum",
+  "wordpress",
+  "drupal",
+  "joomla",
+  "ghost",
+  "strapi",
+  "directus",
+  "payload",
+  "sanity",
+  "contentful",
+  "storyblok",
+  "tinacms",
+  "decap-cms",
+  "keystone",
+  "webflow",
+  "framer",
+  "wix",
+  "squarespace",
+  "grav",
+  "publii"
 ];
 
 (function () {
