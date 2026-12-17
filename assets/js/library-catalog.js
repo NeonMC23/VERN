@@ -1677,7 +1677,15 @@ var LIBRARY_RESOURCES = [
   "igs",
   "trimble-business-center",
   "leica-infinity",
-  "autodesk-civil-3d"
+  "autodesk-civil-3d",
+  "cantera",
+  "coolprop",
+  "openmc",
+  "materials-project",
+  "crystallography-open-database",
+  "nist-chemistry-webbook",
+  "hydroshare",
+  "pangaea"
 ];
 
 (function () {
