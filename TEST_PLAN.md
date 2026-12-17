@@ -3,7 +3,7 @@
 **Purpose:** record the checks that matter for the public surface and the checks that still need a
 real browser session. This is not an automated test suite.
 
-**Last updated:** 2026-12-17 (Library Expansion P3 — Data, Databases & AI/ML)
+**Last updated:** 2026-12-17 (Library Expansion P4 — Creative & Media Production)
 
 ---
 
@@ -32,10 +32,10 @@ python3 scripts/build-pages.py
 git diff --check
 ```
 
-Expected current language-guard result: **1,147/1,147 entries rendered, 0 render errors, 0 detections,
+Expected current language-guard result: **1,322/1,322 entries rendered, 0 render errors, 0 detections,
 exit 0** (with 40/40 approved section labels under `--titles`). Expected library validation: **0
 errors**, 44 warnings (32 legacy HTTP source URLs, 11 descriptive-only relations and 1 aggregate
-warning for 405 unresolved reference pairs across 387 target IDs). `--strict-refs` intentionally
+warning for 404 unresolved reference pairs across 386 target IDs). `--strict-refs` intentionally
 fails while any target remains undocumented. Expected Tracks validation: **0 errors, 0 warnings**,
 6 total tracks (5 public / 52 lessons, plus the hidden widget laboratory).
 
@@ -157,7 +157,7 @@ fails while any target remains undocumented. Expected Tracks validation: **0 err
 | Foundational resources added | Pass — `http`, `tls`, `dns`, `git`, `openssh` |
 | `scripts/build-library-relations.py` | Pass — `_relations.json` indexes 536 targets |
 | `scripts/validate-library.py` | Pass — 0 errors; checks JSON, required fields, IDs, category/type enums, component metadata, duplicates, source URLs, references, reverse index and generated internal routes |
-| `scripts/validate-library.py --strict-refs` | Expected failure — 393 undocumented targets remain inert (vendor-specific/one-off policy) |
+| `scripts/validate-library.py --strict-refs` | Expected failure — 386 undocumented targets remain inert (vendor-specific/one-off policy) |
 | Catalog DOM harness | Pass — 261 rows render, 54 Component rows, Type filter OR logic, category filter, active chips, search, clear-all, empty state, category/type labels |
 | Component builder harness | Pass — systemd page renders metadata, related component links (`systemd-boot`, etc.) and backlinks (`arch-linux`, `fedora`, …); gecko renders browser backlinks and SpiderMonkey relation |
 | Resource builder harness | Pass — Firefox page links to Gecko and SpiderMonkey components; category/type metadata present |
@@ -328,17 +328,36 @@ Manual checks still required are listed in §3.
 
 Manual checks still required are listed in §3.
 
+### Library Expansion P4 validation (2026-12-17)
+
+| Check | Result |
+| --- | --- |
+| Discipline coverage | Pass — 175 new entries across 9 P4 disciplines (24 image editing/photography, 20 entries carrying vector/publishing/typography/colour, 23 new video entries tagged, 25 new audio entries tagged, 20 new 3D entries tagged, 20 animation/pixel art, 15 streaming/capture, 22 asset repositories/resources, 19 asset management); 13 entries carry two justified P4 tags (tag sum 188 across 175 entries) |
+| Schema and catalog integrity | Pass — 1,322 entries (1,221 resources, 101 components), 1,322 catalog IDs with no duplicates/missing/unlisted non-test files; 1,329 JSON files; no schema/category/type/status changes; all 175 new entries have at least two distinct official sources, licence and platform metadata |
+| Existing-entry enrichment | Pass — 20 existing entries touched without duplication: 9 pre-P4 anchors (PipeWire/RenderDoc tagged and linked; Figma, Penpot, Adobe XD, Sketch, Lunacy, Zeroheight and Storybook cross-linked) plus 11 earlier P4 entries given a second discipline tag/cross-links |
+| Structured relationships | Pass — 799 new outgoing relations (356 alternative, 443 related) resolve to catalogued IDs; enrichment added 24 more; total navigable relations 6,390; reverse index regenerated with 1,568 targets and fresh; no new unresolved targets (legacy unresolved references fell 405/387 to 404/386) |
+| Sources and URLs | Pass — 435 new official sources (2.49 per new entry; 4,880 total); HTTP sweep of 433 unique new URLs plus candidate replacements, dead/bot-blocked docs/home links repaired across 22 entries (including second sources for material-maker and sox); transient failures cleared on retry; bot-protected endpoints returned 403/429 while live |
+| Licensing and asset accuracy | Pass — open source/source-available/proprietary/freemium/hosted distinctions recorded (Affinity Canva free proprietary app, Aseprite EULA source-available, Pimcore POCL, Streamlabs GPL core + proprietary services, ResourceSpace BSD-style + trademark clause, Fontshare ITF free licence, Rive SaaS + open runtimes, NDI freeware); asset repositories document per-item licences/attribution/redistribution (OpenGameArt mixed, Freesound CC0/CC-BY/CC-BY-NC, BBC RemArc non-commercial, Unsplash/Pexels/Pixabay not CC0, Free Music Archive mixed, Incompetech CC BY, Adobe Fonts subscription, Font Awesome mixed, Sketchfab/BlenderKit/Textures.com proprietary); Olive experimental, Peek maintained |
+| Taxonomy audit | Pass — retained 9 categories, existing types and 5 statuses; rejected new Creative/Media category, asset_repository type and archived/beta statuses; documented P4 conventions in DEVELOPMENT.md; validator/UI unchanged |
+| Library validation | Pass — `validate-library.py` exit 0: 1,322 entries, 101 components, 0 errors, 44 warnings (32 legacy HTTP source URLs, 11 descriptive-only relations, 1 aggregate warning), 0 duplicate display names, 404 unresolved pairs / 386 IDs |
+| Language guard | Pass — `check-language.js --titles` exit 0: `CONFORME`, 1,322/1,322 rendered, 0 detections, 40 approved section labels |
+| Tracks regression | Pass — `validate-tracks.py` 0 errors / 0 warnings over 6 total / 5 public tracks and 52 public lessons; Tracks files unchanged |
+| Syntax and generated shells | Pass — all JS syntax checks and `py_compile` pass; `build-pages.py` reproduces the six generated shells byte-for-byte; `git diff --check` clean; dynamic counts updated to 1,322 |
+| Manual/browser coverage | Not run for the 1,322-row catalog; full browser interaction, visual, keyboard, console and loading-performance checks remain in §3 |
+
+Manual checks still required are listed in §3.
+
 ### Known visual-check limits
 
-The full 1,147-row catalog was **not** rendered in a real browser session after the P3 expansion. The
+The full 1,322-row catalog was **not** rendered in a real browser session after the P4 expansion. The
 pre-expansion 269-row baseline had its complete row markup and filter states serialized from the
 real renderer into static previews, and its search/filter/sort logic exercised against all 269
-documents in a Node DOM harness. The expanded 1,147-entry catalogue needs a fresh full-dataset
-browser/DOM harness pass, especially for the new data/AI tags, filter panel, tag scrolling, database/
-AI relationship and backlink cards, licence/status notes, long descriptions and source links,
+documents in a Node DOM harness. The expanded 1,322-entry catalogue needs a fresh full-dataset
+browser/DOM harness pass, especially for the new creative/media tags, filter panel, tag scrolling,
+creative relationship and backlink cards, licence/asset notes, long descriptions and source links,
 light/dark themes, mobile layouts, keyboard focus, console errors and loading/filtering performance.
 
-The 1,697-value tag filter deliberately uses a scrollable chip area; an in-filter text search is not
+The 1,946-value tag filter deliberately uses a scrollable chip area; an in-filter text search is not
 implemented yet.
 
 ## 3. Still to verify in a full browser session
@@ -347,10 +366,10 @@ These were not automated. They should be checked manually after deployment or be
 
 1. **Home call to action:** clicking “Start with Digital Fundamentals” opens the Digital Fundamentals
    track and the first lesson can be opened.
-2. **Library catalog:** all 1,147 rows render after loading; search, every filter group (including
-   Type and the new data/AI subcategory tags), every sort mode, active-filter removal, Clear
+2. **Library catalog:** all 1,322 rows render after loading; search, every filter group (including
+   Type and the new creative/media subcategory tags), every sort mode, active-filter removal, Clear
    filters, Clear all filters, the filter panel open/close state and the empty state behave correctly.
-3. **Tag filter:** scroll the 1,697-value list, select/remove a tag, and confirm the long licence chips’
+3. **Tag filter:** scroll the 1,946-value list, select/remove a tag, and confirm the long licence chips’
    tooltips reveal their full value.
 3a. **Expanded development catalogue (P1):** open representative entries across all 15 P1 subcategories
    (for example `rust`, `visual-studio-code`, `gitlab`, `cargo`, `pytest`, `dbeaver`, `mkdocs`,
@@ -376,7 +395,7 @@ These were not automated. They should be checked manually after deployment or be
    sources and many relationships (for example `directus`, `sentry`, `wordpress`, `mozilla-firefox`,
    `webflow`, `cloudflare-workers`, `axe-devtools`); verify source links, metadata, long text wrapping,
    light and dark themes, 390 px narrow viewport, keyboard navigation/visible focus, no browser
-   console errors, and measure catalogue load/filter responsiveness at 1,147 entries.
+   console errors, and measure catalogue load/filter responsiveness at 1,322 entries.
 3e. **Data/AI search and filters (P3):** search representative entries from all 15 P3 subcategories
    (for example PostgreSQL, DBeaver, Prisma, Apache Airflow, Polars, JupyterLab, Metabase, PyTorch,
    LangChain, llama.cpp, vLLM, Qdrant, Hugging Face Hub, MLflow, Apache Kafka) and filter by each P3
@@ -396,6 +415,21 @@ These were not automated. They should be checked manually after deployment or be
    source-available/custom licence notes render clearly on long entries such as `sentry`, `dify`,
    `open-webui`, `arize-phoenix`, `soda-core`, `materialize`, `mongodb`, `redis`, `cockroachdb` and
    `bentoml`.
+3g. **Creative/media search and filters (P4):** search representative entries from all 9 P4
+   disciplines (for example GIMP, Inkscape, Kdenlive, Audacity, Blender, Aseprite, OBS Studio,
+   Poly Haven, Adobe Bridge) and filter by each P4 tag (`creative-image-editing`,
+   `creative-vector-publishing`, `creative-video-production`, `creative-audio-production`,
+   `creative-3d-rendering`, `creative-animation-pixel-art`, `creative-streaming-capture`,
+   `creative-assets-resources`, `creative-asset-management`); test combined search/filter states,
+   active-chip removal and the `creative` umbrella tag.
+3h. **Creative relationships, licences and assets:** verify relationship cards for GIMP↔Krita↔Photoshop,
+   Inkscape↔Illustrator↔Affinity, Kdenlive↔Shotcut↔Resolve, Audacity↔Ardour↔REAPER, Blender↔Maya↔Cinema 4D,
+   Aseprite↔LibreSprite↔Pixelorama, OBS↔Streamlabs, Poly Haven↔ambientCG and ResourceSpace↔Pimcore↔Nuxeo;
+   confirm `olive` shows experimental and `peek` maintained, source-available EULA/POCL notes render on
+   `aseprite`/`pimcore`, asset repository entries show per-asset licence/attribution distinctions
+   (OpenGameArt, Freesound, BBC Sound Effects, Unsplash, Pexels, Pixabay, Font Awesome, Adobe Fonts),
+   and reverse-index backlinks work for new components (Lottie, OpenTimelineIO, Fontconfig, Little CMS,
+   JACK, MLT, Lucide, Font Awesome).
 4. **Library heading outline:** catalog rows are `h2` and the filter controls do not introduce a
    skipped heading.
 5. **Tracks list:** exactly five public tracks appear; Digital Fundamentals shows six lessons,
@@ -466,5 +500,5 @@ These were not automated. They should be checked manually after deployment or be
 - Automated unit or integration tests.
 - Automated external citation link checking (P2 source URLs were checked ad hoc; no ongoing link checker).
 - Full screen-reader certification.
-- Performance measurement of the 1,147-document catalog fetch.
+- Performance measurement of the 1,322-document catalog fetch.
 - Progress persistence or completion tracking.

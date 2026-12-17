@@ -1,6 +1,6 @@
 # VΞRN — Resource Inventory
 
-**Snapshot:** 2026-12-17, `main` after Library Expansion P3 (Data, Databases & AI/ML).
+**Snapshot:** 2026-12-17, `main` after Library Expansion P4 (Creative & Media Production).
 
 This is an inventory of what can be reused. Before proposing a new dependency, asset or content
 format, check whether an equivalent already exists here.
@@ -13,26 +13,26 @@ format, check whether an equivalent already exists here.
 
 | Measure | Value |
 | --- | --- |
-| Catalogued entries | 1,147 (1,054 resources + 93 components) |
-| JSON files in `data/library/` | 1,154 (1,147 catalogued + 6 test fixtures + generated `_relations.json`) |
-| Total size | ~9.0 MB of catalogued JSON |
-| Average sections per entry | 13.3 (max 25) |
-| Average sources per entry | 3.9 (none has zero) |
+| Catalogued entries | 1,322 (1,221 resources + 101 components) |
+| JSON files in `data/library/` | 1,329 (1,322 catalogued + 6 test fixtures + generated `_relations.json`) |
+| Total size | ~10.2 MB of catalogued JSON |
+| Average sections per entry | 13.2 (max 25) |
+| Average sources per entry | 3.7 (none has zero) |
 | Verified date range | 2026-09-19 → 2026-12-17 |
-| Entries with a category | 1,147 / 1,147 |
-| Entries with all required fields | 1,147 / 1,147 |
-| Licences recorded | 1,076 / 1,147 |
-| Platforms recorded | 1,060 / 1,147 |
+| Entries with a category | 1,322 / 1,322 |
+| Entries with all required fields | 1,322 / 1,322 |
+| Licences recorded | 1,251 / 1,322 |
+| Platforms recorded | 1,235 / 1,322 |
 
 **By catalog category**
 
 | Category | Count |
 | --- | --- |
-| Application | 659 |
-| Web Service | 147 |
+| Application | 800 |
+| Web Service | 157 |
 | Operating System | 110 |
-| Component | 93 |
-| Website | 54 |
+| Component | 101 |
+| Website | 70 |
 | Extension | 28 |
 | Browser | 24 |
 | Web Tool | 21 |
@@ -42,11 +42,11 @@ format, check whether an equivalent already exists here.
 
 | Type | Count |
 | --- | --- |
-| application | 673 |
-| service | 152 |
+| application | 814 |
+| service | 162 |
 | operating_system | 109 |
-| component | 93 |
-| website | 51 |
+| component | 101 |
+| website | 67 |
 | browser_extension | 28 |
 | browser | 24 |
 | standard | 7 |
@@ -54,31 +54,35 @@ format, check whether an equivalent already exists here.
 | protocol | 4 |
 | framework | 1 |
 
-**Component kinds:** 93 components across 50 `component_type` values: `runtime` (11),
+**Component kinds:** 101 components across 57 `component_type` values: `runtime` (11),
 `package_manager` (5), `interpreter` (5), `init_system` (4), `browser_engine` (4),
-`desktop_environment` (4), `javascript_engine` (3), `compiler_toolchain` (3), `toolchain` (3), ten
+`desktop_environment` (4), `javascript_engine` (3), `compiler_toolchain` (3), `toolchain` (3), eleven
 kinds with 2 entries each (`web_engine`, `application_format`, `boot_loader`, `filesystem`, `library`,
-`display_manager`, `security_module`, `hypervisor`, `system_installer`, `sdk`) and 31 single-entry
-kinds (P3 added `protocol_sdk` for Model Context Protocol SDKs).
+`display_manager`, `security_module`, `hypervisor`, `system_installer`, `sdk`, `icon_library`) and 37
+single-entry kinds. P3 added `protocol_sdk` for Model Context Protocol SDKs; P4 added 7 kinds
+(`animation_runtime`, `audio_server`, `color_management_library`, `font_library`, `icon_library`,
+`media_framework`, `media_interchange_library`).
 
-**Status values:** `active` 1,125, `discontinued` 13, `experimental` 4, `maintained` 5. Discontinued
+**Status values:** `active` 1,298, `discontinued` 13, `experimental` 5, `maintained` 6. Discontinued
 entries include P3 historical/retired products (Flowise, Neptune.ai, Amundsen, Papers with Code,
 TorchServe), P2 Highlight.io and P1 tools (Phabricator, JetBrains Fleet, JetBrains Space, Gitpod
-Classic) alongside pre-existing discontinued entries. Experimental entries include P3 PowerInfer and
-P2 Ladybird/Servo/LibWeb; maintained entries include Luigi, Apache Hadoop, Adobe XD, tota11y and
-pre-existing Gogs.
+Classic) alongside pre-existing discontinued entries. Experimental entries include P4 Olive, P3
+PowerInfer and P2 Ladybird/Servo/LibWeb; maintained entries include P4 Peek, Luigi, Apache Hadoop,
+Adobe XD, tota11y and pre-existing Gogs.
 
-**Most common section keys:** `introduction` (1,147), `verdict` (1,101), `what_is_it` (1,087),
-`who_is_it_for`/`who_is_it_not_for` (1,084 each), `advantages`/`disadvantages` (1,038 each),
-`how_it_works` (942), with legacy editorial sections retained across the original corpus.
+**Most common section keys:** `introduction` (1,322), `verdict` (1,276), `what_is_it` (1,262),
+`who_is_it_for`/`who_is_it_not_for` (1,259 each), `advantages`/`disadvantages` (1,213 each),
+`how_it_works` (1,117), `key_capabilities`/`ecosystem_and_integrations`/`compatibility_and_platforms`/
+`licensing_and_business_model` (1,053 each), with legacy editorial sections retained across the
+original corpus.
 
-**Reference graph:** 6,220 component/relation references: 642 `components` entries and 5,567
-navigable `relations` entries (plus 11 descriptive-only relations without an ID). 5,804 resolve to a
-catalogued entry; 405 target 387 undocumented IDs. The curated 93 components cover the reusable core;
+**Reference graph:** 7,043 component/relation references: 642 `components` entries, 6,390 navigable
+`relations` entries and 11 descriptive-only relations without an ID. 6,628 resolve to a catalogued
+entry; 404 target 386 undocumented IDs. The curated 101 components cover the reusable core;
 vendor-specific one-off names remain inert rather than becoming stubs.
 
 **Reverse index:** `data/library/_relations.json` is generated from canonical relationships and
-currently indexes 1,402 targets for component backlinks. It is not hand-edited.
+currently indexes 1,568 targets for component backlinks. It is not hand-edited.
 
 **Legacy data conventions:** 37 `relations` entries use the historical `type` key instead of the
 canonical `relation` key. The 11 relations without an ID remain descriptive-only and non-navigable
@@ -232,6 +236,63 @@ compatibility and hardware/deployment constraints are stated with explicit cavea
 universal compatibility claims. Serving coverage distinguishes vLLM/SGLang/TGI/TensorRT-LLM/Triton,
 Kubernetes/autoscaling stacks (KServe, Ray Serve, llm-d, Dynamo), BentoML/OpenLLM/MLServer and managed
 GPU clouds (Baseten, Modal, RunPod, Inferless).
+
+### 1.1.4 Creative & Media Production catalogue (Library Expansion P4)
+
+Library Expansion P4 added **175 new entries** across 9 creative/media disciplines, bringing the
+Library to **1,322 entries** (1,221 resources and 101 components). Thirteen new entries carry two
+justified P4 discipline tags, so tag counts sum to 188 across 175 unique entries. Existing entries
+were enriched instead of duplicated: 9 pre-P4 anchors (PipeWire and RenderDoc with P4 tags/workflow
+links; Figma, Penpot, Adobe XD, Sketch, Lunacy, Zeroheight and Storybook with design cross-links)
+plus 11 earlier P4 entries given a second discipline tag or cross-links (digiKam, PhotoPrism, Immich,
+ExifTool, MediaInfo, DisplayCAL, Argyll CMS, Little CMS, FontBase, Fontconfig and Adobe Photoshop).
+The umbrella tag `creative` covers 177 entries (175 new plus PipeWire and RenderDoc). No schema
+change was required; P4 retained the nine categories, technical types and five status values after
+a documented taxonomy audit.
+
+| Discipline | Canonical tag | New entries tagged | Total entries with tag |
+| --- | --- | ---: | ---: |
+| Image editing and photography | `creative-image-editing` | 24 | 24 |
+| Vector, publishing, typography and colour | `creative-vector-publishing` | 20 | 20 |
+| Video production and post-production | `creative-video-production` | 23 | 24 |
+| Audio production and sound design | `creative-audio-production` | 25 | 26 |
+| 3D creation, rendering and animation | `creative-3d-rendering` | 20 | 21 |
+| 2D animation, motion graphics and pixel art | `creative-animation-pixel-art` | 20 | 20 |
+| Streaming, recording and media capture | `creative-streaming-capture` | 15 | 15 |
+| Creative assets, fonts and media resources | `creative-assets-resources` | 22 | 22 |
+| Creative asset management and interchange | `creative-asset-management` | 19 | 19 |
+
+**Multi-subcategory tagging:** thirteen new entries carry two P4 discipline tags: Krita (image
+editing + animation/pixel art), Affinity (image editing + vector/publishing), digiKam, PhotoPrism,
+Immich and ExifTool (image editing + asset management), Fontconfig, FontBase, DisplayCAL, Argyll CMS
+and Little CMS (vector/publishing + asset management), FFmpeg (video + audio production) and
+MediaInfo (video + asset management). PipeWire adds video/audio tags and RenderDoc adds 3D rendering
+to their existing entries. New P4 entries comprise 141 applications, 16 websites, 10 web services
+and 8 components across seven new component types.
+
+**Relationships and sources:** new entries contribute **799** structured outgoing relations (356
+`alternative`, 443 `related`), all targeting catalogued IDs. Enrichment/cross-linking added 24 more;
+the Library now has **6,390** navigable relations. New sources total **435** (2.49 per new entry;
+4,880 total; average 3.7 per entry); all 175 new entries have at least two distinct official
+sources plus licence and platform metadata. They introduced no unresolved targets; legacy
+unresolved references fell from 405 pairs/387 IDs to **404 pairs/386 IDs**. An HTTP sweep covered 433
+unique new URLs plus candidate replacements, repairing dead or bot-blocked documentation/home links
+across 22 entries and adding second official sources for `material-maker` and `sox`; transient
+failures cleared on retry and a few bot-protected endpoints returned 403/429 while live.
+
+**Licensing and asset findings:** P4 explicitly separates open source, source-available, proprietary,
+freemium and hosted services. Affinity is now one free proprietary Canva-account app with paid Canva
+AI; Aseprite is source-available under its EULA (paid binaries, not OSI open source); Pimcore 2025.1+
+uses the source-available Pimcore Open Core License (not GPLv3); Streamlabs Desktop has a GPL core
+with proprietary cloud/Ultra services; ResourceSpace uses a BSD-style license with a trademark
+clause; Rive is proprietary SaaS with open runtimes; NDI Tools is proprietary freeware; Fontshare
+uses the ITF Free Font License with redistribution limits. Asset repositories document per-asset
+terms rather than treating free downloads as open source: OpenGameArt mixed per-asset licences,
+Freesound CC0/CC-BY/CC-BY-NC, BBC Sound Effects RemArc (non-commercial), Unsplash/Pexels/Pixabay
+licenses (not CC0), Free Music Archive mixed CC, Incompetech CC BY, Google Fonts per-family open
+licences, Adobe Fonts subscription/no redistribution, Font Squirrel per-font licences, Font Awesome
+mixed CC BY/OFL/MIT plus Pro, Sketchfab/BlenderKit/Textures.com proprietary terms, and CC0
+repositories Poly Haven, ambientCG and Kenney. Olive is marked `experimental`; Peek is `maintained`.
 
 ### 1.2 Tracks content
 
@@ -511,20 +572,22 @@ These are citations, not runtime dependencies. No link-rot check is currently au
 1. **Learning content**, not rendering capability, remains the largest gap: Digital Fundamentals,
    Programming Foundations, Operating Systems & Linux, Computer Networking and Cloud & Infrastructure
    are complete (52 lessons), but eight curriculum Tracks are planned.
-2. **Library coverage gaps** now center on creative/media tools, electronics/microcontrollers, GIS/
-   geospatial, CAD/engineering and enterprise commercial databases not in the P3 candidate list
-   (for example SQL Server, Oracle Database, Db2). P3 now covers database engines/clients/ORMs, ETL,
-   query engines, notebooks, BI/visualization, ML/AI frameworks, local inference, serving, vector
-   retrieval, model hubs, MLOps/evaluation and data quality/governance/streaming. Long-tail candidates
-   intentionally omitted or left for later include several niche databases and inference engines
-   without sufficient verification sources; add them only with reliable official documentation.
+2. **Library coverage gaps** now center on electronics/microcontrollers, GIS/geospatial, CAD/engineering
+   and enterprise commercial databases not in the P3 candidate list (for example SQL Server, Oracle
+   Database, Db2), plus long-tail creative niches (game engines, VST plugin marketplaces, niche asset
+   services and specialist broadcast hardware/software) omitted from P4. P4 covers image/photography,
+   vector/publishing/typography/colour, video post-production, audio production, 3D creation/rendering,
+   animation/pixel art, streaming/capture, creative asset repositories and DAM/interchange. Long-tail
+   candidates intentionally omitted or left for later include several niche databases, inference
+   engines and creative tools without sufficient verification sources; add them only with reliable
+   official documentation.
 3. **Exercises** appear across all five public Tracks (312 total: 17 in Digital Fundamentals, 65 in
    Programming Foundations, 76 in Operating Systems & Linux, 79 in Computer Networking and 75 in Cloud
    & Infrastructure); the widget laboratory remains development-only.
 4. **Media** is one SVG diagram in the hidden laboratory; most lessons use text, tables and code but
    no custom diagrams.
 5. **No progress model** or exported state format exists.
-6. **No compact catalog index** exists; the catalog fetches all 1,147 resource documents.
+6. **No compact catalog index** exists; the catalog fetches all 1,322 resource documents.
 7. **No repository license or formal contribution guide** exists yet.
-8. **387 undocumented reference targets** (405 reference pairs) remain in the Library graph (down from
+8. **386 undocumented reference targets** (404 reference pairs) remain in the Library graph (down from
    631 before the component curation), both a gap and a backlog.

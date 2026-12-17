@@ -21,7 +21,7 @@ development.
 │      ├── assets/css/vern.css        design system               │
 │      ├── assets/js/vern-ui.js       nav, theme, header          │
 │      │                                                          │
-│      ├── Library page ──► library-catalog.js ──► 1,147 JSON entries │
+│      ├── Library page ──► library-catalog.js ──► 1,322 JSON entries │
 │      ├── Library route ─► library-builder.js ──► one JSON file  │
 │      └── Tracks page ───► tracks-*.js ─────────► tracks JSON    │
 │                                                                 │
@@ -70,7 +70,7 @@ development.
 │           └── tracks-app.js
 │
 ├── data/
-│   ├── library/*.json          Library source of truth (1,147 entries + 6 fixtures + generated index)
+│   ├── library/*.json          Library source of truth (1,322 entries + 6 fixtures + generated index)
 │   └── tracks/
 │       ├── index.json          Track/lesson manifest
 │       ├── digital-fundamentals/*.json
@@ -191,11 +191,11 @@ id, name, type, summary, tags, status, content, sources, last_verified
 
 `category` is the broad catalog classification (one of nine fixed values: `Operating System`,
 `Application`, `Browser`, `Extension`, `Website`, `Web Service`, `Web Tool`, `Web Technology`,
-`Component`) and is present in all 1,147 catalogued entries, although the builder does not reject a
+`Component`) and is present in all 1,322 catalogued entries, although the builder does not reject a
 document without it. `type` is the technical kind (`operating_system`, `application`, `browser`,
 `browser_extension`, `service`, `website`, `framework`, `project`, `technology`, `protocol`,
 `standard`, `component`). Entries with `type: "component"` use `category: "Component"` and carry a
-lowercase snake_case `component_type` (93 entries across 50 component types).
+lowercase snake_case `component_type` (101 entries across 57 component types).
 
 Optional fields: `platforms`, `license`, `components`, `relations`, `variants`, `links`, `articles`.
 Unknown top-level fields are still rendered generically.
@@ -313,6 +313,22 @@ local AI products are explicitly separated into inference engines, model manager
 chat interfaces, with hardware/format/API caveats recorded. Source-available/custom licenses are
 labelled separately from OSI open source. The reverse index remains generated solely from `components`
 and `relations`.
+
+### 4.8 Creative & Media Production expansion (Library Expansion P4)
+
+Library Expansion P4 added 175 entries across 9 canonical creative tags (`creative-image-editing`,
+`creative-vector-publishing`, `creative-video-production`, `creative-audio-production`,
+`creative-3d-rendering`, `creative-animation-pixel-art`, `creative-streaming-capture`,
+`creative-assets-resources`, `creative-asset-management`) without schema, category, type, status or
+renderer changes. The taxonomy audit rejected a new `Creative`/`Media` category, an `asset_repository`
+type and `archived`/`beta` statuses; hosted asset repositories use `website`/`service` + tags with
+per-asset licence documentation, while creative desktop tools, hosted services, standards and shared
+libraries/components keep the existing functional categories/types. Thirteen entries carry two
+justified P4 discipline tags; the umbrella tag is `creative` (P4 additions replace the earlier
+`development` umbrella used by P1–P3). Nine pre-P4 anchors and eleven earlier P4 entries were enriched
+with creative cross-tags/relationships instead of duplication. Eight new components were added across
+seven new `component_type` values. The reverse index remains generated solely from `components` and
+`relations`.
 
 ---
 
@@ -515,7 +531,7 @@ There is no unit-test framework, no JSON Schema file, no HTML validator and no C
 | Trade-off | Consequence |
 | --- | --- |
 | Dynamic Library route via 404 fallback | Works without a build step; GitHub Pages returns HTTP 404 and crawlers skip it. |
-| Catalog fetches all JSON | Zero index duplication and instant local search; 1,147 requests and ~9.0 MB on first load. |
+| Catalog fetches all JSON | Zero index duplication and instant local search; 1,322 requests and ~10.2 MB on first load. |
 | No build step | Simple contribution model; no place to generate a compact index, sitemap or hashed assets. |
 | Google Fonts | Consistent typography with no font files in the repo; external request and CDN dependency. |
 | No persistence | Strong privacy default; no resume/progress experience yet. |

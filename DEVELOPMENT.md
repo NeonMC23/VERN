@@ -67,7 +67,9 @@ belong to two subcategories, such as design-to-site builders or visual testing s
 Library Expansion P2 added 205 entries and enriched 65 existing entries (plus web-platform cross-links on
 JavaScript, TypeScript, HTML, CSS, WebAssembly and HTTP) with the new tags and structured relationships
 rather than duplicating them. Library Expansion P3 added 290 entries and enriched 24 existing entries
-(15 tagged with P3 subcategories plus 9 relation cross-links) using the database/data/AI tags below. Browser entries
+(15 tagged with P3 subcategories plus 9 relation cross-links) using the database/data/AI tags below.
+Library Expansion P4 added 175 entries across the nine creative/media tags below and enriched 20 existing
+entries (9 pre-P4 anchors plus 11 earlier P4 entries) with creative cross-tags and relationships. Browser entries
 must point to their actual engine (`gecko`, `blink`, `webkit`, `v8`, `spidermonkey`, `javascriptcore`,
 `libweb`, `servo`) and must not present Chromium-based browsers as independent rendering engines.
 Relationships use the existing `relations` array and canonical `relation` key (`alternative`,
@@ -101,9 +103,11 @@ where relevant.
 
 ### Creative & Media Production conventions (Library Expansion P4)
 
-Library Expansion P4 keeps the existing nine categories, technical types and five status values. Creative
-entries carry the umbrella tag `creative` plus one canonical P4 discipline tag (or two where a product
-genuinely spans disciplines):
+Library Expansion P4 keeps the existing nine categories, technical types and five status values. It added
+175 new entries across creative/media disciplines and enriched 20 existing entries (9 pre-P4 anchors plus
+11 earlier P4 entries) rather than duplicating them; the catalogue grew from 1,147 to 1,322 entries
+(1,221 resources, 101 components). Creative entries carry the umbrella tag `creative` plus one canonical
+P4 discipline tag (or two where a product genuinely spans disciplines):
 
 `creative-image-editing`, `creative-vector-publishing`, `creative-video-production`,
 `creative-audio-production`, `creative-3d-rendering`, `creative-animation-pixel-art`,
@@ -476,13 +480,13 @@ not part of what a visitor sees, so they are not scanned. Nothing is written: th
 input file it reads before and after, and reports a mismatch instead of staying quiet.
 
 ```bash
-node scripts/check-language.js                    # 1,147 catalogued entries, no options needed
+node scripts/check-language.js                    # 1,322 catalogued entries, no options needed
 node scripts/check-language.js --titles           # also the section-label register
 node scripts/check-language.js --only debian      # one resource
 node scripts/check-language.js --help             # options and documented limits
 ```
 
-The current expected result is `CONFORME` with 1,147/1,147 entries rendered. The count grows when an
+The current expected result is `CONFORME` with 1,322/1,322 entries rendered. The count grows when an
 entry is added to `LIBRARY_RESOURCES`.
 
 | State | Exit code | Meaning |
