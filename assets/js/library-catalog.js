@@ -1005,7 +1005,30 @@ var LIBRARY_RESOURCES = [
   "altair",
   "datawrapper",
   "flourish",
-  "rill-data"
+  "rill-data",
+  "pytorch",
+  "tensorflow",
+  "jax",
+  "scikit-learn",
+  "keras",
+  "xgboost",
+  "lightgbm",
+  "catboost",
+  "transformers",
+  "flax",
+  "mlx",
+  "tinygrad",
+  "burn",
+  "candle",
+  "onnx-runtime",
+  "openvino",
+  "apache-tvm",
+  "core-ml",
+  "tensorrt",
+  "rapids",
+  "cuml",
+  "fastai",
+  "pytorch-lightning"
 ];
 
 (function () {
