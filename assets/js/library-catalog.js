@@ -785,7 +785,21 @@ var LIBRARY_RESOURCES = [
   "nvda",
   "orca",
   "voiceover",
-  "talkback"
+  "talkback",
+  "figma",
+  "penpot",
+  "sketch",
+  "lunacy",
+  "adobe-xd",
+  "plasmic",
+  "builder-io",
+  "storybook",
+  "chromatic",
+  "zeroheight",
+  "uxpin",
+  "axure-rp",
+  "excalidraw",
+  "diagrams-net"
 ];
 
 (function () {
