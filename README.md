@@ -13,7 +13,7 @@ Three pillars carry it:
 | Pillar | Purpose | Status (2026-12-17) |
 | --- | --- | --- |
 | **TRACKS** | Guided learning paths through a subject. | Engine implemented (hash router, data layer, 17 widget types, 5 exercise types). Digital Fundamentals is a complete six-lesson course, Programming Foundations is a complete twelve-lesson Python course ending in the Study Session Log project, Operating Systems & Linux is a complete twelve-lesson practical administration course ending in a workspace runbook, Computer Networking is a complete twelve-lesson layered networking course ending in a network design and troubleshooting portfolio, and Cloud & Infrastructure is a complete ten-lesson provider-neutral infrastructure course ending in a cloud deployment architecture capstone. The definitive 13-Track, 144-lesson curriculum is documented in `TRACKS-CURRICULUM.md`; eight Tracks remain planned and are not yet public. |
-| **LIBRARY** | Reference documentation, one entry per technology. | Implemented and JSON-driven: 652 catalogued entries in `data/library/` (570 resources and 82 technical components), including 383 newly added Development & Programming entries across 15 subcategories from Library Expansion P1. |
+| **LIBRARY** | Reference documentation, one entry per technology. | Implemented and JSON-driven: 857 catalogued entries in `data/library/` (765 resources and 92 technical components), including 383 Development & Programming entries from P1 and 205 Web Development, Browsers & Accessibility entries from P2 across 15 web subcategories. |
 | **TOOLS** | Practical utilities and resources. | Honest planned-tools page. No tool implemented yet. |
 
 The site is therefore **Library-complete, with five complete public learning Tracks and a capable Tracks engine**. Tools remains planned.
@@ -553,7 +553,7 @@ node --check assets/js/library-builder.js   # JS syntax (repeat for every .js fi
 python3 -m py_compile scripts/*.py          # Python syntax
 ```
 
-As of 2026-12-17 the language guard reports `CONFORME` over **652 catalogued entries** (570 resources and 82 components). `scripts/validate-library.py` validates all Library JSON files, catalog coverage, references, reverse links, source URLs and generated internal routes; `scripts/validate-tracks.py` validates the Tracks manifest, lesson JSON, supported blocks/containers, exercise schemas, provenance and local media. Six `test-*` fixtures remain outside the Library catalog and validation. There is still no full browser test framework or CI workflow. See `TEST_PLAN.md` and `PROJECT_STATUS.md` for current checks and limits.
+As of 2026-12-17 the language guard reports `CONFORME` over **857 catalogued entries** (765 resources and 92 components). `scripts/validate-library.py` validates all Library JSON files, catalog coverage, references, reverse links, source URLs and generated internal routes; `scripts/validate-tracks.py` validates the Tracks manifest, lesson JSON, supported blocks/containers, exercise schemas, provenance and local media. Six `test-*` fixtures remain outside the Library catalog and validation. There is still no full browser test framework or CI workflow. See `TEST_PLAN.md` and `PROJECT_STATUS.md` for current checks and limits.
 
 ### Do not use VS Code Live Server / Live Preview for Library routes
 

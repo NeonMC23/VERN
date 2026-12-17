@@ -1,6 +1,6 @@
 # VΞRN — Resource Inventory
 
-**Snapshot:** 2026-12-17, `main` after Library Expansion P1 (Development & Programming).
+**Snapshot:** 2026-12-17, `main` after Library Expansion P2 (Web Development, Browsers & Accessibility).
 
 This is an inventory of what can be reused. Before proposing a new dependency, asset or content
 format, check whether an equivalent already exists here.
@@ -13,66 +13,71 @@ format, check whether an equivalent already exists here.
 
 | Measure | Value |
 | --- | --- |
-| Catalogued entries | 652 (570 resources + 82 components) |
-| JSON files in `data/library/` | 658 (652 catalogued + 6 test fixtures + generated `_relations.json`) |
-| Total size | ~6.0 MB of catalogued JSON |
+| Catalogued entries | 857 (765 resources + 92 components) |
+| JSON files in `data/library/` | 864 (857 catalogued + 6 test fixtures + generated `_relations.json`) |
+| Total size | ~7.3 MB of catalogued JSON |
 | Average sections per entry | 13.3 (max 25) |
-| Average sources per entry | 4.8 (none has zero) |
-| Verified date range | 2026-09-19 → 2026-12-16 |
-| Entries with a category | 652 / 652 |
-| Entries with all required fields | 652 / 652 |
-| Licences recorded | 581 / 652 |
-| Platforms recorded | 565 / 652 |
+| Average sources per entry | 4.3 (none has zero) |
+| Verified date range | 2026-09-19 → 2026-12-17 |
+| Entries with a category | 857 / 857 |
+| Entries with all required fields | 857 / 857 |
+| Licences recorded | 786 / 857 |
+| Platforms recorded | 770 / 857 |
 
 **By catalog category**
 
 | Category | Count |
 | --- | --- |
+| Application | 405 |
+| Web Service | 124 |
 | Operating System | 110 |
-| Application | 265 |
-| Web Service | 96 |
-| Component | 82 |
-| Website | 33 |
-| Browser | 21 |
-| Web Tool | 20 |
-| Extension | 15 |
-| Web Technology | 10 |
+| Component | 92 |
+| Website | 42 |
+| Extension | 28 |
+| Browser | 24 |
+| Web Tool | 21 |
+| Web Technology | 11 |
 
 **By technical type**
 
 | Type | Count |
 | --- | --- |
-| application | 278 |
+| application | 419 |
+| service | 129 |
 | operating_system | 109 |
-| service | 101 |
-| component | 82 |
-| website | 30 |
-| browser | 21 |
-| browser_extension | 15 |
-| standard | 6 |
+| component | 92 |
+| website | 39 |
+| browser_extension | 28 |
+| browser | 24 |
+| standard | 7 |
 | project | 5 |
 | protocol | 4 |
 | framework | 1 |
 
-**Component kinds:** 82 components across 42 `component_type` values: `runtime` (11),
+**Component kinds:** 92 components across 49 `component_type` values: `runtime` (11),
 `package_manager` (5), `interpreter` (5), `init_system` (4), `desktop_environment` (4),
-`javascript_engine` (3), `compiler_toolchain` (3), `toolchain` (3), ten kinds with 2 entries each
-(`web_engine`, `application_format`, `boot_loader`, `filesystem`, `library`, `display_manager`,
-`security_module`, `hypervisor`, `system_installer`, `sdk`) and 24 single-entry kinds.
+`browser_engine` (4), `javascript_engine` (3), `compiler_toolchain` (3), `toolchain` (3), ten kinds
+with 2 entries each (`web_engine`, `application_format`, `boot_loader`, `filesystem`, `library`,
+`display_manager`, `security_module`, `hypervisor`, `system_installer`, `sdk`) and 30 single-entry
+kinds.
 
-**Status values:** `active` 644, `discontinued` 7, `maintained` 1. Discontinued entries include historical/comparative Development & Programming tools (Phabricator, JetBrains Fleet, JetBrains Space, Gitpod Classic) alongside pre-existing discontinued entries.
+**Status values:** `active` 843, `discontinued` 8, `experimental` 3, `maintained` 3. Discontinued
+entries include Highlight.io (standalone service ended 2026) and P1 historical/comparative tools
+(Phabricator, JetBrains Fleet, JetBrains Space, Gitpod Classic) alongside pre-existing discontinued
+entries. P2 also marks Ladybird, Servo and LibWeb as experimental, and Adobe XD and tota11y as
+maintained with explicit status notes.
 
-**Most common section keys:** `introduction` (652), `verdict` (606), `what_is_it` (592),
-`who_is_it_for`/`who_is_it_not_for` (589 each), `advantages`/`disadvantages` (543 each),
-`how_it_works` (447), with legacy editorial sections retained across the original corpus.
+**Most common section keys:** `introduction` (857), `verdict` (811), `what_is_it` (797),
+`who_is_it_for`/`who_is_it_not_for` (794 each), `advantages`/`disadvantages` (748 each),
+`how_it_works` (652), with legacy editorial sections retained across the original corpus.
 
-**Reference graph:** 3,095 component/relation references: 642 `components` entries and 2,442
-navigable `relations` entries (plus 11 descriptive-only relations without an ID). 2,678 resolve to a
-catalogued entry; 406 target 388 undocumented IDs. The curated 82 components cover the reusable core;
+**Reference graph:** 4,584 component/relation references: 642 `components` entries and 3,931
+navigable `relations` entries (plus 11 descriptive-only relations without an ID). 4,168 resolve to a
+catalogued entry; 405 target 387 undocumented IDs. The curated 92 components cover the reusable core;
 vendor-specific one-off names remain inert rather than becoming stubs.
 
 **Reverse index:** `data/library/_relations.json` is generated from canonical relationships and
-currently indexes 899 targets for component backlinks. It is not hand-edited.
+currently indexes 1,128 targets for component backlinks. It is not hand-edited.
 
 **Legacy data conventions:** 37 `relations` entries use the historical `type` key instead of the
 canonical `relation` key. The 11 relations without an ID remain descriptive-only and non-navigable
@@ -115,6 +120,58 @@ enriched development graph adds ecosystem roles such as `implementation`, `runti
 `hosting_platform`, `linter` and `extension`. Discontinued products (`gitpod`,
 `jetbrains-fleet`, `jetbrains-space`, `phabricator`) are clearly marked and excluded from current
 recommendations; `phorge` is documented as Phorge's maintained fork/successor of Phabricator.
+
+### 1.1.2 Web Development, Browsers & Accessibility catalogue (Library Expansion P2)
+
+Library Expansion P2 added **205 new entries** across all 15 scoped web subcategories, bringing the
+Library to **857 entries** (765 resources and 92 components). Sixty-five existing entries were enriched
+with P2 tags and relationships instead of being duplicated: 21 browsers, 15 browser extensions, 6
+existing testing tools, 3 HTTP debugging proxies, 6 documentation/standards entries, 13 engine/runtime
+entries and nginx; JavaScript, TypeScript, HTML, CSS, WebAssembly and HTTP also received `web-platform`
+tags and cross-links. No schema change was required: existing categories/types, `component_type`,
+`relations` with canonical `relation` keys and `sources` remain in use.
+
+| Subcategory | Canonical tag | New entries | Total entries with tag |
+| --- | --- | ---: | ---: |
+| Frontend frameworks and UI libraries | `web-frontend-frameworks` | 29 | 29 |
+| Full-stack frameworks and meta-frameworks | `web-fullstack-frameworks` | 15 | 19 |
+| Backend web frameworks and API platforms | `web-backend-frameworks` | 18 | 18 |
+| CMS, publishing and website platforms | `web-cms-platforms` | 19 | 19 |
+| Browsers and browser ecosystems | `web-browsers` | 3 | 24 |
+| Browser engines and web runtimes | `web-engines-runtimes` | 5 | 18 |
+| Browser developer tools and debugging | `web-devtools` | 15 | 18 |
+| Web accessibility tools and assistive technology | `web-accessibility` | 15 | 15 |
+| Web design, prototyping and visual development | `web-design-tools` | 16 | 16 |
+| Web standards, specifications and reference resources | `web-standards-reference` | 10 | 12 |
+| Bundling, compilation and frontend tooling | `web-build-tooling` | 20 | 20 |
+| Web testing and browser automation | `web-testing-automation` | 8 | 15 |
+| Web hosting, deployment and edge platforms | `web-hosting-deployment` | 20 | 21 |
+| Web extensions and extension-development tooling | `web-extensions` | 6 | 21 |
+| Web performance, monitoring and analytics | `web-performance-monitoring` | 16 | 16 |
+
+**Multi-subcategory tagging:** nine new entries carry two or more P2 tags where justified — Webflow,
+Framer (CMS + design), Cloudflare Workers (runtime + hosting), WebPageTest (devtools + performance),
+BrowserStack and LambdaTest (devtools + testing), Lighthouse (accessibility + performance + devtools),
+Chromatic (design + testing) and webhint (devtools + standards). Tag totals therefore exceed 205;
+every new entry has at least two official sources, licence and platform metadata.
+
+**Quality and relationship data:** new entries contribute **1,224** structured outgoing relations
+(655 `alternative`, 559 `related`, 8 `part_of`, 2 `partial_alternative`), all targeting catalogued
+IDs. Enrichment and cross-linking added another 265 navigable relations across existing and connected
+entries. Library navigable relations total 3,931; unresolved references fell from 406 pairs/388 IDs
+to 405/387 because P2 entries resolved one prior target. New sources total **545** (2.66 per new
+entry; 3,667 sources in the catalogue). An HTTP sweep of 537 unique new URLs found broken 404
+documentation links in 19 entries, which were replaced with verified official URLs or removed; the
+remaining temporary connection timeouts cleared on retry and a few bot-protected pages returned
+403/406/429 while remaining live official endpoints.
+
+**Licence, status and maintenance findings:** Directus is documented as source-available under
+MSCL-1.0-GPL (not OSI open source); Sentry uses source-available FSL-1.1-Apache-2.0; WebPageTest
+server code uses PolyForm Shield 1.0.0; Requestly is AGPL-3.0 outside `ee/`; Strapi Community Edition
+is MIT Expat outside `ee/`; PostHog is MIT outside `ee/`; GoatCounter uses a modified EUPL-1.2.
+Highlight.io is marked discontinued (hosted service ended 28 February 2026 after LaunchDarkly
+acquisition), Adobe XD and tota11y are marked maintained with notes, and Ladybird/Servo/LibWeb are
+experimental. The archived `webextension-polyfill` repository was omitted rather than promoted.
 
 ### 1.2 Tracks content
 
@@ -351,20 +408,20 @@ No package manifest, lockfile, test runner, linter config or CI workflow exists.
 
 ### External references in content
 
-The Library JSON contains roughly 5,315 external URL references from `links` and `sources`. The most
+The Library JSON contains roughly 6,405 external URL references from `links` and `sources`. The most
 frequent hosts are:
 
 ```
-github.com                  778
-raw.githubusercontent.com   318
-distrowatch.com              78
-learn.microsoft.com          73
-api.github.com               68
-www.jetbrains.com            52
-en.opensuse.org              46
-www.tampermonkey.net         42
-www.debian.org               39
-addons.mozilla.org           38
+github.com                 1,108
+raw.githubusercontent.com    318
+distrowatch.com               78
+learn.microsoft.com           77
+api.github.com                68
+www.jetbrains.com             52
+en.opensuse.org               46
+www.tampermonkey.net          42
+www.debian.org                39
+addons.mozilla.org            38
 ```
 
 These are citations, not runtime dependencies. No link-rot check is currently automated.
@@ -395,18 +452,21 @@ These are citations, not runtime dependencies. No link-rot check is currently au
    Programming Foundations, Operating Systems & Linux, Computer Networking and Cloud & Infrastructure
    are complete (52 lessons), but eight curriculum Tracks are planned.
 2. **Library coverage gaps** remain for database-specific systems, AI/ML, creative/media tools and
-   electronics/microcontrollers; Development & Programming P1 now covers languages, editors, IDEs,
+   electronics/microcontrollers. Development & Programming P1 now covers languages, editors, IDEs,
    forges, version control, toolchains, build/package managers, debugging, testing, API/database
-   clients, documentation, collaboration, CI/CD and learning platforms. Some long-tail candidates
-   remain (for example niche languages/editors, additional JetBrains/Apple/cloud IDE editions and
-   vendor-specific enterprise tools) and should be added only with reliable sources.
+   clients, documentation, collaboration, CI/CD and learning platforms; Web Development, Browsers &
+   Accessibility P2 covers frontend/full-stack/backend frameworks, CMS/site builders, browsers and
+   engines, devtools, accessibility/assistive technology, design tools, standards/reference, build
+   tooling, web testing, hosting/deployment, extensions and web performance/analytics. Long-tail
+   candidates (niche languages/editors, enterprise/cloud IDE editions, additional database/creative
+   tools) should be added only with reliable sources.
 3. **Exercises** appear across all five public Tracks (312 total: 17 in Digital Fundamentals, 65 in
    Programming Foundations, 76 in Operating Systems & Linux, 79 in Computer Networking and 75 in Cloud
    & Infrastructure); the widget laboratory remains development-only.
 4. **Media** is one SVG diagram in the hidden laboratory; most lessons use text, tables and code but
    no custom diagrams.
 5. **No progress model** or exported state format exists.
-6. **No compact catalog index** exists; the catalog fetches all 652 resource documents.
+6. **No compact catalog index** exists; the catalog fetches all 857 resource documents.
 7. **No repository license or formal contribution guide** exists yet.
-8. **388 undocumented reference targets** (406 reference pairs) remain in the Library graph (down from
+8. **387 undocumented reference targets** (405 reference pairs) remain in the Library graph (down from
    631 before the component curation), both a gap and a backlog.

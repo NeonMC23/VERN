@@ -3,7 +3,7 @@
 **Purpose:** record the checks that matter for the public surface and the checks that still need a
 real browser session. This is not an automated test suite.
 
-**Last updated:** 2026-12-17 (Library Expansion P1 — Development & Programming)
+**Last updated:** 2026-12-17 (Library Expansion P2 — Web Development, Browsers & Accessibility)
 
 ---
 
@@ -32,10 +32,10 @@ python3 scripts/build-pages.py
 git diff --check
 ```
 
-Expected current language-guard result: **652/652 entries rendered, 0 render errors, 0 detections,
+Expected current language-guard result: **857/857 entries rendered, 0 render errors, 0 detections,
 exit 0** (with 40/40 approved section labels under `--titles`). Expected library validation: **0
 errors**, 44 warnings (32 legacy HTTP source URLs, 11 descriptive-only relations and 1 aggregate
-warning for 406 unresolved reference pairs across 388 target IDs). `--strict-refs` intentionally
+warning for 405 unresolved reference pairs across 387 target IDs). `--strict-refs` intentionally
 fails while any target remains undocumented. Expected Tracks validation: **0 errors, 0 warnings**,
 6 total tracks (5 public / 52 lessons, plus the hidden widget laboratory).
 
@@ -291,16 +291,36 @@ Manual checks still required are listed in §3.
 
 Manual checks still required are listed in §3.
 
+### Library Expansion P2 validation (2026-12-17)
+
+| Check | Result |
+| --- | --- |
+| Subcategory coverage | Pass — 205 new entries across all 15 scoped web subcategories: frontend frameworks/UI (29), full-stack/meta-frameworks (15), backend frameworks (18), CMS/publishing (19), browsers (3), engines/runtimes (5), devtools (15), accessibility/assistive tech (15), design/prototyping (16), standards/reference (10), build tooling (20), web testing/automation (8), hosting/deployment (20), extensions (6), performance/monitoring/analytics (16); 9 entries carry multiple justified P2 tags (tag sum 215) |
+| Schema and catalog integrity | Pass — 857 entries (765 resources, 92 components), 857 catalog IDs with no duplicates/missing/unlisted non-test files; 864 JSON files; no schema/category/type changes; all 205 new entries have at least two sources, licence and platform metadata |
+| Existing-entry enrichment | Pass — 65 existing entries enriched with P2 tags/relationships (21 browsers, 15 extensions, 6 testing tools, 3 HTTP proxies, 6 documentation/standards entries, 13 engines/runtimes, nginx) plus `web-platform` cross-links on JavaScript, TypeScript, HTML, CSS, WebAssembly and HTTP; no P2 duplicates |
+| Structured relationships | Pass — 1,224 new outgoing relations use canonical `relation` keys and resolve to catalogued IDs (alternative, related, part_of, partial_alternative); enrichment/cross-linking added 265 more; total navigable relations 3,931; reverse index regenerated with 1,128 targets and fresh; misleading alternatives refined to related where scopes differ |
+| Sources and URLs | Pass — 545 new official sources (2.66 per new entry; 3,667 total); HTTP sweep of 537 unique new URLs with broken 404 links in 19 entries repaired/removed; remaining temporary errors cleared on retry; bot-protected endpoints returned 403/406/429 while live |
+| Licensing and status | Pass — source-available terms recorded accurately (Directus MSCL, Sentry FSL, WebPageTest PolyForm Shield, GoatCounter modified EUPL); core/enterprise splits noted (Strapi, PostHog, Requestly); Highlight.io discontinued; Adobe XD/tota11y maintained; Ladybird/Servo/LibWeb experimental; archived `webextension-polyfill` omitted |
+| Library validation | Pass — `validate-library.py` exit 0: 857 entries, 92 components, 0 errors, 44 warnings (32 legacy HTTP source URLs, 11 descriptive-only relations, 1 aggregate warning), 0 duplicate display names, 405 unresolved pairs / 387 IDs (no new unresolved targets; one prior target resolved) |
+| Language guard | Pass — `check-language.js --titles` exit 0: `CONFORME`, 857/857 rendered, 0 detections, 40 approved section labels |
+| Tracks regression | Pass — `validate-tracks.py` 0 errors / 0 warnings over 6 total / 5 public tracks and 52 public lessons; Tracks files unchanged |
+| Syntax and generated shells | Pass — all JS syntax checks and `py_compile` pass; `build-pages.py` reproduces the six generated shells byte-for-byte; `git diff --check` clean; dynamic counts updated to 857 |
+| Manual/browser coverage | Not run for the 857-row catalog; full browser interaction, visual, keyboard, console and performance checks remain in §3 |
+
+Manual checks still required are listed in §3.
+
 ### Known visual-check limits
 
-The full 652-row catalog was **not** rendered in a real browser session after the expansion. The
+The full 857-row catalog was **not** rendered in a real browser session after the P2 expansion. The
 pre-expansion 269-row baseline had its complete row markup and filter states serialized from the
 real renderer into static previews, and its search/filter/sort logic exercised against all 269
-documents in a Node DOM harness. The expanded 652-entry catalogue needs a fresh full-dataset
-browser/DOM harness pass, especially for the new development tags, filter panel, tag scrolling,
-component/relationship backlink layouts, theme toggling and exercise feedback states.
+documents in a Node DOM harness. The expanded 857-entry catalogue needs a fresh full-dataset
+browser/DOM harness pass, especially for the new web subcategory tags, filter panel, tag scrolling,
+relationship/backlink cards, discontinued/successor/fork status presentation, long descriptions and
+source links, light/dark themes, mobile layouts, keyboard focus, console errors and loading
+performance.
 
-The 1,167-value tag filter deliberately uses a scrollable chip area; an in-filter text search is not
+The 1,359-value tag filter deliberately uses a scrollable chip area; an in-filter text search is not
 implemented yet.
 
 ## 3. Still to verify in a full browser session
@@ -309,16 +329,36 @@ These were not automated. They should be checked manually after deployment or be
 
 1. **Home call to action:** clicking “Start with Digital Fundamentals” opens the Digital Fundamentals
    track and the first lesson can be opened.
-2. **Library catalog:** all 652 rows render after loading; search, every filter group (including
-   Type and the new development subcategory tags), every sort mode, active-filter removal, Clear
+2. **Library catalog:** all 857 rows render after loading; search, every filter group (including
+   Type and the new web subcategory tags), every sort mode, active-filter removal, Clear
    filters, Clear all filters, the filter panel open/close state and the empty state behave correctly.
-3. **Tag filter:** scroll the 1,167-value list, select/remove a tag, and confirm the long licence chips’
+3. **Tag filter:** scroll the 1,359-value list, select/remove a tag, and confirm the long licence chips’
    tooltips reveal their full value.
-3a. **Expanded development catalogue:** open representative entries across all 15 subcategories
+3a. **Expanded development catalogue (P1):** open representative entries across all 15 P1 subcategories
    (for example `rust`, `visual-studio-code`, `gitlab`, `cargo`, `pytest`, `dbeaver`, `mkdocs`,
    `linear`, `github-actions` and `stackblitz`), verify metadata, sections, sources, relationship
    cards and reverse-index backlinks; confirm discontinued entries display their status notes and
    that no new relationship target appears as “Not documented yet”.
+3b. **Web catalogue search and filters (P2):** search representative products from all 15 web
+   subcategories (for example React, Next.js, FastAPI, WordPress, Firefox, Gecko, Chrome DevTools,
+   axe-core, Figma, MDN Web Docs, Vite, Playwright, Cloudflare Pages, uBlock Origin, Lighthouse) and
+   filter by each new tag (`web-frontend-frameworks`, `web-fullstack-frameworks`,
+   `web-backend-frameworks`, `web-cms-platforms`, `web-browsers`, `web-engines-runtimes`,
+   `web-devtools`, `web-accessibility`, `web-design-tools`, `web-standards-reference`,
+   `web-build-tooling`, `web-testing-automation`, `web-hosting-deployment`, `web-extensions`,
+   `web-performance-monitoring`); combine search with category/type/status/tag/platform/licence
+   filters and confirm counts and active chips behave correctly.
+3c. **Web relationships and backlinks:** verify alternative/complementary/related/part_of cards on
+   entries such as React↔Vue, Next.js↔Nuxt, Firefox↔Chromium, Blink↔Gecko↔WebKit, Figma↔Penpot,
+   Vite↔webpack, Playwright↔Cypress, Vercel↔Netlify and Umami↔Plausible↔Matomo↔GoatCounter; check
+   reverse-index backlinks on browser/engine, extension, hosting and analytics pages; confirm
+   `highlight-io` displays discontinued status, `adobe-xd`/`tota11y` maintenance notes, Ladybird/
+   Servo/LibWeb experimental notes, and `phorge`/Phabricator successor/fork presentation.
+3d. **Web entry rendering and themes:** open long entries with detailed descriptions, multiple
+   sources and many relationships (for example `directus`, `sentry`, `wordpress`, `mozilla-firefox`,
+   `webflow`, `cloudflare-workers`, `axe-devtools`); verify source links, metadata, long text wrapping,
+   light and dark themes, 390 px narrow viewport, keyboard navigation/visible focus, no browser
+   console errors, and measure catalogue load/filter responsiveness at 857 entries.
 4. **Library heading outline:** catalog rows are `h2` and the filter controls do not introduce a
    skipped heading.
 5. **Tracks list:** exactly five public tracks appear; Digital Fundamentals shows six lessons,
@@ -387,7 +427,7 @@ These were not automated. They should be checked manually after deployment or be
 ## 4. Not in scope for M1/M3/M4/M5/Library overhaul
 
 - Automated unit or integration tests.
-- External citation link checking.
+- Automated external citation link checking (P2 source URLs were checked ad hoc; no ongoing link checker).
 - Full screen-reader certification.
-- Performance measurement of the 652-document catalog fetch.
+- Performance measurement of the 857-document catalog fetch.
 - Progress persistence or completion tracking.

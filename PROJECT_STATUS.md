@@ -1,9 +1,9 @@
 # VΞRN — Project Status
 
-**Snapshot:** 2026-12-17 (after Library Expansion P1 — Development & Programming)
-**Branch / HEAD:** `main` — Library Expansion P1 commits on top of Cloud & Infrastructure / Phase 11
+**Snapshot:** 2026-12-17 (after Library Expansion P2 — Web Development, Browsers & Accessibility)
+**Branch / HEAD:** `main` — Library Expansion P2 commits on top of Library Expansion P1 / Cloud & Infrastructure
 **Upstream:** `origin/main` at `https://github.com/NeonMC23/VERN.git`
-**Working tree:** clean after the final Library Expansion P1 commit
+**Working tree:** clean after the final Library Expansion P2 commit
 **Primary deployment target:** GitHub Pages project page (`https://neonmc23.github.io/VERN/`)
 
 This document describes what exists in the repository, not what is planned. It is intentionally
@@ -14,10 +14,10 @@ blunt: the purpose is to make the next decision obvious.
 ## 1. One-paragraph summary
 
 VΞRN is a vanilla, static, JSON-driven technology knowledge base. Its **Library is mature**:
-652 catalogued entries (570 resources and 82 technical components), including 383 newly added
-Development & Programming entries across 15 subcategories, with a generic renderer, a
-searchable/filterable catalog with separate category/type axes, component pages with backlinks,
-reusable validation tooling and a passing language guard. **Digital Fundamentals** (six lessons),
+857 catalogued entries (765 resources and 92 technical components), including 383 Development &
+Programming entries from P1 and 205 Web Development, Browsers & Accessibility entries from P2,
+with a generic renderer, a searchable/filterable catalog with separate category/type axes,
+component pages with backlinks, reusable validation tooling and a passing language guard. **Digital Fundamentals** (six lessons),
 **Programming Foundations** (twelve lessons ending in the Study Session Log project),
 **Operating Systems & Linux** (twelve lessons ending in a workspace administration runbook),
 **Computer Networking** (twelve lessons ending in a small network design and troubleshooting
@@ -43,9 +43,9 @@ validation and reference debt.
 
 ### Library
 
-- 652 catalogued entries in `data/library/`: 570 resources and 82 technical components.
-- 652 IDs listed in `LIBRARY_RESOURCES`; no duplicate, missing or unlisted non-test file.
-- 658 JSON files in `data/library/` (652 catalogued + 6 `test-*` development fixtures + generated
+- 857 catalogued entries in `data/library/`: 765 resources and 92 technical components.
+- 857 IDs listed in `LIBRARY_RESOURCES`; no duplicate, missing or unlisted non-test file.
+- 864 JSON files in `data/library/` (857 catalogued + 6 `test-*` development fixtures + generated
   `_relations.json`).
 - Categories (`Operating System`, `Application`, `Browser`, `Extension`, `Website`, `Web Service`,
   `Web Tool`, `Web Technology`, `Component`) and technical types are separate controlled
@@ -53,7 +53,7 @@ validation and reference debt.
 - Dedicated component pages use the same generic schema and `/library/{id}/` route. Component pages
   show related components and a generated “Referenced by” backlink list.
 - `data/library/_relations.json` is regenerated from canonical relationships by
-  `scripts/build-library-relations.py`; it currently indexes 899 targets for component backlinks.
+  `scripts/build-library-relations.py`; it currently indexes 1,128 targets for component backlinks.
 - Required-field validation in the builder (`id`, `name`, `type`, `summary`, `tags`, `status`,
   `content`, `sources`, `last_verified`).
 - ID/filename consistency enforced at render time; invalid IDs rejected.
@@ -106,6 +106,45 @@ validation and reference debt.
   shells. Tracks curriculum, Tracks engine, website architecture, backend and runtime dependencies
   were not changed.
 
+### Library Expansion P2 — Web Development, Browsers & Accessibility (2026-12-17)
+
+- Added **205 new entries** across all 15 scoped web subcategories: frontend frameworks/UI libraries
+  (29 tag occurrences), full-stack frameworks/meta-frameworks (15), backend frameworks/API platforms
+  (18), CMS/publishing/site platforms (19), browsers (3), engines/runtimes (5), devtools/debugging
+  (15), accessibility tools/assistive technology (15), design/prototyping/visual development (16),
+  standards/reference resources (10), bundling/compilation/CSS tooling (20), web testing/automation
+  (8), hosting/deployment/edge platforms (20), extensions/extension tooling (6), and web
+  performance/monitoring/analytics (16). Nine products carry multiple justified subcategory tags, so
+  the tag counts sum to 215 while unique new entries total 205. The catalog grew from 652 to **857
+  entries** (765 resources and 92 components).
+- Enriched **65 existing entries** with P2 tags and relationships instead of duplicating them: 21
+  browsers, 15 browser extensions, 6 existing testing tools (`playwright`, `cypress`, `selenium`,
+  `puppeteer`, `vitest`, `jest`), 3 HTTP proxies (`mitmproxy`, `fiddler`, `http-toolkit`), 6
+  documentation/standards entries (`mdn-web-docs`, `web-platform-tests`, `docusaurus`, `vitepress`,
+  `vuepress`, `astro-starlight`), 13 engine/runtime entries and `nginx`. JavaScript, TypeScript, HTML,
+  CSS, WebAssembly and HTTP also gained `web-platform` tags and cross-links.
+- No schema change: existing nine categories, technical types, `component_type`, `relations` with
+  canonical `relation` key, `sources`, `links` and `last_verified` are used. Browser entries now record
+  engine relationships and avoid presenting Chromium-based browsers as independent engines.
+- New entries add **1,224** structured outgoing relations (all target catalogued IDs); enrichment and
+  cross-linking add another 265 navigable relations. Total navigable relations are 3,931. New entries
+  add **545** official sources (all new entries have at least two sources, licence and platform
+  metadata; 3,667 sources total).
+- Licences and statuses were recorded carefully: Directus is source-available `MSCL-1.0-GPL`; Sentry
+  is source-available `FSL-1.1-Apache-2.0`; WebPageTest server code is PolyForm Shield 1.0.0; Strapi
+  Community Edition and PostHog core are MIT outside `ee/` directories; Requestly is AGPL-3.0 outside
+  `ee/`; GoatCounter uses a modified EUPL-1.2. Adobe XD and tota11y are marked `maintained` with
+  explicit notes, Ladybird/Servo/LibWeb are `experimental`, and Highlight.io is `discontinued`
+  (standalone hosted service ended 28 February 2026 after LaunchDarkly acquisition).
+- An HTTP sweep of 537 unique new URLs found broken 404 documentation links in 19 entries; these were
+  replaced with verified official URLs or removed. A few official endpoints returned temporary
+  connection errors that cleared on retry, plus bot-protection 403/406/429 responses on otherwise live
+  official pages. The archived `webextension-polyfill` repository was not added.
+- Regenerated `data/library/_relations.json`, `assets/js/library-catalog.js` and generated HTML shells.
+  Tracks curriculum, Tracks engine, website architecture, backend and runtime dependencies were not
+  changed; the existing catalogue search/filter/relations UI supports the new tags and entries without
+  a redesign, though the larger catalogue amplifies existing discovery/performance concerns.
+
 ### Library overhaul (2026-12-15)
 
 - Audited all 210 pre-existing entries; corrected category/type classifications and normalized
@@ -116,7 +155,7 @@ validation and reference debt.
   Phase 2 added the sourced GNU `bash` reference, Phase 3 added sourced `tcp-ip` and `dhcp`
   references, and Cloud & Infrastructure added sourced `opentofu`, `kubernetes`, `ansible` and
   `prometheus` references, bringing the catalog to 269 at that stage; Library Expansion P1 later
-  raised it to 652.
+  raised it to 652 and Library Expansion P2 raised it to 857.
 - Added `component_type`, a Type filter, separate category/type labels in catalog rows and resource
   metadata, and a Component category colour.
 - Added component-page backlinks from generated `_relations.json` and related-component links for
@@ -355,7 +394,7 @@ never provisions infrastructure, connects to cloud accounts or executes commands
 - A license file (`LICENSE`) and a formal contribution guide.
 - GitHub Actions or any automated deployment/validation pipeline.
 - A “Tools” feature of any kind.
-- A content index or compact catalog payload to avoid fetching 652 full JSON files.
+- A content index or compact catalog payload to avoid fetching 857 full JSON files.
 
 ---
 
@@ -394,18 +433,19 @@ never provisions infrastructure, connects to cloud accounts or executes commands
 
 ### Data
 
-7. **388 undocumented reference targets remain.** Of 3,095 component/relation references, 2,678
-   resolve to catalogued entries; 406 target 388 undocumented IDs and 11 relations are descriptive-only.
-   The curated 82 components cover the reusable core; vendor-specific one-off targets still render
-   inert by design. The 383 new Development & Programming entries introduced no unresolved targets.
+7. **387 undocumented reference targets remain.** Of 4,584 component/relation references, 4,168
+   resolve to catalogued entries; 405 target 387 undocumented IDs and 11 relations are descriptive-only.
+   The curated 92 components cover the reusable core; vendor-specific one-off targets still render
+   inert by design. The 383 P1 and 205 P2 new entries introduced no unresolved targets; P2 resolved one
+   prior target.
 8. **37 `relations` entries use the legacy `type` key** instead of the canonical `relation` key.
-9. **Library coverage is still uneven.** Applications (265) and operating systems (110) dominate,
-   followed by web services (96), components (82), websites (33), browsers (21), web tools (20),
-   extensions (15) and web technologies (10). Development & Programming P1 added 383 entries across
-   15 subcategories, but database-specific systems, AI/ML, creative/media tools and
-   electronics/microcontrollers remain thin or absent, and long-tail languages/editors/enterprise
-   tools are incomplete. Because the schema has no dedicated subcategory field, Development &
-   Programming subcategories are encoded through consistent tags and relationship labels.
+9. **Library coverage is still uneven.** Applications (405) and web services (124) now dominate,
+   followed by operating systems (110), components (92), websites (42), extensions (28), browsers (24),
+   web tools (21) and web technologies (11). P1 added 383 Development & Programming entries and P2 added
+   205 Web Development, Browsers & Accessibility entries, but database-specific systems, AI/ML,
+   creative/media tools and electronics/microcontrollers remain thin or absent, and long-tail
+   languages/editors/enterprise tools are incomplete. Because the schema has no dedicated subcategory
+   field, P1 and P2 subcategories are encoded through consistent tags and relationship labels.
 10. **Some original entries still have no licence or platform metadata.** 71 entries lack `license`
     and 87 lack `platforms`, including most components.
 11. **Six `test-*` fixtures remain in `data/library/`.** They are excluded from the catalog but remain
@@ -413,7 +453,7 @@ never provisions infrastructure, connects to cloud accounts or executes commands
 
 ### Performance and architecture
 
-12. **The catalog fetches 652 full JSON documents on load.** The catalogued corpus is about 6.0 MB
+12. **The catalog fetches 857 full JSON documents on load.** The catalogued corpus is about 7.3 MB
     (before compression); search deliberately indexes full content, but there is no compact index.
 13. **GitHub Pages serves Library routes with HTTP 404.** The page renders correctly but crawlers do not
     index it. This is a documented platform trade-off.
@@ -424,11 +464,12 @@ never provisions infrastructure, connects to cloud accounts or executes commands
 
 ### Interface
 
-- **The full 652-row catalog still needs a real-browser interaction pass.** The pre-expansion 269-row
+- **The full 857-row catalog still needs a real-browser interaction pass.** The pre-expansion 269-row
   baseline was exercised with a full-dataset Node DOM harness and serialized CSS previews; the expanded
   dataset still needs a fresh browser/DOM interaction pass.
-- **The tag filter has 1,167 values.** It is scrollable and has styled scrollbars, but has no in-filter
-  search yet; finding a rare tag still takes scrolling.
+- **The tag filter has 1,359 values.** It is scrollable and has styled scrollbars, but has no in-filter
+  search yet; finding a rare tag still takes scrolling, and the growing tag vocabulary increases
+  discoverability pressure.
 - **Tags are intentionally neutral.** Category and status carry semantic colour; tags do not, to avoid
   a rainbow interface with competing meanings.
 - **Tracks pager is presentation-only.** It derives position from loaded track metadata; it does not
@@ -436,7 +477,7 @@ never provisions infrastructure, connects to cloud accounts or executes commands
 - **Light theme now needs a full-page pass**, including Tracks exercises and filter panels, not only
   the homepage.
 - **Google Fonts remains the only third-party runtime service.**
-- **The catalog still fetches all 652 JSON documents** on load.
+- **The catalog still fetches all 857 JSON documents** on load.
 
 ### Process
 
@@ -455,26 +496,26 @@ never provisions infrastructure, connects to cloud accounts or executes commands
 
 | Check | Result |
 | --- | --- |
-| JSON parse, all 652 catalogued Library files | Pass |
-| Required fields, all 652 catalogued files | Pass |
-| ID ↔ filename consistency, all 652 catalogued files | Pass |
-| Catalog list ↔ files | 652 listed, 652 present, no duplicates |
+| JSON parse, all 857 catalogued Library files | Pass |
+| Required fields, all 857 catalogued files | Pass |
+| ID ↔ filename consistency, all 857 catalogued files | Pass |
+| Catalog list ↔ files | 857 listed, 857 present, no duplicates |
 | Reverse index freshness | Pass — `_relations.json` matches canonical relationships |
-| Library validation (`scripts/validate-library.py`) | Pass — 0 errors, 44 warnings (32 legacy HTTP source URLs, 11 descriptive-only relations, 1 aggregate unresolved-target warning); strict mode still fails while 388 targets remain undocumented |
+| Library validation (`scripts/validate-library.py`) | Pass — 0 errors, 44 warnings (32 legacy HTTP source URLs, 11 descriptive-only relations, 1 aggregate unresolved-target warning); strict mode still fails while 387 targets remain undocumented |
 | Track manifest ↔ lesson files | 5 public tracks / 52 lessons; 1 development fixture hidden |
 | Tracks validation (`scripts/validate-tracks.py`) | Pass — 0 errors, 0 warnings over 5 public tracks / 52 lessons plus hidden lab |
 | `node --check`, all JS | Pass |
 | `python3 -m py_compile`, all scripts | Pass |
-| `node scripts/check-language.js --titles` | `CONFORME` — 652/652 rendered, 0 detections, 40/40 approved section labels |
+| `node scripts/check-language.js --titles` | `CONFORME` — 857/857 rendered, 0 detections, 40/40 approved section labels |
 | Curriculum documentation validation | Pass — 13 Tracks, 144 unique lesson IDs, required lesson fields, required prerequisite graph acyclic, all Library anchors resolve; 52 lessons implemented across 5 Tracks |
 | Generated shells reproducible | `build-pages.py` reproduces all six shells byte-for-byte |
-| Catalog DOM harness | Pre-expansion 269-row baseline passed; 652-row expanded-catalog browser/DOM interaction pass remains manual |
+| Catalog DOM harness | Pre-expansion 269-row baseline passed; 857-row expanded-catalog browser/DOM interaction pass remains manual |
 | Resource builder harness | Component (systemd/gecko) and resource pages render metadata, related links and backlinks; category/status presentation attributes present |
 | Tracks renderer harness | All 52 public lessons render; 312 exercises with visible prompts; position/pager present; all five exercise types evaluate correctly; hidden widget lab isolated |
 | Discord scan | All public occurrences use `VAK8RP43a9`; no obsolete invitation remains |
 | CSS syntax balance | 530 opening / 530 closing braces |
 | Automated unit/integration tests | Ad-hoc Node DOM harness for catalog/builder; no committed test framework |
-| Working tree | Clean after the final Library Expansion P1 commit |
+| Working tree | Clean after the final Library Expansion P2 commit |
 
 The codebase remains small and readable: a single stylesheet, a handful of vanilla JavaScript
 modules, generated HTML shells and Python authoring tools. There is no runtime dependency graph to
@@ -485,9 +526,9 @@ manage and no build artifact to drift.
 ## 7. Current technical debt, ranked
 
 1. **Remaining content debt** — Digital Fundamentals (6 lessons), Programming Foundations (12 lessons), Operating Systems & Linux (12 lessons), Computer Networking (12 lessons) and Cloud & Infrastructure (10 lessons) are complete. The 13-Track/144-lesson curriculum and phased delivery plan are documented in `TRACKS-CURRICULUM.md` and `ROADMAP.md` §1.1; eight Tracks remain planned (Phase 4 Web Development is next).
-2. **Reference debt** — 388 undocumented component/relation targets remain inert (core components documented).
+2. **Reference debt** — 387 undocumented component/relation targets remain inert (core components documented).
 3. **Discovery debt** — no progress, no curated paths, weak cross-linking between Tracks and Library;
-   the 1,167-value tag filter still needs scrolling rather than search; the expanded catalogue also needs stronger discovery entry points.
+   the 1,359-value tag filter still needs scrolling rather than search; the expanded catalogue also needs stronger discovery entry points.
 4. **Validation debt** — Library and Tracks validators exist, but there is no CI or committed unit-test framework;
    dynamic catalog and Tracks interaction still need manual browser passes.
 5. **Performance debt** — full-corpus catalog fetch.
@@ -498,6 +539,7 @@ manage and no build artifact to drift.
 
 ## 8. Document history
 
+- **2026-12-17** — Library Expansion P2 completed: 205 new Web Development, Browsers & Accessibility entries across 15 subcategories raised the Library from 652 to 857 entries (765 resources, 92 components), with 1,224 new structured relations (3,931 navigable relations total after enrichment/cross-linking) and 545 new official sources (3,667 total). Sixty-five existing entries were enriched without duplication; no schema, category, type, renderer, Tracks or engine changes were made. Source URLs were verified and repaired, licences/status notes were clarified (including Directus, Sentry, WebPageTest, Adobe XD, Highlight.io and experimental engines), and docs/shells/reverse index were refreshed.
 - **2026-12-17** — Library Expansion P1 completed: 383 new Development & Programming entries across 15 subcategories raised the Library from 269 to 652 entries (570 resources, 82 components), with 1,792 new structured relations and 934 new official sources. Ten existing development anchors were enriched instead of duplicated; no schema, category, type, renderer, Tracks or engine changes were made. Four discontinued/historical products were documented with status notes, official source URLs were repaired after an HTTP sweep, and docs/shells/reverse index were refreshed.
 - **2026-12-16** — Cloud & Infrastructure (Phase 11 / M9) completed: 10 lessons, 75 exercises, provider-neutral cloud architecture content, official NIST/tooling/provider-example sources, safe read-only versus local-lab/conceptual guidance and the Cloud Infrastructure Capstone. Sourced `opentofu`, `kubernetes`, `ansible` and `prometheus` Library references added, raising the catalog to 269 entries / 52 public lessons across 5 Tracks. Existing Tracks, renderer contracts and D5/D6 behaviour preserved.
 - **2026-12-16** — Phase 3 Computer Networking completed: 12 lessons, 79 exercises, layered protocol/subnet/routing/TLS/troubleshooting content, official RFC/IANA/vendor documentation sources, safe owned-lab and read-only command guidance, and the Small Network Design and Troubleshooting Portfolio final project. Sourced `tcp-ip` and `dhcp` Library references added, raising the catalog to 265 entries / 42 public lessons across 4 Tracks. Existing Tracks, renderer contracts and D5/D6 behaviour preserved.

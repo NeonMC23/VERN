@@ -21,7 +21,7 @@ development.
 │      ├── assets/css/vern.css        design system               │
 │      ├── assets/js/vern-ui.js       nav, theme, header          │
 │      │                                                          │
-│      ├── Library page ──► library-catalog.js ──► 652 JSON entries │
+│      ├── Library page ──► library-catalog.js ──► 857 JSON entries │
 │      ├── Library route ─► library-builder.js ──► one JSON file  │
 │      └── Tracks page ───► tracks-*.js ─────────► tracks JSON    │
 │                                                                 │
@@ -70,7 +70,7 @@ development.
 │           └── tracks-app.js
 │
 ├── data/
-│   ├── library/*.json          Library source of truth (652 entries + 6 fixtures + generated index)
+│   ├── library/*.json          Library source of truth (857 entries + 6 fixtures + generated index)
 │   └── tracks/
 │       ├── index.json          Track/lesson manifest
 │       ├── digital-fundamentals/*.json
@@ -191,11 +191,11 @@ id, name, type, summary, tags, status, content, sources, last_verified
 
 `category` is the broad catalog classification (one of nine fixed values: `Operating System`,
 `Application`, `Browser`, `Extension`, `Website`, `Web Service`, `Web Tool`, `Web Technology`,
-`Component`) and is present in all 652 catalogued entries, although the builder does not reject a
+`Component`) and is present in all 857 catalogued entries, although the builder does not reject a
 document without it. `type` is the technical kind (`operating_system`, `application`, `browser`,
 `browser_extension`, `service`, `website`, `framework`, `project`, `technology`, `protocol`,
 `standard`, `component`). Entries with `type: "component"` use `category: "Component"` and carry a
-lowercase snake_case `component_type` (82 entries across 42 component types).
+lowercase snake_case `component_type` (92 entries across 49 component types).
 
 Optional fields: `platforms`, `license`, `components`, `relations`, `variants`, `links`, `articles`.
 Unknown top-level fields are still rendered generically.
@@ -282,6 +282,21 @@ development relationship graph uses the existing `relations` array with explicit
 as `alternative`, `related`, `complementary_technology`, `part_of`, `successor`, `fork_of` and
 ecosystem-role qualifiers (`implementation`, `runtime`, `linter`, `hosting_platform`). The reverse index is generated from those
 arrays exactly as before; no new top-level schema fields or categories were introduced.
+
+### 4.6 Web Development, Browsers & Accessibility expansion (Library Expansion P2)
+
+The schema and renderer are again unchanged. Library Expansion P2 added 205 entries across 15
+canonical web tags (`web-frontend-frameworks`, `web-fullstack-frameworks`, `web-backend-frameworks`,
+`web-cms-platforms`, `web-browsers`, `web-engines-runtimes`, `web-devtools`, `web-accessibility`,
+`web-design-tools`, `web-standards-reference`, `web-build-tooling`, `web-testing-automation`,
+`web-hosting-deployment`, `web-extensions`, `web-performance-monitoring`). Nine products legitimately
+carry more than one Web subcategory tag (for example Webflow/Framer and Chromatic); the rest carry one.
+Existing browsers, extensions, testing tools, HTTP proxies, documentation resources, engines/runtimes,
+nginx and web-platform fundamentals were enriched with tags and relationships rather than duplicated.
+Browser entries record engine relationships (Chromium-family browsers share Blink/V8, Firefox-family
+share Gecko/SpiderMonkey, Safari/Orion use WebKit/JavaScriptCore) and do not present Chromium forks as
+independent engines. No new top-level fields or controlled categories/types were introduced; the
+reverse index still derives solely from `components` and `relations`.
 
 ---
 
@@ -484,7 +499,7 @@ There is no unit-test framework, no JSON Schema file, no HTML validator and no C
 | Trade-off | Consequence |
 | --- | --- |
 | Dynamic Library route via 404 fallback | Works without a build step; GitHub Pages returns HTTP 404 and crawlers skip it. |
-| Catalog fetches all JSON | Zero index duplication and instant local search; 652 requests and ~6.0 MB on first load. |
+| Catalog fetches all JSON | Zero index duplication and instant local search; 857 requests and ~7.3 MB on first load. |
 | No build step | Simple contribution model; no place to generate a compact index, sitemap or hashed assets. |
 | Google Fonts | Consistent typography with no font files in the repo; external request and CDN dependency. |
 | No persistence | Strong privacy default; no resume/progress experience yet. |
