@@ -1995,7 +1995,17 @@ var LIBRARY_RESOURCES = [
   "human-protein-atlas",
   "physionet",
   "dryad",
-  "dataverse"
+  "dataverse",
+  "clinicaltrials-gov",
+  "who-ictrp",
+  "eu-ctis",
+  "cochrane-library",
+  "revman",
+  "covidence",
+  "rayyan",
+  "robins-i",
+  "prospero",
+  "openclinica"
 ];
 
 (function () {
