@@ -1509,7 +1509,30 @@ var LIBRARY_RESOURCES = [
   "copernicus-data-space",
   "nasa-earthdata",
   "epsg-registry",
-  "openstreetmap"
+  "openstreetmap",
+  "geojson",
+  "geopackage",
+  "shapefile",
+  "flatgeobuf",
+  "geotiff",
+  "cloud-optimized-geotiff",
+  "kml",
+  "gml",
+  "las-laz",
+  "ogc-simple-features",
+  "step",
+  "iges",
+  "stl",
+  "3mf",
+  "ifc",
+  "dxf",
+  "dwg",
+  "gerber",
+  "ipc-pcb-standards",
+  "spice",
+  "g-code",
+  "modelica",
+  "fmi"
 ];
 
 (function () {

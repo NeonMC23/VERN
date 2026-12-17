@@ -1,0 +1,109 @@
+{
+  "id": "las-laz",
+  "name": "LAS / LAZ",
+  "type": "standard",
+  "category": "Standard",
+  "summary": "ASPRS LAS is the standard binary LiDAR/point-cloud interchange format storing XYZ coordinates, intensity, classification, return/timing/GPS and extra dimensions; LAZ is its losslessly compressed variant via LASzip.",
+  "tags": [
+    "geospatial",
+    "engineering-standards-formats",
+    "gis",
+    "lidar",
+    "point-cloud",
+    "geospatial-format",
+    "standard",
+    "open-standard"
+  ],
+  "status": "active",
+  "platforms": [
+    "Any"
+  ],
+  "license": "ASPRS LAS specification (open publication); LASzip/LAZ compression under LGPL-2.1",
+  "content": {
+    "introduction": "ASPRS LAS is the standard binary LiDAR/point-cloud interchange format storing XYZ coordinates, intensity, classification, return/timing/GPS and extra dimensions; LAZ is its losslessly compressed variant via LASzip. This entry covers an engineering, CAD/manufacturing, electronics or geospatial data format, interoperability standard or technical specification, including what it standardises and where it is used.",
+    "what_is_it": "LAS / LAZ is associated with ASPRS LAS Working Group (LAS); LASzip/LAZ open-source ecosystem. It is catalogued here as a engineering/geospatial data format, interoperability standard or technical specification for LiDAR/airborne/UAV point-cloud exchange, storage/archival and processing pipelines with PDAL/CloudCompare/GIS. Its summary and feature list capture the main purpose, audience and capability boundaries.",
+    "key_capabilities": {
+      "overview": "Main capabilities and characteristics recorded for LAS / LAZ.",
+      "capabilities": [
+        "Binary point records with classification/flags/GPS time/colour/NIR/waveform/extended dims",
+        "Versioned specs (LAS 1.4 widely used) with CRS/VLR metadata",
+        "LAZ lossless compression (LASzip/open-source libraries) reducing files to ~7-20%",
+        "Broad PDAL/CloudCompare/QGIS/GDAL/LiDAR software support"
+      ]
+    },
+    "how_it_works": "Technical formats/standards define file structure, geometry/data semantics, metadata, versioning and conformance criteria so tools can exchange models, circuits, fabrication outputs, geospatial layers and survey data. Some are formal ISO/OGC/IEEE/IEC standards, some are industry-consortium specifications, and some are vendor-published or de-facto formats. Evaluate scope, version/extension support, open vs proprietary licensing, validation/conformance tools, round-trip fidelity and limitations (e.g. mesh vs B-rep, topology, CRS/metadata, units/precision).",
+    "ecosystem_and_integrations": "Formats sit between authoring tools, solvers/analysers, manufacturing/print hardware, GIS databases, web services and archival systems. Implementations and converters often matter more than the specification itself; open standards reduce lock-in but may still allow vendor extensions, while proprietary formats may require licensed SDKs or reverse-engineered readers. Profiles/application protocols, extensions and metadata (GIS CRS, CAD PMI/units, electronics stack-up) are common sources of incompatibility. Structured relationships below point to compatible or complementary entries in this Library.",
+    "compatibility_and_platforms": "Documented platform metadata: Any. Support depends on reader/writer implementations, version and optional profiles/extensions; many tools import a subset of a specification. Validate files in target applications and keep canonical/intermediate open formats where possible. Standards documents or schemas may be freely downloadable or paid/licensed, and patent/trademark/licence terms can affect independent implementation. Platform support, architecture requirements and version compatibility should be confirmed in official documentation for the release being evaluated.",
+    "licensing_and_business_model": "ASPRS LAS specification (open publication); LASzip/LAZ compression under LGPL-2.1. The specification is publicly documented; implementations, compilers and tools can carry their own licenses and compatibility constraints. The ASPRS LAS specification is publicly published by ASPRS; LAZ compression is implemented by open-source LASzip and related libraries under their own licences (LGPL-2.1 for LASzip).",
+    "privacy_and_control": "Runs locally on hardware you control, so project files and execution can stay on your machine. Network features, updates, extensions or account services may still contact external servers depending on defaults and settings; review telemetry, update and extension behavior for sensitive work.",
+    "advantages": [
+      "Standard LiDAR interchange format with rich point attributes and very broad tool support",
+      "Lossless LAZ compression makes large point clouds more practical to store/share"
+    ],
+    "disadvantages": [
+      "Flat point records/no spatial index built-in in raw LAS; huge files/performance need tiling/COPC/EPT/LAS 1.4 optimisations",
+      "LAZ decoding requires LASzip/libraries (licence/patent history/implementation support varies); metadata/CRS conventions still vary across producers"
+    ],
+    "who_is_it_for": "LAS / LAZ is intended for engineers, CAD/EDA/GIS users, software developers building importers/exporters, data stewards and students learning interoperability. It fits especially when the project needs LiDAR/airborne/UAV point-cloud exchange, storage/archival and processing pipelines with PDAL/CloudCompare/GIS and the listed platform, licensing and workflow constraints match the team.",
+    "who_is_it_not_for": "Teams that cannot accept the first limitation above (Flat point records/no spatial index built-in in raw LAS; huge files/performance need tiling/COPC/EPT/LAS 1.4 optimisations) should compare alternatives before adopting LAS / LAZ. It is also a poor fit when its documented platform or licensing model conflicts with project requirements.",
+    "verdict": "LAS / LAZ is a credible option for LiDAR/airborne/UAV point-cloud exchange, storage/archival and processing pipelines with PDAL/CloudCompare/GIS. Compare it against the related alternatives below on license, platform support, workflow fit, maintenance and data-control needs; the right choice depends on the project rather than a universal ranking."
+  },
+  "relations": [
+    {
+      "id": "pdal",
+      "name": "PDAL",
+      "relation": "related"
+    },
+    {
+      "id": "cloudcompare",
+      "name": "CloudCompare",
+      "relation": "related"
+    },
+    {
+      "id": "qgis",
+      "name": "QGIS",
+      "relation": "related"
+    },
+    {
+      "id": "gdal",
+      "name": "GDAL",
+      "relation": "related"
+    },
+    {
+      "id": "proj",
+      "name": "PROJ",
+      "relation": "related"
+    },
+    {
+      "id": "geopackage",
+      "name": "GeoPackage",
+      "relation": "related"
+    },
+    {
+      "id": "flatgeobuf",
+      "name": "FlatGeobuf",
+      "relation": "related"
+    }
+  ],
+  "links": {
+    "homepage": "https://www.asprs.org/divisions-committees/lidar-division/laser-las-file-format-exchange-activities",
+    "documentation": "https://laszip.org/"
+  },
+  "sources": [
+    {
+      "title": "Official website",
+      "url": "https://www.asprs.org/divisions-committees/lidar-division/laser-las-file-format-exchange-activities",
+      "type": "official_site",
+      "publisher": "ASPRS LAS Working Group (LAS); LASzip/LAZ open-source ecosystem",
+      "accessed": "2026-12-17"
+    },
+    {
+      "title": "Official LASzip / LAZ resource",
+      "url": "https://laszip.org/",
+      "type": "official_documentation",
+      "publisher": "ASPRS LAS Working Group (LAS); LASzip/LAZ open-source ecosystem",
+      "accessed": "2026-12-17"
+    }
+  ],
+  "last_verified": "2026-12-17"
+}
