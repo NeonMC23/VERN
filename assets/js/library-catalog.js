@@ -1206,7 +1206,30 @@ var LIBRARY_RESOURCES = [
   "argyll-cms",
   "littlecms",
   "coolors",
-  "adobe-color"
+  "adobe-color",
+  "kdenlive",
+  "shotcut",
+  "davinci-resolve",
+  "natron",
+  "olive",
+  "handbrake",
+  "ffmpeg",
+  "openshot",
+  "pitivi",
+  "avidemux",
+  "lossless-cut",
+  "mkvtoolnix",
+  "mpv",
+  "adobe-premiere-pro",
+  "final-cut-pro",
+  "adobe-after-effects",
+  "nuke",
+  "blackmagic-fusion",
+  "aegisub",
+  "subtitle-edit",
+  "mediainfo",
+  "mlt-framework",
+  "avid-media-composer"
 ];
 
 (function () {
