@@ -1588,7 +1588,32 @@ var LIBRARY_RESOURCES = [
   "dragos-platform",
   "nozomi-networks",
   "grassmarlin",
-  "malcolm"
+  "malcolm",
+  "open-pdks",
+  "skywater-pdk",
+  "gf180mcu-pdk",
+  "ihp-open-pdk",
+  "tiny-tapeout",
+  "cadence-virtuoso",
+  "synopsys-vcs",
+  "synopsys-design-compiler",
+  "cadence-genus",
+  "cadence-innovus",
+  "siemens-calibre",
+  "siemens-questa",
+  "klayout",
+  "magic-vlsi",
+  "xschem",
+  "netgen",
+  "opensta",
+  "cocotb",
+  "chisel",
+  "spinalhdl",
+  "amaranth-hdl",
+  "circt",
+  "verible",
+  "uvm",
+  "upf"
 ];
 
 (function () {
