@@ -1369,7 +1369,25 @@ var LIBRARY_RESOURCES = [
   "octoprint",
   "klipper",
   "marlin",
-  "camotics"
+  "camotics",
+  "kicad",
+  "librepcb",
+  "easyeda",
+  "autodesk-eagle",
+  "altium-designer",
+  "orcad",
+  "cadence-allegro",
+  "siemens-pads",
+  "geda",
+  "lepton-eda",
+  "horizon-eda",
+  "fritzing",
+  "ngspice",
+  "ltspice",
+  "qucs-s",
+  "xyce",
+  "qucs",
+  "circuitjs"
 ];
 
 (function () {
