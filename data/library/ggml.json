@@ -1,0 +1,111 @@
+{
+  "id": "ggml",
+  "name": "GGML",
+  "type": "component",
+  "category": "Component",
+  "summary": "GGML is a C/C++ tensor library for machine learning with low-level CPU/GPU backends and quantization primitives, forming the foundation of llama.cpp and the GGUF local-inference ecosystem.",
+  "tags": [
+    "ai-inference-serving",
+    "tensor-library",
+    "inference",
+    "local-ai",
+    "gguf",
+    "quantization",
+    "open-source",
+    "ai"
+  ],
+  "status": "active",
+  "component_type": "tensor_library",
+  "platforms": [
+    "Linux",
+    "Windows",
+    "macOS",
+    "Android",
+    "iOS",
+    "Web"
+  ],
+  "license": "MIT",
+  "content": {
+    "introduction": "GGML is a C/C++ tensor library for machine learning with low-level CPU/GPU backends and quantization primitives, forming the foundation of llama.cpp and the GGUF local-inference ecosystem. This entry covers an inference engine, model-serving/runtime platform, accelerator kernel/optimization library or local/hosted serving tool for deploying trained models.",
+    "what_is_it": "GGML is associated with ggml project and contributors. It is catalogued here as a inference engine, serving platform, model runtime or inference-optimization library for building custom/local C/C++ inference engines and understanding the low-level runtime behind GGUF models. Its summary and feature list capture the main purpose, audience and capability boundaries.",
+    "key_capabilities": {
+      "overview": "Main capabilities and characteristics recorded for GGML.",
+      "capabilities": [
+        "C/C++ tensor operations with minimal dependencies and memory-mapped/quantized tensors",
+        "CPU backends (AVX/AVX2/AVX512/NEON/etc.) and optional CUDA/Metal/Vulkan/OpenCL/other GPU paths",
+        "Integer/block quantization formats for local inference",
+        "Runs on Linux/Windows/macOS/mobile/embedded targets where C/C++ builds are supported",
+        "Foundation for llama.cpp/whisper.cpp and GGUF tooling"
+      ]
+    },
+    "how_it_works": "Inference systems optimize model execution through batching/scheduling, quantization, KV-cache/paged attention, speculative decoding, tensor/pipeline parallelism, compilation/kernels and serving APIs. Local runtimes prioritize single-machine/simple deployment; production serving platforms focus on throughput/latency, multi-model hosting, autoscaling, observability and OpenAI-compatible/gRPC APIs. Evaluate supported model architectures/modalities, quantization formats, hardware backends, context length, multi-GPU/distributed support, licence and operational complexity.",
+    "ecosystem_and_integrations": "Inference stacks sit between model weights/formats (Safetensors, GGUF, ONNX, OpenVINO IR, TensorRT engines) and applications/agents/RAG pipelines. Serving platforms integrate with Kubernetes, load balancers/gateways, monitoring/tracing, tokenizers/chat templates and model registries; kernel libraries (FlashAttention, FlashInfer, Triton) accelerate attention/serving on specific accelerators. Compatibility with model architecture/version and quantization must be checked. Structured relationships below point to compatible or complementary entries in this Library.",
+    "compatibility_and_platforms": "Documented platform metadata: Linux, Windows, macOS, Android, iOS, Web. Local runtimes run on Linux/Windows/macOS/embedded depending on backend (CPU, CUDA, ROCm, Metal, Vulkan, OpenCL, NPU); production serving usually targets Linux + NVIDIA/AMD/accelerator hardware, containers and orchestration. GPU memory/bandwidth, driver/toolkit versions (CUDA/ROCm/oneAPI), quantization support and model-architecture coverage vary widely; CPU/GPU/hybrid and multi-node performance is workload-dependent. Platform support, architecture requirements and version compatibility should be confirmed in official documentation for the release being evaluated.",
+    "licensing_and_business_model": "MIT. It is open-source software: source code can be inspected, modified and redistributed under the stated license. Hosted or commercial editions may add paid features or support.",
+    "privacy_and_control": "Runs locally on hardware you control, so project files and execution can stay on your machine. Network features, updates, extensions or account services may still contact external servers depending on defaults and settings; review telemetry, update and extension behavior for sensitive work.",
+    "advantages": [
+      "Lightweight dependency-free tensor runtime with broad hardware/portability focus",
+      "MIT license and proven local LLM/speech inference foundation"
+    ],
+    "disadvantages": [
+      "Low-level library rather than a turnkey application/server; model support depends on higher-level projects",
+      "Backend performance/kernel coverage varies by device/OS and quantization; not a training framework"
+    ],
+    "who_is_it_for": "GGML is intended for ML platform/inference engineers, SRE/DevOps teams, local-AI users, AI application developers and performance engineers. It fits especially when the project needs building custom/local C/C++ inference engines and understanding the low-level runtime behind GGUF models and the listed platform, licensing and workflow constraints match the team.",
+    "who_is_it_not_for": "Teams that cannot accept the first limitation above (Low-level library rather than a turnkey application/server; model support depends on higher-level projects) should compare alternatives before adopting GGML. It is also a poor fit when its documented platform or licensing model conflicts with project requirements.",
+    "verdict": "GGML is a credible option for building custom/local C/C++ inference engines and understanding the low-level runtime behind GGUF models. Compare it against the related alternatives below on license, platform support, workflow fit, maintenance and data-control needs; the right choice depends on the project rather than a universal ranking."
+  },
+  "relations": [
+    {
+      "id": "llama-cpp",
+      "name": "llama.cpp",
+      "relation": "alternative"
+    },
+    {
+      "id": "onnx-runtime",
+      "name": "ONNX Runtime",
+      "relation": "alternative"
+    },
+    {
+      "id": "tensorrt",
+      "name": "TensorRT",
+      "relation": "alternative"
+    },
+    {
+      "id": "gguf",
+      "name": "GGUF",
+      "relation": "related"
+    },
+    {
+      "id": "llamafile",
+      "name": "llamafile",
+      "relation": "related"
+    },
+    {
+      "id": "ollama",
+      "name": "Ollama",
+      "relation": "related"
+    }
+  ],
+  "links": {
+    "homepage": "https://ggml.ai/",
+    "documentation": "https://github.com/ggml-org/ggml"
+  },
+  "sources": [
+    {
+      "title": "Official website",
+      "url": "https://ggml.ai/",
+      "type": "official_site",
+      "publisher": "ggml project and contributors",
+      "accessed": "2026-12-17"
+    },
+    {
+      "title": "Official GGML repository documentation",
+      "url": "https://github.com/ggml-org/ggml",
+      "type": "official_documentation",
+      "publisher": "ggml project and contributors",
+      "accessed": "2026-12-17"
+    }
+  ],
+  "last_verified": "2026-12-17"
+}

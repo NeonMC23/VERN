@@ -1,0 +1,123 @@
+{
+  "id": "onnx",
+  "name": "Open Neural Network Exchange (ONNX)",
+  "type": "standard",
+  "category": "Standard",
+  "summary": "ONNX is an open format and operator specification for representing machine-learning models as computation graphs, enabling conversion and portable inference across frameworks, hardware runtimes and edge/cloud deployment tools.",
+  "tags": [
+    "ai-model-formats",
+    "model-format",
+    "interchange",
+    "operators",
+    "inference",
+    "portable",
+    "open-standard",
+    "ai"
+  ],
+  "status": "active",
+  "platforms": [
+    "Any"
+  ],
+  "license": "Apache-2.0",
+  "content": {
+    "introduction": "ONNX is an open format and operator specification for representing machine-learning models as computation graphs, enabling conversion and portable inference across frameworks, hardware runtimes and edge/cloud deployment tools. This entry covers an AI model format, serialization/interchange specification or model-distribution format, distinct from the inference engines that execute it.",
+    "what_is_it": "Open Neural Network Exchange (ONNX) is associated with ONNX community / LF AI & Data. It is catalogued here as a AI model interchange/distribution format or serialization specification for portable model interchange, cross-framework export, edge/cloud inference deployment and model graph analysis. Its summary and feature list capture the main purpose, audience and capability boundaries.",
+    "key_capabilities": {
+      "overview": "Main capabilities and characteristics recorded for Open Neural Network Exchange (ONNX).",
+      "capabilities": [
+        "Open specification for model graphs, operators, data types and metadata",
+        "Versioned operator sets and model checker/validator tooling",
+        "Broad converter/export support from PyTorch/TensorFlow/Keras/scikit-learn and others",
+        "Many runtime/accelerator implementations via ONNX Runtime, OpenVINO, TensorRT and vendor tools",
+        "Extensible opsets/domains and quantization/optimization tooling"
+      ]
+    },
+    "how_it_works": "Model formats solve weight/tensor serialization, metadata, graph/operator representation, quantization and runtime exchange. Safetensors stores tensors safely without pickle execution; GGUF packages quantized LLM weights/metadata for ggml runtimes; ONNX defines an operator graph for cross-framework inference; OpenVINO IR/TFLite/TensorRT engines target specific hardware stacks; PyTorch checkpoints/pickle archives are framework-native but can execute arbitrary code. Evaluate safety, portability, operator/hardware coverage, quantization, metadata and ecosystem tooling.",
+    "ecosystem_and_integrations": "Formats connect training frameworks, converters/optimizers, model hubs, inference runtimes and edge/cloud deployment. Compatibility depends on converter/runtime versions, operator sets and quantization schemes; some formats are portable/open specifications while others are vendor/hardware-specific or generated engines. Model cards/licences and checksums/provenance should accompany distributed artifacts. Structured relationships below point to compatible or complementary entries in this Library.",
+    "compatibility_and_platforms": "Documented platform metadata: Any. Support depends on runtime/hardware and format version: Safetensors is widely readable in Python/ML frameworks; GGUF targets ggml/llama.cpp-compatible tools; ONNX has broad CPU/GPU/NPU runtime coverage via ONNX Runtime/OpenVINO/TensorRT/etc.; OpenVINO IR targets Intel hardware; TFLite/LiteRT targets mobile/edge; TensorRT engines are tied to GPU/driver/TensorRT versions. Cross-format conversion can lose operators/quantization/accuracy. Platform support, architecture requirements and version compatibility should be confirmed in official documentation for the release being evaluated.",
+    "licensing_and_business_model": "Apache-2.0. The specification is publicly documented; implementations, compilers and tools can carry their own licenses and compatibility constraints.",
+    "privacy_and_control": "This is a published standard or specification. Privacy and data control depend on the implementations, tools or hosted services you choose; the specification itself does not process user data.",
+    "advantages": [
+      "Widely supported open interchange standard with broad runtime/hardware ecosystem",
+      "Strong tooling for graph checking, optimization and conversion"
+    ],
+    "disadvantages": [
+      "Operator coverage/versions can differ between exporters and runtimes; custom/unsupported ops or dynamic shapes may need workarounds",
+      "Conversion can change accuracy/performance and does not preserve training code; model conversion tools/hardware backends need validation"
+    ],
+    "who_is_it_for": "Open Neural Network Exchange (ONNX) is intended for ML engineers, deployment/runtime developers, model publishers, edge-AI developers and technical architects. It fits especially when the project needs portable model interchange, cross-framework export, edge/cloud inference deployment and model graph analysis and the listed platform, licensing and workflow constraints match the team.",
+    "who_is_it_not_for": "Teams that cannot accept the first limitation above (Operator coverage/versions can differ between exporters and runtimes; custom/unsupported ops or dynamic shapes may need workarounds) should compare alternatives before adopting Open Neural Network Exchange (ONNX). It is also a poor fit when its documented platform or licensing model conflicts with project requirements.",
+    "verdict": "Open Neural Network Exchange (ONNX) is a credible option for portable model interchange, cross-framework export, edge/cloud inference deployment and model graph analysis. Compare it against the related alternatives below on license, platform support, workflow fit, maintenance and data-control needs; the right choice depends on the project rather than a universal ranking."
+  },
+  "relations": [
+    {
+      "id": "safetensors",
+      "name": "Safetensors",
+      "relation": "alternative"
+    },
+    {
+      "id": "openvino-ir",
+      "name": "OpenVINO Intermediate Representation (IR)",
+      "relation": "alternative"
+    },
+    {
+      "id": "gguf",
+      "name": "GGUF",
+      "relation": "alternative"
+    },
+    {
+      "id": "onnx-runtime",
+      "name": "ONNX Runtime",
+      "relation": "related"
+    },
+    {
+      "id": "openvino",
+      "name": "OpenVINO",
+      "relation": "related"
+    },
+    {
+      "id": "tensorrt",
+      "name": "TensorRT",
+      "relation": "related"
+    },
+    {
+      "id": "transformers",
+      "name": "Hugging Face Transformers",
+      "relation": "related"
+    },
+    {
+      "id": "pytorch",
+      "name": "PyTorch",
+      "relation": "related"
+    }
+  ],
+  "links": {
+    "homepage": "https://onnx.ai/",
+    "documentation": "https://onnx.ai/onnx/intro/",
+    "source_repository": "https://github.com/onnx/onnx"
+  },
+  "sources": [
+    {
+      "title": "Official website",
+      "url": "https://onnx.ai/",
+      "type": "official_site",
+      "publisher": "ONNX community / LF AI & Data",
+      "accessed": "2026-12-17"
+    },
+    {
+      "title": "Official documentation",
+      "url": "https://onnx.ai/onnx/intro/",
+      "type": "official_documentation",
+      "publisher": "ONNX community / LF AI & Data",
+      "accessed": "2026-12-17"
+    },
+    {
+      "title": "Official source repository",
+      "url": "https://github.com/onnx/onnx",
+      "type": "source_repository",
+      "publisher": "ONNX community / LF AI & Data",
+      "accessed": "2026-12-17"
+    }
+  ],
+  "last_verified": "2026-12-17"
+}

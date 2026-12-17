@@ -1,0 +1,100 @@
+{
+  "id": "openvino-ir",
+  "name": "OpenVINO Intermediate Representation (IR)",
+  "type": "standard",
+  "category": "Standard",
+  "summary": "OpenVINO IR is OpenVINO's intermediate representation for optimized inference models, stored as XML graph metadata paired with binary weights and consumed by the OpenVINO runtime across Intel and supported target hardware.",
+  "tags": [
+    "ai-model-formats",
+    "model-format",
+    "openvino",
+    "intel",
+    "serialization",
+    "inference",
+    "open-standard",
+    "ai"
+  ],
+  "status": "active",
+  "platforms": [
+    "Any"
+  ],
+  "license": "Apache-2.0 (OpenVINO tools/specification); model licences vary",
+  "content": {
+    "introduction": "OpenVINO IR is OpenVINO's intermediate representation for optimized inference models, stored as XML graph metadata paired with binary weights and consumed by the OpenVINO runtime across Intel and supported target hardware. This entry covers an AI model format, serialization/interchange specification or model-distribution format, distinct from the inference engines that execute it.",
+    "what_is_it": "OpenVINO Intermediate Representation (IR) is associated with Intel / OpenVINO project. It is catalogued here as a AI model interchange/distribution format or serialization specification for deploying optimized models with OpenVINO on Intel CPUs/GPUs/NPUs and supported edge/embedded targets. Its summary and feature list capture the main purpose, audience and capability boundaries.",
+    "key_capabilities": {
+      "overview": "Main capabilities and characteristics recorded for OpenVINO Intermediate Representation (IR).",
+      "capabilities": [
+        "XML model graph plus .bin weights representation",
+        "Model Optimizer/conversion from ONNX/PyTorch/TensorFlow/Paddle formats",
+        "Graph transformations/fusion and hardware-specific compilation in OpenVINO",
+        "Supports CPU/GPU/NPU and other OpenVINO backend targets depending on release",
+        "Tools for inspection, quantization and deployment"
+      ]
+    },
+    "how_it_works": "Model formats solve weight/tensor serialization, metadata, graph/operator representation, quantization and runtime exchange. Safetensors stores tensors safely without pickle execution; GGUF packages quantized LLM weights/metadata for ggml runtimes; ONNX defines an operator graph for cross-framework inference; OpenVINO IR/TFLite/TensorRT engines target specific hardware stacks; PyTorch checkpoints/pickle archives are framework-native but can execute arbitrary code. Evaluate safety, portability, operator/hardware coverage, quantization, metadata and ecosystem tooling.",
+    "ecosystem_and_integrations": "Formats connect training frameworks, converters/optimizers, model hubs, inference runtimes and edge/cloud deployment. Compatibility depends on converter/runtime versions, operator sets and quantization schemes; some formats are portable/open specifications while others are vendor/hardware-specific or generated engines. Model cards/licences and checksums/provenance should accompany distributed artifacts. Structured relationships below point to compatible or complementary entries in this Library.",
+    "compatibility_and_platforms": "Documented platform metadata: Any. Support depends on runtime/hardware and format version: Safetensors is widely readable in Python/ML frameworks; GGUF targets ggml/llama.cpp-compatible tools; ONNX has broad CPU/GPU/NPU runtime coverage via ONNX Runtime/OpenVINO/TensorRT/etc.; OpenVINO IR targets Intel hardware; TFLite/LiteRT targets mobile/edge; TensorRT engines are tied to GPU/driver/TensorRT versions. Cross-format conversion can lose operators/quantization/accuracy. Platform support, architecture requirements and version compatibility should be confirmed in official documentation for the release being evaluated.",
+    "licensing_and_business_model": "Apache-2.0 (OpenVINO tools/specification); model licences vary. The specification is publicly documented; implementations, compilers and tools can carry their own licenses and compatibility constraints.",
+    "privacy_and_control": "This is a published standard or specification. Privacy and data control depend on the implementations, tools or hosted services you choose; the specification itself does not process user data.",
+    "advantages": [
+      "Optimized for OpenVINO tooling and broad Intel hardware acceleration",
+      "Stable runtime format with conversion/quantization support"
+    ],
+    "disadvantages": [
+      "Best/targeted support is tied to OpenVINO and Intel-centric hardware backends; other backends vary by plugin/version",
+      "IR/model-optimizer behavior and operator coverage change across OpenVINO releases; converted models need accuracy/performance validation"
+    ],
+    "who_is_it_for": "OpenVINO Intermediate Representation (IR) is intended for ML engineers, deployment/runtime developers, model publishers, edge-AI developers and technical architects. It fits especially when the project needs deploying optimized models with OpenVINO on Intel CPUs/GPUs/NPUs and supported edge/embedded targets and the listed platform, licensing and workflow constraints match the team.",
+    "who_is_it_not_for": "Teams that cannot accept the first limitation above (Best/targeted support is tied to OpenVINO and Intel-centric hardware backends; other backends vary by plugin/version) should compare alternatives before adopting OpenVINO Intermediate Representation (IR). It is also a poor fit when its documented platform or licensing model conflicts with project requirements.",
+    "verdict": "OpenVINO Intermediate Representation (IR) is a credible option for deploying optimized models with OpenVINO on Intel CPUs/GPUs/NPUs and supported edge/embedded targets. Compare it against the related alternatives below on license, platform support, workflow fit, maintenance and data-control needs; the right choice depends on the project rather than a universal ranking."
+  },
+  "relations": [
+    {
+      "id": "onnx",
+      "name": "Open Neural Network Exchange (ONNX)",
+      "relation": "alternative"
+    },
+    {
+      "id": "safetensors",
+      "name": "Safetensors",
+      "relation": "alternative"
+    },
+    {
+      "id": "gguf",
+      "name": "GGUF",
+      "relation": "alternative"
+    },
+    {
+      "id": "openvino",
+      "name": "OpenVINO",
+      "relation": "related"
+    },
+    {
+      "id": "onnx-runtime",
+      "name": "ONNX Runtime",
+      "relation": "related"
+    }
+  ],
+  "links": {
+    "homepage": "https://docs.openvino.ai/2024/documentation/openvino-ir-format.html",
+    "source_repository": "https://github.com/openvinotoolkit/openvino"
+  },
+  "sources": [
+    {
+      "title": "Official website",
+      "url": "https://docs.openvino.ai/2024/documentation/openvino-ir-format.html",
+      "type": "official_site",
+      "publisher": "Intel / OpenVINO project",
+      "accessed": "2026-12-17"
+    },
+    {
+      "title": "Official source repository",
+      "url": "https://github.com/openvinotoolkit/openvino",
+      "type": "source_repository",
+      "publisher": "Intel / OpenVINO project",
+      "accessed": "2026-12-17"
+    }
+  ],
+  "last_verified": "2026-12-17"
+}

@@ -1736,7 +1736,19 @@ var LIBRARY_RESOURCES = [
   "distilabel",
   "optuna",
   "hydra",
-  "nemo"
+  "nemo",
+  "safetensors",
+  "gguf",
+  "onnx",
+  "openvino-ir",
+  "ggml",
+  "flashinfer",
+  "lmdeploy",
+  "xinference",
+  "onnxruntime-genai",
+  "webllm",
+  "apache-mxnet",
+  "tensorrt-modelopt"
 ];
 
 (function () {

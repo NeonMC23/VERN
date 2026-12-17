@@ -1,0 +1,128 @@
+{
+  "id": "gguf",
+  "name": "GGUF",
+  "type": "standard",
+  "category": "Standard",
+  "summary": "GGUF (GPT-Generated Unified Format) is a single-file binary model format used by llama.cpp and the broader ggml ecosystem, bundling quantized tensor weights with metadata (architecture, tokenizer, hyperparameters and chat templates).",
+  "tags": [
+    "ai-model-formats",
+    "model-format",
+    "llama-cpp",
+    "ggml",
+    "quantization",
+    "local-ai",
+    "open-standard",
+    "ai"
+  ],
+  "status": "active",
+  "platforms": [
+    "Any"
+  ],
+  "license": "MIT (ggml project); model files carry separate licences",
+  "content": {
+    "introduction": "GGUF (GPT-Generated Unified Format) is a single-file binary model format used by llama.cpp and the broader ggml ecosystem, bundling quantized tensor weights with metadata (architecture, tokenizer, hyperparameters and chat templates). This entry covers an AI model format, serialization/interchange specification or model-distribution format, distinct from the inference engines that execute it.",
+    "what_is_it": "GGUF is associated with ggml project / llama.cpp contributors. It is catalogued here as a AI model interchange/distribution format or serialization specification for local/offline LLM deployment, sharing quantized models and loading models in llama.cpp-compatible inference tools. Its summary and feature list capture the main purpose, audience and capability boundaries.",
+    "key_capabilities": {
+      "overview": "Main capabilities and characteristics recorded for GGUF.",
+      "capabilities": [
+        "Single-file model packaging with metadata key/value pairs and tensor data",
+        "Designed for GGML quantization and runtime support (GGUF versioned format)",
+        "Supports CPU/GPU/hybrid inference in llama.cpp-compatible engines",
+        "Metadata can include architecture/tokenizer/chat-template and provenance fields",
+        "Widely used for local LLM distribution and quantization variants"
+      ]
+    },
+    "how_it_works": "Model formats solve weight/tensor serialization, metadata, graph/operator representation, quantization and runtime exchange. Safetensors stores tensors safely without pickle execution; GGUF packages quantized LLM weights/metadata for ggml runtimes; ONNX defines an operator graph for cross-framework inference; OpenVINO IR/TFLite/TensorRT engines target specific hardware stacks; PyTorch checkpoints/pickle archives are framework-native but can execute arbitrary code. Evaluate safety, portability, operator/hardware coverage, quantization, metadata and ecosystem tooling.",
+    "ecosystem_and_integrations": "Formats connect training frameworks, converters/optimizers, model hubs, inference runtimes and edge/cloud deployment. Compatibility depends on converter/runtime versions, operator sets and quantization schemes; some formats are portable/open specifications while others are vendor/hardware-specific or generated engines. Model cards/licences and checksums/provenance should accompany distributed artifacts. Structured relationships below point to compatible or complementary entries in this Library.",
+    "compatibility_and_platforms": "Documented platform metadata: Any. Support depends on runtime/hardware and format version: Safetensors is widely readable in Python/ML frameworks; GGUF targets ggml/llama.cpp-compatible tools; ONNX has broad CPU/GPU/NPU runtime coverage via ONNX Runtime/OpenVINO/TensorRT/etc.; OpenVINO IR targets Intel hardware; TFLite/LiteRT targets mobile/edge; TensorRT engines are tied to GPU/driver/TensorRT versions. Cross-format conversion can lose operators/quantization/accuracy. Platform support, architecture requirements and version compatibility should be confirmed in official documentation for the release being evaluated.",
+    "licensing_and_business_model": "MIT (ggml project); model files carry separate licences. The specification is publicly documented; implementations, compilers and tools can carry their own licenses and compatibility constraints.",
+    "privacy_and_control": "This is a published standard or specification. Privacy and data control depend on the implementations, tools or hosted services you choose; the specification itself does not process user data.",
+    "advantages": [
+      "Portable single-file format tailored to efficient local inference and quantization",
+      "Broad support across llama.cpp/Ollama/LM Studio/Jan and other local runtimes"
+    ],
+    "disadvantages": [
+      "Primarily targets GGML/llama.cpp-compatible runtimes rather than general training interchange",
+      "Format evolution/architecture support depends on runtime versions; quantization choices affect accuracy and hardware compatibility; model licences still apply"
+    ],
+    "who_is_it_for": "GGUF is intended for ML engineers, deployment/runtime developers, model publishers, edge-AI developers and technical architects. It fits especially when the project needs local/offline LLM deployment, sharing quantized models and loading models in llama.cpp-compatible inference tools and the listed platform, licensing and workflow constraints match the team.",
+    "who_is_it_not_for": "Teams that cannot accept the first limitation above (Primarily targets GGML/llama.cpp-compatible runtimes rather than general training interchange) should compare alternatives before adopting GGUF. It is also a poor fit when its documented platform or licensing model conflicts with project requirements.",
+    "verdict": "GGUF is a credible option for local/offline LLM deployment, sharing quantized models and loading models in llama.cpp-compatible inference tools. Compare it against the related alternatives below on license, platform support, workflow fit, maintenance and data-control needs; the right choice depends on the project rather than a universal ranking."
+  },
+  "relations": [
+    {
+      "id": "ggml",
+      "name": "GGML",
+      "relation": "related"
+    },
+    {
+      "id": "safetensors",
+      "name": "Safetensors",
+      "relation": "alternative"
+    },
+    {
+      "id": "onnx",
+      "name": "Open Neural Network Exchange (ONNX)",
+      "relation": "alternative"
+    },
+    {
+      "id": "openvino-ir",
+      "name": "OpenVINO Intermediate Representation (IR)",
+      "relation": "alternative"
+    },
+    {
+      "id": "llama-cpp",
+      "name": "llama.cpp",
+      "relation": "related"
+    },
+    {
+      "id": "ollama",
+      "name": "Ollama",
+      "relation": "related"
+    },
+    {
+      "id": "lm-studio",
+      "name": "LM Studio",
+      "relation": "related"
+    },
+    {
+      "id": "llamafile",
+      "name": "llamafile",
+      "relation": "related"
+    },
+    {
+      "id": "localai",
+      "name": "LocalAI",
+      "relation": "related"
+    }
+  ],
+  "links": {
+    "homepage": "https://github.com/ggml-org/ggml/blob/master/docs/gguf.md",
+    "documentation": "https://huggingface.co/docs/hub/gguf",
+    "source_repository": "https://github.com/ggml-org/ggml"
+  },
+  "sources": [
+    {
+      "title": "Official website",
+      "url": "https://github.com/ggml-org/ggml/blob/master/docs/gguf.md",
+      "type": "official_site",
+      "publisher": "ggml project / llama.cpp contributors",
+      "accessed": "2026-12-17"
+    },
+    {
+      "title": "Hugging Face Hub GGUF documentation",
+      "url": "https://huggingface.co/docs/hub/gguf",
+      "type": "official_documentation",
+      "publisher": "ggml project / llama.cpp contributors",
+      "accessed": "2026-12-17"
+    },
+    {
+      "title": "Official source repository",
+      "url": "https://github.com/ggml-org/ggml",
+      "type": "source_repository",
+      "publisher": "ggml project / llama.cpp contributors",
+      "accessed": "2026-12-17"
+    }
+  ],
+  "last_verified": "2026-12-17"
+}

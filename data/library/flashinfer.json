@@ -1,0 +1,106 @@
+{
+  "id": "flashinfer",
+  "name": "FlashInfer",
+  "type": "component",
+  "category": "Component",
+  "summary": "An Apache-2.0 library of optimized GPU kernels and serving primitives for LLM inference, including attention, sampling and KV-cache/page-attention components used by serving engines such as SGLang and vLLM.",
+  "tags": [
+    "ai-inference-serving",
+    "inference",
+    "gpu-kernels",
+    "attention",
+    "llm-serving",
+    "nvidia",
+    "open-source",
+    "ai"
+  ],
+  "status": "active",
+  "component_type": "inference_kernel_library",
+  "platforms": [
+    "Linux"
+  ],
+  "license": "Apache-2.0",
+  "content": {
+    "introduction": "An Apache-2.0 library of optimized GPU kernels and serving primitives for LLM inference, including attention, sampling and KV-cache/page-attention components used by serving engines such as SGLang and vLLM. This entry covers an inference engine, model-serving/runtime platform, accelerator kernel/optimization library or local/hosted serving tool for deploying trained models.",
+    "what_is_it": "FlashInfer is associated with FlashInfer contributors. It is catalogued here as a inference engine, serving platform, model runtime or inference-optimization library for accelerating LLM inference kernels and custom serving engines on NVIDIA GPUs. Its summary and feature list capture the main purpose, audience and capability boundaries.",
+    "key_capabilities": {
+      "overview": "Main capabilities and characteristics recorded for FlashInfer.",
+      "capabilities": [
+        "High-performance attention kernels for prefill/decode and ragged/paged KV caches",
+        "Sampling/top-k/top-p/top-n and speculative-decoding/prefix-sharing helpers depending on version",
+        "CUDA/C++ and PyTorch APIs with custom kernel dispatch",
+        "Integrations in serving frameworks and benchmarking utilities",
+        "Support varies by GPU architecture/CUDA version"
+      ]
+    },
+    "how_it_works": "Inference systems optimize model execution through batching/scheduling, quantization, KV-cache/paged attention, speculative decoding, tensor/pipeline parallelism, compilation/kernels and serving APIs. Local runtimes prioritize single-machine/simple deployment; production serving platforms focus on throughput/latency, multi-model hosting, autoscaling, observability and OpenAI-compatible/gRPC APIs. Evaluate supported model architectures/modalities, quantization formats, hardware backends, context length, multi-GPU/distributed support, licence and operational complexity.",
+    "ecosystem_and_integrations": "Inference stacks sit between model weights/formats (Safetensors, GGUF, ONNX, OpenVINO IR, TensorRT engines) and applications/agents/RAG pipelines. Serving platforms integrate with Kubernetes, load balancers/gateways, monitoring/tracing, tokenizers/chat templates and model registries; kernel libraries (FlashAttention, FlashInfer, Triton) accelerate attention/serving on specific accelerators. Compatibility with model architecture/version and quantization must be checked. Structured relationships below point to compatible or complementary entries in this Library.",
+    "compatibility_and_platforms": "Documented platform metadata: Linux. Local runtimes run on Linux/Windows/macOS/embedded depending on backend (CPU, CUDA, ROCm, Metal, Vulkan, OpenCL, NPU); production serving usually targets Linux + NVIDIA/AMD/accelerator hardware, containers and orchestration. GPU memory/bandwidth, driver/toolkit versions (CUDA/ROCm/oneAPI), quantization support and model-architecture coverage vary widely; CPU/GPU/hybrid and multi-node performance is workload-dependent. Platform support, architecture requirements and version compatibility should be confirmed in official documentation for the release being evaluated.",
+    "licensing_and_business_model": "Apache-2.0. It is open-source software: source code can be inspected, modified and redistributed under the stated license. Hosted or commercial editions may add paid features or support.",
+    "privacy_and_control": "Runs locally on hardware you control, so project files and execution can stay on your machine. Network features, updates, extensions or account services may still contact external servers depending on defaults and settings; review telemetry, update and extension behavior for sensitive work.",
+    "advantages": [
+      "Targets modern LLM serving bottlenecks with optimized attention/KV-cache kernels",
+      "Apache-2.0 and integrated with major open serving engines"
+    ],
+    "disadvantages": [
+      "NVIDIA GPU/Linux/CUDA-focused with architecture/version constraints",
+      "Library-level kernel coverage and APIs evolve quickly; not a standalone model server or full inference platform"
+    ],
+    "who_is_it_for": "FlashInfer is intended for ML platform/inference engineers, SRE/DevOps teams, local-AI users, AI application developers and performance engineers. It fits especially when the project needs accelerating LLM inference kernels and custom serving engines on NVIDIA GPUs and the listed platform, licensing and workflow constraints match the team.",
+    "who_is_it_not_for": "Teams that cannot accept the first limitation above (NVIDIA GPU/Linux/CUDA-focused with architecture/version constraints) should compare alternatives before adopting FlashInfer. It is also a poor fit when its documented platform or licensing model conflicts with project requirements.",
+    "verdict": "FlashInfer is a credible option for accelerating LLM inference kernels and custom serving engines on NVIDIA GPUs. Compare it against the related alternatives below on license, platform support, workflow fit, maintenance and data-control needs; the right choice depends on the project rather than a universal ranking."
+  },
+  "relations": [
+    {
+      "id": "triton-lang",
+      "name": "OpenAI Triton",
+      "relation": "alternative"
+    },
+    {
+      "id": "flash-attention",
+      "name": "FlashAttention",
+      "relation": "alternative"
+    },
+    {
+      "id": "vllm",
+      "name": "vLLM",
+      "relation": "related"
+    },
+    {
+      "id": "sglang",
+      "name": "SGLang",
+      "relation": "related"
+    },
+    {
+      "id": "tensorrt-llm",
+      "name": "TensorRT-LLM",
+      "relation": "related"
+    },
+    {
+      "id": "pytorch",
+      "name": "PyTorch",
+      "relation": "related"
+    }
+  ],
+  "links": {
+    "homepage": "https://docs.flashinfer.ai/",
+    "source_repository": "https://github.com/flashinfer-ai/flashinfer"
+  },
+  "sources": [
+    {
+      "title": "Official website",
+      "url": "https://docs.flashinfer.ai/",
+      "type": "official_site",
+      "publisher": "FlashInfer contributors",
+      "accessed": "2026-12-17"
+    },
+    {
+      "title": "Official source repository",
+      "url": "https://github.com/flashinfer-ai/flashinfer",
+      "type": "source_repository",
+      "publisher": "FlashInfer contributors",
+      "accessed": "2026-12-17"
+    }
+  ],
+  "last_verified": "2026-12-17"
+}

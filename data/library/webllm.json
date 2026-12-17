@@ -1,0 +1,103 @@
+{
+  "id": "webllm",
+  "name": "WebLLM",
+  "type": "application",
+  "category": "Application",
+  "summary": "An Apache-2.0 in-browser LLM inference engine that runs models locally using WebGPU and WebAssembly/MLC compilation, with an OpenAI-style API and chat UI, keeping prompts/data in the browser after model download.",
+  "tags": [
+    "ai-inference-serving",
+    "inference",
+    "browser",
+    "webgpu",
+    "local-ai",
+    "mlc",
+    "open-source",
+    "ai"
+  ],
+  "status": "active",
+  "platforms": [
+    "Web"
+  ],
+  "license": "Apache-2.0",
+  "content": {
+    "introduction": "An Apache-2.0 in-browser LLM inference engine that runs models locally using WebGPU and WebAssembly/MLC compilation, with an OpenAI-style API and chat UI, keeping prompts/data in the browser after model download. This entry covers an inference engine, model-serving/runtime platform, accelerator kernel/optimization library or local/hosted serving tool for deploying trained models.",
+    "what_is_it": "WebLLM is associated with MLC AI and WebLLM contributors. It is catalogued here as a inference engine, serving platform, model runtime or inference-optimization library for private browser-based chat/demos and offline/local LLM inference in web applications. Its summary and feature list capture the main purpose, audience and capability boundaries.",
+    "key_capabilities": {
+      "overview": "Main capabilities and characteristics recorded for WebLLM.",
+      "capabilities": [
+        "Runs compatible quantized LLMs in Chromium-based browsers via WebGPU",
+        "Uses MLC-compiled model libraries (WebGPU/WASM) and model manifests",
+        "OpenAI-style JavaScript API, streaming, web worker and chat UI/plugin examples",
+        "Local caching of model weights in browser storage; no server inference required",
+        "Model support depends on prebuilt MLC web model libraries"
+      ]
+    },
+    "how_it_works": "Inference systems optimize model execution through batching/scheduling, quantization, KV-cache/paged attention, speculative decoding, tensor/pipeline parallelism, compilation/kernels and serving APIs. Local runtimes prioritize single-machine/simple deployment; production serving platforms focus on throughput/latency, multi-model hosting, autoscaling, observability and OpenAI-compatible/gRPC APIs. Evaluate supported model architectures/modalities, quantization formats, hardware backends, context length, multi-GPU/distributed support, licence and operational complexity.",
+    "ecosystem_and_integrations": "Inference stacks sit between model weights/formats (Safetensors, GGUF, ONNX, OpenVINO IR, TensorRT engines) and applications/agents/RAG pipelines. Serving platforms integrate with Kubernetes, load balancers/gateways, monitoring/tracing, tokenizers/chat templates and model registries; kernel libraries (FlashAttention, FlashInfer, Triton) accelerate attention/serving on specific accelerators. Compatibility with model architecture/version and quantization must be checked. Structured relationships below point to compatible or complementary entries in this Library.",
+    "compatibility_and_platforms": "Documented platform metadata: Web. Local runtimes run on Linux/Windows/macOS/embedded depending on backend (CPU, CUDA, ROCm, Metal, Vulkan, OpenCL, NPU); production serving usually targets Linux + NVIDIA/AMD/accelerator hardware, containers and orchestration. GPU memory/bandwidth, driver/toolkit versions (CUDA/ROCm/oneAPI), quantization support and model-architecture coverage vary widely; CPU/GPU/hybrid and multi-node performance is workload-dependent. Platform support, architecture requirements and version compatibility should be confirmed in official documentation for the release being evaluated.",
+    "licensing_and_business_model": "Apache-2.0. It is open-source software: source code can be inspected, modified and redistributed under the stated license. Hosted or commercial editions may add paid features or support.",
+    "privacy_and_control": "Runs locally on hardware you control, so project files and execution can stay on your machine. Network features, updates, extensions or account services may still contact external servers depending on defaults and settings; review telemetry, update and extension behavior for sensitive work.",
+    "advantages": [
+      "Enables local GPU-accelerated LLM inference without a backend or API keys",
+      "Apache-2.0 with OpenAI-style JS API and MLC model tooling"
+    ],
+    "disadvantages": [
+      "Requires a WebGPU-capable browser/GPU and sufficient memory; model selection/quantization is limited",
+      "Initial model download is large and browser/OS/driver compatibility can fail; not suitable for server-scale concurrency; web app content/CSP/security must be managed"
+    ],
+    "who_is_it_for": "WebLLM is intended for ML platform/inference engineers, SRE/DevOps teams, local-AI users, AI application developers and performance engineers. It fits especially when the project needs private browser-based chat/demos and offline/local LLM inference in web applications and the listed platform, licensing and workflow constraints match the team.",
+    "who_is_it_not_for": "Teams that cannot accept the first limitation above (Requires a WebGPU-capable browser/GPU and sufficient memory; model selection/quantization is limited) should compare alternatives before adopting WebLLM. It is also a poor fit when its documented platform or licensing model conflicts with project requirements.",
+    "verdict": "WebLLM is a credible option for private browser-based chat/demos and offline/local LLM inference in web applications. Compare it against the related alternatives below on license, platform support, workflow fit, maintenance and data-control needs; the right choice depends on the project rather than a universal ranking."
+  },
+  "relations": [
+    {
+      "id": "mlc-llm",
+      "name": "MLC LLM",
+      "relation": "alternative"
+    },
+    {
+      "id": "llama-cpp",
+      "name": "llama.cpp",
+      "relation": "alternative"
+    },
+    {
+      "id": "transformers",
+      "name": "Hugging Face Transformers",
+      "relation": "related"
+    },
+    {
+      "id": "huggingface-hub",
+      "name": "Hugging Face Hub",
+      "relation": "related"
+    }
+  ],
+  "links": {
+    "homepage": "https://webllm.mlc.ai/",
+    "documentation": "https://webllm.mlc.ai/docs/",
+    "source_repository": "https://github.com/mlc-ai/web-llm"
+  },
+  "sources": [
+    {
+      "title": "Official website",
+      "url": "https://webllm.mlc.ai/",
+      "type": "official_site",
+      "publisher": "MLC AI and WebLLM contributors",
+      "accessed": "2026-12-17"
+    },
+    {
+      "title": "Official documentation",
+      "url": "https://webllm.mlc.ai/docs/",
+      "type": "official_documentation",
+      "publisher": "MLC AI and WebLLM contributors",
+      "accessed": "2026-12-17"
+    },
+    {
+      "title": "Official source repository",
+      "url": "https://github.com/mlc-ai/web-llm",
+      "type": "source_repository",
+      "publisher": "MLC AI and WebLLM contributors",
+      "accessed": "2026-12-17"
+    }
+  ],
+  "last_verified": "2026-12-17"
+}
