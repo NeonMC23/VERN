@@ -1452,7 +1452,19 @@ var LIBRARY_RESOURCES = [
   "petsc",
   "trilinos",
   "suitesparse",
-  "sundials"
+  "sundials",
+  "ros-2",
+  "gazebo",
+  "webots",
+  "coppeliasim",
+  "mujoco",
+  "nvidia-isaac-sim",
+  "moveit",
+  "orocos",
+  "openplc",
+  "codesys",
+  "twincat",
+  "openmodelica"
 ];
 
 (function () {
