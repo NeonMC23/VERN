@@ -1307,7 +1307,29 @@ var LIBRARY_RESOURCES = [
   "mediamtx",
   "owncast",
   "vlc",
-  "peertube"
+  "peertube",
+  "poly-haven",
+  "ambientcg",
+  "opengameart",
+  "kenney",
+  "google-fonts",
+  "adobe-fonts",
+  "font-squirrel",
+  "fontshare",
+  "freesound",
+  "bbc-sound-effects",
+  "free-music-archive",
+  "incompetech",
+  "unsplash",
+  "pexels",
+  "pixabay",
+  "openverse",
+  "wikimedia-commons",
+  "sketchfab",
+  "blenderkit",
+  "textures-com",
+  "lucide",
+  "font-awesome"
 ];
 
 (function () {
