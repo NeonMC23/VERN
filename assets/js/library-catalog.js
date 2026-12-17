@@ -1969,7 +1969,22 @@ var LIBRARY_RESOURCES = [
   "openmrs",
   "openemr",
   "gnu-health",
-  "bahmni"
+  "bahmni",
+  "epi-info",
+  "epimodel",
+  "epiestim",
+  "epinow2",
+  "epi-r",
+  "surveillance-r",
+  "opensafely",
+  "dhis2",
+  "redcap",
+  "who",
+  "cdc",
+  "ecdc",
+  "oecd-health",
+  "eurostat-health",
+  "world-bank-health"
 ];
 
 (function () {
