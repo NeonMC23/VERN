@@ -3,7 +3,7 @@
 **Purpose:** record the checks that matter for the public surface and the checks that still need a
 real browser session. This is not an automated test suite.
 
-**Last updated:** 2026-12-17 (Library Expansion P5 — CAD, Engineering, Electronics, Simulation & GIS)
+**Last updated:** 2026-12-17 (Library Expansion P6 — Industrial Systems, Semiconductor Engineering, Energy & Earth Sciences)
 
 ---
 
@@ -32,7 +32,7 @@ python3 scripts/build-pages.py
 git diff --check
 ```
 
-Expected current language-guard result: **1,516/1,516 entries rendered, 0 render errors, 0 detections,
+Expected current language-guard result: **1,671/1,671 entries rendered, 0 render errors, 0 detections,
 exit 0** (with 40/40 approved section labels under `--titles`). Expected library validation: **0
 errors**, 44 warnings (32 legacy HTTP source URLs, 11 descriptive-only relations and 1 aggregate
 warning for 404 unresolved reference pairs across 386 target IDs). `--strict-refs` intentionally
@@ -366,18 +366,37 @@ Manual checks still required are listed in §3.
 
 Manual checks still required are listed in §3.
 
+### Library Expansion P6 validation (2026-12-17)
+
+| Check | Result |
+| --- | --- |
+| Domain coverage | Pass — 155 new entries (130 resources, 25 components) across 13 canonical P6 tags: enterprise databases 22, industrial automation/SCADA 18, industrial communications 11, industrial cybersecurity 5, semiconductor EDA 20, semiconductor PDKs 5, energy power systems 14, renewable/storage 7, building energy 6, earth/geology/mining 20, hydrology 9, GNSS/surveying 10, engineering data resources 8 |
+| Schema and catalog integrity | Pass — 1,671 entries (1,512 resources, 159 components), 1,671 catalog IDs with no duplicates/missing/unlisted non-test files; 1,678 JSON files; 159 components across 85 component types; all 155 new entries have at least two distinct official sources, licence and platform metadata |
+| Taxonomy audit | Pass — no new categories, types or statuses; reused P5 Standard category and existing protocol/component/application/service/website/framework types; 13 canonical P6 tags + domain umbrellas; 15 new component_type values; conventions documented in DEVELOPMENT.md |
+| Existing-entry enrichment | Pass — 40 pre-P6 entries enriched without duplication (databases/clients/migration, OpenPLC/CODESYS/TwinCAT, OpenLane/OpenROAD/Yosys/HDL verification, Simulink/MATLAB/Scilab/OpenModelica/SPICE/OpenFOAM/Python, QGIS/GDAL/PROJ/EPSG/GRASS/point-cloud tools); 186 anchor relations added |
+| Structured relationships | Pass — 936 new P6 outgoing relations (752 related, 184 alternative) resolve to catalogued IDs; navigable relations rose 7,717→8,839 (plus 11 descriptive-only); reverse index regenerated with 1,909 targets and fresh; no new unresolved targets (404 pairs / 386 IDs unchanged) |
+| Sources and URLs | Pass — 347 new official sources (2.24 per new entry; 5,706 total); HTTP sweep of 337 unique P6 URLs found 33 404s and 21 connection failures; broken/unreachable documentation/product links repaired/replaced/removed; final sweep no 404/503, with 18 bot-protected 403, 3 HTTP 202, 2 redirects and 20 connection resets (GitHub transient/rate limited, plus NREL/PVWatts, CWLS, RTKLIB and COD official pages intermittently unreachable from this environment) |
+| Licensing and lifecycle | Pass — proprietary/commercial/free editions, open-source/freeware, dual SOEM/OpenEMS, PDK/data/standard licences, GRASSMARLIN legacy maintained, USGS public-domain MODFLOW/FloPy, UCAR WRF-Hydro, GemPy EUPL-1.2, SAM/PySAM/PyBaMM/Cantera/CoolProp/OpenMC and per-dataset Battery Archive/PANGAEA/HydroShare/EarthScope/COD terms documented |
+| Library validation | Pass — `validate-library.py` exit 0: 1,671 entries, 159 components, 0 errors, 44 pre-existing warnings (32 legacy HTTP source URLs, 11 descriptive-only relations, 1 aggregate warning), 0 duplicate display names, 404 unresolved pairs / 386 IDs |
+| Language guard | Pass — `check-language.js --titles` exit 0: `CONFORME`, 1,671/1,671 rendered, 0 detections, 40 approved section labels |
+| Tracks regression | Pass — `validate-tracks.py` 0 errors / 0 warnings over 6 total / 5 public tracks and 52 public lessons; Tracks files unchanged |
+| Syntax and generated shells | Pass — all JS syntax checks and `py_compile` pass; `build-pages.py` reproduces the six generated shells byte-for-byte; `git diff --check` clean; dynamic counts updated to 1,671 |
+| Manual/browser coverage | Not run for the 1,671-row catalog or P6 entries; full browser interaction, visual, keyboard, console and loading-performance checks remain in §3 |
+
+Manual checks still required are listed in §3.
+
 ### Known visual-check limits
 
-The full 1,516-row catalog was **not** rendered in a real browser session after the P5 expansion. The
+The full 1,671-row catalog was **not** rendered in a real browser session after the P6 expansion. The
 pre-expansion 269-row baseline had its complete row markup and filter states serialized from the
 real renderer into static previews, and its search/filter/sort logic exercised against all 269
-documents in a Node DOM harness. The expanded 1,516-entry catalogue needs a fresh full-dataset
-browser/DOM harness pass, especially for the new Standard category colour/filter, engineering/
-geospatial tags, filter panel, tag scrolling, relationship/backlink cards for standards and
-components, licence/lifecycle notes, long descriptions and source links, light/dark themes, mobile
-layouts, keyboard focus, console errors and loading/filtering performance.
+documents in a Node DOM harness. The expanded 1,671-entry catalogue needs a fresh full-dataset
+browser/DOM harness pass, especially for the P6 industrial/energy/earth-science tags, filter panel,
+tag scrolling, relationship/backlink cards for standards and components, licence/lifecycle notes,
+long descriptions and source links, light/dark themes, mobile layouts, keyboard focus, console errors
+and loading/filtering performance.
 
-The 2,184-value tag filter deliberately uses a scrollable chip area; an in-filter text search is not
+The 2,396-value tag filter deliberately uses a scrollable chip area; an in-filter text search is not
 implemented yet.
 
 ## 3. Still to verify in a full browser session
@@ -386,11 +405,11 @@ These were not automated. They should be checked manually after deployment or be
 
 1. **Home call to action:** clicking “Start with Digital Fundamentals” opens the Digital Fundamentals
    track and the first lesson can be opened.
-2. **Library catalog:** all 1,516 rows render after loading; search, every filter group (including
-   Type and the new engineering/geospatial subcategory tags and Standard category), every sort mode,
-   active-filter removal, Clear filters, Clear all filters, the filter panel open/close state and the
-   empty state behave correctly.
-3. **Tag filter:** scroll the 2,184-value list, select/remove a tag, and confirm the long licence chips’
+2. **Library catalog:** all 1,671 rows render after loading; search, every filter group (including
+   Type and the new industrial/semiconductor/energy/earth-science tags and Standard category), every
+   sort mode, active-filter removal, Clear filters, Clear all filters, the filter panel open/close
+   state and the empty state behave correctly.
+3. **Tag filter:** scroll the 2,396-value list, select/remove a tag, and confirm the long licence chips’
    tooltips reveal their full value.
 3a. **Expanded development catalogue (P1):** open representative entries across all 15 P1 subcategories
    (for example `rust`, `visual-studio-code`, `gitlab`, `cargo`, `pytest`, `dbeaver`, `mkdocs`,
@@ -416,7 +435,7 @@ These were not automated. They should be checked manually after deployment or be
    sources and many relationships (for example `directus`, `sentry`, `wordpress`, `mozilla-firefox`,
    `webflow`, `cloudflare-workers`, `axe-devtools`); verify source links, metadata, long text wrapping,
    light and dark themes, 390 px narrow viewport, keyboard navigation/visible focus, no browser
-   console errors, and measure catalogue load/filter responsiveness at 1,516 entries.
+   console errors, and measure catalogue load/filter responsiveness at 1,671 entries.
 3e. **Data/AI search and filters (P3):** search representative entries from all 15 P3 subcategories
    (for example PostgreSQL, DBeaver, Prisma, Apache Airflow, Polars, JupyterLab, Metabase, PyTorch,
    LangChain, llama.cpp, vLLM, Qdrant, Hugging Face Hub, MLflow, Apache Kafka) and filter by each P3
@@ -463,6 +482,17 @@ These were not automated. They should be checked manually after deployment or be
    `gvsig`/`saga-gis` maintained notes, OpenSees licence caveat, Mapbox/MapLibre licence distinction,
    and backlinks on new components (Open CASCADE, IfcOpenShell, GDAL, PROJ, PostGIS, PETSc, Trilinos,
    Gmsh/OpenFOAM/SNAP etc. components); test long engineering/geospatial entries on mobile and both themes.
+3k. **Industrial/semiconductor/energy/earth search and filters (P6):** search representative entries
+   from all 13 P6 tags (for example SQL Server, Oracle Database, Ignition, OPC UA, Claroty, Cadence
+   Virtuoso, KLayout, SKY130 PDK, MATPOWER, PyPSA, EnergyPlus, Leapfrog Geo, MODFLOW 6, RTKLIB,
+   Cantera) and filter by each P6 tag; test combined filters/active-chip removal and long labels.
+3l. **P6 relationships, licences and lifecycle:** verify cards for PostgreSQL↔PostGIS/backup/CDC tools,
+   OpenPLC↔Ignition↔OPC UA/Modbus, OpenLane↔SKY130/open_pdks↔KLayout/Magic/Netgen, Simulink↔PLECS/
+   PSIM/OpenModelica, QGIS↔MODFLOW/HEC-RAS/GemPy/RTKLIB, Trimble/Leica↔Civil 3D and HydroShare↔PANGAEA/
+   EarthScope; check maintained/legacy `grassmarlin`, proprietary/free edition wording (SQL Server
+   Express, Oracle XE, Db2 Community, Ignition trial, commercial EDA/SCADA/energy/geology suites),
+   dual-licence SOEM/OpenEMS, PDK/data licences and component backlinks on new components; test long
+   P6 entries on mobile and both themes.
 4. **Library heading outline:** catalog rows are `h2` and the filter controls do not introduce a
    skipped heading.
 5. **Tracks list:** exactly five public tracks appear; Digital Fundamentals shows six lessons,
@@ -533,5 +563,5 @@ These were not automated. They should be checked manually after deployment or be
 - Automated unit or integration tests.
 - Automated external citation link checking (P2 source URLs were checked ad hoc; no ongoing link checker).
 - Full screen-reader certification.
-- Performance measurement of the 1,516-document catalog fetch.
+- Performance measurement of the 1,671-document catalog fetch.
 - Progress persistence or completion tracking.

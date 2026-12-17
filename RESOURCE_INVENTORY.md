@@ -1,6 +1,6 @@
 # VΞRN — Resource Inventory
 
-**Snapshot:** 2026-12-17, `main` after Library Expansion P5 (CAD, Engineering, Electronics, Simulation & GIS).
+**Snapshot:** 2026-12-17, `main` after Library Expansion P6 (Industrial Systems, Semiconductor Engineering, Energy & Earth Sciences).
 
 This is an inventory of what can be reused. Before proposing a new dependency, asset or content
 format, check whether an equivalent already exists here.
@@ -13,27 +13,27 @@ format, check whether an equivalent already exists here.
 
 | Measure | Value |
 | --- | --- |
-| Catalogued entries | 1,516 (1,382 resources + 134 components) |
-| JSON files in `data/library/` | 1,523 (1,516 catalogued + 6 test fixtures + generated `_relations.json`) |
-| Total size | ~11.5 MB of catalogued JSON |
-| Average sections per entry | 13.2 (max 25) |
-| Average sources per entry | 3.5 (none has zero) |
+| Catalogued entries | 1,671 (1,512 resources + 159 components) |
+| JSON files in `data/library/` | 1,678 (1,671 catalogued + 6 test fixtures + generated `_relations.json`) |
+| Total size | ~12.5 MB of catalogued JSON |
+| Average sections per entry | 13.1 (max 25) |
+| Average sources per entry | 3.4 (none has zero) |
 | Verified date range | 2026-09-19 → 2026-12-17 |
-| Entries with a category | 1,516 / 1,516 |
-| Entries with all required fields | 1,516 / 1,516 |
-| Licences recorded | 1,445 / 1,516 |
-| Platforms recorded | 1,429 / 1,516 |
+| Entries with a category | 1,671 / 1,671 |
+| Entries with all required fields | 1,671 / 1,671 |
+| Licences recorded | 1,600 / 1,671 |
+| Platforms recorded | 1,584 / 1,671 |
 
 **By catalog category**
 
 | Category | Count |
 | --- | --- |
-| Application | 921 |
-| Web Service | 164 |
-| Component | 134 |
+| Application | 1,014 |
+| Web Service | 180 |
+| Component | 159 |
 | Operating System | 114 |
-| Website | 72 |
-| Standard | 34 |
+| Website | 76 |
+| Standard | 51 |
 | Extension | 28 |
 | Browser | 24 |
 | Web Tool | 21 |
@@ -43,50 +43,48 @@ format, check whether an equivalent already exists here.
 
 | Type | Count |
 | --- | --- |
-| application | 926 |
-| service | 169 |
+| application | 1,018 |
+| service | 185 |
 | operating_system | 113 |
-| component | 134 |
-| website | 68 |
-| standard | 34 |
+| component | 159 |
+| website | 72 |
+| standard | 43 |
 | browser_extension | 28 |
 | browser | 24 |
-| framework | 10 |
+| protocol | 12 |
+| framework | 11 |
 | project | 6 |
-| protocol | 4 |
 
-**Component kinds:** 134 components across 70 `component_type` values. Largest kinds are `runtime`
-(11), `geospatial_library` (9), `mapping_library` (6), `package_manager` (5), `interpreter` (5),
-`init_system` (4), `browser_engine` (4), `desktop_environment` (4) and `numerical_library` (4), with
-`javascript_engine`/`compiler_toolchain`/`toolchain` (3 each), 15 two-entry kinds and 43 single-entry
-kinds. P3 added `protocol_sdk`; P4 added 7 kinds (`animation_runtime`, `audio_server`,
-`color_management_library`, `font_library`, `icon_library`, `media_framework`,
-`media_interchange_library`); P5 added 13 kinds (`bim_library`, `cad_kernel`, `embedded_runtime`,
-`geospatial_database_extension`, `geospatial_library`, `mapping_library`, `numerical_library`,
-`physics_engine`, `point_cloud_library`, `printer_firmware`, `remote_sensing_library`,
-`scientific_library`, `visualization_library`).
+**Component kinds:** 159 components across 85 `component_type` values. Largest kinds remain
+`runtime` (11), `geospatial_library` (9), `mapping_library` (6), `package_manager` (5), `interpreter`
+(5), `init_system`/`desktop_environment`/`browser_engine`/`numerical_library` (4 each), plus
+`javascript_engine`/`compiler_toolchain`/`toolchain` (3 each), 17 two-entry kinds and 52 single-entry
+kinds. P3 added `protocol_sdk`; P4 added 7 kinds; P5 added 13 kinds; P6 added 15 kinds
+(`battery_modelling_library`, `compiler_framework`, `database_driver_library`,
+`energy_system_library`, `hdl_framework`, `hydrology_library`, `pdk`, `pdk_toolkit`,
+`power_system_library`, `protocol_stack`, `renewable_energy_library`, `science_library`,
+`scientific_data_format_library`, `simulation_library`, `thermophysical_library`).
 
-**Status values:** `active` 1,485, `discontinued` 16, `experimental` 5, `maintained` 10.
-Discontinued entries include P5 Autodesk EAGLE (standalone EOL June 2026), Mbed OS (Arm EOL July
-2026) and gEDA (legacy project; forks continue), P3 historical/retired products (Flowise, Neptune.ai,
-Amundsen, Papers with Code, TorchServe), P2 Highlight.io and P1 tools (Phabricator, JetBrains Fleet,
-JetBrains Space, Gitpod Classic) plus pre-existing entries. Experimental entries include P4 Olive,
-P3 PowerInfer and P2 Ladybird/Servo/LibWeb; maintained entries include P5 Qucs, Orocos, gvSIG Desktop
-and SAGA GIS plus P4 Peek, Luigi, Apache Hadoop, Adobe XD, tota11y and Gogs.
+**Status values:** `active` 1,639, `discontinued` 16, `experimental` 5, `maintained` 11.
+Discontinued entries include P5 Autodesk EAGLE, Mbed OS and gEDA, P3 historical/retired products
+(Flowise, Neptune.ai, Amundsen, Papers with Code, TorchServe), P2 Highlight.io and P1 tools plus
+pre-existing entries. Experimental entries include P4 Olive, P3 PowerInfer and P2 Ladybird/Servo/
+LibWeb; maintained entries include P6 GRASSMARLIN plus P5 Qucs, Orocos, gvSIG Desktop and SAGA GIS,
+P4 Peek, Luigi, Apache Hadoop, Adobe XD, tota11y and Gogs.
 
-**Most common section keys:** `introduction` (1,516), `verdict` (1,470), `what_is_it` (1,456),
-`who_is_it_for`/`who_is_it_not_for` (1,453 each), `advantages`/`disadvantages` (1,407 each),
-`how_it_works` (1,311), `key_capabilities`/`ecosystem_and_integrations`/`compatibility_and_platforms`/
-`licensing_and_business_model` (1,247 each), with legacy editorial sections retained across the
+**Most common section keys:** `introduction` (1,671), `verdict` (1,625), `what_is_it` (1,611),
+`who_is_it_for`/`who_is_it_not_for` (1,608 each), `advantages`/`disadvantages` (1,562 each),
+`how_it_works` (1,466), `key_capabilities`/`ecosystem_and_integrations`/`compatibility_and_platforms`/
+`licensing_and_business_model` (1,402 each), with legacy editorial sections retained across the
 original corpus.
 
-**Reference graph:** 8,370 component/relation references: 642 `components` entries, 7,717 navigable
-`relations` entries and 11 descriptive-only relations without an ID. 7,955 resolve to a catalogued
-entry; 404 target 386 undocumented IDs. The curated 134 components cover the reusable core;
+**Reference graph:** 9,492 component/relation references: 642 `components` entries, 8,839 navigable
+`relations` entries and 11 descriptive-only relations without an ID. 9,077 resolve to a catalogued
+entry; 404 target 386 undocumented IDs. The curated 159 components cover the reusable core;
 vendor-specific one-off names remain inert rather than becoming stubs.
 
 **Reverse index:** `data/library/_relations.json` is generated from canonical relationships and
-currently indexes 1,756 targets for component backlinks. It is not hand-edited.
+currently indexes 1,909 targets for component backlinks. It is not hand-edited.
 
 **Legacy data conventions:** 37 `relations` entries use the historical `type` key instead of the
 canonical `relation` key. The 11 relations without an ID remain descriptive-only and non-navigable
@@ -375,6 +373,61 @@ plan requires public documents; NVIDIA Isaac Sim combines Apache-2.0 code with N
 Kit/asset terms; LASzip/LAZ is LGPL-2.1; IPC standards are paid/licensed documents; ISO/OGC/IETF
 specifications retain their own publication/licence terms.
 
+### 1.1.6 Industrial Systems, Semiconductor Engineering, Energy & Earth Sciences catalogue (Library Expansion P6)
+
+Library Expansion P6 added **155 new entries** (130 resources and 25 components) across 13 canonical
+P6 discipline tags, bringing the Library to **1,671 entries** (1,512 resources and 159 components).
+Primary domain umbrella tags are `enterprise` (22 entries), `industrial` (34), `semiconductor` (25),
+`energy` (29), `earth-science` (32), existing `geospatial` (10) and existing `engineering` (6); a
+few cross-domain entries also carry secondary domain tags such as `energy` or `earth-science`. P6 entries map to
+existing functional categories/types: Application 93, Component 25, Standard 17 (including 8
+protocol entries), Web Service 16 and Website 4; by type they are 92 applications, 25 components, 16
+services, 9 standards, 8 protocols, 4 websites and 1 framework. Statuses are 154 active and 1
+maintained (`grassmarlin`). P6 made no category, type or status additions.
+
+| Discipline / area | Canonical tag | New entries | Tagged entries |
+| --- | --- | ---: | ---: |
+| Enterprise databases and data platforms | `enterprise-databases` | 22 | 26 |
+| Industrial automation, SCADA, PLC and DCS | `industrial-automation-control` | 18 | 21 |
+| Industrial communications, OPC UA and fieldbus | `industrial-communications` | 11 | 11 |
+| OT / industrial cybersecurity | `industrial-cybersecurity` | 5 | 5 |
+| Semiconductor EDA, verification and flows | `semiconductor-eda` | 20 | 27 |
+| Semiconductor PDKs and manufacturing enablement | `semiconductor-pdk-manufacturing` | 5 | 5 |
+| Power systems and grid planning | `energy-power-systems` | 14 | 14 |
+| Renewable energy and storage | `renewable-energy-storage` | 7 | 7 |
+| Building energy simulation | `building-energy-simulation` | 6 | 6 |
+| Earth sciences, geology, mining and geophysics | `earth-geology-mining` | 20 | 20 |
+| Hydrology and water resources | `hydrology-water-resources` | 9 | 9 |
+| GNSS, geodesy and surveying | `gnss-surveying` | 10 | 10 |
+| Cross-domain engineering data/resources | `engineering-data-resources` | 8 | 8 |
+
+**Enrichment and relationships:** 40 pre-P6 entries were enriched without duplication across
+databases/clients/migration, industrial PLC/automation, semiconductor open flows/HDL verification,
+energy/media/simulation engineering and geospatial/point-cloud workflows; they gained P6 tags,
+context text and **186** cross-domain relations. P6 entries contribute **936** structured outgoing
+relations (752 `related`, 184 `alternative`), all resolving to catalogued IDs. Navigable relations
+rose from 7,717 to **8,839** (plus 11 descriptive-only); the reverse index now indexes **1,909**
+targets. P6 introduced no unresolved references; legacy unresolved targets remain 404 pairs/386 IDs.
+
+**Sources and URL verification:** P6 entries add **347** official sources (2.24 per new entry;
+**5,706** sources total; average 3.4 per entry). Every P6 entry has at least two distinct official
+sources plus licence and platform metadata. An HTTP sweep of 337 unique P6 URLs found 33 404s and 21
+connection failures; broken/unreachable documentation/product links were replaced with verified
+official alternatives or removed when a repo page served as the second source. The final sweep
+returned no 404/503 replies; remaining non-200 results were bot-protected 403s (18), HTTP 202 (3),
+redirects (2,301), one 400 on a static API-guide URL and connection resets (20) — most on GitHub due
+to rate limiting (known live URLs) plus official NREL/PVWatts, CWLS LAS, RTKLIB and COD pages that
+intermittently reset from this environment and remain flagged for manual verification.
+
+**Licensing and lifecycle findings:** P6 distinguishes proprietary/commercial editions (SQL Server,
+Azure SQL, Oracle, Db2, EDA/SCADA/DCS/energy/geology/surveying suites), free editions/trials
+(SQL Server Express/Developer, Oracle XE, Db2 Community, Ignition trial, educational/student
+editions), source-available/freeware/open standards, dual licences (SOEM GPL-3.0/commercial;
+OpenEMS AGPL-3.0/EPL-2.0), and open licences (GemPy EUPL-1.2, USGS public-domain MODFLOW/FloPy,
+MIT/BSD/GPL scientific libraries, Apache-2.0 open PDKs, per-dataset Battery Archive/PANGAEA/
+HydroShare/EarthScope/COD terms). GRASSMARLIN is marked maintained/legacy; OPC UA/
+fieldbus/ISO/IEC standards and PDK/cloud/account terms are documented per entry.
+
 ### 1.2 Tracks content
 
 | Item | File | Size | Blocks | Notes |
@@ -653,22 +706,22 @@ These are citations, not runtime dependencies. No link-rot check is currently au
 1. **Learning content**, not rendering capability, remains the largest gap: Digital Fundamentals,
    Programming Foundations, Operating Systems & Linux, Computer Networking and Cloud & Infrastructure
    are complete (52 lessons), but eight curriculum Tracks are planned.
-2. **Library coverage gaps** now center on enterprise commercial databases and specialist
-   SCADA/fieldbus/energy/building-simulation platforms, mining/geology/hydrology, semiconductor/IC
-   EDA and PDK-dependent tooling, GNSS/survey processing beyond EPSG/PROJ, regulatory/safety
-   standards (full ISO/ASME/IPC texts) and long-tail creative niches. P5 now covers mechanical/BIM CAD,
-   additive manufacturing, PCB EDA, circuit simulation, embedded/MCU, FPGA/HDL, FEA/CFD/multiphysics,
-   scientific/numerical computing, robotics/control/PLC, desktop GIS/PostGIS/web mapping, remote
-   sensing/photogrammetry, cartography/surveying and engineering/geospatial formats; long-tail
-   candidates intentionally omitted for lack of sufficient verification sources should be added only
-   with reliable official documentation.
+2. **Library coverage gaps** now center on advanced semiconductor manufacturing/foundry/safety/PDK/
+   IP ecosystems, utility-scale EMT/market/real-time SCADA/DCS/edge devices, specialist geology/
+   mining/geophysics/hydrogeology commercial suites, niche engineering data repositories, regulatory/
+   safety standards beyond public summaries and long-tail proprietary tools. P6 now covers enterprise
+   databases and operations, industrial SCADA/HMI/PLC/DCS/OPC UA/fieldbus/OT security, IC EDA/
+   verification/open PDKs, power/renewable/storage/building-energy/power-electronics simulation,
+   geology/mining/geophysics, hydrogeology/hydrology, GNSS/geodesy/surveying and cross-domain
+   engineering data; long-tail candidates intentionally omitted for lack of sufficient verification
+   sources should be added only with reliable official documentation.
 3. **Exercises** appear across all five public Tracks (312 total: 17 in Digital Fundamentals, 65 in
    Programming Foundations, 76 in Operating Systems & Linux, 79 in Computer Networking and 75 in Cloud
    & Infrastructure); the widget laboratory remains development-only.
 4. **Media** is one SVG diagram in the hidden laboratory; most lessons use text, tables and code but
    no custom diagrams.
 5. **No progress model** or exported state format exists.
-6. **No compact catalog index** exists; the catalog fetches all 1,516 resource documents.
+6. **No compact catalog index** exists; the catalog fetches all 1,671 resource documents.
 7. **No repository license or formal contribution guide** exists yet.
 8. **386 undocumented reference targets** (404 reference pairs) remain in the Library graph (down from
    631 before the component curation), both a gap and a backlog.

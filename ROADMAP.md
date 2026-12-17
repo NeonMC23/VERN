@@ -322,7 +322,7 @@ Priority labels: **Essential**, **High value**, **Optional**, **Ambitious**.
 | **EDU-A. Complete Digital Fundamentals** — 5–7 lessons with objectives, worked examples, exercises, recap and next step. | Two fragment lessons. | This is the product’s core promise. | All 17 blocks and 5 exercise widgets exist. | **Medium** / editorial effort, accuracy risk. |
 | **EDU-B. Complete Programming foundations** — ✅ **Delivered 2026-12-15:** 12 lesson Python course with 65 exercises, final project and Python Library reference. | Seed lessons were fragment-length. | A visible progressive path for beginners. | Same engine. | **Medium** / editorial effort. |
 | **EDU-C. Track metadata and outcomes** — add duration, prerequisites, outcomes and difficulty to the manifest and track page. | No expectation-setting. | Helps learners choose. | `data/tracks/index.json`, `tracks-renderer.js`. | **Low–Medium** / schema change, backward compatible. |
-| **EDU-D. Curated Library collections** — small hand-curated lists (“Privacy starters”, “Linux distributions”, “Browsers”) linked from home and tracks. | 1,516 entries are intimidating; no learning goals. | Turns reference volume into guided exploration. | Resource IDs already exist. | **Low** / curation time. |
+| **EDU-D. Curated Library collections** — small hand-curated lists (“Privacy starters”, “Linux distributions”, “Browsers”) linked from home and tracks. | 1,671 entries are intimidating; no learning goals. | Turns reference volume into guided exploration. | Resource IDs already exist. | **Low** / curation time. |
 | **EDU-E. Exercise coverage in real lessons** — use `choice`, `text_input`, `fill_blank`, `matching`, `ordering` deliberately. | The lab proves the engine; learners never see it. | Active recall is the main learning gain. | Engine complete. | **Low** once content is written. |
 
 ### 2.3 Practical exercises and interactive experiences
@@ -339,7 +339,7 @@ Priority labels: **Essential**, **High value**, **Optional**, **Ambitious**.
 | --- | --- | --- | --- | --- |
 | **TEC-A. Library validation script** — ✅ **Delivered 2026-12-15:** `scripts/validate-library.py` checks JSON, required fields, IDs, category/type enums, components, relationships, duplicates, source URLs, internal routes and reverse links; `scripts/build-library-relations.py` regenerates the derived index. `scripts/validate-tracks.py` adds Tracks manifest/lesson/widget validation. | Validation happened only at render time; data errors were caught late. | Prevents regressions in Library and Tracks JSON. | Existing data conventions and checks in this audit. | **Low** / read-only, no dependencies. |
 | **TEC-B. Minimal CI** — run JS syntax, Python compile, language guard and validation on push/PR. | No automated safety net. | Catches drift before deployment. | GitHub Actions, existing scripts. | **Low–Medium** / language guard needs Node. |
-| **TEC-C. Compact catalog index** — generate or maintain a metadata-only index for the catalog; load full JSON only on the resource page. | 1,516 requests and 11.5 MB on first load. | Faster catalog, less bandwidth. | Existing `build-pages.py` or a new read-only generator. | **Medium** / risk of duplicating source of truth; must be generated, never hand-edited. |
+| **TEC-C. Compact catalog index** — generate or maintain a metadata-only index for the catalog; load full JSON only on the resource page. | 1,671 requests and 12.7 MB on first load. | Faster catalog, less bandwidth. | Existing `build-pages.py` or a new read-only generator. | **Medium** / risk of duplicating source of truth; must be generated, never hand-edited. |
 | **TEC-D. Deduplicate helpers** — shared `el`, `siteBase`, `humanize`, `fold` utilities. | Three copies of DOM helpers. | Lower maintenance cost. | Existing code. | **Low** / avoid a module loader; a single global script is enough. |
 | **TEC-E. Data cleanup** — normalize 37 legacy `relations.type` keys and document/test the canonical key. | Two key names for one concept. | Consistent schema. | Existing data. | **Low–Medium** / must not change values, only keys, with review. |
 | **TEC-F. Dev fixture isolation** — exclude `widget-lab` from the public manifest, or move it behind an explicit dev flag/route. | A fixture is presented as content. | Credibility and clarity. | Manifest and renderer. | **Low** / keep the fixture for manual testing. |
@@ -349,7 +349,7 @@ Priority labels: **Essential**, **High value**, **Optional**, **Ambitious**.
 
 | Proposal | Problem | Why it matters | Reuse | Complexity / risk |
 | --- | --- | --- | --- | --- |
-| **PERF-A. Catalog loading strategy** — compact index, pagination or progressive rendering. | 1,516 full fetches. | Mobile/slow-network usability. | `library-catalog.js`, existing search logic. | **Medium** / search over full content must be preserved or scoped. |
+| **PERF-A. Catalog loading strategy** — compact index, pagination or progressive rendering. | 1,671 full fetches. | Mobile/slow-network usability. | `library-catalog.js`, existing search logic. | **Medium** / search over full content must be preserved or scoped. |
 | **PERF-B. Self-host Inter and JetBrains Mono** — WOFF2 in `assets/fonts/`, `@font-face`, `font-display: swap`. | Google Fonts is the only third-party request. | Privacy and offline resilience. | CSS tokens already parameterized. | **Low–Medium** / font licensing and file size. |
 | **PERF-C. Offline/service worker** — cache shells, CSS, JS and visited JSON. | Static site still needs network for every visit. | Genuine offline learning. | Plain service worker, no build. | **Medium** / cache invalidation and versioning. |
 | **A11Y-A. Accessibility refinements** — heading levels, 404 titles, error announcements. | Small semantic gaps. | Inclusive by default. | Existing styles and ARIA. | **Low**. |
@@ -370,7 +370,7 @@ Priority labels: **Essential**, **High value**, **Optional**, **Ambitious**.
 | **RES-A. Document high-value dangling references** — start with concepts used by lessons (`apt`, `systemd`, `wayland`, `flatpak`, `btrfs` if present in the list). | 386 missing target IDs remain (404 reference pairs). | Strengthens the reference graph where learners actually click. | Existing schema and source rules. | **Medium** / research time; do not invent. |
 | **RES-B. Balance the Library** — add kernel, package manager, init system, filesystem, display protocol and protocol entries. | Coverage is OS/application heavy. | Makes the Library a technology reference, not a distro list. | Existing schema. | **Medium** / editorial research. |
 | **RES-C. Use existing media** — the working-directory SVG is the only lesson image; create diagrams only where a concept needs one. | Text-only explanations. | Visual learning. | Inline SVG, `image` block. | **Low–Medium**. |
-| **RES-D. Curated collections** (same as EDU-D). | Discovery. | Reuse 1,516 existing entries. | — | **Low**. |
+| **RES-D. Curated collections** (same as EDU-D). | Discovery. | Reuse 1,671 existing entries. | — | **Low**. |
 
 ### 2.8 New features and ambitious ideas
 
@@ -663,7 +663,7 @@ trade-off explicit. Validate imported files to avoid DOM/ID abuse.
 
 ### M8 — Catalog performance and discovery
 
-**Objective:** make 1,516+ entries fast to browse and easier to enter.
+**Objective:** make 1,671+ entries fast to browse and easier to enter.
 
 **Deliverables**
 1. Decide between a generated metadata index, pagination, or progressive loading. Prefer a generated
@@ -686,7 +686,7 @@ check it in CI. Do not create a second editable source of truth.
 - Catalog first load transfers substantially less than the full corpus.
 - Search still finds a term that appears only in resource prose, or the limitation is documented.
 - No duplicated hand-maintained metadata.
-- 1,516 entries still appear and filter correctly.
+- 1,671 entries still appear and filter correctly.
 
 ---
 

@@ -1,9 +1,9 @@
 # VΞRN — Project Status
 
-**Snapshot:** 2026-12-17 (after Library Expansion P5 — CAD, Engineering, Electronics, Simulation & GIS)
-**Branch / HEAD:** `main` — Library Expansion P5 commits on top of P4 / P3 / P2 / P1 / Cloud & Infrastructure
+**Snapshot:** 2026-12-17 (after Library Expansion P6 — Industrial Systems, Semiconductor Engineering, Energy & Earth Sciences)
+**Branch / HEAD:** `main` — Library Expansion P6 commits on top of P5 / P4 / P3 / P2 / P1 / Cloud & Infrastructure
 **Upstream:** `origin/main` at `https://github.com/NeonMC23/VERN.git`
-**Working tree:** clean after the final Library Expansion P5 commit
+**Working tree:** clean after the final Library Expansion P6 commit
 **Primary deployment target:** GitHub Pages project page (`https://neonmc23.github.io/VERN/`)
 
 This document describes what exists in the repository, not what is planned. It is intentionally
@@ -14,11 +14,12 @@ blunt: the purpose is to make the next decision obvious.
 ## 1. One-paragraph summary
 
 VΞRN is a vanilla, static, JSON-driven technology knowledge base. Its **Library is mature**:
-1,516 catalogued entries (1,382 resources and 134 technical components), including P1 Development &
+1,671 catalogued entries (1,512 resources and 159 technical components), including P1 Development &
 Programming (383), P2 Web Development, Browsers & Accessibility (205), P3 Data, Databases & AI/ML
-(290), P4 Creative & Media Production (175) and P5 CAD, Engineering, Electronics, Simulation & GIS
-(194) entries, with a generic renderer, a searchable/filterable catalog with separate category/type
-axes, component pages with backlinks, reusable validation tooling and a passing language guard. **Digital Fundamentals** (six lessons),
+(290), P4 Creative & Media Production (175), P5 CAD, Engineering, Electronics, Simulation & GIS
+(194) and P6 Industrial Systems, Semiconductor Engineering, Energy & Earth Sciences (155) entries,
+with a generic renderer, a searchable/filterable catalog with separate category/type axes, component
+pages with backlinks, reusable validation tooling and a passing language guard. **Digital Fundamentals** (six lessons),
 **Programming Foundations** (twelve lessons ending in the Study Session Log project),
 **Operating Systems & Linux** (twelve lessons ending in a workspace administration runbook),
 **Computer Networking** (twelve lessons ending in a small network design and troubleshooting
@@ -44,9 +45,9 @@ validation and reference debt.
 
 ### Library
 
-- 1,516 catalogued entries in `data/library/`: 1,382 resources and 134 technical components.
-- 1,516 IDs listed in `LIBRARY_RESOURCES`; no duplicate, missing or unlisted non-test file.
-- 1,523 JSON files in `data/library/` (1,516 catalogued + 6 `test-*` development fixtures + generated
+- 1,671 catalogued entries in `data/library/`: 1,512 resources and 159 technical components.
+- 1,671 IDs listed in `LIBRARY_RESOURCES`; no duplicate, missing or unlisted non-test file.
+- 1,678 JSON files in `data/library/` (1,671 catalogued + 6 `test-*` development fixtures + generated
   `_relations.json`).
 - Categories (`Operating System`, `Application`, `Browser`, `Extension`, `Website`, `Web Service`,
   `Web Tool`, `Web Technology`, `Standard`, `Component`) and technical types are separate controlled
@@ -54,7 +55,7 @@ validation and reference debt.
 - Dedicated component pages use the same generic schema and `/library/{id}/` route. Component pages
   show related components and a generated “Referenced by” backlink list.
 - `data/library/_relations.json` is regenerated from canonical relationships by
-  `scripts/build-library-relations.py`; it currently indexes 1,756 targets for component backlinks.
+  `scripts/build-library-relations.py`; it currently indexes 1,909 targets for component backlinks.
 - Required-field validation in the builder (`id`, `name`, `type`, `summary`, `tags`, `status`,
   `content`, `sources`, `last_verified`).
 - ID/filename consistency enforced at render time; invalid IDs rejected.
@@ -291,6 +292,61 @@ validation and reference debt.
   The larger catalogue (1,516 full JSON fetches, ~11.5 MB, 2,184 tag values, 70 component types)
   increases existing performance/discovery pressure documented as future work.
 
+### Library Expansion P6 — Industrial Systems, Semiconductor Engineering, Energy & Earth Sciences (2026-12-17)
+
+- Added **155 new entries** (130 resources and 25 components) across 13 canonical P6 discipline tags:
+  enterprise databases/data platforms (22), industrial automation/SCADA/PLC/DCS (18), industrial
+  communications/OPC UA/fieldbus and stacks (11), OT cybersecurity (5), semiconductor EDA/verification
+  (20), open PDKs and open-silicon enablement (5), power systems/grid (14), renewable energy/storage
+  (7), building energy (6), geology/mining/earth data (20), hydrology/water resources (9), GNSS/
+  geodesy/surveying (10) and cross-domain engineering data/reference resources (8). Primary domain umbrella tags are
+  `enterprise` (22), `industrial` (34), `semiconductor` (25), `energy` (29), `earth-science` (32),
+  existing `geospatial` (10) and existing `engineering` (6), with a few cross-domain entries also
+  carrying a secondary domain tag. P6 categories are Application (93),
+  Component (25), Standard (17), Web Service (16) and Website (4); top-level types are application
+  (92), component (25), service (16), standard (9), protocol (8), website (4) and framework (1); 154
+  entries are active and 1 (`grassmarlin`) is maintained. The catalog grew from 1,516 to **1,671 entries**
+  (1,512 resources and 159 technical components).
+- Enriched **40 pre-P6 entries** without duplication across database platforms/clients/migration
+  (PostgreSQL, MySQL, MariaDB, MongoDB, SQLite, DBeaver, DataGrip, Flyway, Liquibase), industrial
+  automation (OpenPLC, CODESYS, TwinCAT), semiconductor flows (OpenLane, OpenROAD, Yosys, Verilator,
+  Icarus Verilog, GHDL, SymbiYosys, SystemVerilog), energy/simulation (Simulink, MATLAB, Scilab,
+  OpenModelica, ngspice, LTspice, OpenFOAM, Python) and geospatial/earth workflows (QGIS, GDAL, PROJ,
+  EPSG Registry, GRASS GIS, CloudCompare, PDAL, OpenDroneMap, WebODM, Global Mapper, OpenStreetMap,
+  GeoPandas). They gained P6 tags, context text and 186 cross-domain relations.
+- Taxonomy audit: **no new categories, types or statuses were added**. P5's functional `Standard`
+  category plus existing `application`, `component`, `framework`, `service`, `website` and `protocol`
+  types cover P6; domain granularity is carried by 13 new canonical tags and 15 new `component_type`
+  values (`battery_modelling_library`, `compiler_framework`, `database_driver_library`,
+  `energy_system_library`, `hdl_framework`, `hydrology_library`, `pdk`, `pdk_toolkit`,
+  `power_system_library`, `protocol_stack`, `renewable_energy_library`, `science_library`,
+  `scientific_data_format_library`, `simulation_library`, `thermophysical_library`). Validator,
+  renderer, catalog UI/CSS and Tracks remain unchanged; development conventions were documented.
+- New entries add **936** structured outgoing relations (752 `related`, 184 `alternative`), all
+  targeting catalogued IDs; with 186 anchor relations, navigable relations rise from 7,717 to
+  **8,839** (plus 11 descriptive-only relations). The reverse index now indexes 1,909 targets. P6
+  introduced no unresolved targets; unresolved legacy references remain 404 pairs/386 IDs.
+- Sources: P6 entries add **347** official sources (2.24 per new entry; 5,706 total); every new
+  entry has at least two distinct official sources plus licence and platform metadata. A 337-URL
+  HTTP sweep found 33 404s and 21 connection failures; broken/unreachable documentation and product
+  links were replaced with verified official alternatives (or removed where an alternative official
+  repository page existed). The final sweep found **no 404/503 responses**, with 18 bot-protected 403,
+  3 HTTP 202, 2 redirects and 20 connection resets; most resets were transient GitHub rate limiting
+  (known live URLs), while official NREL/PVWatts, CWLS LAS, RTKLIB and COD pages intermittently
+  reset from this environment and are flagged for manual verification.
+- Licensing/lifecycle distinctions recorded: proprietary/commercial/free editions for SQL Server,
+  Azure SQL, Oracle, Db2, EDA/SCADA/DCS/energy/geology/surveying suites; free/proprietary online GNSS
+  services; open-source/freeware specifications and drivers; dual SOEM (GPL-3.0/commercial) and
+  OpenEMS (AGPL-3.0/EPL-2.0); GemPy EUPL-1.2; USGS public-domain MODFLOW/FloPy; UCAR WRF-Hydro
+  licence; MIT/BSD/GPL/MIT scientific libraries; PDK Apache-2.0/component licences; per-dataset
+  Battery Archive/PANGAEA/HydroShare/EarthScope/COD terms and attribution; OPC UA/fieldbus/ISO/IEC
+  standards terms; GRASSMARLIN LGPL-3.0 legacy/maintained status. No P6 entry required a new
+  taxonomy category or status.
+- Tracks, Tracks engine, backend and runtime dependencies remain unchanged; no new runtime or CDN
+  dependencies were added. The larger catalogue (1,671 full JSON fetches, ~12.7 MB, 2,396 tag values,
+  85 component types, 159 components) increases existing performance/discovery pressure documented as
+  future work.
+
 ### Library overhaul (2026-12-15)
 
 - Audited all 210 pre-existing entries; corrected category/type classifications and normalized
@@ -302,7 +358,8 @@ validation and reference debt.
   references, and Cloud & Infrastructure added sourced `opentofu`, `kubernetes`, `ansible` and
   `prometheus` references, bringing the catalog to 269 at that stage; Library Expansion P1 later
   raised it to 652, Library Expansion P2 raised it to 857, Library Expansion P3 raised it to 1,147,
-  Library Expansion P4 raised it to 1,322 and Library Expansion P5 raised it to 1,516.
+  Library Expansion P4 raised it to 1,322, Library Expansion P5 raised it to 1,516 and Library
+  Expansion P6 raised it to 1,671.
 - Added `component_type`, a Type filter, separate category/type labels in catalog rows and resource
   metadata, and a Component category colour.
 - Added component-page backlinks from generated `_relations.json` and related-component links for
@@ -541,7 +598,7 @@ never provisions infrastructure, connects to cloud accounts or executes commands
 - A license file (`LICENSE`) and a formal contribution guide.
 - GitHub Actions or any automated deployment/validation pipeline.
 - A “Tools” feature of any kind.
-- A content index or compact catalog payload to avoid fetching 1,516 full JSON files.
+- A content index or compact catalog payload to avoid fetching 1,671 full JSON files.
 
 ---
 
@@ -580,21 +637,23 @@ never provisions infrastructure, connects to cloud accounts or executes commands
 
 ### Data
 
-7. **386 undocumented reference targets remain.** Of 8,370 component/relation references, 7,955
+7. **386 undocumented reference targets remain.** Of 9,492 component/relation references, 9,077
    resolve to catalogued entries; 404 target 386 undocumented IDs and 11 relations are descriptive-only.
-   The curated 134 components cover the reusable core; vendor-specific one-off targets still render
-   inert by design. The 383 P1, 205 P2, 290 P3, 175 P4 and 194 P5 new entries introduced no unresolved targets.
+   The curated 159 components cover the reusable core; vendor-specific one-off targets still render
+   inert by design. The 383 P1, 205 P2, 290 P3, 175 P4, 194 P5 and 155 P6 new entries introduced no
+   unresolved targets.
 8. **37 `relations` entries use the legacy `type` key** instead of the canonical `relation` key.
-9. **Library coverage remains uneven after P5.** Applications (921) and web services (164) dominate,
-   followed by components (134), operating systems (114), websites (72), standard (34), extensions
-   (28), browsers (24), web tools (21) and web technologies (4). P5 now covers mechanical/BIM CAD,
-   3D printing/fabrication, EDA/PCB, circuit simulation, embedded/MCU SDKs, FPGA/HDL, FEA/CFD/
-   multiphysics, scientific/numerical computing, robotics/PLC automation, desktop/postgis/web GIS,
-   remote sensing/photogrammetry, surveying/cartography and engineering/geospatial standards; remaining
-   gaps include enterprise databases such as SQL Server/Oracle/Db2, full SCADA/fieldbus and energy/
-   building-simulation suites, mining/geology/hydrology specialities, semiconductor/IC EDA and long-tail
-   proprietary engineering tools. Because the schema has no dedicated subcategory field, P1–P5
-   subcategories are encoded through consistent tags and relationship labels.
+9. **Library coverage remains uneven after P6.** Applications (1,014) and web services (180) dominate,
+   followed by components (159), operating systems (114), websites (76), standard (51), extensions
+   (28), browsers (24), web tools (21) and web technologies (4). P6 now covers enterprise SQL/Oracle/
+   Db2 platforms and operational tooling, SCADA/HMI/PLC/DCS/OPC UA/fieldbus/OT cybersecurity, IC
+   EDA/verification/open PDKs, power-system/renewable/storage/building-energy/power-electronics
+   analysis, geology/mining/geophysics, hydrogeology/surface hydrology, GNSS/geodesy/surveying and
+   cross-domain engineering data; remaining gaps include specialised semiconductor manufacturing/
+   foundry/safety/PDK/IP ecosystems, full utility-scale EMT/outage/market operations and real-time
+   DCS/edge devices, specialist geology/mining/geophysics/hydrogeology commercial suites, niche asset
+   management/engineering repositories and long-tail proprietary software. Because the schema has no
+   dedicated subcategory field, P1–P6 subcategories are encoded through consistent tags and relation labels.
 10. **Some original entries still have no licence or platform metadata.** 71 entries lack `license`
     and 87 lack `platforms`, including most components.
 11. **Six `test-*` fixtures remain in `data/library/`.** They are excluded from the catalog but remain
@@ -602,7 +661,7 @@ never provisions infrastructure, connects to cloud accounts or executes commands
 
 ### Performance and architecture
 
-12. **The catalog fetches 1,516 full JSON documents on load.** The catalogued corpus is about 11.5 MB
+12. **The catalog fetches 1,671 full JSON documents on load.** The catalogued corpus is about 12.7 MB
     (before compression); search deliberately indexes full content, but there is no compact index.
 13. **GitHub Pages serves Library routes with HTTP 404.** The page renders correctly but crawlers do not
     index it. This is a documented platform trade-off.
@@ -613,10 +672,10 @@ never provisions infrastructure, connects to cloud accounts or executes commands
 
 ### Interface
 
-- **The full 1,516-row catalog still needs a real-browser interaction pass.** The pre-expansion 269-row
+- **The full 1,671-row catalog still needs a real-browser interaction pass.** The pre-expansion 269-row
   baseline was exercised with a full-dataset Node DOM harness and serialized CSS previews; the expanded
   dataset still needs a fresh browser/DOM interaction pass.
-- **The tag filter has 2,184 values.** It is scrollable and has styled scrollbars, but has no in-filter
+- **The tag filter has 2,396 values.** It is scrollable and has styled scrollbars, but has no in-filter
   search yet; finding a rare tag still takes scrolling, and the growing tag vocabulary increases
   discoverability pressure.
 - **Tags are intentionally neutral.** Category and status carry semantic colour; tags do not, to avoid
@@ -626,7 +685,7 @@ never provisions infrastructure, connects to cloud accounts or executes commands
 - **Light theme now needs a full-page pass**, including Tracks exercises and filter panels, not only
   the homepage.
 - **Google Fonts remains the only third-party runtime service.**
-- **The catalog still fetches all 1,516 JSON documents** on load.
+- **The catalog still fetches all 1,671 JSON documents** on load.
 
 ### Process
 
@@ -645,26 +704,26 @@ never provisions infrastructure, connects to cloud accounts or executes commands
 
 | Check | Result |
 | --- | --- |
-| JSON parse, all 1,516 catalogued Library files | Pass |
-| Required fields, all 1,516 catalogued files | Pass |
-| ID ↔ filename consistency, all 1,516 catalogued files | Pass |
-| Catalog list ↔ files | 1,516 listed, 1,516 present, no duplicates |
+| JSON parse, all 1,671 catalogued Library files | Pass |
+| Required fields, all 1,671 catalogued files | Pass |
+| ID ↔ filename consistency, all 1,671 catalogued files | Pass |
+| Catalog list ↔ files | 1,671 listed, 1,671 present, no duplicates |
 | Reverse index freshness | Pass — `_relations.json` matches canonical relationships |
 | Library validation (`scripts/validate-library.py`) | Pass — 0 errors, 44 warnings (32 legacy HTTP source URLs, 11 descriptive-only relations, 1 aggregate unresolved-target warning); strict mode still fails while 386 targets remain undocumented |
 | Track manifest ↔ lesson files | 5 public tracks / 52 lessons; 1 development fixture hidden |
 | Tracks validation (`scripts/validate-tracks.py`) | Pass — 0 errors, 0 warnings over 5 public tracks / 52 lessons plus hidden lab |
 | `node --check`, all JS | Pass |
 | `python3 -m py_compile`, all scripts | Pass |
-| `node scripts/check-language.js --titles` | `CONFORME` — 1,516/1,516 rendered, 0 detections, 40/40 approved section labels |
+| `node scripts/check-language.js --titles` | `CONFORME` — 1,671/1,671 rendered, 0 detections, 40/40 approved section labels |
 | Curriculum documentation validation | Pass — 13 Tracks, 144 unique lesson IDs, required lesson fields, required prerequisite graph acyclic, all Library anchors resolve; 52 lessons implemented across 5 Tracks |
 | Generated shells reproducible | `build-pages.py` reproduces all six shells byte-for-byte |
-| Catalog DOM harness | Pre-expansion 269-row baseline passed; 1,516-row expanded-catalog browser/DOM interaction pass remains manual |
+| Catalog DOM harness | Pre-expansion 269-row baseline passed; 1,671-row expanded-catalog browser/DOM interaction pass remains manual |
 | Resource builder harness | Component (systemd/gecko) and resource pages render metadata, related links and backlinks; category/status presentation attributes present |
 | Tracks renderer harness | All 52 public lessons render; 312 exercises with visible prompts; position/pager present; all five exercise types evaluate correctly; hidden widget lab isolated |
 | Discord scan | All public occurrences use `VAK8RP43a9`; no obsolete invitation remains |
 | CSS syntax balance | 530 opening / 530 closing braces |
 | Automated unit/integration tests | Ad-hoc Node DOM harness for catalog/builder; no committed test framework |
-| Working tree | Clean after the final Library Expansion P5 commit |
+| Working tree | Clean after the final Library Expansion P6 commit |
 
 The codebase remains small and readable: a single stylesheet, a handful of vanilla JavaScript
 modules, generated HTML shells and Python authoring tools. There is no runtime dependency graph to
@@ -677,7 +736,7 @@ manage and no build artifact to drift.
 1. **Remaining content debt** — Digital Fundamentals (6 lessons), Programming Foundations (12 lessons), Operating Systems & Linux (12 lessons), Computer Networking (12 lessons) and Cloud & Infrastructure (10 lessons) are complete. The 13-Track/144-lesson curriculum and phased delivery plan are documented in `TRACKS-CURRICULUM.md` and `ROADMAP.md` §1.1; eight Tracks remain planned (Phase 4 Web Development is next).
 2. **Reference debt** — 386 undocumented component/relation targets remain inert (core components documented).
 3. **Discovery debt** — no progress, no curated paths, weak cross-linking between Tracks and Library;
-   the 2,184-value tag filter still needs scrolling rather than search; the expanded catalogue also needs stronger discovery entry points.
+   the 2,396-value tag filter still needs scrolling rather than search; the expanded catalogue also needs stronger discovery entry points.
 4. **Validation debt** — Library and Tracks validators exist, but there is no CI or committed unit-test framework;
    dynamic catalog and Tracks interaction still need manual browser passes.
 5. **Performance debt** — full-corpus catalog fetch.
@@ -688,6 +747,7 @@ manage and no build artifact to drift.
 
 ## 8. Document history
 
+- **2026-12-17** — Library Expansion P6 completed: 155 new industrial, semiconductor, energy, earth-science, GNSS/surveying and engineering-data entries across 13 canonical tags raised the Library from 1,516 to 1,671 entries (1,512 resources, 159 components), with 936 new P6 relations (8,839 navigable total after cross-linking/enrichment) and 347 new official sources (5,706 total). Forty existing entries were enriched without duplication; no new categories, types or statuses were added (P5's Standard category and 15 new component_type values were used), and no renderer/Tracks/backend/dependency changes were made. URLs, licensing/lifecycle distinctions, docs/shells/reverse index and language/validator checks were refreshed.
 - **2026-12-17** — Library Expansion P5 completed: 194 new CAD, engineering, electronics, simulation and GIS entries across 18 canonical tags and 13 kinds of components raised the Library from 1,322 to 1,516 entries (1,382 resources, 134 components), with 1,261 new P5 relations (7,717 navigable total after cross-linking/enrichment) and 479 new official sources (5,359 total). Thirteen existing entries were enriched without duplication; a new functional Standard category and explicit reclassification of seven existing standards were introduced (validator, fixed filter, CSS token and docs updated), with no new types/statuses and no renderer/Tracks/backend/dependency changes. Lifecycle/licence findings (EAGLE, Mbed OS, gEDA, OpenSees, Mapbox/MapLibre, SpatiaLite, etc.), URL sweeps and docs/shells/reverse index were completed.
 - **2026-12-17** — Library Expansion P4 completed: 175 new Creative & Media Production entries across 9 disciplines raised the Library from 1,147 to 1,322 entries (1,221 resources, 101 components), with 799 new structured relations (6,390 navigable relations total after enrichment/cross-linking) and 435 new official sources (4,880 total). Twenty existing entries were enriched without duplication (9 pre-P4 anchors plus 11 earlier P4 entries); no schema, category, type, status, renderer, Tracks or engine changes were made. The taxonomy audit retained existing categories/types/statuses, per-asset licences were distinguished from open-source software, source URLs were swept/repaired, and docs/shells/reverse index were refreshed.
 - **2026-12-17** — Library Expansion P3 completed: 290 new Data, Databases & AI/ML entries across 15 subcategories raised the Library from 857 to 1,147 entries (1,054 resources, 93 components), with 1,538 new structured relations (5,567 navigable relations total after enrichment/cross-linking) and 778 new official sources (4,445 total). Twenty-four existing entries were enriched without duplication; no schema, category, type, renderer, Tracks or engine changes were made. Local AI/inference distinctions, hardware/model-format caveats, source-available licences and discontinued products (Flowise, Neptune.ai, Amundsen, Papers with Code, TorchServe) were documented; source URLs were swept/repaired and docs/shells/reverse index refreshed.

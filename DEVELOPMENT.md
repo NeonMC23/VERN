@@ -171,6 +171,38 @@ states such as EOL/discontinued products and stable low-activity tools, so `arch
 not added. The category addition is backward-compatible: validator, fixed category filter, CSS
 colour token (`Standard`/indigo), documentation and generated shells were updated together.
 
+### Industrial systems, semiconductor, energy, earth-science and GNSS conventions (Library Expansion P6)
+
+Library Expansion P6 added 155 new entries and enriched 40 pre-P6 entries with tags, context and
+cross-domain relationships rather than duplicating them; the catalogue grew from 1,516 to 1,671
+entries (1,512 resources, 159 components). P6 made **no new category, type or status changes**: the
+functional categories already distinguish applications, components, standards, hosted services and
+websites (with `Standard` introduced in P5 covering non-web specifications), existing `protocol`
+entries cover industrial/power/earth protocols, `operating_system` continues to cover RTOS/platform
+software and the five existing statuses cover lifecycle states. Hardware platforms, device families
+and hosted data portals are represented through existing categories/types plus tags and
+component-specific `component_type` values (15 new P6 component_type values such as `protocol_stack`,
+`pdk`, `power_system_library`, `hydrology_library` and
+`scientific_data_format_library`).
+
+P6 entries carry one domain umbrella tag (`enterprise`, `industrial`, `semiconductor`, `energy`,
+`earth-science`, or existing `geospatial` for GNSS/surveying and `engineering` for cross-domain data
+resources) plus one canonical P6 discipline tag:
+
+`enterprise-databases`, `industrial-automation-control`, `industrial-communications`,
+`industrial-cybersecurity`, `semiconductor-eda`, `semiconductor-pdk-manufacturing`,
+`energy-power-systems`, `renewable-energy-storage`, `building-energy-simulation`,
+`earth-geology-mining`, `hydrology-water-resources`, `gnss-surveying`,
+`engineering-data-resources`.
+
+Subject-domain categories (industrial/energy/earth-science/semiconductor), new types and new statuses
+were rejected for the same backward-compatibility and functional-axis reasons as P4/P5; existing
+`Standard`/`protocol`/`component` types and tags distinguish software, standards, protocols,
+libraries, PDKs, commercial tools, open datasets and hosted services. Relationship labels use existing
+`alternative`/`related` conventions, with standards/libraries/users linked to their implementation
+and workflow ecosystems. Asset/data resources document per-dataset or per-item licences, attribution,
+registration and redistribution terms rather than treating free access as open source.
+
 ### Section headings (`SECTION_TITLES`)
 
 `content` keys are structural: they are quoted by the audits under `research/verify/` and the
@@ -514,13 +546,13 @@ not part of what a visitor sees, so they are not scanned. Nothing is written: th
 input file it reads before and after, and reports a mismatch instead of staying quiet.
 
 ```bash
-node scripts/check-language.js                    # 1,516 catalogued entries, no options needed
+node scripts/check-language.js                    # 1,671 catalogued entries, no options needed
 node scripts/check-language.js --titles           # also the section-label register
 node scripts/check-language.js --only debian      # one resource
 node scripts/check-language.js --help             # options and documented limits
 ```
 
-The current expected result is `CONFORME` with 1,516/1,516 entries rendered. The count grows when an
+The current expected result is `CONFORME` with 1,671/1,671 entries rendered. The count grows when an
 entry is added to `LIBRARY_RESOURCES`.
 
 | State | Exit code | Meaning |
