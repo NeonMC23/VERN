@@ -1856,7 +1856,16 @@ var LIBRARY_RESOURCES = [
   "openreview",
   "semantic-scholar",
   "model-cards",
-  "datasheets-for-datasets"
+  "datasheets-for-datasets",
+  "gradio",
+  "streamlit",
+  "chainlit",
+  "copilotkit",
+  "assistant-ui",
+  "llama-stack",
+  "portkey-gateway",
+  "xgrammar",
+  "fastmcp"
 ];
 
 (function () {
