@@ -853,7 +853,13 @@ var LIBRARY_RESOURCES = [
   "dokku",
   "caprover",
   "caddy",
-  "traefik"
+  "traefik",
+  "stylus-extension",
+  "redirector",
+  "libredirect",
+  "wxt",
+  "plasmo",
+  "web-ext"
 ];
 
 (function () {
