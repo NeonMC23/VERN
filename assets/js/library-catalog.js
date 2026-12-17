@@ -1950,7 +1950,22 @@ var LIBRARY_RESOURCES = [
   "monai",
   "totalsegmentator",
   "qupath",
-  "openslide"
+  "openslide",
+  "hl7-fhir",
+  "hl7-v2",
+  "hl7-cda",
+  "snomed-ct",
+  "loinc",
+  "icd",
+  "rxnorm",
+  "openehr",
+  "omop-cdm",
+  "ihe-profiles",
+  "hapi-fhir",
+  "firely",
+  "aidbox",
+  "medplum",
+  "snowstorm"
 ];
 
 (function () {
