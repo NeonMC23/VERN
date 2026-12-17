@@ -137,6 +137,37 @@ The P4 tag `creative-assets-resources` always documents per-asset licences and d
 availability from open-source/public-domain permissions; hosted marketplaces, subscription libraries and
 per-file community licences must not be described as automatically open or unrestricted.
 
+### Engineering, geospatial and technical standards conventions (Library Expansion P5)
+
+Library Expansion P5 keeps the schema, technical types and five status values, but adds one
+functional catalog category: `Standard`. The existing `Web Technology` category had been used for
+all `type: "standard"` entries, including non-web specifications such as SQL and TCP/IP; as P5 adds
+engineering and geospatial specifications, those seven existing standards were explicitly
+reclassified into `Standard` rather than leaving non-web standards mislabelled. Existing
+subject-domain categories (`Engineering`, `CAD`, `Electronics`, `Simulation`, `Geospatial`, `GIS`,
+`scientific-computing`) were rejected because they mix subject domain with the established
+functional/delivery axis and would overlap `Application`, `Component`, `Website` and `Web Service`.
+Discipline context is carried by tags, while functional category/type remains Application,
+Component, Standard, Website, Web Service or (for RTOSes) Operating System.
+
+P5 entries carry an umbrella tag (`engineering` for CAD/EDA/embedded/simulation/robotics and
+`geospatial` for GIS/remote sensing/cartography) plus one canonical discipline tag (or two where a
+resource genuinely spans disciplines):
+
+`cad-mechanical-design`, `cad-architecture-bim`, `fabrication-additive-manufacturing`,
+`electronics-eda`, `electronics-circuit-simulation`, `embedded-systems`, `fpga-hdl`,
+`simulation-fea`, `simulation-cfd`, `simulation-mesh-visualization`, `scientific-numerical-computing`,
+`robotics-control-automation`, `gis-geospatial`, `web-mapping`, `remote-sensing-photogrammetry`,
+`cartography-surveying`, `engineering-standards-formats`.
+
+Existing taxonomies were audited and retained: existing types already distinguish applications,
+components/libraries/SDKs/kernels, standards, frameworks, services, websites and operating systems,
+with `component_type` describing kernels/libraries/SDKs/firmware numerically; the five statuses
+(`active`, `maintained`, `experimental`, `discontinued`, `deprecated`) already express lifecycle
+states such as EOL/discontinued products and stable low-activity tools, so `archived`/`beta` were
+not added. The category addition is backward-compatible: validator, fixed category filter, CSS
+colour token (`Standard`/indigo), documentation and generated shells were updated together.
+
 ### Section headings (`SECTION_TITLES`)
 
 `content` keys are structural: they are quoted by the audits under `research/verify/` and the

@@ -1363,6 +1363,7 @@ var LIBRARY_RESOURCES = [
     "Web Service",
     "Web Tool",
     "Web Technology",
+    "Standard",
     "Component"
   ];
 

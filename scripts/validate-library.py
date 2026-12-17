@@ -29,7 +29,7 @@ DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 REQUIRED = ["id", "name", "type", "summary", "tags", "status", "content", "sources", "last_verified"]
 CATEGORIES = {
     "Operating System", "Application", "Browser", "Extension", "Website",
-    "Web Service", "Web Tool", "Web Technology", "Component",
+    "Web Service", "Web Tool", "Web Technology", "Standard", "Component",
 }
 TYPES = {
     "operating_system", "application", "browser", "browser_extension", "service",

@@ -219,6 +219,7 @@ class name.
 | Web Service | slate |
 | Web Tool | cyan |
 | Web Technology | green |
+| Standard | indigo |
 | Component | neutral text colour |
 
 This is a **presentation mapping only** — it never affects how content is rendered, and VΞRN pink
@@ -320,7 +321,7 @@ That is the whole workflow.
 | `id` | string | Must match the filename and `^[a-z0-9]+(?:-[a-z0-9]+)*$` |
 | `name` | string | Display name |
 | `type` | string | Technical type, one of the allowed values in section 7 |
-| `category` | string | Broad catalog classification, one of nine official values: `Operating System`, `Application`, `Browser`, `Extension`, `Website`, `Web Service`, `Web Tool`, `Web Technology`, `Component`. Not rejected by the builder when absent, but every current entry carries it and the catalog warns when it is missing. |
+| `category` | string | Broad catalog classification, one of ten official values: `Operating System`, `Application`, `Browser`, `Extension`, `Website`, `Web Service`, `Web Tool`, `Web Technology`, `Standard`, `Component`. Not rejected by the builder when absent, but every current entry carries it and the catalog warns when it is missing. |
 | `summary` | string | One or two sentences |
 | `tags` | string[] | Short keywords |
 | `status` | string | e.g. `active`, `maintained`, `experimental`, `discontinued` |
