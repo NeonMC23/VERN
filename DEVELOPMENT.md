@@ -53,6 +53,27 @@ do not introduce unresolved one-off references. Entries normally include at leas
 products (`gitpod`, `jetbrains-fleet`, `jetbrains-space`, `phabricator`) carry a clear `status_note` and must
 not be presented as current recommendations.
 
+### Web Development, Browsers & Accessibility conventions (Library Expansion P2)
+
+Library Expansion P2 uses the same schema and existing categories/types without adding top-level fields.
+Its entries carry the `development` tag plus one canonical web-subcategory tag (products that genuinely
+belong to two subcategories, such as design-to-site builders or visual testing services, may carry both):
+
+`web-frontend-frameworks`, `web-fullstack-frameworks`, `web-backend-frameworks`, `web-cms-platforms`,
+`web-browsers`, `web-engines-runtimes`, `web-devtools`, `web-accessibility`, `web-design-tools`,
+`web-standards-reference`, `web-build-tooling`, `web-testing-automation`, `web-hosting-deployment`,
+`web-extensions`, `web-performance-monitoring`.
+
+The mission also enriches existing browser, extension, documentation, testing, runtime and development
+entries with the new tags and structured relationships rather than duplicating them. Browser entries
+must point to their actual engine (`gecko`, `blink`, `webkit`, `v8`, `spidermonkey`, `javascriptcore`,
+`libweb`, `servo`) and must not present Chromium-based browsers as independent rendering engines.
+Relationships use the existing `relations` array and canonical `relation` key (`alternative`,
+`partial_alternative`, `related`, `complementary_technology`, `part_of`, `successor`, `fork_of` and
+ecosystem roles where useful). New entries must include official sources with `last_verified`, at least
+two sources where available, accurate licence/hosting metadata and explicit discontinued/maintenance
+notes where applicable.
+
 ### Section headings (`SECTION_TITLES`)
 
 `content` keys are structural: they are quoted by the audits under `research/verify/` and the
