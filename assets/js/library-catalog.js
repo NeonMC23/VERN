@@ -1354,7 +1354,22 @@ var LIBRARY_RESOURCES = [
   "siemens-nx",
   "ptc-creo",
   "rhino-3d",
-  "autocad"
+  "autocad",
+  "bonsai",
+  "autodesk-revit",
+  "archicad",
+  "allplan",
+  "tekla-structures",
+  "ifcopenshell",
+  "prusaslicer",
+  "orcaslicer",
+  "ultimaker-cura",
+  "bambu-studio",
+  "superslicer",
+  "octoprint",
+  "klipper",
+  "marlin",
+  "camotics"
 ];
 
 (function () {
