@@ -1936,7 +1936,21 @@ var LIBRARY_RESOURCES = [
   "labarchives",
   "openspecimen",
   "senaite",
-  "omero"
+  "omero",
+  "dicom",
+  "orthanc",
+  "dcm4che",
+  "dcmtk",
+  "ohif-viewer",
+  "weasis",
+  "3d-slicer",
+  "mitk",
+  "itk",
+  "simpleitk",
+  "monai",
+  "totalsegmentator",
+  "qupath",
+  "openslide"
 ];
 
 (function () {
