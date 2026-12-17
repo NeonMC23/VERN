@@ -75,6 +75,29 @@ ecosystem roles where useful). New entries must include official sources with `l
 two sources where available, accurate licence/hosting metadata and explicit discontinued/maintenance
 notes where applicable.
 
+### Data, Databases & AI/ML conventions (Library Expansion P3)
+
+Library Expansion P3 uses the existing schema, categories and technical types without adding top-level
+fields. Entries carry the `development` tag plus one canonical P3 subcategory tag (products genuinely
+serving two subcategories may carry a second canonical tag where justified):
+
+`database-systems`, `database-clients`, `database-development-tooling`, `data-engineering-etl`,
+`data-processing-query`, `data-notebooks`, `business-intelligence-visualization`,
+`machine-learning-frameworks`, `ai-development-frameworks`, `local-ai-runtimes`,
+`model-serving-inference`, `vector-databases-retrieval`, `model-hubs-datasets`,
+`mlops-evaluation-observability`, `data-quality-governance-streaming`.
+
+Existing database clients, SQL, DVC, notebook/IDE entries, observability/OpenTelemetry and related
+development entries are enriched with P3 tags and relationships instead of being duplicated. The
+relationship graph must respect scope: database engines use different data models/consistency
+guarantees and are not all direct alternatives; ORMs, query builders and migration tools have distinct
+roles; local runtimes, model managers, desktop UIs, model hubs and serving engines must not be conflated.
+Local AI entries must state verified model formats, CPU/GPU/backend support, quantization where
+applicable, API compatibility and deployment scope without unsupported hardware or performance claims.
+Source-available licences (BSL, Elastic License, custom community licences, Redis tri-licensing, etc.)
+must be labelled distinctly from OSI-approved open source, and model/dataset licences recorded separately
+where relevant.
+
 ### Section headings (`SECTION_TITLES`)
 
 `content` keys are structural: they are quoted by the audits under `research/verify/` and the
