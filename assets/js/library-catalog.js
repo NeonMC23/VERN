@@ -1926,7 +1926,17 @@ var LIBRARY_RESOURCES = [
   "human-cell-atlas",
   "clinvar",
   "gnomad",
-  "dbsnp"
+  "dbsnp",
+  "openbis",
+  "labkey-server",
+  "elabftw",
+  "scinote",
+  "benchling",
+  "rspace",
+  "labarchives",
+  "openspecimen",
+  "senaite",
+  "omero"
 ];
 
 (function () {
