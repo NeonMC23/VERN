@@ -1163,7 +1163,31 @@ var LIBRARY_RESOURCES = [
   "fluvio",
   "materialize",
   "risingwave",
-  "arroyo"
+  "arroyo",
+  "gimp",
+  "krita",
+  "adobe-photoshop",
+  "affinity",
+  "photopea",
+  "procreate",
+  "darktable",
+  "rawtherapee",
+  "adobe-lightroom",
+  "capture-one",
+  "digikam",
+  "photoprism",
+  "immich",
+  "imagemagick",
+  "graphicsmagick",
+  "gmic",
+  "exiftool",
+  "flameshot",
+  "sharex",
+  "ksnip",
+  "xnview-mp",
+  "hugin",
+  "luminance-hdr",
+  "mypaint"
 ];
 
 (function () {
