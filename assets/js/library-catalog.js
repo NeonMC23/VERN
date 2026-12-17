@@ -1907,7 +1907,26 @@ var LIBRARY_RESOURCES = [
   "raxml-ng",
   "kraken2",
   "qiime2",
-  "prokka"
+  "prokka",
+  "ncbi",
+  "genbank",
+  "sra",
+  "geo",
+  "ena",
+  "ensembl",
+  "uniprot",
+  "embl-ebi",
+  "ucsc-genome-browser",
+  "rcsb-pdb",
+  "interpro",
+  "gene-ontology",
+  "expression-atlas",
+  "arrayexpress",
+  "gtex",
+  "human-cell-atlas",
+  "clinvar",
+  "gnomad",
+  "dbsnp"
 ];
 
 (function () {
