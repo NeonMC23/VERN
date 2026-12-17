@@ -1116,7 +1116,29 @@ var LIBRARY_RESOURCES = [
   "papers-with-code",
   "zenodo",
   "roboflow-universe",
-  "fiftyone"
+  "fiftyone",
+  "mlflow",
+  "wandb",
+  "aim",
+  "clearml",
+  "lakefs",
+  "neptune",
+  "comet",
+  "zenml",
+  "kubeflow",
+  "metaflow",
+  "evidently",
+  "whylabs",
+  "arize-phoenix",
+  "langfuse",
+  "langsmith",
+  "helicone",
+  "promptfoo",
+  "deepeval",
+  "ragas",
+  "inspect-ai",
+  "openllmetry",
+  "trulens"
 ];
 
 (function () {
