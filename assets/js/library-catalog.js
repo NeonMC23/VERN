@@ -1895,7 +1895,19 @@ var LIBRARY_RESOURCES = [
   "megahit",
   "flye",
   "trinity",
-  "stringtie"
+  "stringtie",
+  "alphafold",
+  "openfold",
+  "rosetta",
+  "pymol",
+  "rdkit",
+  "openbabel",
+  "iqtree",
+  "mafft",
+  "raxml-ng",
+  "kraken2",
+  "qiime2",
+  "prokka"
 ];
 
 (function () {
