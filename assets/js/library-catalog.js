@@ -1138,7 +1138,32 @@ var LIBRARY_RESOURCES = [
   "ragas",
   "inspect-ai",
   "openllmetry",
-  "trulens"
+  "trulens",
+  "great-expectations",
+  "soda-core",
+  "pandera",
+  "deequ",
+  "openmetadata",
+  "datahub",
+  "amundsen",
+  "apache-atlas",
+  "marquez",
+  "openlineage",
+  "datafold",
+  "elementary",
+  "kafka",
+  "redpanda",
+  "apache-pulsar",
+  "nats",
+  "rabbitmq",
+  "rocketmq",
+  "activemq",
+  "zeromq",
+  "benthos",
+  "fluvio",
+  "materialize",
+  "risingwave",
+  "arroyo"
 ];
 
 (function () {
