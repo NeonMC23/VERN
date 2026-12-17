@@ -1718,7 +1718,25 @@ var LIBRARY_RESOURCES = [
   "agent-client-protocol",
   "agents-md",
   "agentops",
-  "langwatch"
+  "langwatch",
+  "peft",
+  "trl",
+  "axolotl",
+  "torchtune",
+  "llama-factory",
+  "deepspeed",
+  "megatron-lm",
+  "unsloth",
+  "bitsandbytes",
+  "flash-attention",
+  "triton-lang",
+  "openrlhf",
+  "verl",
+  "argilla",
+  "distilabel",
+  "optuna",
+  "hydra",
+  "nemo"
 ];
 
 (function () {
