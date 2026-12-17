@@ -1,9 +1,9 @@
 {
   "id": "llama-stack",
-  "name": "Llama Stack",
+  "name": "OGX (formerly Llama Stack)",
   "type": "application",
   "category": "Application",
-  "summary": "Llama Stack is an open-source standardized API/provider layer for building AI applications, defining interoperable APIs for inference, safety, memory, tools/agents, datasets and serving across local and hosted backends, with distributions for common deployment targets.",
+  "summary": "OGX (formerly Llama Stack) is an open-source, model-agnostic OpenAI-compatible agentic API server for building AI applications, offering Chat Completions, Embeddings, Responses orchestration, tools/MCP integration, vector stores/file search, batches and pluggable local/remote model providers.",
   "tags": [
     "ai-app-infrastructure",
     "ai-apps",
@@ -12,7 +12,9 @@
     "tools",
     "api",
     "open-source",
-    "ai"
+    "ai",
+    "ogx",
+    "openai-compatible"
   ],
   "status": "active",
   "platforms": [
@@ -23,34 +25,34 @@
   ],
   "license": "MIT",
   "content": {
-    "introduction": "Llama Stack is an open-source standardized API/provider layer for building AI applications, defining interoperable APIs for inference, safety, memory, tools/agents, datasets and serving across local and hosted backends, with distributions for common deployment targets. This entry covers an AI application/LLM gateway, prompt/tool orchestration tool, local/hosted AI app platform, structured-generation library or deployment/UI framework.",
-    "what_is_it": "Llama Stack is associated with Llama Stack contributors / Meta ecosystem. It is catalogued here as a AI application framework, model gateway/router, prompt/tool orchestration tool or deployment/UI resource for building portable AI applications/agents against a unified API across local and remote inference/tool providers. Its summary and feature list capture the main purpose, audience and capability boundaries.",
+    "introduction": "OGX (formerly Llama Stack) is an open-source, model-agnostic OpenAI-compatible agentic API server for building AI applications, offering Chat Completions, Embeddings, Responses orchestration, tools/MCP integration, vector stores/file search, batches and pluggable local/remote model providers. This entry covers a standardized API server/provider layer for portable AI applications and agents across local, self-hosted and hosted model infrastructure.",
+    "what_is_it": "OGX is an MIT-licensed open-source API server (renamed from Llama Stack in 2026) associated with the OGX Contributors. It provides OpenAI-compatible and multi-SDK endpoints plus provider abstractions so applications can use different inference, tool and safety backends with minimal code changes.",
     "key_capabilities": {
-      "overview": "Main capabilities and characteristics recorded for Llama Stack.",
+      "overview": "Main capabilities and characteristics recorded for OGX.",
       "capabilities": [
-        "Unified REST/Python APIs for inference, chat/completions, tools, agents, memory, safety and vector stores",
-        "Provider architecture with local/self-hosted and hosted backend adapters",
-        "Distribution/server packages (Ollama/Fireworks/TGI/vLLM/etc. depending on release)",
-        "Agent/tool execution and RAG building blocks with OpenAI-compatible endpoints",
-        "MIT-licensed code and examples for running a composable AI stack"
+        "OpenAI-compatible Chat Completions/Completions/Embeddings endpoints plus Responses API with server-side agentic orchestration and MCP server integration",
+        "Vector stores and files search, batches and versioned Skills bundles for agents",
+        "Anthropic SDK and Google GenAI SDK compatibility alongside OpenAI SDKs, plus Open Responses conformance",
+        "Pluggable provider architecture for local Ollama, production vLLM and managed services with a portable API",
+        "REST/Python APIs, distribution/server packages, Docker deployment and documentation for self-hosting"
       ]
     },
-    "how_it_works": "AI application infrastructure connects models to users/tools/systems via gateways/routers, prompt/version management, structured/constrained output, tool/function calling, session/memory, workflow integration, UI frameworks and deployment/observability. Distinguish gateways/routers (multi-provider routing, fallbacks, keys/limits), application builders/workflow platforms, structured-output libraries, chat/UIs and deployment frameworks; many overlap, so evaluate hosting/openness, provider/protocol compatibility, observability, permissions and lock-in.",
-    "ecosystem_and_integrations": "AI app stacks integrate providers/local runtimes (OpenAI-compatible APIs, Ollama, vLLM, LiteLLM), gateways/routers, prompt management, RAG/agent frameworks, auth/secrets, databases/queues, tracing/evaluation and UI/app hosting. Deployment may be local/Docker/Kubernetes or hosted SaaS; provider routing reduces API lock-in but still depends on network/credentials/rate limits/terms and model differences. Structured relationships below point to compatible or complementary entries in this Library.",
-    "compatibility_and_platforms": "Documented platform metadata: Linux, Windows, macOS, Docker. Most tools are Python/TypeScript/Go/Java services with web UIs, deployed via Docker/Linux/cloud; desktop/local apps target Windows/macOS/Linux. Provider compatibility depends on API schemas, streaming/tool-calling/multimodal support and version changes; self-hosted gateways need databases/cache/secrets/observability. Hosted platforms require accounts/network and have quotas/terms; local apps may have limited concurrency/security features. Platform support, architecture requirements and version compatibility should be confirmed in official documentation for the release being evaluated.",
+    "how_it_works": "OGX runs as an API server that routes OpenAI-compatible and other SDK requests to configured model, embedding, vector-store, tool/MCP and safety providers. Server-side Responses orchestration can invoke tools, MCP servers and file search/RAG in one API call; applications can switch models or infrastructure while keeping their client code. Provider/distribution configuration determines available endpoints, model support and persistence.",
+    "ecosystem_and_integrations": "OGX sits between AI applications/agents/SDKs and inference or tool providers such as Ollama, vLLM, hosted model APIs and MCP servers. It complements lightweight gateways and agent frameworks rather than replacing them, and offers OpenAI-compatible clients, LangChain/agent integrations and vector/RAG features for self-hosted deployments.",
+    "compatibility_and_platforms": "Documented platform metadata: Linux, Windows, macOS and Docker. Self-hosting requires Python/server runtime, provider credentials/endpoints and optional databases or vector stores for persistent features. Hosted/model providers are subject to their own terms; feature and provider parity vary across distributions and releases, so verify supported providers and deployment requirements for the target version.",
+    "privacy_and_control": "Self-hosted OGX can keep prompts, files, vector stores and tool execution on infrastructure you control, which can improve privacy relative to direct hosted-API usage. However configured model/embedding providers, MCP tools, telemetry and hosted deployments may transmit data externally; protect API keys, enable authentication/TLS, isolate optional code/MCP tools and review data retention for prompts, files and logs.",
     "licensing_and_business_model": "MIT. It is open-source software: source code can be inspected, modified and redistributed under the stated license. Hosted or commercial editions may add paid features or support.",
-    "privacy_and_control": "Runs locally on hardware you control, so project files and execution can stay on your machine. Network features, updates, extensions or account services may still contact external servers depending on defaults and settings; review telemetry, update and extension behavior for sensitive work.",
     "advantages": [
-      "Standardized, composable API layer reducing app lock-in to a single inference/tool provider",
-      "MIT-licensed open implementation with multiple distribution/provider options"
+      "Standardized OpenAI-compatible/agentic API layer reducing application lock-in to one model or tool provider",
+      "MIT-licensed open implementation with multiple distribution/provider options and active development under the OGX name"
     ],
     "disadvantages": [
       "Project/provider/distribution APIs evolve quickly; feature parity varies across providers and self-hosted backends",
       "Not a model/runtime itself; deployment needs server/database/security operations and third-party provider terms for hosted services"
     ],
-    "who_is_it_for": "Llama Stack is intended for AI application developers, platform/SRE teams, product builders, prompt/automation engineers and teams deploying LLM/RAG/agent apps. It fits especially when the project needs building portable AI applications/agents against a unified API across local and remote inference/tool providers and the listed platform, licensing and workflow constraints match the team.",
-    "who_is_it_not_for": "Teams that cannot accept the first limitation above (Project/provider/distribution APIs evolve quickly; feature parity varies across providers and self-hosted backends) should compare alternatives before adopting Llama Stack. It is also a poor fit when its documented platform or licensing model conflicts with project requirements.",
-    "verdict": "Llama Stack is a credible option for building portable AI applications/agents against a unified API across local and remote inference/tool providers. Compare it against the related alternatives below on license, platform support, workflow fit, maintenance and data-control needs; the right choice depends on the project rather than a universal ranking."
+    "who_is_it_for": "OGX is intended for AI application/agent developers, platform teams and technical architects building portable AI applications against a unified API across local and remote inference/tool providers. It fits especially when the project needs standardized OpenAI-compatible endpoints with tools/MCP/vector stores in a self-hosted stack.",
+    "who_is_it_not_for": "Teams that cannot accept the first limitation above (project/provider/distribution APIs evolve quickly; feature parity varies across providers and self-hosted backends) should compare alternatives before adopting OGX (formerly Llama Stack). It is also a poor fit when its documented platform or licensing model conflicts with project requirements.",
+    "verdict": "OGX (formerly Llama Stack) is a credible option for building portable, self-hostable AI/agent applications against a standardized API. Compare it against related gateways, serving platforms and agent frameworks on provider support, deployment complexity, feature parity and data-control needs; the right choice depends on the project rather than a universal ranking."
   },
   "relations": [
     {
@@ -95,22 +97,30 @@
     }
   ],
   "links": {
-    "homepage": "https://llamastack.github.io/",
-    "source_repository": "https://github.com/llamastack/llama-stack"
+    "homepage": "https://ogx-ai.github.io/",
+    "documentation": "https://ogx-ai.github.io/docs",
+    "source_repository": "https://github.com/ogx-ai/ogx"
   },
   "sources": [
     {
-      "title": "Official website",
-      "url": "https://llamastack.github.io/",
+      "title": "OGX official site",
+      "url": "https://ogx-ai.github.io/",
       "type": "official_site",
-      "publisher": "Llama Stack contributors / Meta ecosystem",
+      "publisher": "OGX project (formerly Llama Stack)",
       "accessed": "2026-12-17"
     },
     {
-      "title": "Official source repository",
-      "url": "https://github.com/llamastack/llama-stack",
+      "title": "OGX documentation",
+      "url": "https://ogx-ai.github.io/docs",
+      "type": "official_documentation",
+      "publisher": "OGX project (formerly Llama Stack)",
+      "accessed": "2026-12-17"
+    },
+    {
+      "title": "OGX source repository",
+      "url": "https://github.com/ogx-ai/ogx",
       "type": "source_repository",
-      "publisher": "Llama Stack contributors / Meta ecosystem",
+      "publisher": "OGX project (formerly Llama Stack)",
       "accessed": "2026-12-17"
     }
   ],
