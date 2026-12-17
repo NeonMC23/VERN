@@ -770,7 +770,22 @@ var LIBRARY_RESOURCES = [
   "proxyman",
   "charles-proxy",
   "browserstack",
-  "lambdatest"
+  "lambdatest",
+  "axe-devtools",
+  "axe-core",
+  "wave",
+  "accessibility-insights",
+  "lighthouse",
+  "pa11y",
+  "eslint-plugin-jsx-a11y",
+  "ibm-equal-access",
+  "arc-toolkit",
+  "andi",
+  "tota11y",
+  "nvda",
+  "orca",
+  "voiceover",
+  "talkback"
 ];
 
 (function () {
