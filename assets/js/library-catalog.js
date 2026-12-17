@@ -757,7 +757,20 @@ var LIBRARY_RESOURCES = [
   "cloudflare-workers",
   "ladybird",
   "netsurf",
-  "qutebrowser"
+  "qutebrowser",
+  "firefox-devtools",
+  "chrome-devtools",
+  "safari-web-inspector",
+  "react-devtools",
+  "vue-devtools",
+  "redux-devtools",
+  "svelte-devtools",
+  "webpagetest",
+  "requestly",
+  "proxyman",
+  "charles-proxy",
+  "browserstack",
+  "lambdatest"
 ];
 
 (function () {
