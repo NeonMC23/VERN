@@ -983,7 +983,29 @@ var LIBRARY_RESOURCES = [
   "apache-zeppelin",
   "quarto",
   "r-markdown",
-  "pluto-jl"
+  "pluto-jl",
+  "metabase",
+  "apache-superset",
+  "redash",
+  "grafana",
+  "power-bi",
+  "tableau",
+  "looker",
+  "looker-studio",
+  "qlik-sense",
+  "evidence",
+  "lightdash",
+  "preset",
+  "apache-echarts",
+  "vega",
+  "vega-lite",
+  "observable-plot",
+  "plotly",
+  "bokeh",
+  "altair",
+  "datawrapper",
+  "flourish",
+  "rill-data"
 ];
 
 (function () {
