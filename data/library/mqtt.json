@@ -1,0 +1,94 @@
+{
+  "id": "mqtt",
+  "name": "MQTT",
+  "type": "protocol",
+  "category": "Standard",
+  "summary": "A lightweight OASIS publish/subscribe messaging protocol standard for constrained devices and unreliable networks, widely used for IoT/industrial telemetry and cloud/IT integration via brokers.",
+  "tags": [
+    "industrial",
+    "industrial-communications",
+    "industrial-communication",
+    "iot",
+    "telemetry",
+    "publish-subscribe",
+    "standard",
+    "protocol"
+  ],
+  "status": "active",
+  "platforms": [
+    "Any"
+  ],
+  "license": "OASIS MQTT standard (open specification; implementations vary)",
+  "content": {
+    "introduction": "A lightweight OASIS publish/subscribe messaging protocol standard for constrained devices and unreliable networks, widely used for IoT/industrial telemetry and cloud/IT integration via brokers. This entry covers an industrial communication protocol, fieldbus, OPC UA/industrial interoperability standard or supporting open-source protocol stack.",
+    "what_is_it": "MQTT is associated with OASIS (MQTT standard). It is catalogued here as a industrial communication protocol, fieldbus specification or OPC UA/industrial interoperability standard for IoT/IIoT telemetry, edge-to-cloud messaging and lightweight industrial/device data collection. Its summary and feature list capture the main purpose, audience and capability boundaries.",
+    "key_capabilities": {
+      "overview": "Main capabilities and characteristics recorded for MQTT.",
+      "capabilities": [
+        "Publish/subscribe topics, QoS 0/1/2 delivery and persistent sessions",
+        "TLS/TCP and WebSocket transports, authentication/ACL via brokers",
+        "MQTT 3.1.1/5.0 features (properties, shared subscriptions, reason codes)",
+        "Broad broker/client support across embedded, edge and cloud ecosystems"
+      ]
+    },
+    "how_it_works": "Industrial protocols standardise real-time field I/O, motion, process data, diagnostics and vertical integration. Fieldbuses/industrial Ethernet (PROFINET, EtherCAT, CANopen, Modbus) trade determinism, topology, bandwidth, cost and certification differently; OPC UA adds secure client/server and pub/sub information modelling for IT/OT integration; MQTT/Sparkplug serves lightweight telemetry. Evaluate cycle time/jitter, redundancy, safety/security features, conformance/certification, vendor support and tooling.",
+    "ecosystem_and_integrations": "Protocols sit between PLCs/controllers, drives, sensors, gateways, SCADA/HMI, historians and IT/cloud systems. OPC UA companion specifications model domain assets; fieldbuses use vendor device profiles/ESD/GSD/ESI files; gateways/bridges map between protocols. Open-source stacks such as open62541/node-opcua/SOEM lower implementation barriers but certification and hard real-time operation still depend on hardware/stacks/integration. Structured relationships below point to compatible or complementary entries in this Library.",
+    "compatibility_and_platforms": "Documented platform metadata: Any. Protocol support depends on controller hardware, firmware, network interfaces, switches/cabling and stack versions; real-time industrial Ethernet often needs dedicated NICs/ASICs or real-time kernels. OPC UA requires security certificates/endpoints and supported profiles; older devices may need gateways. Conformance/certification and safety variants are separate from basic protocol availability. Platform support, architecture requirements and version compatibility should be confirmed in official documentation for the release being evaluated.",
+    "licensing_and_business_model": "OASIS MQTT standard (open specification; implementations vary). The specification is publicly documented; implementations, compilers and tools can carry their own licenses and compatibility constraints.",
+    "privacy_and_control": "This is a published standard or specification. Privacy and data control depend on the implementations, tools or hosted services you choose; the specification itself does not process user data.",
+    "advantages": [
+      "Lightweight, widely adopted open standard with many brokers/clients and cloud/edge support",
+      "Simple publish/subscribe model scales well for telemetry and event distribution"
+    ],
+    "disadvantages": [
+      "Not a deterministic fieldbus/PLC real-time protocol; QoS/session semantics depend on broker configuration",
+      "Security/ACLs/certificates must be designed carefully; raw MQTT lacks payload/information modelling (Sparkplug/OPC UA add semantics), broker is a central dependency"
+    ],
+    "who_is_it_for": "MQTT is intended for automation/controls engineers, integrators, industrial network architects, OT security teams and industrial software developers. It fits especially when the project needs IoT/IIoT telemetry, edge-to-cloud messaging and lightweight industrial/device data collection and the listed platform, licensing and workflow constraints match the team.",
+    "who_is_it_not_for": "Teams that cannot accept the first limitation above (Not a deterministic fieldbus/PLC real-time protocol; QoS/session semantics depend on broker configuration) should compare alternatives before adopting MQTT. It is also a poor fit when its documented platform or licensing model conflicts with project requirements.",
+    "verdict": "MQTT is a credible option for IoT/IIoT telemetry, edge-to-cloud messaging and lightweight industrial/device data collection. Compare it against the related alternatives below on license, platform support, workflow fit, maintenance and data-control needs; the right choice depends on the project rather than a universal ranking."
+  },
+  "relations": [
+    {
+      "id": "sparkplug",
+      "name": "Eclipse Sparkplug",
+      "relation": "related"
+    },
+    {
+      "id": "opc-ua",
+      "name": "OPC UA (Open Platform Communications Unified Architecture)",
+      "relation": "related"
+    },
+    {
+      "id": "modbus",
+      "name": "Modbus",
+      "relation": "related"
+    },
+    {
+      "id": "profinet",
+      "name": "PROFINET",
+      "relation": "related"
+    }
+  ],
+  "links": {
+    "homepage": "https://mqtt.org/",
+    "documentation": "https://docs.oasis-open.org/mqtt/mqtt/v5.0/mqtt-v5.0.html"
+  },
+  "sources": [
+    {
+      "title": "Official website",
+      "url": "https://mqtt.org/",
+      "type": "official_site",
+      "publisher": "OASIS (MQTT standard)",
+      "accessed": "2026-12-17"
+    },
+    {
+      "title": "OASIS MQTT v5.0 standard",
+      "url": "https://docs.oasis-open.org/mqtt/mqtt/v5.0/mqtt-v5.0.html",
+      "type": "official_documentation",
+      "publisher": "OASIS (MQTT standard)",
+      "accessed": "2026-12-17"
+    }
+  ],
+  "last_verified": "2026-12-17"
+}
