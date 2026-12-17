@@ -1273,7 +1273,26 @@ var LIBRARY_RESOURCES = [
   "material-maker",
   "armorpaint",
   "spline",
-  "autodesk-motionbuilder"
+  "autodesk-motionbuilder",
+  "opentoonz",
+  "synfig",
+  "pencil2d",
+  "libresprite",
+  "piskel",
+  "aseprite",
+  "pixelorama",
+  "tiled",
+  "spine",
+  "wick-editor",
+  "motion-canvas",
+  "manim",
+  "gifski",
+  "glaxnimate",
+  "rive",
+  "lottie-web",
+  "toon-boom-harmony",
+  "adobe-animate",
+  "tvpaint"
 ];
 
 (function () {
