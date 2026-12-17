@@ -829,7 +829,12 @@ var LIBRARY_RESOURCES = [
   "stylus",
   "css-modules",
   "linaria",
-  "vanilla-extract"
+  "vanilla-extract",
+  "webdriverio",
+  "testing-library",
+  "testcafe",
+  "percy",
+  "storybook-test-runner"
 ];
 
 (function () {
