@@ -1,0 +1,89 @@
+{
+  "id": "patroni",
+  "name": "Patroni",
+  "type": "application",
+  "category": "Application",
+  "summary": "A PostgreSQL high-availability template using distributed configuration stores (etcd/Consul/ZooKeeper/Kubernetes) to manage leader election, replication topology, failover and controlled switchover/restarts.",
+  "tags": [
+    "enterprise",
+    "enterprise-databases",
+    "high-availability",
+    "postgresql",
+    "failover",
+    "open-source",
+    "database-tooling",
+    "database"
+  ],
+  "status": "active",
+  "platforms": [
+    "Linux"
+  ],
+  "license": "MIT",
+  "content": {
+    "introduction": "A PostgreSQL high-availability template using distributed configuration stores (etcd/Consul/ZooKeeper/Kubernetes) to manage leader election, replication topology, failover and controlled switchover/restarts. This entry covers an enterprise database engine, managed database service, administration/migration/replication/backup tool or database connectivity driver/protocol.",
+    "what_is_it": "Patroni is associated with Patroni contributors (Zalando origin). It is catalogued here as a enterprise database platform, administration/HA/backup utility or database driver/protocol for PostgreSQL high availability, automated failover and Kubernetes/VM cluster orchestration. Its summary and feature list capture the main purpose, audience and capability boundaries.",
+    "key_capabilities": {
+      "overview": "Main capabilities and characteristics recorded for Patroni.",
+      "capabilities": [
+        "Automated leader election/failover and replica management via DCS",
+        "PostgreSQL configuration management, HAProxy/connection routing integration and REST API",
+        "Synchronous/async replication modes, standby clusters, pg_rewind and Kubernetes operator support",
+        "Metrics/health endpoints and CLI/patronictl operations"
+      ]
+    },
+    "how_it_works": "Enterprise database ecosystems combine database engines (SQL Server, Oracle, Db2, PostgreSQL, MySQL), managed cloud services, clients/IDEs, schema migration and change-data-capture tools, connection poolers, replication/HA/backup utilities, monitoring/observability and standard drivers/protocols (ODBC, JDBC, TDS, wire protocols). Evaluate ACID/consistency, scalability/availability, licensing/core limits, backup/restore and replication semantics, security/auditing, ecosystem/tool support and exit/migration paths.",
+    "ecosystem_and_integrations": "Enterprise databases connect applications/ORM/drivers, ETL/CDC, BI/reporting, backup/DR, monitoring and identity/audit systems. Vendor ecosystems (SQL Server/Azure, Oracle, Db2) integrate administration, high availability and tooling, while PostgreSQL/MySQL/MariaDB support open drivers, poolers and migration tools. Standard interfaces (ODBC/JDBC) and change-data-capture reduce lock-in, but SQL dialects, replication mechanics and backup formats remain engine-specific. Structured relationships below point to compatible or complementary entries in this Library.",
+    "compatibility_and_platforms": "Documented platform metadata: Linux. Server platforms vary: SQL Server runs Windows and Linux (plus Azure SQL), Oracle on Linux/Windows/Unix/Exadata/cloud, Db2 on Linux/Unix/Windows/z/OS and cloud; PostgreSQL/MySQL run on Linux/Windows/macOS/containers. Client tools may be Windows/macOS/Linux or browser-based; drivers depend on language/runtime/version. High-availability and backup utilities need matching database versions, cluster permissions and storage/network design. Platform support, architecture requirements and version compatibility should be confirmed in official documentation for the release being evaluated.",
+    "licensing_and_business_model": "MIT. It is open-source software: source code can be inspected, modified and redistributed under the stated license. Hosted or commercial editions may add paid features or support.",
+    "privacy_and_control": "Runs locally on hardware you control, so project files and execution can stay on your machine. Network features, updates, extensions or account services may still contact external servers depending on defaults and settings; review telemetry, update and extension behavior for sensitive work.",
+    "advantages": [
+      "Widely adopted MIT-licensed PostgreSQL HA solution with strong DCS/Kubernetes integration",
+      "Automates failover/reconfiguration and works with PgBouncer/HAProxy/pgBackRest ecosystems"
+    ],
+    "disadvantages": [
+      "Requires a DCS (etcd/Consul/ZK/Kubernetes) and careful quorum/network/consensus design; not a backup or connection router itself",
+      "Split-brain/DCS failure modes and PostgreSQL version/replication settings need operational expertise and testing"
+    ],
+    "who_is_it_for": "Patroni is intended for database administrators, platform/backend engineers, data architects, SRE/operations teams and enterprise application developers. It fits especially when the project needs PostgreSQL high availability, automated failover and Kubernetes/VM cluster orchestration and the listed platform, licensing and workflow constraints match the team.",
+    "who_is_it_not_for": "Teams that cannot accept the first limitation above (Requires a DCS (etcd/Consul/ZK/Kubernetes) and careful quorum/network/consensus design; not a backup or connection router itself) should compare alternatives before adopting Patroni. It is also a poor fit when its documented platform or licensing model conflicts with project requirements.",
+    "verdict": "Patroni is a credible option for PostgreSQL high availability, automated failover and Kubernetes/VM cluster orchestration. Compare it against the related alternatives below on license, platform support, workflow fit, maintenance and data-control needs; the right choice depends on the project rather than a universal ranking."
+  },
+  "relations": [
+    {
+      "id": "postgresql",
+      "name": "PostgreSQL",
+      "relation": "related"
+    },
+    {
+      "id": "pgbouncer",
+      "name": "PgBouncer",
+      "relation": "related"
+    },
+    {
+      "id": "pgbackrest",
+      "name": "pgBackRest",
+      "relation": "related"
+    }
+  ],
+  "links": {
+    "homepage": "https://github.com/zalando/patroni",
+    "documentation": "https://patroni.readthedocs.io/en/latest/"
+  },
+  "sources": [
+    {
+      "title": "Official website",
+      "url": "https://github.com/zalando/patroni",
+      "type": "official_site",
+      "publisher": "Patroni contributors (Zalando origin)",
+      "accessed": "2026-12-17"
+    },
+    {
+      "title": "Official Patroni documentation",
+      "url": "https://patroni.readthedocs.io/en/latest/",
+      "type": "official_documentation",
+      "publisher": "Patroni contributors (Zalando origin)",
+      "accessed": "2026-12-17"
+    }
+  ],
+  "last_verified": "2026-12-17"
+}

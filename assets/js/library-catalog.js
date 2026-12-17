@@ -1532,7 +1532,29 @@ var LIBRARY_RESOURCES = [
   "spice",
   "g-code",
   "modelica",
-  "fmi"
+  "fmi",
+  "microsoft-sql-server",
+  "azure-sql-database",
+  "sql-server-management-studio",
+  "sql-server-integration-services",
+  "oracle-database",
+  "oracle-sql-developer",
+  "oracle-goldengate",
+  "oracle-enterprise-manager",
+  "ibm-db2",
+  "debezium",
+  "gh-ost",
+  "percona-toolkit",
+  "percona-xtrabackup",
+  "pgbouncer",
+  "pgbackrest",
+  "patroni",
+  "proxysql",
+  "redgate-sql-toolbelt",
+  "odbc",
+  "jdbc",
+  "libpq",
+  "pyodbc"
 ];
 
 (function () {
