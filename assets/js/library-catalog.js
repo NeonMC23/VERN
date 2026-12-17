@@ -1104,7 +1104,19 @@ var LIBRARY_RESOURCES = [
   "sentence-transformers",
   "fastembed",
   "tei",
-  "flagembedding"
+  "flagembedding",
+  "huggingface-hub",
+  "modelscope",
+  "huggingface-datasets",
+  "civitai",
+  "nvidia-ngc",
+  "tensorflow-hub",
+  "pytorch-hub",
+  "openml",
+  "papers-with-code",
+  "zenodo",
+  "roboflow-universe",
+  "fiftyone"
 ];
 
 (function () {
