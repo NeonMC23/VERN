@@ -1879,7 +1879,23 @@ var LIBRARY_RESOURCES = [
   "scanpy",
   "seurat",
   "deseq2",
-  "edger"
+  "edger",
+  "blast",
+  "hmmer",
+  "bwa",
+  "bowtie2",
+  "minimap2",
+  "star",
+  "hisat2",
+  "samtools",
+  "bcftools",
+  "gatk",
+  "freebayes",
+  "spades",
+  "megahit",
+  "flye",
+  "trinity",
+  "stringtie"
 ];
 
 (function () {
