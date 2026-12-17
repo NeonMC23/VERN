@@ -712,7 +712,25 @@ var LIBRARY_RESOURCES = [
   "gatsby",
   "eleventy",
   "hugo",
-  "jekyll"
+  "jekyll",
+  "express",
+  "fastify",
+  "nestjs",
+  "hono",
+  "koa",
+  "fastapi",
+  "django",
+  "flask",
+  "laravel",
+  "symfony",
+  "ruby-on-rails",
+  "phoenix",
+  "aspnet-core",
+  "spring-boot",
+  "gin",
+  "echo-framework",
+  "actix-web",
+  "axum"
 ];
 
 (function () {
