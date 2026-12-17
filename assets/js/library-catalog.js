@@ -1842,7 +1842,21 @@ var LIBRARY_RESOURCES = [
   "iso-iec-23894",
   "owasp-llm-top-10",
   "mitre-atlas",
-  "eu-ai-act"
+  "eu-ai-act",
+  "laion",
+  "librispeech",
+  "common-voice",
+  "coco",
+  "imagenet",
+  "dolma",
+  "data-gov",
+  "figshare",
+  "osf",
+  "arxiv",
+  "openreview",
+  "semantic-scholar",
+  "model-cards",
+  "datasheets-for-datasets"
 ];
 
 (function () {
