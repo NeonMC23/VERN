@@ -1338,7 +1338,23 @@ var LIBRARY_RESOURCES = [
   "openasset",
   "eagle",
   "tagspaces",
-  "opentimelineio"
+  "opentimelineio",
+  "freecad",
+  "openscad",
+  "solvespace",
+  "brlcad",
+  "librecad",
+  "qcad",
+  "opencascade",
+  "onshape",
+  "autodesk-fusion",
+  "solidworks",
+  "autodesk-inventor",
+  "catia",
+  "siemens-nx",
+  "ptc-creo",
+  "rhino-3d",
+  "autocad"
 ];
 
 (function () {
