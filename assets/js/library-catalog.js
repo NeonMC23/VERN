@@ -1807,7 +1807,25 @@ var LIBRARY_RESOURCES = [
   "webgpu",
   "webnn",
   "nvidia-jetpack",
-  "qualcomm-ai-hub-models"
+  "qualcomm-ai-hub-models",
+  "lm-evaluation-harness",
+  "helm",
+  "opencompass",
+  "lighteval",
+  "swe-bench",
+  "bigcode-evaluation-harness",
+  "openai-evals",
+  "opik",
+  "garak",
+  "giskard",
+  "pyrit",
+  "deepteam",
+  "guardrails-ai",
+  "nemo-guardrails",
+  "llm-guard",
+  "presidio",
+  "modelscan",
+  "skops"
 ];
 
 (function () {
