@@ -1253,7 +1253,27 @@ var LIBRARY_RESOURCES = [
   "musicbrainz-picard",
   "sox",
   "calf-studio-gear",
-  "jack-audio"
+  "jack-audio",
+  "blender",
+  "houdini",
+  "autodesk-maya",
+  "autodesk-3ds-max",
+  "cinema-4d",
+  "zbrush",
+  "substance-3d-painter",
+  "substance-3d-designer",
+  "wings3d",
+  "meshlab",
+  "luxcorerender",
+  "pov-ray",
+  "mitsuba",
+  "threejs",
+  "babylon-js",
+  "cascadeur",
+  "material-maker",
+  "armorpaint",
+  "spline",
+  "autodesk-motionbuilder"
 ];
 
 (function () {
