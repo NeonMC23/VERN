@@ -2005,7 +2005,17 @@ var LIBRARY_RESOURCES = [
   "rayyan",
   "robins-i",
   "prospero",
-  "openclinica"
+  "openclinica",
+  "opensignals",
+  "biosppy",
+  "neurokit2",
+  "mne-python",
+  "eeglab",
+  "fieldtrip",
+  "opensim",
+  "simvascular",
+  "sofa",
+  "openbci"
 ];
 
 (function () {
