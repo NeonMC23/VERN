@@ -1,0 +1,103 @@
+{
+  "id": "glusterfs",
+  "name": "GlusterFS",
+  "type": "application",
+  "category": "Application",
+  "summary": "GlusterFS is a scalable distributed filesystem that aggregates storage bricks over a network into volumes using translators, supporting replicated, distributed, dispersed and tiered configurations accessible through native GlusterFS, NFS and SMB protocols.",
+  "tags": [
+    "software-infrastructure",
+    "development",
+    "storage",
+    "distributed",
+    "filesystem",
+    "open-source",
+    "linux"
+  ],
+  "status": "active",
+  "platforms": [
+    "Linux"
+  ],
+  "license": "GPL-2.0 and LGPL-2.1 across components",
+  "content": {
+    "introduction": "GlusterFS is a scalable distributed filesystem that aggregates storage bricks over a network into volumes using translators, supporting replicated, distributed, dispersed and tiered configurations accessible through native GlusterFS, NFS and SMB protocols. This entry catalogues the durable storage-systems or filesystem engineering resource as a whole, not any single article, paper, release note or code sample.",
+    "what_is_it": "GlusterFS is maintained by Gluster Project and contributors. GlusterFS is a scalable distributed filesystem that aggregates storage bricks over a network into volumes using translators, supporting replicated, distributed, dispersed and tiered configurations accessible through native GlusterFS, NFS and SMB protocols. It is catalogued as a storage-systems or filesystem engineering resource covering its purpose, trade-offs and practical boundaries.",
+    "key_capabilities": {
+      "overview": "Main capabilities and characteristics recorded for GlusterFS.",
+      "capabilities": [
+        "Volume types including distributed, replicated, distributed-replicated and disperse",
+        "POSIX-style access over FUSE and NFS/SMB integration",
+        "Self-heal, rebalancing and geo-replication",
+        "Translator architecture and volume management CLI"
+      ]
+    },
+    "how_it_works": "Storage systems map logical data to blocks, objects or files through layers such as device drivers, volume managers, RAID, filesystems and distributed stores. Filesystems organize metadata and allocation with journaling or copy-on-write, checksums, snapshots, permissions and crash recovery; distributed systems add replication, erasure coding and placement. Performance depends on queue depth, block sizes, caches, barriers and workload patterns, while backup/restore and integrity verification protect against loss.",
+    "ecosystem_and_integrations": "Storage and filesystem ecosystems connect block devices, NVMe/SATA controllers, Linux kernel filesystems, volume managers, network/object protocols and backup or replication tools. Reliability requires end-to-end checksums, monitored SMART/NVMe health, tested restores and clear separation of caching, persistence and backup layers; filesystem compatibility also depends on OS drivers and mount options.",
+    "compatibility_and_platforms": "Documented platform metadata: Linux. Filesystems and storage tools are often OS-specific (Linux kernel modules, BSD, macOS/APFS, Windows/NTFS) and may require kernel versions, user-space libraries, mount privileges or specific block-device features such as TRIM/discard or checksums. Check feature flags, on-disk compatibility, upgrade limitations and cluster requirements in official documentation. Access model: Free open-source distributed filesystem; enterprise distributions and support have separate terms.",
+    "licensing_and_business_model": "GPL-2.0 and LGPL-2.1 across components. Filesystems and storage projects carry kernel licences (GPL-2.0 for Linux components), CDDL (ZFS), permissive licences or vendor terms; hardware specifications and vendor documentation have separate copyright/licence rules. Data stored on media retains its own ownership and licensing.",
+    "privacy_and_control": "Storage tools can read, overwrite, mount or snapshot entire disks and backups, and distributed stores replicate data across nodes; configuration mistakes can expose or destroy data. Encrypt sensitive volumes, protect backup keys and admin credentials, sanitise benchmark workloads and test destructive operations only on disposable media.",
+    "advantages": [
+      "Relatively straightforward scale-out file storage without object gateway complexity",
+      "Useful for on-premises shared storage and backup targets"
+    ],
+    "disadvantages": [
+      "Small-file performance and scaling limits differ from parallel filesystems",
+      "Project development pace and enterprise support options have changed"
+    ],
+    "who_is_it_for": "Linux sysadmins and storage teams needing scale-out shared filesystem storage from commodity servers.",
+    "who_is_it_not_for": "High-performance parallel HPC scratch workloads or object/social storage needs without a filesystem.",
+    "verdict": "A practical scale-out file storage system, best evaluated for maintainability and workload fit."
+  },
+  "relations": [
+    {
+      "id": "ceph",
+      "name": "Ceph",
+      "relation": "related"
+    },
+    {
+      "id": "lustre",
+      "name": "Lustre",
+      "relation": "related"
+    },
+    {
+      "id": "nfs",
+      "name": "Network File System (NFS) Version 4",
+      "relation": "related"
+    },
+    {
+      "id": "samba",
+      "name": "Samba",
+      "relation": "related"
+    },
+    {
+      "id": "fuse",
+      "name": "FUSE (Filesystem in Userspace)",
+      "relation": "related"
+    },
+    {
+      "id": "lvm2",
+      "name": "LVM2 (Logical Volume Manager)",
+      "relation": "related"
+    }
+  ],
+  "links": {
+    "homepage": "https://www.gluster.org/",
+    "documentation": "https://docs.gluster.org/en/latest/"
+  },
+  "sources": [
+    {
+      "title": "Official website",
+      "url": "https://www.gluster.org/",
+      "type": "official_site",
+      "publisher": "Gluster Project and contributors",
+      "accessed": "2026-12-18"
+    },
+    {
+      "title": "Official reference page",
+      "url": "https://docs.gluster.org/en/latest/",
+      "type": "official_reference",
+      "publisher": "Gluster Project and contributors",
+      "accessed": "2026-12-18"
+    }
+  ],
+  "last_verified": "2026-12-18"
+}

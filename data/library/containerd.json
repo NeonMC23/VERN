@@ -1,0 +1,101 @@
+{
+  "id": "containerd",
+  "name": "containerd",
+  "type": "component",
+  "category": "Component",
+  "summary": "containerd is an industry-standard Linux container runtime and daemon that manages image transfer/storage, container lifecycle, snapshotters, namespaces and CRI integration for Kubernetes and other container platforms.",
+  "tags": [
+    "software-infrastructure",
+    "development",
+    "containers",
+    "kubernetes",
+    "cloud-native",
+    "linux",
+    "open-source",
+    "runtime"
+  ],
+  "status": "active",
+  "platforms": [
+    "Linux",
+    "Windows"
+  ],
+  "license": "Apache-2.0",
+  "content": {
+    "introduction": "containerd is an industry-standard Linux container runtime and daemon that manages image transfer/storage, container lifecycle, snapshotters, namespaces and CRI integration for Kubernetes and other container platforms. This entry catalogues the durable operating-system internals or kernel-engineering resource as a whole, not any single article, paper, release note or code sample.",
+    "what_is_it": "containerd is maintained by containerd project and CNCF. containerd is an industry-standard Linux container runtime and daemon that manages image transfer/storage, container lifecycle, snapshotters, namespaces and CRI integration for Kubernetes and other container platforms. It is catalogued as a operating-system internals or kernel-engineering resource covering its purpose, trade-offs and practical boundaries.",
+    "key_capabilities": {
+      "overview": "Main capabilities and characteristics recorded for containerd.",
+      "capabilities": [
+        "Image pull/push, content store and snapshotter plugins",
+        "Container lifecycle/namespace management and exec/attach",
+        "Kubernetes CRI plugin and Docker integration",
+        "Task API, metrics and plugin ecosystem"
+      ]
+    },
+    "how_it_works": "Operating-system kernels manage CPU scheduling, virtual memory, interrupts, system calls, processes and threads, inter-process communication, filesystems, drivers and security boundaries. Internals work involves boot firmware/loaders, kernel configuration, tracing and debugging, virtualization/hypervisors, sandboxing, and build or contribution workflows; correctness and security depend heavily on architecture, concurrency and privilege boundaries.",
+    "ecosystem_and_integrations": "OS internals ecosystems connect boot firmware, kernel source and documentation, device drivers, tracing/eBPF tooling, debuggers, early boot and hypervisors, container runtimes and Linux distributions or BSDs. Kernel and userspace ABIs, stable interfaces, out-of-tree modules and architecture support determine what can be safely extended; virtualisation and containers build on kernel isolation and resource-control mechanisms.",
+    "compatibility_and_platforms": "Documented platform metadata: Linux, Windows. Kernel features, drivers and boot paths are architecture- and version-specific, often requiring exact kernel headers, firmware, bootloaders or virtualisation extensions. eBPF, containers and hypervisors need modern kernels and privileged capabilities; test on isolated VMs or lab hardware rather than production hosts. Verify release, architecture and hardware compatibility. Access model: Free open-source container runtime and daemon.",
+    "licensing_and_business_model": "Apache-2.0. Linux kernel code is GPL-2.0; BSD kernels use permissive BSD licences and other kernels vary; eBPF tracing examples and userspace tools have their own licences. Firmware and vendor manuals are often proprietary; kernel documentation files can carry separate notices.",
+    "privacy_and_control": "Kernel modules, eBPF programs, hypervisors, bootloaders and tracing/debugging tools operate with high privilege and can inspect memory, disk, network traffic and credentials. Trace buffers, crash dumps and debug logs may contain secrets; run experiments in isolated VMs/lab machines and follow vendor/kernel security guidance.",
+    "advantages": [
+      "Core production container runtime for Kubernetes and Docker",
+      "Clean separation of image/content storage and runtime shims"
+    ],
+    "disadvantages": [
+      "Production security and sandboxing still require kernel/runtime hardening",
+      "Multiple components and plugins can complicate debugging"
+    ],
+    "who_is_it_for": "Kubernetes/platform engineers, container runtime developers and infrastructure architects.",
+    "who_is_it_not_for": "Simple local application packaging or desktop container workflows without orchestrators.",
+    "verdict": "The dominant cloud-native container runtime daemon and the engine behind much of modern container infrastructure."
+  },
+  "relations": [
+    {
+      "id": "runc",
+      "name": "runc",
+      "relation": "related"
+    },
+    {
+      "id": "podman",
+      "name": "Podman",
+      "relation": "related"
+    },
+    {
+      "id": "kubernetes",
+      "name": "Kubernetes",
+      "relation": "related"
+    },
+    {
+      "id": "buildkit",
+      "name": "BuildKit",
+      "relation": "related"
+    },
+    {
+      "id": "opencontainers",
+      "name": "Open Container Initiative (OCI)",
+      "relation": "related"
+    }
+  ],
+  "links": {
+    "homepage": "https://containerd.io/",
+    "source_repository": "https://github.com/containerd/containerd"
+  },
+  "sources": [
+    {
+      "title": "Official website",
+      "url": "https://containerd.io/",
+      "type": "official_site",
+      "publisher": "containerd project and CNCF",
+      "accessed": "2026-12-18"
+    },
+    {
+      "title": "Official source repository",
+      "url": "https://github.com/containerd/containerd",
+      "type": "source_repository",
+      "publisher": "containerd project and CNCF",
+      "accessed": "2026-12-18"
+    }
+  ],
+  "last_verified": "2026-12-18",
+  "component_type": "container_engine"
+}

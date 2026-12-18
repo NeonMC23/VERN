@@ -1,0 +1,99 @@
+{
+  "id": "f2fs",
+  "name": "F2FS (Flash-Friendly File System)",
+  "type": "component",
+  "category": "Component",
+  "summary": "F2FS is a Linux filesystem designed for NAND flash and solid-state storage, using log-structured allocation, hot/cold data separation, checkpointing, node/segment management and discard/TRIM handling to reduce write amplification.",
+  "tags": [
+    "software-infrastructure",
+    "development",
+    "storage",
+    "filesystem",
+    "linux",
+    "kernel",
+    "open-source"
+  ],
+  "status": "active",
+  "platforms": [
+    "Linux"
+  ],
+  "license": "GPL-2.0 for kernel implementation and f2fs-tools where stated",
+  "content": {
+    "introduction": "F2FS is a Linux filesystem designed for NAND flash and solid-state storage, using log-structured allocation, hot/cold data separation, checkpointing, node/segment management and discard/TRIM handling to reduce write amplification. This entry catalogues the durable storage-systems or filesystem engineering resource as a whole, not any single article, paper, release note or code sample.",
+    "what_is_it": "F2FS (Flash-Friendly File System) is maintained by F2FS developers and Linux kernel community. F2FS is a Linux filesystem designed for NAND flash and solid-state storage, using log-structured allocation, hot/cold data separation, checkpointing, node/segment management and discard/TRIM handling to reduce write amplification. It is catalogued as a storage-systems or filesystem engineering resource covering its purpose, trade-offs and practical boundaries.",
+    "key_capabilities": {
+      "overview": "Main capabilities and characteristics recorded for F2FS (Flash-Friendly File System).",
+      "capabilities": [
+        "Flash-oriented log-structured allocation and cleaning",
+        "Hot/warm/cold data and segment separation",
+        "Atomic writes, fsync semantics and checkpoint/roll-forward recovery",
+        "mkfs.f2fs, fsck.f2fs and sysfs tuning interfaces"
+      ]
+    },
+    "how_it_works": "Storage systems map logical data to blocks, objects or files through layers such as device drivers, volume managers, RAID, filesystems and distributed stores. Filesystems organize metadata and allocation with journaling or copy-on-write, checksums, snapshots, permissions and crash recovery; distributed systems add replication, erasure coding and placement. Performance depends on queue depth, block sizes, caches, barriers and workload patterns, while backup/restore and integrity verification protect against loss.",
+    "ecosystem_and_integrations": "Storage and filesystem ecosystems connect block devices, NVMe/SATA controllers, Linux kernel filesystems, volume managers, network/object protocols and backup or replication tools. Reliability requires end-to-end checksums, monitored SMART/NVMe health, tested restores and clear separation of caching, persistence and backup layers; filesystem compatibility also depends on OS drivers and mount options.",
+    "compatibility_and_platforms": "Documented platform metadata: Linux. Filesystems and storage tools are often OS-specific (Linux kernel modules, BSD, macOS/APFS, Windows/NTFS) and may require kernel versions, user-space libraries, mount privileges or specific block-device features such as TRIM/discard or checksums. Check feature flags, on-disk compatibility, upgrade limitations and cluster requirements in official documentation. Access model: Free open-source kernel filesystem and mkfs/fsck tools.",
+    "licensing_and_business_model": "GPL-2.0 for kernel implementation and f2fs-tools where stated. Filesystems and storage projects carry kernel licences (GPL-2.0 for Linux components), CDDL (ZFS), permissive licences or vendor terms; hardware specifications and vendor documentation have separate copyright/licence rules. Data stored on media retains its own ownership and licensing.",
+    "privacy_and_control": "Storage tools can read, overwrite, mount or snapshot entire disks and backups, and distributed stores replicate data across nodes; configuration mistakes can expose or destroy data. Encrypt sensitive volumes, protect backup keys and admin credentials, sanitise benchmark workloads and test destructive operations only on disposable media.",
+    "advantages": [
+      "Optimised for flash devices and mobile/embedded storage patterns",
+      "Active kernel development with useful atomic/durability features"
+    ],
+    "disadvantages": [
+      "Less predictable performance under some mixed workloads than ext4/XFS",
+      "Repair/tuning tools less familiar to general sysadmins"
+    ],
+    "who_is_it_for": "Embedded/mobile Linux engineers and systems tuning SSDs, eMMC and UFS storage.",
+    "who_is_it_not_for": "General-purpose servers already well served by ext4/XFS or users needing the broadest tooling.",
+    "verdict": "A specialized flash-friendly filesystem valuable for embedded and SSD-sensitive Linux systems."
+  },
+  "relations": [
+    {
+      "id": "ext4",
+      "name": "ext4",
+      "relation": "related"
+    },
+    {
+      "id": "xfs",
+      "name": "XFS",
+      "relation": "related"
+    },
+    {
+      "id": "nvme",
+      "name": "NVM Express (NVMe) Specifications",
+      "relation": "related"
+    },
+    {
+      "id": "fuse",
+      "name": "FUSE (Filesystem in Userspace)",
+      "relation": "related"
+    },
+    {
+      "id": "linux-kernel",
+      "name": "Linux kernel",
+      "relation": "related"
+    }
+  ],
+  "links": {
+    "homepage": "https://docs.kernel.org/filesystems/f2fs.html",
+    "documentation": "https://git.kernel.org/pub/scm/linux/kernel/git/jaegeuk/f2fs-tools.git/"
+  },
+  "sources": [
+    {
+      "title": "Official website",
+      "url": "https://docs.kernel.org/filesystems/f2fs.html",
+      "type": "official_site",
+      "publisher": "F2FS developers and Linux kernel community",
+      "accessed": "2026-12-18"
+    },
+    {
+      "title": "Official reference page",
+      "url": "https://git.kernel.org/pub/scm/linux/kernel/git/jaegeuk/f2fs-tools.git/",
+      "type": "official_reference",
+      "publisher": "F2FS developers and Linux kernel community",
+      "accessed": "2026-12-18"
+    }
+  ],
+  "last_verified": "2026-12-18",
+  "component_type": "filesystem"
+}

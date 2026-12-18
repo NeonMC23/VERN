@@ -1,0 +1,101 @@
+{
+  "id": "apfs",
+  "name": "Apple File System (APFS)",
+  "type": "component",
+  "category": "Component",
+  "summary": "Apple File System (APFS) is Apple's filesystem for macOS, iOS, iPadOS, tvOS and watchOS, providing copy-on-write metadata, snapshots, clones, space sharing, encryption, checksums for metadata, crash protection and SSD-oriented design.",
+  "tags": [
+    "software-infrastructure",
+    "development",
+    "storage",
+    "filesystem",
+    "apfs",
+    "macos",
+    "ios"
+  ],
+  "status": "active",
+  "platforms": [
+    "macOS",
+    "iOS",
+    "iPadOS"
+  ],
+  "license": "APFS reference documentation is Apple copyrighted material under Apple terms; Open-source third-party APFS implementations/tools have separate licences",
+  "content": {
+    "introduction": "Apple File System (APFS) is Apple's filesystem for macOS, iOS, iPadOS, tvOS and watchOS, providing copy-on-write metadata, snapshots, clones, space sharing, encryption, checksums for metadata, crash protection and SSD-oriented design. This entry catalogues the durable storage-systems or filesystem engineering resource as a whole, not any single article, paper, release note or code sample.",
+    "what_is_it": "Apple File System (APFS) is maintained by Apple Inc.. Apple File System (APFS) is Apple's filesystem for macOS, iOS, iPadOS, tvOS and watchOS, providing copy-on-write metadata, snapshots, clones, space sharing, encryption, checksums for metadata, crash protection and SSD-oriented design. It is catalogued as a storage-systems or filesystem engineering resource covering its purpose, trade-offs and practical boundaries.",
+    "key_capabilities": {
+      "overview": "Main capabilities and characteristics recorded for Apple File System (APFS).",
+      "capabilities": [
+        "Copy-on-write metadata with snapshots and volume snapshots",
+        "Clones, sparse files and space sharing in containers",
+        "Per-file encryption and full-volume encryption support",
+        "Crash-safe design and native SSD optimisation"
+      ]
+    },
+    "how_it_works": "Storage systems map logical data to blocks, objects or files through layers such as device drivers, volume managers, RAID, filesystems and distributed stores. Filesystems organize metadata and allocation with journaling or copy-on-write, checksums, snapshots, permissions and crash recovery; distributed systems add replication, erasure coding and placement. Performance depends on queue depth, block sizes, caches, barriers and workload patterns, while backup/restore and integrity verification protect against loss.",
+    "ecosystem_and_integrations": "Storage and filesystem ecosystems connect block devices, NVMe/SATA controllers, Linux kernel filesystems, volume managers, network/object protocols and backup or replication tools. Reliability requires end-to-end checksums, monitored SMART/NVMe health, tested restores and clear separation of caching, persistence and backup layers; filesystem compatibility also depends on OS drivers and mount options.",
+    "compatibility_and_platforms": "Documented platform metadata: macOS, iOS, iPadOS. Filesystems and storage tools are often OS-specific (Linux kernel modules, BSD, macOS/APFS, Windows/NTFS) and may require kernel versions, user-space libraries, mount privileges or specific block-device features such as TRIM/discard or checksums. Check feature flags, on-disk compatibility, upgrade limitations and cluster requirements in official documentation. Access model: Public Apple reference documentation/developer resources; APFS is proprietary/closed source in Apple platforms.",
+    "licensing_and_business_model": "APFS reference documentation is Apple copyrighted material under Apple terms; Open-source third-party APFS implementations/tools have separate licences. Filesystems and storage projects carry kernel licences (GPL-2.0 for Linux components), CDDL (ZFS), permissive licences or vendor terms; hardware specifications and vendor documentation have separate copyright/licence rules. Data stored on media retains its own ownership and licensing.",
+    "privacy_and_control": "Storage tools can read, overwrite, mount or snapshot entire disks and backups, and distributed stores replicate data across nodes; configuration mistakes can expose or destroy data. Encrypt sensitive volumes, protect backup keys and admin credentials, sanitise benchmark workloads and test destructive operations only on disposable media.",
+    "advantages": [
+      "Modern CoW design integrated tightly with Apple device storage",
+      "Snapshots, clones and encryption are native to macOS/iOS ecosystems"
+    ],
+    "disadvantages": [
+      "Closed-source platform implementation limits Linux/third-party compatibility",
+      "Cross-platform tools cannot assume full APFS feature parity or repair capability"
+    ],
+    "who_is_it_for": "Apple platform developers, Mac/iOS administrators and storage/forensics engineers examining Apple volumes.",
+    "who_is_it_not_for": "Linux/Windows system builders or users needing an open cross-platform filesystem implementation.",
+    "verdict": "A modern closed Apple filesystem whose CoW/snapshot design is important but platform-bound."
+  },
+  "relations": [
+    {
+      "id": "zfs",
+      "name": "ZFS",
+      "relation": "related"
+    },
+    {
+      "id": "btrfs",
+      "name": "Btrfs",
+      "relation": "related"
+    },
+    {
+      "id": "ntfs3",
+      "name": "NTFS3 (Linux NTFS Driver)",
+      "relation": "related"
+    },
+    {
+      "id": "exfat",
+      "name": "exFAT File System Specification",
+      "relation": "related"
+    },
+    {
+      "id": "fuse",
+      "name": "FUSE (Filesystem in Userspace)",
+      "relation": "related"
+    }
+  ],
+  "links": {
+    "homepage": "https://developer.apple.com/support/downloads/Apple-File-System-Reference.pdf",
+    "documentation": "https://developer.apple.com/documentation/"
+  },
+  "sources": [
+    {
+      "title": "Official website",
+      "url": "https://developer.apple.com/support/downloads/Apple-File-System-Reference.pdf",
+      "type": "official_site",
+      "publisher": "Apple Inc.",
+      "accessed": "2026-12-18"
+    },
+    {
+      "title": "Official documentation and reference",
+      "url": "https://developer.apple.com/documentation/",
+      "type": "official_documentation",
+      "publisher": "Apple Inc.",
+      "accessed": "2026-12-18"
+    }
+  ],
+  "last_verified": "2026-12-18",
+  "component_type": "filesystem"
+}

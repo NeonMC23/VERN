@@ -1,0 +1,101 @@
+{
+  "id": "cranelift",
+  "name": "Cranelift",
+  "type": "component",
+  "category": "Component",
+  "summary": "Cranelift is a Rust code-generation and compiler-backend framework used by Wasmtime and other runtimes, lowering an SSA-based IR to native machine code with fast compilation, instruction selection, register allocation and machine-code emission.",
+  "tags": [
+    "software-infrastructure",
+    "development",
+    "compiler",
+    "toolchain",
+    "webassembly",
+    "rust",
+    "open-source"
+  ],
+  "status": "active",
+  "platforms": [
+    "Linux",
+    "macOS",
+    "Windows"
+  ],
+  "license": "Apache-2.0 with LLVM exception",
+  "content": {
+    "introduction": "Cranelift is a Rust code-generation and compiler-backend framework used by Wasmtime and other runtimes, lowering an SSA-based IR to native machine code with fast compilation, instruction selection, register allocation and machine-code emission. This entry catalogues the durable compiler, binary-format or language-toolchain resource as a whole, not any single article, paper, release note or code sample.",
+    "what_is_it": "Cranelift is maintained by Bytecode Alliance and Wasmtime contributors. Cranelift is a Rust code-generation and compiler-backend framework used by Wasmtime and other runtimes, lowering an SSA-based IR to native machine code with fast compilation, instruction selection, register allocation and machine-code emission. It is catalogued as a compiler, binary-format or language-toolchain resource covering its purpose, trade-offs and practical boundaries.",
+    "key_capabilities": {
+      "overview": "Main capabilities and characteristics recorded for Cranelift.",
+      "capabilities": [
+        "SSA-based intermediate representation and legalisation passes",
+        "Multiple backends with instruction selection and register allocation",
+        "Fast compilation suited to WebAssembly and language runtimes",
+        "Embedding API in Rust with disassembly and verifier tooling"
+      ]
+    },
+    "how_it_works": "Compiler toolchains translate source or bytecode through lexing/parsing, typed or untyped intermediate representations, optimisation passes, instruction selection, register allocation, assembly and linking. Adjacent tools supply grammar construction, object-file and debug-format definitions, disassembly, foreign-function bindings, runtimes and linkers; ABI and binary-format details determine interoperability between compilers, libraries and operating systems. Verify target architecture, ABI, language/runtime version and licence exceptions before relying on a toolchain for production builds.",
+    "ecosystem_and_integrations": "Compiler and toolchain ecosystems connect front ends, MLIR/LLVM-style intermediate infrastructures, optimisers, assemblers, linkers, debuggers, disassemblers, format specifications and language package managers. Correctness depends on reproducible inputs, warning/optimisation flags, ABI conformance and conformance/test suites; entries here distinguish specifications from implementations, analysis tools and libraries.",
+    "compatibility_and_platforms": "Documented platform metadata: Linux, macOS, Windows. Compilers, linkers and debuggers depend on host and target architectures, operating systems, C/C++/Rust or managed runtimes and specific binary formats; cross-compilation needs matching sysroots and toolchains. Check documented ABI, architecture and release compatibility in official documentation. Access model: Free open-source Rust libraries and tools within the Wasmtime project.",
+    "licensing_and_business_model": "Apache-2.0 with LLVM exception. Open-source compiler and toolchain projects usually use permissive or copyleft licences, often with runtime-library exceptions; standards documents, vendor toolchains and specification texts carry separate terms. Generated object code and redistributed runtime libraries can be subject to compiler/runtime exceptions.",
+    "privacy_and_control": "Compilers, linkers and debuggers process source, symbols and binaries locally, but package managers, debug-symbol servers, telemetry, crash reporters and cloud build or analysis services can transmit code and metadata externally. Keep proprietary source and symbols on controlled machines and review upload settings.",
+    "advantages": [
+      "Fast compilation and a safer Rust implementation",
+      "Proven in production WebAssembly runtimes such as Wasmtime"
+    ],
+    "disadvantages": [
+      "Optimisation breadth trails LLVM for heavy numeric workloads",
+      "Backend maturity and feature coverage vary by target architecture"
+    ],
+    "who_is_it_for": "Runtime implementers, JIT/AOT compiler engineers and Rust developers needing a modular code generator.",
+    "who_is_it_not_for": "Users needing a complete C/C++ front end or maximum optimising compiler coverage.",
+    "verdict": "A practical, actively maintained compiler backend that trades peak optimisation for speed and embeddability."
+  },
+  "relations": [
+    {
+      "id": "wasmtime",
+      "name": "Wasmtime",
+      "relation": "related"
+    },
+    {
+      "id": "wasmer",
+      "name": "Wasmer",
+      "relation": "related"
+    },
+    {
+      "id": "mlir",
+      "name": "MLIR (Multi-Level Intermediate Representation)",
+      "relation": "related"
+    },
+    {
+      "id": "rust-toolchain",
+      "name": "Rust Toolchain",
+      "relation": "related"
+    },
+    {
+      "id": "webassembly",
+      "name": "WebAssembly",
+      "relation": "related"
+    }
+  ],
+  "links": {
+    "homepage": "https://cranelift.dev/",
+    "documentation": "https://github.com/bytecodealliance/wasmtime/tree/main/cranelift"
+  },
+  "sources": [
+    {
+      "title": "Official website",
+      "url": "https://cranelift.dev/",
+      "type": "official_site",
+      "publisher": "Bytecode Alliance and Wasmtime contributors",
+      "accessed": "2026-12-18"
+    },
+    {
+      "title": "Official documentation and repository",
+      "url": "https://github.com/bytecodealliance/wasmtime/tree/main/cranelift",
+      "type": "official_documentation",
+      "publisher": "Bytecode Alliance and Wasmtime contributors",
+      "accessed": "2026-12-18"
+    }
+  ],
+  "last_verified": "2026-12-18",
+  "component_type": "compiler_framework"
+}

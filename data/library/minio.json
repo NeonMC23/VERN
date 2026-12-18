@@ -1,0 +1,100 @@
+{
+  "id": "minio",
+  "name": "MinIO",
+  "type": "application",
+  "category": "Application",
+  "summary": "MinIO is a high-performance S3-compatible object storage server written in Go, supporting erasure coding, versioning, object locking, server-side encryption, replication and bucket notifications for cloud-native and AI/data workloads.",
+  "tags": [
+    "software-infrastructure",
+    "development",
+    "storage",
+    "object-storage",
+    "distributed",
+    "cloud-native",
+    "open-source"
+  ],
+  "status": "active",
+  "platforms": [
+    "Linux",
+    "macOS",
+    "Windows"
+  ],
+  "license": "AGPL-3.0 for current community releases; commercial licences, enterprise features and support are available separately",
+  "content": {
+    "introduction": "MinIO is a high-performance S3-compatible object storage server written in Go, supporting erasure coding, versioning, object locking, server-side encryption, replication and bucket notifications for cloud-native and AI/data workloads. This entry catalogues the durable storage-systems or filesystem engineering resource as a whole, not any single article, paper, release note or code sample.",
+    "what_is_it": "MinIO is maintained by MinIO, Inc. and contributors. MinIO is a high-performance S3-compatible object storage server written in Go, supporting erasure coding, versioning, object locking, server-side encryption, replication and bucket notifications for cloud-native and AI/data workloads. It is catalogued as a storage-systems or filesystem engineering resource covering its purpose, trade-offs and practical boundaries.",
+    "key_capabilities": {
+      "overview": "Main capabilities and characteristics recorded for MinIO.",
+      "capabilities": [
+        "S3-compatible object APIs, buckets and multipart uploads",
+        "Erasure-coded sets, bit rot protection and heal operations",
+        "Versioning, lifecycle, object locking and replication",
+        "Kubernetes/operator, gateway and data-lake integrations"
+      ]
+    },
+    "how_it_works": "Storage systems map logical data to blocks, objects or files through layers such as device drivers, volume managers, RAID, filesystems and distributed stores. Filesystems organize metadata and allocation with journaling or copy-on-write, checksums, snapshots, permissions and crash recovery; distributed systems add replication, erasure coding and placement. Performance depends on queue depth, block sizes, caches, barriers and workload patterns, while backup/restore and integrity verification protect against loss.",
+    "ecosystem_and_integrations": "Storage and filesystem ecosystems connect block devices, NVMe/SATA controllers, Linux kernel filesystems, volume managers, network/object protocols and backup or replication tools. Reliability requires end-to-end checksums, monitored SMART/NVMe health, tested restores and clear separation of caching, persistence and backup layers; filesystem compatibility also depends on OS drivers and mount options.",
+    "compatibility_and_platforms": "Documented platform metadata: Linux, macOS, Windows. Filesystems and storage tools are often OS-specific (Linux kernel modules, BSD, macOS/APFS, Windows/NTFS) and may require kernel versions, user-space libraries, mount privileges or specific block-device features such as TRIM/discard or checksums. Check feature flags, on-disk compatibility, upgrade limitations and cluster requirements in official documentation. Access model: Free/source-available community server; commercial licensing for enterprise features/support and some distribution terms.",
+    "licensing_and_business_model": "AGPL-3.0 for current community releases; commercial licences, enterprise features and support are available separately. Filesystems and storage projects carry kernel licences (GPL-2.0 for Linux components), CDDL (ZFS), permissive licences or vendor terms; hardware specifications and vendor documentation have separate copyright/licence rules. Data stored on media retains its own ownership and licensing.",
+    "privacy_and_control": "Storage tools can read, overwrite, mount or snapshot entire disks and backups, and distributed stores replicate data across nodes; configuration mistakes can expose or destroy data. Encrypt sensitive volumes, protect backup keys and admin credentials, sanitise benchmark workloads and test destructive operations only on disposable media.",
+    "advantages": [
+      "Lightweight S3-compatible object store with strong Go deployment story",
+      "Common choice for local AI/ML and backup object storage"
+    ],
+    "disadvantages": [
+      "AGPL-3.0 and feature partitioning require licence review",
+      "Clustered operations and data protection still need planning"
+    ],
+    "who_is_it_for": "Platform engineers, data teams and developers needing S3-compatible object storage on owned infrastructure.",
+    "who_is_it_not_for": "Static website hosting alone or organisations requiring a permissively licensed fully open S3 stack without review.",
+    "verdict": "A leading S3-compatible object server for cloud-native and AI data, subject to current licensing terms."
+  },
+  "relations": [
+    {
+      "id": "ceph",
+      "name": "Ceph",
+      "relation": "related"
+    },
+    {
+      "id": "seaweedfs",
+      "name": "SeaweedFS",
+      "relation": "related"
+    },
+    {
+      "id": "apache-arrow",
+      "name": "Apache Arrow",
+      "relation": "related"
+    },
+    {
+      "id": "kubernetes",
+      "name": "Kubernetes",
+      "relation": "related"
+    },
+    {
+      "id": "restic",
+      "name": "Restic",
+      "relation": "related"
+    }
+  ],
+  "links": {
+    "homepage": "https://min.io/",
+    "source_repository": "https://github.com/minio/minio"
+  },
+  "sources": [
+    {
+      "title": "Official website",
+      "url": "https://min.io/",
+      "type": "official_site",
+      "publisher": "MinIO, Inc. and contributors",
+      "accessed": "2026-12-18"
+    },
+    {
+      "title": "Official source repository",
+      "url": "https://github.com/minio/minio",
+      "type": "source_repository",
+      "publisher": "MinIO, Inc. and contributors",
+      "accessed": "2026-12-18"
+    }
+  ],
+  "last_verified": "2026-12-18"
+}

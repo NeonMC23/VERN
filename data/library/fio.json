@@ -1,0 +1,101 @@
+{
+  "id": "fio",
+  "name": "fio (Flexible I/O Tester)",
+  "type": "application",
+  "category": "Application",
+  "summary": "fio is a versatile storage workload generator and benchmark tool supporting block devices, files, filesystems and network storage with configurable I/O engines, queue depths, access patterns, latency reporting and job files.",
+  "tags": [
+    "software-infrastructure",
+    "development",
+    "storage",
+    "benchmarking",
+    "performance",
+    "linux",
+    "open-source",
+    "testing"
+  ],
+  "status": "active",
+  "platforms": [
+    "Linux",
+    "macOS",
+    "Windows"
+  ],
+  "license": "GPL-2.0-only",
+  "content": {
+    "introduction": "fio is a versatile storage workload generator and benchmark tool supporting block devices, files, filesystems and network storage with configurable I/O engines, queue depths, access patterns, latency reporting and job files. This entry catalogues the durable storage-systems or filesystem engineering resource as a whole, not any single article, paper, release note or code sample.",
+    "what_is_it": "fio (Flexible I/O Tester) is maintained by Jens Axboe and fio contributors. fio is a versatile storage workload generator and benchmark tool supporting block devices, files, filesystems and network storage with configurable I/O engines, queue depths, access patterns, latency reporting and job files. It is catalogued as a storage-systems or filesystem engineering resource covering its purpose, trade-offs and practical boundaries.",
+    "key_capabilities": {
+      "overview": "Main capabilities and characteristics recorded for fio (Flexible I/O Tester).",
+      "capabilities": [
+        "Sequential/random read/write and mixed workloads",
+        "Configurable block sizes, iodepth, jobs, rate limits and engines",
+        "Latency percentiles, bandwidth, IOPS and JSON output",
+        "Engines for io_uring, libaio, sync, SPDK, NFS and more"
+      ]
+    },
+    "how_it_works": "Storage systems map logical data to blocks, objects or files through layers such as device drivers, volume managers, RAID, filesystems and distributed stores. Filesystems organize metadata and allocation with journaling or copy-on-write, checksums, snapshots, permissions and crash recovery; distributed systems add replication, erasure coding and placement. Performance depends on queue depth, block sizes, caches, barriers and workload patterns, while backup/restore and integrity verification protect against loss.",
+    "ecosystem_and_integrations": "Storage and filesystem ecosystems connect block devices, NVMe/SATA controllers, Linux kernel filesystems, volume managers, network/object protocols and backup or replication tools. Reliability requires end-to-end checksums, monitored SMART/NVMe health, tested restores and clear separation of caching, persistence and backup layers; filesystem compatibility also depends on OS drivers and mount options.",
+    "compatibility_and_platforms": "Documented platform metadata: Linux, macOS, Windows. Filesystems and storage tools are often OS-specific (Linux kernel modules, BSD, macOS/APFS, Windows/NTFS) and may require kernel versions, user-space libraries, mount privileges or specific block-device features such as TRIM/discard or checksums. Check feature flags, on-disk compatibility, upgrade limitations and cluster requirements in official documentation. Access model: Free open-source workload generator and benchmark utility.",
+    "licensing_and_business_model": "GPL-2.0-only. Filesystems and storage projects carry kernel licences (GPL-2.0 for Linux components), CDDL (ZFS), permissive licences or vendor terms; hardware specifications and vendor documentation have separate copyright/licence rules. Data stored on media retains its own ownership and licensing.",
+    "privacy_and_control": "Storage tools can read, overwrite, mount or snapshot entire disks and backups, and distributed stores replicate data across nodes; configuration mistakes can expose or destroy data. Encrypt sensitive volumes, protect backup keys and admin credentials, sanitise benchmark workloads and test destructive operations only on disposable media.",
+    "advantages": [
+      "Fine-grained workload control and rich latency statistics",
+      "Standard tool for storage and filesystem performance characterisation"
+    ],
+    "disadvantages": [
+      "Benchmark results depend strongly on settings and cache state",
+      "Destructive write tests can erase devices if mistargeted"
+    ],
+    "who_is_it_for": "Storage performance engineers, kernel/filesystem developers and hardware validation teams.",
+    "who_is_it_not_for": "Application-level benchmark suites needing business metrics or sustained background load without planning.",
+    "verdict": "The de facto flexible storage I/O benchmark tool, powerful when used with disciplined methodology."
+  },
+  "relations": [
+    {
+      "id": "nvme",
+      "name": "NVM Express (NVMe) Specifications",
+      "relation": "related"
+    },
+    {
+      "id": "nvme-cli",
+      "name": "nvme-cli",
+      "relation": "related"
+    },
+    {
+      "id": "smartmontools",
+      "name": "smartmontools",
+      "relation": "related"
+    },
+    {
+      "id": "mdadm",
+      "name": "mdadm (Linux Software RAID)",
+      "relation": "related"
+    },
+    {
+      "id": "linux-kernel",
+      "name": "Linux kernel",
+      "relation": "related"
+    }
+  ],
+  "links": {
+    "homepage": "https://github.com/axboe/fio",
+    "documentation": "https://fio.readthedocs.io/en/latest/"
+  },
+  "sources": [
+    {
+      "title": "Official source repository",
+      "url": "https://github.com/axboe/fio",
+      "type": "source_repository",
+      "publisher": "Jens Axboe and fio contributors",
+      "accessed": "2026-12-18"
+    },
+    {
+      "title": "Official reference page",
+      "url": "https://fio.readthedocs.io/en/latest/",
+      "type": "official_reference",
+      "publisher": "Jens Axboe and fio contributors",
+      "accessed": "2026-12-18"
+    }
+  ],
+  "last_verified": "2026-12-18"
+}

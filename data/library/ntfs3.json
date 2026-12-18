@@ -1,0 +1,95 @@
+{
+  "id": "ntfs3",
+  "name": "NTFS3 (Linux NTFS Driver)",
+  "type": "component",
+  "category": "Component",
+  "summary": "NTFS3 is the Linux kernel read/write NTFS driver based on Paragon Software's NTFS implementation, supporting journals, compression, sparse files, permissions-like attributes and mount options for interoperable Windows NTFS volumes.",
+  "tags": [
+    "software-infrastructure",
+    "development",
+    "storage",
+    "filesystem",
+    "linux",
+    "kernel",
+    "windows",
+    "open-source"
+  ],
+  "status": "active",
+  "platforms": [
+    "Linux"
+  ],
+  "license": "GPL-2.0 for the Linux ntfs3 driver; third-party NTFS tools retain their own licences",
+  "content": {
+    "introduction": "NTFS3 is the Linux kernel read/write NTFS driver based on Paragon Software's NTFS implementation, supporting journals, compression, sparse files, permissions-like attributes and mount options for interoperable Windows NTFS volumes. This entry catalogues the durable storage-systems or filesystem engineering resource as a whole, not any single article, paper, release note or code sample.",
+    "what_is_it": "NTFS3 (Linux NTFS Driver) is maintained by Paragon Software Group and Linux kernel contributors. NTFS3 is the Linux kernel read/write NTFS driver based on Paragon Software's NTFS implementation, supporting journals, compression, sparse files, permissions-like attributes and mount options for interoperable Windows NTFS volumes. It is catalogued as a storage-systems or filesystem engineering resource covering its purpose, trade-offs and practical boundaries.",
+    "key_capabilities": {
+      "overview": "Main capabilities and characteristics recorded for NTFS3 (Linux NTFS Driver).",
+      "capabilities": [
+        "Read/write access to NTFS volumes from Linux",
+        "NTFS journal replay, compression and sparse-file handling",
+        "Mount options for permissions, ACLs and uid/gid mapping",
+        "Interoperability with Windows-created disks and dual-boot systems"
+      ]
+    },
+    "how_it_works": "Storage systems map logical data to blocks, objects or files through layers such as device drivers, volume managers, RAID, filesystems and distributed stores. Filesystems organize metadata and allocation with journaling or copy-on-write, checksums, snapshots, permissions and crash recovery; distributed systems add replication, erasure coding and placement. Performance depends on queue depth, block sizes, caches, barriers and workload patterns, while backup/restore and integrity verification protect against loss.",
+    "ecosystem_and_integrations": "Storage and filesystem ecosystems connect block devices, NVMe/SATA controllers, Linux kernel filesystems, volume managers, network/object protocols and backup or replication tools. Reliability requires end-to-end checksums, monitored SMART/NVMe health, tested restores and clear separation of caching, persistence and backup layers; filesystem compatibility also depends on OS drivers and mount options.",
+    "compatibility_and_platforms": "Documented platform metadata: Linux. Filesystems and storage tools are often OS-specific (Linux kernel modules, BSD, macOS/APFS, Windows/NTFS) and may require kernel versions, user-space libraries, mount privileges or specific block-device features such as TRIM/discard or checksums. Check feature flags, on-disk compatibility, upgrade limitations and cluster requirements in official documentation. Access model: Free open-source driver included in recent Linux kernels (replacement for older read-mostly ntfs driver).",
+    "licensing_and_business_model": "GPL-2.0 for the Linux ntfs3 driver; third-party NTFS tools retain their own licences. Filesystems and storage projects carry kernel licences (GPL-2.0 for Linux components), CDDL (ZFS), permissive licences or vendor terms; hardware specifications and vendor documentation have separate copyright/licence rules. Data stored on media retains its own ownership and licensing.",
+    "privacy_and_control": "Storage tools can read, overwrite, mount or snapshot entire disks and backups, and distributed stores replicate data across nodes; configuration mistakes can expose or destroy data. Encrypt sensitive volumes, protect backup keys and admin credentials, sanitise benchmark workloads and test destructive operations only on disposable media.",
+    "advantages": [
+      "In-kernel read/write NTFS performance and feature coverage",
+      "Useful for dual-boot and Windows-formatted external drives"
+    ],
+    "disadvantages": [
+      "Write support and metadata mapping can be more delicate than ext4/XFS",
+      "Filesystem-hierarchy differences and permissions need explicit mount tuning"
+    ],
+    "who_is_it_for": "Linux users and administrators sharing NTFS drives with Windows systems.",
+    "who_is_it_not_for": "Linux-native root filesystems or Windows-native volume management.",
+    "verdict": "A practical kernel NTFS implementation that makes Windows-compatible volumes usable on Linux."
+  },
+  "relations": [
+    {
+      "id": "exfat",
+      "name": "exFAT File System Specification",
+      "relation": "related"
+    },
+    {
+      "id": "fuse",
+      "name": "FUSE (Filesystem in Userspace)",
+      "relation": "related"
+    },
+    {
+      "id": "linux-kernel",
+      "name": "Linux kernel",
+      "relation": "related"
+    },
+    {
+      "id": "microsoft-learn",
+      "name": "Microsoft Learn",
+      "relation": "related"
+    }
+  ],
+  "links": {
+    "homepage": "https://docs.kernel.org/filesystems/ntfs3.html",
+    "source_repository": "https://github.com/Paragon-Software-Group/linux-ntfs3"
+  },
+  "sources": [
+    {
+      "title": "Official website",
+      "url": "https://docs.kernel.org/filesystems/ntfs3.html",
+      "type": "official_site",
+      "publisher": "Paragon Software Group and Linux kernel contributors",
+      "accessed": "2026-12-18"
+    },
+    {
+      "title": "Official source repository",
+      "url": "https://github.com/Paragon-Software-Group/linux-ntfs3",
+      "type": "source_repository",
+      "publisher": "Paragon Software Group and Linux kernel contributors",
+      "accessed": "2026-12-18"
+    }
+  ],
+  "last_verified": "2026-12-18",
+  "component_type": "filesystem"
+}

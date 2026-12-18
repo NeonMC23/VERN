@@ -1,0 +1,98 @@
+{
+  "id": "sel4",
+  "name": "seL4",
+  "type": "component",
+  "category": "Component",
+  "summary": "seL4 is a high-performance microkernel with machine-checked proofs of functional correctness, enforceability of security/access control, integrity and binary translation, supporting real-time embedded systems and mixed-criticality isolation.",
+  "tags": [
+    "software-infrastructure",
+    "development",
+    "formal-verification",
+    "verification",
+    "kernel",
+    "microkernel",
+    "security",
+    "embedded",
+    "open-source"
+  ],
+  "status": "active",
+  "platforms": [
+    "ARM",
+    "RISC-V",
+    "x86-64"
+  ],
+  "license": "BSD-2-Clause for seL4 kernel code; proofs, libraries and documentation have their own stated licences",
+  "content": {
+    "introduction": "seL4 is a high-performance microkernel with machine-checked proofs of functional correctness, enforceability of security/access control, integrity and binary translation, supporting real-time embedded systems and mixed-criticality isolation. This entry catalogues the durable formal-methods or software-verification resource as a whole, not any single article, paper, release note or code sample.",
+    "what_is_it": "seL4 is maintained by seL4 Foundation and Trustworthy Systems/Data61 contributors. seL4 is a high-performance microkernel with machine-checked proofs of functional correctness, enforceability of security/access control, integrity and binary translation, supporting real-time embedded systems and mixed-criticality isolation. It is catalogued as a formal-methods or software-verification resource covering its purpose, trade-offs and practical boundaries.",
+    "key_capabilities": {
+      "overview": "Main capabilities and characteristics recorded for seL4.",
+      "capabilities": [
+        "Minimal capability-based microkernel with proven properties",
+        "Machine-checked functional correctness proofs and proof engineering",
+        "Real-time, embedded and mixed-criticality isolation",
+        "User-level component framework and verification-focused tooling"
+      ]
+    },
+    "how_it_works": "Formal methods specify systems mathematically and check properties with model checkers (state-space exploration), theorem provers/assistants (deductive proofs) or SMT/SAT solvers (constraint and logic solving). Applications include protocol and concurrency verification, memory-safety analysis, refinement and safety proofs. Results are only as strong as the specification, assumptions and model fidelity—tools prove properties of the model, not automatically of an unchecked implementation.",
+    "ecosystem_and_integrations": "Verification ecosystems connect specification languages (TLA+, Alloy, Dafny, Why3, Boogie, F*), proof assistants (Rocq/Coq, Lean, Isabelle), solvers (Z3, CVC5) and program analysis/binary verification tools (CBMC, Frama-C, KLEE, angr, seL4 proofs). Industrial adoption requires connecting models to code, managing proof engineering effort, counterexample triage and ensuring trusted kernels/toolchains.",
+    "compatibility_and_platforms": "Documented platform metadata: ARM, RISC-V, x86-64. Formal tools run on Linux, macOS and Windows with varying IDE, JVM/.NET/Python/OCaml/Haskell dependencies, proof-library versions and license servers; some tools target specific languages or hardware models. Verify solver version, logic fragment, proof-checker trust and compatibility with the code or model being verified. Access model: Free open-source microkernel and proof artefacts under open licences.",
+    "licensing_and_business_model": "BSD-2-Clause for seL4 kernel code; proofs, libraries and documentation have their own stated licences. Proof assistants and verification tools use diverse open-source, copyleft and academic licences; libraries, specifications and case-study artifacts may carry separate terms. Some commercial or research-only tools require licences or academic agreements; verify terms before redistribution or commercial use.",
+    "privacy_and_control": "Formal tools generally process specifications, proofs and source locally or in CI, but proof-library downloads, cloud IDEs, SMT services or telemetry can transmit models/source. Proprietary protocols or safety-critical designs may be sensitive; keep confidential specifications local and review plugin/extension permissions.",
+    "advantages": [
+      "Unusually strong formal guarantees for a production-usable kernel",
+      "Small trusted computing base and capability-based security model"
+    ],
+    "disadvantages": [
+      "Componentised user-level architecture requires different design patterns",
+      "Proofs apply to specific configurations/versions and require specialist understanding"
+    ],
+    "who_is_it_for": "Safety/security-critical embedded architects, verification engineers and OS researchers.",
+    "who_is_it_not_for": "General-purpose desktop/server users or teams expecting standard POSIX Linux driver compatibility.",
+    "verdict": "The landmark formally verified microkernel and a template for high-assurance systems verification."
+  },
+  "relations": [
+    {
+      "id": "isabelle",
+      "name": "Isabelle",
+      "relation": "related"
+    },
+    {
+      "id": "linux-kernel",
+      "name": "Linux kernel",
+      "relation": "related"
+    },
+    {
+      "id": "xen",
+      "name": "Xen Project Hypervisor",
+      "relation": "related"
+    },
+    {
+      "id": "freertos",
+      "name": "FreeRTOS",
+      "relation": "related"
+    }
+  ],
+  "links": {
+    "homepage": "https://sel4.systems/",
+    "documentation": "https://docs.sel4.systems/"
+  },
+  "sources": [
+    {
+      "title": "Official website",
+      "url": "https://sel4.systems/",
+      "type": "official_site",
+      "publisher": "seL4 Foundation and Trustworthy Systems/Data61 contributors",
+      "accessed": "2026-12-18"
+    },
+    {
+      "title": "Official reference page",
+      "url": "https://docs.sel4.systems/",
+      "type": "official_reference",
+      "publisher": "seL4 Foundation and Trustworthy Systems/Data61 contributors",
+      "accessed": "2026-12-18"
+    }
+  ],
+  "last_verified": "2026-12-18",
+  "component_type": "kernel"
+}

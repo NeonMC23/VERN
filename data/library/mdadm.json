@@ -1,0 +1,108 @@
+{
+  "id": "mdadm",
+  "name": "mdadm (Linux Software RAID)",
+  "type": "application",
+  "category": "Application",
+  "summary": "mdadm manages Linux MD software RAID arrays, creating and assembling RAID 0/1/4/5/6/10 arrays, managing hot spares, resizing, reshaping, monitoring and inspecting array/component device state.",
+  "tags": [
+    "software-infrastructure",
+    "development",
+    "storage",
+    "raid",
+    "linux",
+    "command-line",
+    "open-source"
+  ],
+  "status": "active",
+  "platforms": [
+    "Linux"
+  ],
+  "license": "GPL-2.0-only",
+  "content": {
+    "introduction": "mdadm manages Linux MD software RAID arrays, creating and assembling RAID 0/1/4/5/6/10 arrays, managing hot spares, resizing, reshaping, monitoring and inspecting array/component device state. This entry catalogues the durable storage-systems or filesystem engineering resource as a whole, not any single article, paper, release note or code sample.",
+    "what_is_it": "mdadm (Linux Software RAID) is maintained by Linux RAID maintainers and mdadm contributors. mdadm manages Linux MD software RAID arrays, creating and assembling RAID 0/1/4/5/6/10 arrays, managing hot spares, resizing, reshaping, monitoring and inspecting array/component device state. It is catalogued as a storage-systems or filesystem engineering resource covering its purpose, trade-offs and practical boundaries.",
+    "key_capabilities": {
+      "overview": "Main capabilities and characteristics recorded for mdadm (Linux Software RAID).",
+      "capabilities": [
+        "Create, assemble, stop and inspect MD RAID arrays",
+        "RAID levels 0/1/4/5/6/10 with hot spares and failover",
+        "Reshape, grow and replace component devices",
+        "Array monitoring, detail queries and event handling"
+      ]
+    },
+    "how_it_works": "Storage systems map logical data to blocks, objects or files through layers such as device drivers, volume managers, RAID, filesystems and distributed stores. Filesystems organize metadata and allocation with journaling or copy-on-write, checksums, snapshots, permissions and crash recovery; distributed systems add replication, erasure coding and placement. Performance depends on queue depth, block sizes, caches, barriers and workload patterns, while backup/restore and integrity verification protect against loss.",
+    "ecosystem_and_integrations": "Storage and filesystem ecosystems connect block devices, NVMe/SATA controllers, Linux kernel filesystems, volume managers, network/object protocols and backup or replication tools. Reliability requires end-to-end checksums, monitored SMART/NVMe health, tested restores and clear separation of caching, persistence and backup layers; filesystem compatibility also depends on OS drivers and mount options.",
+    "compatibility_and_platforms": "Documented platform metadata: Linux. Filesystems and storage tools are often OS-specific (Linux kernel modules, BSD, macOS/APFS, Windows/NTFS) and may require kernel versions, user-space libraries, mount privileges or specific block-device features such as TRIM/discard or checksums. Check feature flags, on-disk compatibility, upgrade limitations and cluster requirements in official documentation. Access model: Free open-source Linux RAID administration tool.",
+    "licensing_and_business_model": "GPL-2.0-only. Filesystems and storage projects carry kernel licences (GPL-2.0 for Linux components), CDDL (ZFS), permissive licences or vendor terms; hardware specifications and vendor documentation have separate copyright/licence rules. Data stored on media retains its own ownership and licensing.",
+    "privacy_and_control": "Storage tools can read, overwrite, mount or snapshot entire disks and backups, and distributed stores replicate data across nodes; configuration mistakes can expose or destroy data. Encrypt sensitive volumes, protect backup keys and admin credentials, sanitise benchmark workloads and test destructive operations only on disposable media.",
+    "advantages": [
+      "Kernel-native software RAID without extra storage layers",
+      "Mature recovery and array management for Linux servers"
+    ],
+    "disadvantages": [
+      "RAID is not backup and rebuild risk grows with capacity",
+      "Manual partitioning/mdadm persistence needs careful setup"
+    ],
+    "who_is_it_for": "Linux sysadmins and system builders implementing software RAID on servers or workstations.",
+    "who_is_it_not_for": "Users needing filesystem snapshots/checksums (ZFS/Btrfs) or turnkey hardware RAID management.",
+    "verdict": "The essential Linux software RAID administration tool, best paired with monitoring and backups."
+  },
+  "relations": [
+    {
+      "id": "lvm2",
+      "name": "LVM2 (Logical Volume Manager)",
+      "relation": "related"
+    },
+    {
+      "id": "zfs",
+      "name": "ZFS",
+      "relation": "related"
+    },
+    {
+      "id": "btrfs",
+      "name": "Btrfs",
+      "relation": "related"
+    },
+    {
+      "id": "ext4",
+      "name": "ext4",
+      "relation": "related"
+    },
+    {
+      "id": "xfs",
+      "name": "XFS",
+      "relation": "related"
+    },
+    {
+      "id": "smartmontools",
+      "name": "smartmontools",
+      "relation": "related"
+    },
+    {
+      "id": "linux-kernel",
+      "name": "Linux kernel",
+      "relation": "related"
+    }
+  ],
+  "links": {
+    "homepage": "https://raid.wiki.kernel.org/",
+    "documentation": "https://man7.org/linux/man-pages/man8/mdadm.8.html"
+  },
+  "sources": [
+    {
+      "title": "Official website",
+      "url": "https://raid.wiki.kernel.org/",
+      "type": "official_site",
+      "publisher": "Linux RAID maintainers and mdadm contributors",
+      "accessed": "2026-12-18"
+    },
+    {
+      "title": "Official reference page",
+      "url": "https://man7.org/linux/man-pages/man8/mdadm.8.html",
+      "type": "official_reference",
+      "publisher": "Linux RAID maintainers and mdadm contributors",
+      "accessed": "2026-12-18"
+    }
+  ],
+  "last_verified": "2026-12-18"
+}

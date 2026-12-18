@@ -1,0 +1,111 @@
+{
+  "id": "tikv",
+  "name": "TiKV",
+  "type": "application",
+  "category": "Application",
+  "summary": "TiKV is a distributed transactional key-value database built in Rust with Raft-based replication, Multi-Raft regions, Percolator-style distributed transactions, Titan/RocksDB storage and support for TiDB, PD and cloud-native deployments.",
+  "tags": [
+    "software-infrastructure",
+    "development",
+    "distributed-systems",
+    "distributed",
+    "database-systems",
+    "key-value",
+    "cloud-native",
+    "open-source"
+  ],
+  "status": "active",
+  "platforms": [
+    "Linux",
+    "macOS",
+    "Windows"
+  ],
+  "license": "Apache-2.0",
+  "content": {
+    "introduction": "TiKV is a distributed transactional key-value database built in Rust with Raft-based replication, Multi-Raft regions, Percolator-style distributed transactions, Titan/RocksDB storage and support for TiDB, PD and cloud-native deployments. This entry catalogues the durable distributed-systems engineering resource as a whole, not any single article, paper, release note or code sample.",
+    "what_is_it": "TiKV is maintained by TiKV project contributors and CNCF. TiKV is a distributed transactional key-value database built in Rust with Raft-based replication, Multi-Raft regions, Percolator-style distributed transactions, Titan/RocksDB storage and support for TiDB, PD and cloud-native deployments. It is catalogued as a distributed-systems engineering resource covering its purpose, trade-offs and practical boundaries.",
+    "key_capabilities": {
+      "overview": "Main capabilities and characteristics recorded for TiKV.",
+      "capabilities": [
+        "Raft-replicated regions with automatic splitting and balancing",
+        "Distributed ACID transactions compatible with TiDB",
+        "RocksDB-based LSM storage with Titan and coprocessor APIs",
+        "Backup/restore and change-data-capture ecosystem"
+      ]
+    },
+    "how_it_works": "Distributed systems coordinate multiple processes over unreliable networks using replication, partitioning, consensus, clocks/ordering, messaging and failure detection. Protocols must specify safety and liveness under crashes, partitions and delays; applications add retries, idempotency, transactions, service discovery, gateways and workflow orchestration. Operational testing injects faults and partitions to expose split-brain, stale-read and recovery bugs, while observability records traces and metrics.",
+    "ecosystem_and_integrations": "Distributed-systems ecosystems connect coordination services, message brokers, databases, consensus libraries, service meshes, RPC/event formats, workflow engines and testing frameworks. Messaging semantics, delivery guarantees, consistency models, failover policies and version compatibility are system-wide properties that cross component boundaries; structured relationships in this Library link peers and complementary infrastructure.",
+    "compatibility_and_platforms": "Documented platform metadata: Linux, macOS, Windows. Distributed platforms typically run on Linux and container/cloud infrastructure, with client SDKs across languages; cluster mode requires networking, persistent storage, adequate quorum nodes and careful clock/identity configuration. Managed services may expose APIs without open-source server binaries. Verify protocol/API versions, quorum requirements and support matrices. Access model: Free open-source distributed KV database and tools.",
+    "licensing_and_business_model": "Apache-2.0. Distributed database, broker, mesh and orchestration projects use varied licences including Apache-2.0, MIT, BSL, AGPL and commercial terms; hosted control planes, enterprise modules, support and cloud marketplaces have separate conditions. Standards and event-format specifications carry their own licences.",
+    "privacy_and_control": "Distributed systems process service payloads, identities, logs, traces and topology metadata; clustering exposes network ports and dashboards, and consensus logs or message queues may retain sensitive data longer than expected. Harden authentication, encrypt transport/storage, limit diagnostics and avoid placing secrets in event payloads or public lab clusters.",
+    "advantages": [
+      "Proven Raft + LSM architecture for horizontally scalable transactional workloads",
+      "Strong integration with TiDB and cloud-native operational tooling"
+    ],
+    "disadvantages": [
+      "Operational complexity of distributed storage and region/PD management",
+      "Not a drop-in relational database without a SQL layer such as TiDB"
+    ],
+    "who_is_it_for": "Database/platform engineers evaluating scalable transactional KV stores and HTAP architectures.",
+    "who_is_it_not_for": "Single-node applications or teams needing a fully managed database without operational depth.",
+    "verdict": "A major open-source building block for scalable distributed SQL and transactional key-value systems."
+  },
+  "relations": [
+    {
+      "id": "etcd",
+      "name": "etcd",
+      "relation": "related"
+    },
+    {
+      "id": "raft",
+      "name": "The Raft Consensus Algorithm",
+      "relation": "related"
+    },
+    {
+      "id": "foundationdb",
+      "name": "FoundationDB",
+      "relation": "related"
+    },
+    {
+      "id": "cockroachdb",
+      "name": "CockroachDB",
+      "relation": "related"
+    },
+    {
+      "id": "tidb",
+      "name": "TiDB",
+      "relation": "related"
+    },
+    {
+      "id": "scylladb",
+      "name": "ScyllaDB",
+      "relation": "related"
+    },
+    {
+      "id": "prometheus",
+      "name": "Prometheus",
+      "relation": "related"
+    }
+  ],
+  "links": {
+    "homepage": "https://tikv.org/",
+    "documentation": "https://tikv.org/docs/"
+  },
+  "sources": [
+    {
+      "title": "Official website",
+      "url": "https://tikv.org/",
+      "type": "official_site",
+      "publisher": "TiKV project contributors and CNCF",
+      "accessed": "2026-12-18"
+    },
+    {
+      "title": "Official documentation and reference",
+      "url": "https://tikv.org/docs/",
+      "type": "official_documentation",
+      "publisher": "TiKV project contributors and CNCF",
+      "accessed": "2026-12-18"
+    }
+  ],
+  "last_verified": "2026-12-18"
+}

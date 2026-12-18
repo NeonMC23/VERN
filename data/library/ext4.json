@@ -1,0 +1,109 @@
+{
+  "id": "ext4",
+  "name": "ext4",
+  "type": "component",
+  "category": "Component",
+  "summary": "ext4 is the default journaling filesystem for many Linux systems, extending ext3 with extents, larger filesystems/volumes, delayed allocation, checksums, multi-block allocation and online defragmentation.",
+  "tags": [
+    "software-infrastructure",
+    "development",
+    "storage",
+    "filesystem",
+    "linux",
+    "kernel",
+    "open-source"
+  ],
+  "status": "active",
+  "platforms": [
+    "Linux"
+  ],
+  "license": "GPL-2.0 for Linux kernel implementation; e2fsprogs tools have GPL/LGPL components",
+  "content": {
+    "introduction": "ext4 is the default journaling filesystem for many Linux systems, extending ext3 with extents, larger filesystems/volumes, delayed allocation, checksums, multi-block allocation and online defragmentation. This entry catalogues the durable storage-systems or filesystem engineering resource as a whole, not any single article, paper, release note or code sample.",
+    "what_is_it": "ext4 is maintained by Linux ext4 developers and kernel community. ext4 is the default journaling filesystem for many Linux systems, extending ext3 with extents, larger filesystems/volumes, delayed allocation, checksums, multi-block allocation and online defragmentation. It is catalogued as a storage-systems or filesystem engineering resource covering its purpose, trade-offs and practical boundaries.",
+    "key_capabilities": {
+      "overview": "Main capabilities and characteristics recorded for ext4.",
+      "capabilities": [
+        "Journaling with ordered/writeback/journal modes",
+        "Extent-based allocation and delayed allocation",
+        "Filesystem/volume grown online and fsck recovery tooling",
+        "Directory indexing, extended attributes and ACLs"
+      ]
+    },
+    "how_it_works": "Storage systems map logical data to blocks, objects or files through layers such as device drivers, volume managers, RAID, filesystems and distributed stores. Filesystems organize metadata and allocation with journaling or copy-on-write, checksums, snapshots, permissions and crash recovery; distributed systems add replication, erasure coding and placement. Performance depends on queue depth, block sizes, caches, barriers and workload patterns, while backup/restore and integrity verification protect against loss.",
+    "ecosystem_and_integrations": "Storage and filesystem ecosystems connect block devices, NVMe/SATA controllers, Linux kernel filesystems, volume managers, network/object protocols and backup or replication tools. Reliability requires end-to-end checksums, monitored SMART/NVMe health, tested restores and clear separation of caching, persistence and backup layers; filesystem compatibility also depends on OS drivers and mount options.",
+    "compatibility_and_platforms": "Documented platform metadata: Linux. Filesystems and storage tools are often OS-specific (Linux kernel modules, BSD, macOS/APFS, Windows/NTFS) and may require kernel versions, user-space libraries, mount privileges or specific block-device features such as TRIM/discard or checksums. Check feature flags, on-disk compatibility, upgrade limitations and cluster requirements in official documentation. Access model: Free open-source kernel filesystem and userspace utilities.",
+    "licensing_and_business_model": "GPL-2.0 for Linux kernel implementation; e2fsprogs tools have GPL/LGPL components. Filesystems and storage projects carry kernel licences (GPL-2.0 for Linux components), CDDL (ZFS), permissive licences or vendor terms; hardware specifications and vendor documentation have separate copyright/licence rules. Data stored on media retains its own ownership and licensing.",
+    "privacy_and_control": "Storage tools can read, overwrite, mount or snapshot entire disks and backups, and distributed stores replicate data across nodes; configuration mistakes can expose or destroy data. Encrypt sensitive volumes, protect backup keys and admin credentials, sanitise benchmark workloads and test destructive operations only on disposable media.",
+    "advantages": [
+      "Mature, well-understood default with broad Linux tooling",
+      "Fast recovery and stable on-disk format for general workloads"
+    ],
+    "disadvantages": [
+      "No built-in checksums for all data or native snapshots",
+      "fsck on very large corrupt filesystems can be slow"
+    ],
+    "who_is_it_for": "Linux administrators, distro builders and storage engineers choosing a reliable general-purpose filesystem.",
+    "who_is_it_not_for": "Workloads needing checksummed data, instant snapshots or distributed storage semantics natively.",
+    "verdict": "The dependable general-purpose Linux filesystem that remains a default choice for good reason."
+  },
+  "relations": [
+    {
+      "id": "xfs",
+      "name": "XFS",
+      "relation": "related"
+    },
+    {
+      "id": "btrfs",
+      "name": "Btrfs",
+      "relation": "related"
+    },
+    {
+      "id": "zfs",
+      "name": "ZFS",
+      "relation": "related"
+    },
+    {
+      "id": "f2fs",
+      "name": "F2FS (Flash-Friendly File System)",
+      "relation": "related"
+    },
+    {
+      "id": "mdadm",
+      "name": "mdadm (Linux Software RAID)",
+      "relation": "related"
+    },
+    {
+      "id": "lvm2",
+      "name": "LVM2 (Logical Volume Manager)",
+      "relation": "related"
+    },
+    {
+      "id": "linux-kernel",
+      "name": "Linux kernel",
+      "relation": "related"
+    }
+  ],
+  "links": {
+    "homepage": "https://docs.kernel.org/filesystems/ext4/index.html",
+    "documentation": "https://ext4.wiki.kernel.org/"
+  },
+  "sources": [
+    {
+      "title": "Official website",
+      "url": "https://docs.kernel.org/filesystems/ext4/index.html",
+      "type": "official_site",
+      "publisher": "Linux ext4 developers and kernel community",
+      "accessed": "2026-12-18"
+    },
+    {
+      "title": "Official reference page",
+      "url": "https://ext4.wiki.kernel.org/",
+      "type": "official_reference",
+      "publisher": "Linux ext4 developers and kernel community",
+      "accessed": "2026-12-18"
+    }
+  ],
+  "last_verified": "2026-12-18",
+  "component_type": "filesystem"
+}

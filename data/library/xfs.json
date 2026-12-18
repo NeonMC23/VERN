@@ -1,0 +1,104 @@
+{
+  "id": "xfs",
+  "name": "XFS",
+  "type": "component",
+  "category": "Component",
+  "summary": "XFS is a high-performance, scalable journaling filesystem designed for large files and filesystems, featuring allocation groups, delayed logging, speculative preallocation, online defragmentation, project quotas and reflink/copy-on-write support.",
+  "tags": [
+    "software-infrastructure",
+    "development",
+    "storage",
+    "filesystem",
+    "linux",
+    "kernel",
+    "open-source"
+  ],
+  "status": "active",
+  "platforms": [
+    "Linux"
+  ],
+  "license": "GPL-2.0 for kernel implementation; xfsprogs components vary",
+  "content": {
+    "introduction": "XFS is a high-performance, scalable journaling filesystem designed for large files and filesystems, featuring allocation groups, delayed logging, speculative preallocation, online defragmentation, project quotas and reflink/copy-on-write support. This entry catalogues the durable storage-systems or filesystem engineering resource as a whole, not any single article, paper, release note or code sample.",
+    "what_is_it": "XFS is maintained by XFS maintainers and Linux kernel community. XFS is a high-performance, scalable journaling filesystem designed for large files and filesystems, featuring allocation groups, delayed logging, speculative preallocation, online defragmentation, project quotas and reflink/copy-on-write support. It is catalogued as a storage-systems or filesystem engineering resource covering its purpose, trade-offs and practical boundaries.",
+    "key_capabilities": {
+      "overview": "Main capabilities and characteristics recorded for XFS.",
+      "capabilities": [
+        "Allocation-group parallel scaling for large systems and files",
+        "Metadata journaling with delayed logging",
+        "Reflink copy-on-write and snapshot-adjacent workflows with supported setups",
+        "Online grow, repair and defragmentation tools"
+      ]
+    },
+    "how_it_works": "Storage systems map logical data to blocks, objects or files through layers such as device drivers, volume managers, RAID, filesystems and distributed stores. Filesystems organize metadata and allocation with journaling or copy-on-write, checksums, snapshots, permissions and crash recovery; distributed systems add replication, erasure coding and placement. Performance depends on queue depth, block sizes, caches, barriers and workload patterns, while backup/restore and integrity verification protect against loss.",
+    "ecosystem_and_integrations": "Storage and filesystem ecosystems connect block devices, NVMe/SATA controllers, Linux kernel filesystems, volume managers, network/object protocols and backup or replication tools. Reliability requires end-to-end checksums, monitored SMART/NVMe health, tested restores and clear separation of caching, persistence and backup layers; filesystem compatibility also depends on OS drivers and mount options.",
+    "compatibility_and_platforms": "Documented platform metadata: Linux. Filesystems and storage tools are often OS-specific (Linux kernel modules, BSD, macOS/APFS, Windows/NTFS) and may require kernel versions, user-space libraries, mount privileges or specific block-device features such as TRIM/discard or checksums. Check feature flags, on-disk compatibility, upgrade limitations and cluster requirements in official documentation. Access model: Free open-source kernel filesystem and userspace tools.",
+    "licensing_and_business_model": "GPL-2.0 for kernel implementation; xfsprogs components vary. Filesystems and storage projects carry kernel licences (GPL-2.0 for Linux components), CDDL (ZFS), permissive licences or vendor terms; hardware specifications and vendor documentation have separate copyright/licence rules. Data stored on media retains its own ownership and licensing.",
+    "privacy_and_control": "Storage tools can read, overwrite, mount or snapshot entire disks and backups, and distributed stores replicate data across nodes; configuration mistakes can expose or destroy data. Encrypt sensitive volumes, protect backup keys and admin credentials, sanitise benchmark workloads and test destructive operations only on disposable media.",
+    "advantages": [
+      "Strong performance and scalability for large files and parallel I/O",
+      "Mature tooling and robust default for enterprise Linux workloads"
+    ],
+    "disadvantages": [
+      "Filesystem shrinking is not generally supported online",
+      "Repair and tuning require care with large/logged metadata"
+    ],
+    "who_is_it_for": "Enterprise Linux admins, database/storage engineers and teams with large-file or high-throughput workloads.",
+    "who_is_it_not_for": "Users needing easy offline shrinking or built-in checksummed snapshots without extra layers.",
+    "verdict": "A mature high-performance Linux filesystem especially strong for large files and scalable servers."
+  },
+  "relations": [
+    {
+      "id": "ext4",
+      "name": "ext4",
+      "relation": "related"
+    },
+    {
+      "id": "btrfs",
+      "name": "Btrfs",
+      "relation": "related"
+    },
+    {
+      "id": "zfs",
+      "name": "ZFS",
+      "relation": "related"
+    },
+    {
+      "id": "f2fs",
+      "name": "F2FS (Flash-Friendly File System)",
+      "relation": "related"
+    },
+    {
+      "id": "lvm2",
+      "name": "LVM2 (Logical Volume Manager)",
+      "relation": "related"
+    },
+    {
+      "id": "linux-kernel",
+      "name": "Linux kernel",
+      "relation": "related"
+    }
+  ],
+  "links": {
+    "homepage": "https://xfs.org/",
+    "documentation": "https://docs.kernel.org/filesystems/xfs/index.html"
+  },
+  "sources": [
+    {
+      "title": "Official website",
+      "url": "https://xfs.org/",
+      "type": "official_site",
+      "publisher": "XFS maintainers and Linux kernel community",
+      "accessed": "2026-12-18"
+    },
+    {
+      "title": "Official reference page",
+      "url": "https://docs.kernel.org/filesystems/xfs/index.html",
+      "type": "official_reference",
+      "publisher": "XFS maintainers and Linux kernel community",
+      "accessed": "2026-12-18"
+    }
+  ],
+  "last_verified": "2026-12-18",
+  "component_type": "filesystem"
+}

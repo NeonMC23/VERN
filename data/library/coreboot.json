@@ -1,0 +1,101 @@
+{
+  "id": "coreboot",
+  "name": "coreboot",
+  "type": "application",
+  "category": "Application",
+  "summary": "coreboot is a lightweight firmware project replacing proprietary BIOS/UEFI firmware on supported mainboards, providing bootblock, romstage, ramstage and payload execution to initialise hardware and hand off to bootloaders or operating systems.",
+  "tags": [
+    "software-infrastructure",
+    "development",
+    "firmware",
+    "boot",
+    "hardware",
+    "linux",
+    "open-source",
+    "systems-programming"
+  ],
+  "status": "active",
+  "platforms": [
+    "Linux",
+    "macOS",
+    "Windows"
+  ],
+  "license": "GPL-2.0-or-later",
+  "content": {
+    "introduction": "coreboot is a lightweight firmware project replacing proprietary BIOS/UEFI firmware on supported mainboards, providing bootblock, romstage, ramstage and payload execution to initialise hardware and hand off to bootloaders or operating systems. This entry catalogues the durable operating-system internals or kernel-engineering resource as a whole, not any single article, paper, release note or code sample.",
+    "what_is_it": "coreboot is maintained by coreboot project contributors. coreboot is a lightweight firmware project replacing proprietary BIOS/UEFI firmware on supported mainboards, providing bootblock, romstage, ramstage and payload execution to initialise hardware and hand off to bootloaders or operating systems. It is catalogued as a operating-system internals or kernel-engineering resource covering its purpose, trade-offs and practical boundaries.",
+    "key_capabilities": {
+      "overview": "Main capabilities and characteristics recorded for coreboot.",
+      "capabilities": [
+        "Minimal firmware initialisation for supportedboards/chipsets",
+        "Payload framework for SeaBIOS, GRUB, LinuxBoot and UEFI",
+        "Blob policy, verified boot and firmware configuration tools",
+        "Build system and developer documentation"
+      ]
+    },
+    "how_it_works": "Operating-system kernels manage CPU scheduling, virtual memory, interrupts, system calls, processes and threads, inter-process communication, filesystems, drivers and security boundaries. Internals work involves boot firmware/loaders, kernel configuration, tracing and debugging, virtualization/hypervisors, sandboxing, and build or contribution workflows; correctness and security depend heavily on architecture, concurrency and privilege boundaries.",
+    "ecosystem_and_integrations": "OS internals ecosystems connect boot firmware, kernel source and documentation, device drivers, tracing/eBPF tooling, debuggers, early boot and hypervisors, container runtimes and Linux distributions or BSDs. Kernel and userspace ABIs, stable interfaces, out-of-tree modules and architecture support determine what can be safely extended; virtualisation and containers build on kernel isolation and resource-control mechanisms.",
+    "compatibility_and_platforms": "Documented platform metadata: Linux, macOS, Windows. Kernel features, drivers and boot paths are architecture- and version-specific, often requiring exact kernel headers, firmware, bootloaders or virtualisation extensions. eBPF, containers and hypervisors need modern kernels and privileged capabilities; test on isolated VMs or lab hardware rather than production hosts. Verify release, architecture and hardware compatibility. Access model: Free open-source firmware for supported hardware; flashing and hardware support carry significant risk.",
+    "licensing_and_business_model": "GPL-2.0-or-later. Linux kernel code is GPL-2.0; BSD kernels use permissive BSD licences and other kernels vary; eBPF tracing examples and userspace tools have their own licences. Firmware and vendor manuals are often proprietary; kernel documentation files can carry separate notices.",
+    "privacy_and_control": "Kernel modules, eBPF programs, hypervisors, bootloaders and tracing/debugging tools operate with high privilege and can inspect memory, disk, network traffic and credentials. Trace buffers, crash dumps and debug logs may contain secrets; run experiments in isolated VMs/lab machines and follow vendor/kernel security guidance.",
+    "advantages": [
+      "Open, auditable firmware alternative on supported hardware",
+      "Flexible payloads and smaller attack surface than full vendor firmware"
+    ],
+    "disadvantages": [
+      "Hardware support is board/chipset specific and flashing risks bricking",
+      "Requires hardware programming tools, backups and vendor blobs in some cases"
+    ],
+    "who_is_it_for": "Firmware developers, platform security engineers, hardware enthusiasts and system builders.",
+    "who_is_it_not_for": "Unsupported laptops/desktops, production fleets without validated board support or users avoiding hardware flash risk.",
+    "verdict": "A leading open-source firmware project, powerful and valuable on supported hardware with real flashing risks."
+  },
+  "relations": [
+    {
+      "id": "u-boot",
+      "name": "U-Boot",
+      "relation": "related"
+    },
+    {
+      "id": "grub",
+      "name": "GRUB",
+      "relation": "related"
+    },
+    {
+      "id": "systemd-boot",
+      "name": "systemd-boot",
+      "relation": "related"
+    },
+    {
+      "id": "linux-kernel",
+      "name": "Linux kernel",
+      "relation": "related"
+    },
+    {
+      "id": "osdev",
+      "name": "OSDev Wiki",
+      "relation": "related"
+    }
+  ],
+  "links": {
+    "homepage": "https://coreboot.org/",
+    "documentation": "https://doc.coreboot.org/"
+  },
+  "sources": [
+    {
+      "title": "Official website",
+      "url": "https://coreboot.org/",
+      "type": "official_site",
+      "publisher": "coreboot project contributors",
+      "accessed": "2026-12-18"
+    },
+    {
+      "title": "Official reference page",
+      "url": "https://doc.coreboot.org/",
+      "type": "official_reference",
+      "publisher": "coreboot project contributors",
+      "accessed": "2026-12-18"
+    }
+  ],
+  "last_verified": "2026-12-18"
+}

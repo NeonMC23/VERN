@@ -1,0 +1,108 @@
+{
+  "id": "firecracker",
+  "name": "Firecracker",
+  "type": "component",
+  "category": "Component",
+  "summary": "Firecracker is an open-source virtualization monitor for secure, fast microVM workloads, using minimal device models and Linux/KVM to launch lightweight isolated VMs with low startup overhead for serverless and containers.",
+  "tags": [
+    "software-infrastructure",
+    "development",
+    "virtualization",
+    "hypervisor",
+    "containers",
+    "serverless",
+    "linux",
+    "security",
+    "open-source"
+  ],
+  "status": "active",
+  "platforms": [
+    "Linux",
+    "x86-64",
+    "ARM64"
+  ],
+  "license": "Apache-2.0",
+  "content": {
+    "introduction": "Firecracker is an open-source virtualization monitor for secure, fast microVM workloads, using minimal device models and Linux/KVM to launch lightweight isolated VMs with low startup overhead for serverless and containers. This entry catalogues the durable operating-system internals or kernel-engineering resource as a whole, not any single article, paper, release note or code sample.",
+    "what_is_it": "Firecracker is maintained by AWS Labs and Firecracker contributors. Firecracker is an open-source virtualization monitor for secure, fast microVM workloads, using minimal device models and Linux/KVM to launch lightweight isolated VMs with low startup overhead for serverless and containers. It is catalogued as a operating-system internals or kernel-engineering resource covering its purpose, trade-offs and practical boundaries.",
+    "key_capabilities": {
+      "overview": "Main capabilities and characteristics recorded for Firecracker.",
+      "capabilities": [
+        "Minimal VMM built on Linux KVM with fast microVM boot",
+        "Small device model reducing attack surface",
+        "Jailer/process isolation and snapshot/restore support",
+        "Integration with container runtimes and orchestration"
+      ]
+    },
+    "how_it_works": "Operating-system kernels manage CPU scheduling, virtual memory, interrupts, system calls, processes and threads, inter-process communication, filesystems, drivers and security boundaries. Internals work involves boot firmware/loaders, kernel configuration, tracing and debugging, virtualization/hypervisors, sandboxing, and build or contribution workflows; correctness and security depend heavily on architecture, concurrency and privilege boundaries.",
+    "ecosystem_and_integrations": "OS internals ecosystems connect boot firmware, kernel source and documentation, device drivers, tracing/eBPF tooling, debuggers, early boot and hypervisors, container runtimes and Linux distributions or BSDs. Kernel and userspace ABIs, stable interfaces, out-of-tree modules and architecture support determine what can be safely extended; virtualisation and containers build on kernel isolation and resource-control mechanisms.",
+    "compatibility_and_platforms": "Documented platform metadata: Linux, x86-64, ARM64. Kernel features, drivers and boot paths are architecture- and version-specific, often requiring exact kernel headers, firmware, bootloaders or virtualisation extensions. eBPF, containers and hypervisors need modern kernels and privileged capabilities; test on isolated VMs or lab hardware rather than production hosts. Verify release, architecture and hardware compatibility. Access model: Free open-source VMM; AWS Lambda/Fargate and other services are separate managed offerings.",
+    "licensing_and_business_model": "Apache-2.0. Linux kernel code is GPL-2.0; BSD kernels use permissive BSD licences and other kernels vary; eBPF tracing examples and userspace tools have their own licences. Firmware and vendor manuals are often proprietary; kernel documentation files can carry separate notices.",
+    "privacy_and_control": "Kernel modules, eBPF programs, hypervisors, bootloaders and tracing/debugging tools operate with high privilege and can inspect memory, disk, network traffic and credentials. Trace buffers, crash dumps and debug logs may contain secrets; run experiments in isolated VMs/lab machines and follow vendor/kernel security guidance.",
+    "advantages": [
+      "Strong isolation with container-like startup times",
+      "Battle-tested at AWS scale and simple Rust codebase"
+    ],
+    "disadvantages": [
+      "Minimal device model limits general-purpose VM features",
+      "Requires KVM-capable Linux hosts and kernel configuration"
+    ],
+    "who_is_it_for": "Cloud/serverless platform engineers, container runtime developers and isolation-focused teams.",
+    "who_is_it_not_for": "Desktop virtualization, GUI VMs or full-featured machine emulation.",
+    "verdict": "The leading purpose-built microVM monitor for lightweight, hardware-isolated cloud workloads."
+  },
+  "relations": [
+    {
+      "id": "kvm",
+      "name": "KVM",
+      "relation": "related"
+    },
+    {
+      "id": "qemu",
+      "name": "QEMU",
+      "relation": "related"
+    },
+    {
+      "id": "xen",
+      "name": "Xen Project Hypervisor",
+      "relation": "related"
+    },
+    {
+      "id": "containerd",
+      "name": "containerd",
+      "relation": "related"
+    },
+    {
+      "id": "runc",
+      "name": "runc",
+      "relation": "related"
+    },
+    {
+      "id": "kubernetes",
+      "name": "Kubernetes",
+      "relation": "related"
+    }
+  ],
+  "links": {
+    "homepage": "https://firecracker-microvm.github.io/",
+    "source_repository": "https://github.com/firecracker-microvm/firecracker"
+  },
+  "sources": [
+    {
+      "title": "Official website",
+      "url": "https://firecracker-microvm.github.io/",
+      "type": "official_site",
+      "publisher": "AWS Labs and Firecracker contributors",
+      "accessed": "2026-12-18"
+    },
+    {
+      "title": "Official source repository",
+      "url": "https://github.com/firecracker-microvm/firecracker",
+      "type": "source_repository",
+      "publisher": "AWS Labs and Firecracker contributors",
+      "accessed": "2026-12-18"
+    }
+  ],
+  "last_verified": "2026-12-18",
+  "component_type": "hypervisor"
+}

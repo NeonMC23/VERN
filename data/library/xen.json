@@ -1,0 +1,102 @@
+{
+  "id": "xen",
+  "name": "Xen Project Hypervisor",
+  "type": "component",
+  "category": "Component",
+  "summary": "Xen is a type-1 bare-metal hypervisor that runs multiple guest operating systems with paravirtualisation or hardware-assisted virtualisation, providing a small trusted computing base, virtual machines, Dom0/DomU isolation and driver domains.",
+  "tags": [
+    "software-infrastructure",
+    "development",
+    "virtualization",
+    "hypervisor",
+    "kernel",
+    "linux",
+    "security",
+    "open-source"
+  ],
+  "status": "active",
+  "platforms": [
+    "Linux",
+    "x86-64",
+    "ARM64"
+  ],
+  "license": "GPL-2.0 for Xen hypervisor core; components and guest tools have varying licences",
+  "content": {
+    "introduction": "Xen is a type-1 bare-metal hypervisor that runs multiple guest operating systems with paravirtualisation or hardware-assisted virtualisation, providing a small trusted computing base, virtual machines, Dom0/DomU isolation and driver domains. This entry catalogues the durable operating-system internals or kernel-engineering resource as a whole, not any single article, paper, release note or code sample.",
+    "what_is_it": "Xen Project Hypervisor is maintained by Linux Foundation Xen Project and contributors. Xen is a type-1 bare-metal hypervisor that runs multiple guest operating systems with paravirtualisation or hardware-assisted virtualisation, providing a small trusted computing base, virtual machines, Dom0/DomU isolation and driver domains. It is catalogued as a operating-system internals or kernel-engineering resource covering its purpose, trade-offs and practical boundaries.",
+    "key_capabilities": {
+      "overview": "Main capabilities and characteristics recorded for Xen Project Hypervisor.",
+      "capabilities": [
+        "Type-1 hypervisor with microkernel-like security architecture",
+        "Paravirtualised and HVM guests with device passthrough",
+        "Domain isolation, driver domains and live migration support",
+        "xenstore/xenbus, Xen tools and libvirt integration"
+      ]
+    },
+    "how_it_works": "Operating-system kernels manage CPU scheduling, virtual memory, interrupts, system calls, processes and threads, inter-process communication, filesystems, drivers and security boundaries. Internals work involves boot firmware/loaders, kernel configuration, tracing and debugging, virtualization/hypervisors, sandboxing, and build or contribution workflows; correctness and security depend heavily on architecture, concurrency and privilege boundaries.",
+    "ecosystem_and_integrations": "OS internals ecosystems connect boot firmware, kernel source and documentation, device drivers, tracing/eBPF tooling, debuggers, early boot and hypervisors, container runtimes and Linux distributions or BSDs. Kernel and userspace ABIs, stable interfaces, out-of-tree modules and architecture support determine what can be safely extended; virtualisation and containers build on kernel isolation and resource-control mechanisms.",
+    "compatibility_and_platforms": "Documented platform metadata: Linux, x86-64, ARM64. Kernel features, drivers and boot paths are architecture- and version-specific, often requiring exact kernel headers, firmware, bootloaders or virtualisation extensions. eBPF, containers and hypervisors need modern kernels and privileged capabilities; test on isolated VMs or lab hardware rather than production hosts. Verify release, architecture and hardware compatibility. Access model: Free open-source hypervisor and documentation.",
+    "licensing_and_business_model": "GPL-2.0 for Xen hypervisor core; components and guest tools have varying licences. Linux kernel code is GPL-2.0; BSD kernels use permissive BSD licences and other kernels vary; eBPF tracing examples and userspace tools have their own licences. Firmware and vendor manuals are often proprietary; kernel documentation files can carry separate notices.",
+    "privacy_and_control": "Kernel modules, eBPF programs, hypervisors, bootloaders and tracing/debugging tools operate with high privilege and can inspect memory, disk, network traffic and credentials. Trace buffers, crash dumps and debug logs may contain secrets; run experiments in isolated VMs/lab machines and follow vendor/kernel security guidance.",
+    "advantages": [
+      "Small hypervisor trusted computing base and mature cloud-era deployments",
+      "Strong isolation and driver-domain design options"
+    ],
+    "disadvantages": [
+      "Guest configuration and tooling are more complex than KVM/QEMU",
+      "Feature/support differences between Xen versions and dom0 distributions"
+    ],
+    "who_is_it_for": "Virtualization/platform engineers, security-focused sysadmins and hosting cloud architects.",
+    "who_is_it_not_for": "Desktop users wanting simple local VM tooling or teams standardized on KVM-only stacks.",
+    "verdict": "A security-oriented type-1 hypervisor with a small TCB and broad guest support."
+  },
+  "relations": [
+    {
+      "id": "kvm",
+      "name": "KVM",
+      "relation": "related"
+    },
+    {
+      "id": "qemu",
+      "name": "QEMU",
+      "relation": "related"
+    },
+    {
+      "id": "firecracker",
+      "name": "Firecracker",
+      "relation": "related"
+    },
+    {
+      "id": "linux-kernel",
+      "name": "Linux kernel",
+      "relation": "related"
+    },
+    {
+      "id": "xenomai",
+      "name": "Xenomai",
+      "relation": "related"
+    }
+  ],
+  "links": {
+    "homepage": "https://xenproject.org/",
+    "documentation": "https://wiki.xenproject.org/"
+  },
+  "sources": [
+    {
+      "title": "Official website",
+      "url": "https://xenproject.org/",
+      "type": "official_site",
+      "publisher": "Linux Foundation Xen Project and contributors",
+      "accessed": "2026-12-18"
+    },
+    {
+      "title": "Official reference page",
+      "url": "https://wiki.xenproject.org/",
+      "type": "official_reference",
+      "publisher": "Linux Foundation Xen Project and contributors",
+      "accessed": "2026-12-18"
+    }
+  ],
+  "last_verified": "2026-12-18",
+  "component_type": "hypervisor"
+}

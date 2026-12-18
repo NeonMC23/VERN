@@ -1,0 +1,93 @@
+{
+  "id": "exfat",
+  "name": "exFAT File System Specification",
+  "type": "standard",
+  "category": "Standard",
+  "summary": "exFAT is a file system designed for flash media and large volumes/files, specifying boot regions, allocation bitmaps, up-case tables, directory entries, FAT chains and TexFAT/working formats for interoperability across Windows, macOS, Linux, cameras and consoles.",
+  "tags": [
+    "software-infrastructure",
+    "development",
+    "storage",
+    "filesystem",
+    "standard",
+    "windows",
+    "linux"
+  ],
+  "status": "active",
+  "platforms": [
+    "Any"
+  ],
+  "license": "Microsoft exFAT specification and patent/licensing terms apply; Linux kernel exfat driver is GPL-2.0",
+  "content": {
+    "introduction": "exFAT is a file system designed for flash media and large volumes/files, specifying boot regions, allocation bitmaps, up-case tables, directory entries, FAT chains and TexFAT/working formats for interoperability across Windows, macOS, Linux, cameras and consoles. This entry catalogues the durable storage-systems or filesystem engineering resource as a whole, not any single article, paper, release note or code sample.",
+    "what_is_it": "exFAT File System Specification is maintained by Microsoft Corporation and exFAT specification contributors. exFAT is a file system designed for flash media and large volumes/files, specifying boot regions, allocation bitmaps, up-case tables, directory entries, FAT chains and TexFAT/working formats for interoperability across Windows, macOS, Linux, cameras and consoles. It is catalogued as a storage-systems or filesystem engineering resource covering its purpose, trade-offs and practical boundaries.",
+    "key_capabilities": {
+      "overview": "Main capabilities and characteristics recorded for exFAT File System Specification.",
+      "capabilities": [
+        "Scalable allocation bitmap and FAT-based cluster chains",
+        "Support for large files/volumes beyond FAT32 limits",
+        "Cross-platform compatibility across Windows, macOS, Linux and devices",
+        "Directory entry types and up-case table handling"
+      ]
+    },
+    "how_it_works": "Storage systems map logical data to blocks, objects or files through layers such as device drivers, volume managers, RAID, filesystems and distributed stores. Filesystems organize metadata and allocation with journaling or copy-on-write, checksums, snapshots, permissions and crash recovery; distributed systems add replication, erasure coding and placement. Performance depends on queue depth, block sizes, caches, barriers and workload patterns, while backup/restore and integrity verification protect against loss.",
+    "ecosystem_and_integrations": "Storage and filesystem ecosystems connect block devices, NVMe/SATA controllers, Linux kernel filesystems, volume managers, network/object protocols and backup or replication tools. Reliability requires end-to-end checksums, monitored SMART/NVMe health, tested restores and clear separation of caching, persistence and backup layers; filesystem compatibility also depends on OS drivers and mount options.",
+    "compatibility_and_platforms": "Documented platform metadata: Any. Filesystems and storage tools are often OS-specific (Linux kernel modules, BSD, macOS/APFS, Windows/NTFS) and may require kernel versions, user-space libraries, mount privileges or specific block-device features such as TRIM/discard or checksums. Check feature flags, on-disk compatibility, upgrade limitations and cluster requirements in official documentation. Access model: Public Microsoft specification/learning documentation; implementations under separate licences.",
+    "licensing_and_business_model": "Microsoft exFAT specification and patent/licensing terms apply; Linux kernel exfat driver is GPL-2.0. Filesystems and storage projects carry kernel licences (GPL-2.0 for Linux components), CDDL (ZFS), permissive licences or vendor terms; hardware specifications and vendor documentation have separate copyright/licence rules. Data stored on media retains its own ownership and licensing.",
+    "privacy_and_control": "Storage tools can read, overwrite, mount or snapshot entire disks and backups, and distributed stores replicate data across nodes; configuration mistakes can expose or destroy data. Encrypt sensitive volumes, protect backup keys and admin credentials, sanitise benchmark workloads and test destructive operations only on disposable media.",
+    "advantages": [
+      "Practical interchange format for SD cards, cameras and removable storage",
+      "Widely supported across operating systems and consumer devices"
+    ],
+    "disadvantages": [
+      "No journaling/checksums against corruption like modern CoW filesystems",
+      "Microsoft licensing/patent considerations and implementation differences"
+    ],
+    "who_is_it_for": "Embedded, camera, removable-media and systems engineers implementing exFAT interoperability.",
+    "who_is_it_not_for": "Server root filesystems needing journaling, snapshots or strong metadata integrity.",
+    "verdict": "The practical large-file interchange filesystem standard for removable flash media."
+  },
+  "relations": [
+    {
+      "id": "ntfs3",
+      "name": "NTFS3 (Linux NTFS Driver)",
+      "relation": "related"
+    },
+    {
+      "id": "apfs",
+      "name": "Apple File System (APFS)",
+      "relation": "related"
+    },
+    {
+      "id": "linux-kernel",
+      "name": "Linux kernel",
+      "relation": "related"
+    },
+    {
+      "id": "fuse",
+      "name": "FUSE (Filesystem in Userspace)",
+      "relation": "related"
+    }
+  ],
+  "links": {
+    "homepage": "https://learn.microsoft.com/en-us/windows/win32/fileio/exfat-specification",
+    "documentation": "https://docs.kernel.org/filesystems/exfat.html"
+  },
+  "sources": [
+    {
+      "title": "Official website",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/fileio/exfat-specification",
+      "type": "official_site",
+      "publisher": "Microsoft Corporation and exFAT specification contributors",
+      "accessed": "2026-12-18"
+    },
+    {
+      "title": "Official reference page",
+      "url": "https://docs.kernel.org/filesystems/exfat.html",
+      "type": "official_reference",
+      "publisher": "Microsoft Corporation and exFAT specification contributors",
+      "accessed": "2026-12-18"
+    }
+  ],
+  "last_verified": "2026-12-18"
+}

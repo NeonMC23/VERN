@@ -1,0 +1,106 @@
+{
+  "id": "buildkit",
+  "name": "BuildKit",
+  "type": "application",
+  "category": "Application",
+  "summary": "BuildKit is Docker's concurrent, cache-efficient build engine for container images, supporting Dockerfiles, multi-stage builds, cache mounts, secrets, SSH forwarding, attestations and custom frontends over a solver-based intermediate representation.",
+  "tags": [
+    "software-infrastructure",
+    "development",
+    "build-system",
+    "containers",
+    "docker",
+    "caching",
+    "reproducible",
+    "open-source"
+  ],
+  "status": "active",
+  "platforms": [
+    "Linux",
+    "macOS",
+    "Windows"
+  ],
+  "license": "Apache-2.0",
+  "content": {
+    "introduction": "BuildKit is Docker's concurrent, cache-efficient build engine for container images, supporting Dockerfiles, multi-stage builds, cache mounts, secrets, SSH forwarding, attestations and custom frontends over a solver-based intermediate representation. This entry catalogues the durable build-system or reproducible-build resource as a whole, not any single article, paper, release note or code sample.",
+    "what_is_it": "BuildKit is maintained by Moby project contributors. BuildKit is Docker's concurrent, cache-efficient build engine for container images, supporting Dockerfiles, multi-stage builds, cache mounts, secrets, SSH forwarding, attestations and custom frontends over a solver-based intermediate representation. It is catalogued as a build-system or reproducible-build resource covering its purpose, trade-offs and practical boundaries.",
+    "key_capabilities": {
+      "overview": "Main capabilities and characteristics recorded for BuildKit.",
+      "capabilities": [
+        "Concurrent build graph solving with content-addressed caching",
+        "Multi-platform builds and multi-stage Dockerfile execution",
+        "Build secrets, SSH mounts and cache mounts without leaking into layers",
+        "Provenance, SBOM and attestation support in OCI image builds"
+      ]
+    },
+    "how_it_works": "Build systems model targets and dependencies as a graph, compute incremental actions, schedule parallel jobs and cache outputs across local or remote environments. Reproducible-build practice additionally controls timestamps, paths, environment variables, toolchains, archives and dependency inputs so independent rebuilds produce bit-identical artifacts; provenance and attestation systems record what was built and by which inputs. Hermetic sandboxing, remote execution and deterministic packaging trade setup complexity for auditability and speed.",
+    "ecosystem_and_integrations": "Build and release ecosystems connect source control, dependency resolvers, code generators, compilers, linkers, container image builders, package repositories, CI runners and artifact stores. Reproducibility and supply-chain tools connect build graphs to diffing, signing, SBOM and provenance formats; results depend strongly on pinned toolchains, caches and network isolation.",
+    "compatibility_and_platforms": "Documented platform metadata: Linux, macOS, Windows. Build tools target Linux, macOS, Windows or cross-platform hosts and require specific runtimes, shells, container engines or daemon services; reproducibility may differ across platforms, filesystem timestamps, locales and archive tools. Confirm supported hosts, sandboxing prerequisites and cache backends in official documentation. Access model: Free open-source build engine; Docker buildx/cloud builders and registries have separate terms.",
+    "licensing_and_business_model": "Apache-2.0. Build-system software has individual open-source or source-available licences; build recipes, vendored dependencies, generated artifacts, container base images and remote-cache services carry their own licences and terms. Documentation and specifications may use separate content licences.",
+    "privacy_and_control": "Local build tools operate on project trees, while remote caches, distributed execution, CI runners, artifact registries, dependency downloads and telemetry send code, secrets or metadata to external services. Use isolated credentials, least-privilege tokens and reviewed sandboxes for sensitive builds.",
+    "advantages": [
+      "Faster, more cache-aware image builds than legacy Docker build",
+      "Modern supply-chain attestations and secret handling"
+    ],
+    "disadvantages": [
+      "Daemon/container prerequisites and builder configuration add setup complexity",
+      "Registry/cloud attestation support varies by environment"
+    ],
+    "who_is_it_for": "Container build and platform engineers, CI maintainers and supply-chain-oriented teams.",
+    "who_is_it_not_for": "Simple script packaging or registries that do not use OCI/container image workflows.",
+    "verdict": "The current foundational engine for efficient and increasingly attestable container builds."
+  },
+  "relations": [
+    {
+      "id": "docker-documentation",
+      "name": "Docker Documentation",
+      "relation": "related"
+    },
+    {
+      "id": "earthly",
+      "name": "Earthly",
+      "relation": "related"
+    },
+    {
+      "id": "containerd",
+      "name": "containerd",
+      "relation": "related"
+    },
+    {
+      "id": "runc",
+      "name": "runc",
+      "relation": "related"
+    },
+    {
+      "id": "in-toto",
+      "name": "in-toto",
+      "relation": "related"
+    },
+    {
+      "id": "cyclonedx",
+      "name": "CycloneDX",
+      "relation": "related"
+    }
+  ],
+  "links": {
+    "homepage": "https://github.com/moby/buildkit",
+    "documentation": "https://docs.docker.com/build/buildkit/"
+  },
+  "sources": [
+    {
+      "title": "Official source repository",
+      "url": "https://github.com/moby/buildkit",
+      "type": "source_repository",
+      "publisher": "Moby project contributors",
+      "accessed": "2026-12-18"
+    },
+    {
+      "title": "Official reference page",
+      "url": "https://docs.docker.com/build/buildkit/",
+      "type": "official_reference",
+      "publisher": "Moby project contributors",
+      "accessed": "2026-12-18"
+    }
+  ],
+  "last_verified": "2026-12-18"
+}

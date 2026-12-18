@@ -1,0 +1,97 @@
+{
+  "id": "nvme-cli",
+  "name": "nvme-cli",
+  "type": "application",
+  "category": "Application",
+  "summary": "nvme-cli is the user-space NVMe management utility for Linux, providing commands to identify controllers/namespaces, inspect SMART and firmware logs, manage features, format devices, run self-tests and interact with NVMe over Fabrics.",
+  "tags": [
+    "software-infrastructure",
+    "development",
+    "storage",
+    "command-line",
+    "linux",
+    "open-source"
+  ],
+  "status": "active",
+  "platforms": [
+    "Linux"
+  ],
+  "license": "GPL-2.0",
+  "content": {
+    "introduction": "nvme-cli is the user-space NVMe management utility for Linux, providing commands to identify controllers/namespaces, inspect SMART and firmware logs, manage features, format devices, run self-tests and interact with NVMe over Fabrics. This entry catalogues the durable storage-systems or filesystem engineering resource as a whole, not any single article, paper, release note or code sample.",
+    "what_is_it": "nvme-cli is maintained by Linux NVMe maintainers and contributors. nvme-cli is the user-space NVMe management utility for Linux, providing commands to identify controllers/namespaces, inspect SMART and firmware logs, manage features, format devices, run self-tests and interact with NVMe over Fabrics. It is catalogued as a storage-systems or filesystem engineering resource covering its purpose, trade-offs and practical boundaries.",
+    "key_capabilities": {
+      "overview": "Main capabilities and characteristics recorded for nvme-cli.",
+      "capabilities": [
+        "Identify, list and inspect controller/namespace details",
+        "SMART/health logs, error logs and firmware activation",
+        "Format, sanitize, self-test and feature get/set actions",
+        "NVMe-oF discovery and connection management"
+      ]
+    },
+    "how_it_works": "Storage systems map logical data to blocks, objects or files through layers such as device drivers, volume managers, RAID, filesystems and distributed stores. Filesystems organize metadata and allocation with journaling or copy-on-write, checksums, snapshots, permissions and crash recovery; distributed systems add replication, erasure coding and placement. Performance depends on queue depth, block sizes, caches, barriers and workload patterns, while backup/restore and integrity verification protect against loss.",
+    "ecosystem_and_integrations": "Storage and filesystem ecosystems connect block devices, NVMe/SATA controllers, Linux kernel filesystems, volume managers, network/object protocols and backup or replication tools. Reliability requires end-to-end checksums, monitored SMART/NVMe health, tested restores and clear separation of caching, persistence and backup layers; filesystem compatibility also depends on OS drivers and mount options.",
+    "compatibility_and_platforms": "Documented platform metadata: Linux. Filesystems and storage tools are often OS-specific (Linux kernel modules, BSD, macOS/APFS, Windows/NTFS) and may require kernel versions, user-space libraries, mount privileges or specific block-device features such as TRIM/discard or checksums. Check feature flags, on-disk compatibility, upgrade limitations and cluster requirements in official documentation. Access model: Free open-source Linux command-line utility.",
+    "licensing_and_business_model": "GPL-2.0. Filesystems and storage projects carry kernel licences (GPL-2.0 for Linux components), CDDL (ZFS), permissive licences or vendor terms; hardware specifications and vendor documentation have separate copyright/licence rules. Data stored on media retains its own ownership and licensing.",
+    "privacy_and_control": "Storage tools can read, overwrite, mount or snapshot entire disks and backups, and distributed stores replicate data across nodes; configuration mistakes can expose or destroy data. Encrypt sensitive volumes, protect backup keys and admin credentials, sanitise benchmark workloads and test destructive operations only on disposable media.",
+    "advantages": [
+      "Essential direct interface to NVMe features beyond block-device basics",
+      "Widely packaged and maintained with the Linux NVMe stack"
+    ],
+    "disadvantages": [
+      "Administrative commands can destroy data if used carelessly",
+      "Feature availability depends on kernel and device firmware"
+    ],
+    "who_is_it_for": "Linux storage administrators, performance engineers and hardware validation teams.",
+    "who_is_it_not_for": "Application code needing a portable storage API or non-Linux hosts without alternatives.",
+    "verdict": "The standard Linux CLI for inspecting and managing NVMe devices safely and thoroughly."
+  },
+  "relations": [
+    {
+      "id": "nvme",
+      "name": "NVM Express (NVMe) Specifications",
+      "relation": "related"
+    },
+    {
+      "id": "smartmontools",
+      "name": "smartmontools",
+      "relation": "related"
+    },
+    {
+      "id": "fio",
+      "name": "fio (Flexible I/O Tester)",
+      "relation": "related"
+    },
+    {
+      "id": "linux-kernel",
+      "name": "Linux kernel",
+      "relation": "related"
+    },
+    {
+      "id": "mdadm",
+      "name": "mdadm (Linux Software RAID)",
+      "relation": "related"
+    }
+  ],
+  "links": {
+    "homepage": "https://github.com/linux-nvme/nvme-cli",
+    "documentation": "https://raw.githubusercontent.com/linux-nvme/nvme-cli/master/README.md"
+  },
+  "sources": [
+    {
+      "title": "Official source repository",
+      "url": "https://github.com/linux-nvme/nvme-cli",
+      "type": "source_repository",
+      "publisher": "Linux NVMe maintainers and contributors",
+      "accessed": "2026-12-18"
+    },
+    {
+      "title": "Official documentation and repository",
+      "url": "https://raw.githubusercontent.com/linux-nvme/nvme-cli/master/README.md",
+      "type": "official_documentation",
+      "publisher": "Linux NVMe maintainers and contributors",
+      "accessed": "2026-12-18"
+    }
+  ],
+  "last_verified": "2026-12-18"
+}

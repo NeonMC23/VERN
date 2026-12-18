@@ -1,0 +1,104 @@
+{
+  "id": "systemtap",
+  "name": "SystemTap",
+  "type": "application",
+  "category": "Application",
+  "summary": "SystemTap is a dynamic tracing and probing toolkit for Linux that compiles high-level probe scripts into kernel modules, tracing kprobes, uprobes, tracepoints, timers and function calls with variables, filtering and aggregation.",
+  "tags": [
+    "software-infrastructure",
+    "development",
+    "linux",
+    "kernel",
+    "tracing",
+    "debugging",
+    "performance",
+    "open-source"
+  ],
+  "status": "active",
+  "platforms": [
+    "Linux"
+  ],
+  "license": "GPL-2.0-or-later",
+  "content": {
+    "introduction": "SystemTap is a dynamic tracing and probing toolkit for Linux that compiles high-level probe scripts into kernel modules, tracing kprobes, uprobes, tracepoints, timers and function calls with variables, filtering and aggregation. This entry catalogues the durable operating-system internals or kernel-engineering resource as a whole, not any single article, paper, release note or code sample.",
+    "what_is_it": "SystemTap is maintained by SystemTap project and contributors. SystemTap is a dynamic tracing and probing toolkit for Linux that compiles high-level probe scripts into kernel modules, tracing kprobes, uprobes, tracepoints, timers and function calls with variables, filtering and aggregation. It is catalogued as a operating-system internals or kernel-engineering resource covering its purpose, trade-offs and practical boundaries.",
+    "key_capabilities": {
+      "overview": "Main capabilities and characteristics recorded for SystemTap.",
+      "capabilities": [
+        "Scripting language for probes, filters and aggregations",
+        "Kprobes, uprobes, tracepoints and function-graph tracing",
+        "Stack traces, local variables and pretty-printing helpers",
+        "Compile-to-module and record/replay style debugging workflows"
+      ]
+    },
+    "how_it_works": "Operating-system kernels manage CPU scheduling, virtual memory, interrupts, system calls, processes and threads, inter-process communication, filesystems, drivers and security boundaries. Internals work involves boot firmware/loaders, kernel configuration, tracing and debugging, virtualization/hypervisors, sandboxing, and build or contribution workflows; correctness and security depend heavily on architecture, concurrency and privilege boundaries.",
+    "ecosystem_and_integrations": "OS internals ecosystems connect boot firmware, kernel source and documentation, device drivers, tracing/eBPF tooling, debuggers, early boot and hypervisors, container runtimes and Linux distributions or BSDs. Kernel and userspace ABIs, stable interfaces, out-of-tree modules and architecture support determine what can be safely extended; virtualisation and containers build on kernel isolation and resource-control mechanisms.",
+    "compatibility_and_platforms": "Documented platform metadata: Linux. Kernel features, drivers and boot paths are architecture- and version-specific, often requiring exact kernel headers, firmware, bootloaders or virtualisation extensions. eBPF, containers and hypervisors need modern kernels and privileged capabilities; test on isolated VMs or lab hardware rather than production hosts. Verify release, architecture and hardware compatibility. Access model: Free open-source Linux tracing tool; kernel debuginfo packages usually required.",
+    "licensing_and_business_model": "GPL-2.0-or-later. Linux kernel code is GPL-2.0; BSD kernels use permissive BSD licences and other kernels vary; eBPF tracing examples and userspace tools have their own licences. Firmware and vendor manuals are often proprietary; kernel documentation files can carry separate notices.",
+    "privacy_and_control": "Kernel modules, eBPF programs, hypervisors, bootloaders and tracing/debugging tools operate with high privilege and can inspect memory, disk, network traffic and credentials. Trace buffers, crash dumps and debug logs may contain secrets; run experiments in isolated VMs/lab machines and follow vendor/kernel security guidance.",
+    "advantages": [
+      "Expressive high-level scripting for deep kernel probes",
+      "Can collect context not always easy with simpler tracers"
+    ],
+    "disadvantages": [
+      "Kernel modules/debuginfo and compiler dependencies add overhead",
+      "Less aligned with modern eBPF preferred on newer kernels"
+    ],
+    "who_is_it_for": "Kernel/performance engineers and support teams performing deep Linux diagnostics.",
+    "who_is_it_not_for": "Environments where loading kernel modules is restricted or lightweight low-overhead monitoring is sufficient.",
+    "verdict": "A powerful traditional Linux dynamic-tracing toolkit, still useful alongside modern eBPF tools."
+  },
+  "relations": [
+    {
+      "id": "bpftrace",
+      "name": "bpftrace",
+      "relation": "related"
+    },
+    {
+      "id": "ebpf",
+      "name": "eBPF",
+      "relation": "related"
+    },
+    {
+      "id": "bcc",
+      "name": "BCC (BPF Compiler Collection)",
+      "relation": "related"
+    },
+    {
+      "id": "perf",
+      "name": "perf",
+      "relation": "related"
+    },
+    {
+      "id": "linux-kernel",
+      "name": "Linux kernel",
+      "relation": "related"
+    },
+    {
+      "id": "drgn",
+      "name": "drgn",
+      "relation": "related"
+    }
+  ],
+  "links": {
+    "homepage": "https://sourceware.org/systemtap/",
+    "documentation": "https://sourceware.org/systemtap/documentation.html"
+  },
+  "sources": [
+    {
+      "title": "Official website",
+      "url": "https://sourceware.org/systemtap/",
+      "type": "official_site",
+      "publisher": "SystemTap project and contributors",
+      "accessed": "2026-12-18"
+    },
+    {
+      "title": "Official documentation and reference",
+      "url": "https://sourceware.org/systemtap/documentation.html",
+      "type": "official_documentation",
+      "publisher": "SystemTap project and contributors",
+      "accessed": "2026-12-18"
+    }
+  ],
+  "last_verified": "2026-12-18"
+}

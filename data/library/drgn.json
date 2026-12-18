@@ -1,0 +1,99 @@
+{
+  "id": "drgn",
+  "name": "drgn",
+  "type": "application",
+  "category": "Application",
+  "summary": "drgn is a programmable debugger and Python library for Linux kernel and userspace debugging, exposing kernel data structures, crash dumps and running systems through type-aware Python scripting without manual offset calculations.",
+  "tags": [
+    "software-infrastructure",
+    "development",
+    "linux",
+    "kernel",
+    "debugging",
+    "python",
+    "open-source",
+    "observability"
+  ],
+  "status": "active",
+  "platforms": [
+    "Linux"
+  ],
+  "license": "LGPL-2.1-or-later for drgn libraries and GPL-2.0 for kernel helpers/scripts where stated",
+  "content": {
+    "introduction": "drgn is a programmable debugger and Python library for Linux kernel and userspace debugging, exposing kernel data structures, crash dumps and running systems through type-aware Python scripting without manual offset calculations. This entry catalogues the durable operating-system internals or kernel-engineering resource as a whole, not any single article, paper, release note or code sample.",
+    "what_is_it": "drgn is maintained by Omar Sandoval and drgn contributors. drgn is a programmable debugger and Python library for Linux kernel and userspace debugging, exposing kernel data structures, crash dumps and running systems through type-aware Python scripting without manual offset calculations. It is catalogued as a operating-system internals or kernel-engineering resource covering its purpose, trade-offs and practical boundaries.",
+    "key_capabilities": {
+      "overview": "Main capabilities and characteristics recorded for drgn.",
+      "capabilities": [
+        "Python-accessible view of kernel types and objects",
+        "Running kernel and vmcore/crash-dump debugging",
+        "Helper scripts and programmatic fault investigation",
+        "Type information from DWARF/BTF/vmlinux"
+      ]
+    },
+    "how_it_works": "Operating-system kernels manage CPU scheduling, virtual memory, interrupts, system calls, processes and threads, inter-process communication, filesystems, drivers and security boundaries. Internals work involves boot firmware/loaders, kernel configuration, tracing and debugging, virtualization/hypervisors, sandboxing, and build or contribution workflows; correctness and security depend heavily on architecture, concurrency and privilege boundaries.",
+    "ecosystem_and_integrations": "OS internals ecosystems connect boot firmware, kernel source and documentation, device drivers, tracing/eBPF tooling, debuggers, early boot and hypervisors, container runtimes and Linux distributions or BSDs. Kernel and userspace ABIs, stable interfaces, out-of-tree modules and architecture support determine what can be safely extended; virtualisation and containers build on kernel isolation and resource-control mechanisms.",
+    "compatibility_and_platforms": "Documented platform metadata: Linux. Kernel features, drivers and boot paths are architecture- and version-specific, often requiring exact kernel headers, firmware, bootloaders or virtualisation extensions. eBPF, containers and hypervisors need modern kernels and privileged capabilities; test on isolated VMs or lab hardware rather than production hosts. Verify release, architecture and hardware compatibility. Access model: Free open-source debugger library and tools.",
+    "licensing_and_business_model": "LGPL-2.1-or-later for drgn libraries and GPL-2.0 for kernel helpers/scripts where stated. Linux kernel code is GPL-2.0; BSD kernels use permissive BSD licences and other kernels vary; eBPF tracing examples and userspace tools have their own licences. Firmware and vendor manuals are often proprietary; kernel documentation files can carry separate notices.",
+    "privacy_and_control": "Kernel modules, eBPF programs, hypervisors, bootloaders and tracing/debugging tools operate with high privilege and can inspect memory, disk, network traffic and credentials. Trace buffers, crash dumps and debug logs may contain secrets; run experiments in isolated VMs/lab machines and follow vendor/kernel security guidance.",
+    "advantages": [
+      "Automates complex kernel structure navigation with Python",
+      "Especially effective for vmcore and subsystem debugging"
+    ],
+    "disadvantages": [
+      "Requires matching debug symbols/BTF and appropriate privileges",
+      "Not a step-debugger replacement for all C control-flow debugging"
+    ],
+    "who_is_it_for": "Kernel engineers, crash-dump analysts and performance/support teams debugging Linux systems.",
+    "who_is_it_not_for": "General application debugging or environments without debug info and permissions.",
+    "verdict": "A powerful programmable Linux kernel debugger that makes structured crash analysis scriptable."
+  },
+  "relations": [
+    {
+      "id": "linux-kernel",
+      "name": "Linux kernel",
+      "relation": "related"
+    },
+    {
+      "id": "gdb",
+      "name": "GDB",
+      "relation": "related"
+    },
+    {
+      "id": "systemtap",
+      "name": "SystemTap",
+      "relation": "related"
+    },
+    {
+      "id": "bpftrace",
+      "name": "bpftrace",
+      "relation": "related"
+    },
+    {
+      "id": "dwarf",
+      "name": "DWARF Debugging Information Format",
+      "relation": "related"
+    }
+  ],
+  "links": {
+    "homepage": "https://drgn.readthedocs.io/",
+    "source_repository": "https://github.com/osandov/drgn"
+  },
+  "sources": [
+    {
+      "title": "Official website",
+      "url": "https://drgn.readthedocs.io/",
+      "type": "official_site",
+      "publisher": "Omar Sandoval and drgn contributors",
+      "accessed": "2026-12-18"
+    },
+    {
+      "title": "Official source repository",
+      "url": "https://github.com/osandov/drgn",
+      "type": "source_repository",
+      "publisher": "Omar Sandoval and drgn contributors",
+      "accessed": "2026-12-18"
+    }
+  ],
+  "last_verified": "2026-12-18"
+}
