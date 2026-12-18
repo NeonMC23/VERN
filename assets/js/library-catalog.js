@@ -2015,7 +2015,20 @@ var LIBRARY_RESOURCES = [
   "opensim",
   "simvascular",
   "sofa",
-  "openbci"
+  "openbci",
+  "pylabrobot",
+  "autoprotocol",
+  "pyvisa",
+  "qcodes",
+  "bluesky",
+  "micromanager",
+  "openflexure",
+  "openchrom",
+  "openms",
+  "proteowizard",
+  "agilent-openlab",
+  "imagej",
+  "cellprofiler"
 ];
 
 (function () {
