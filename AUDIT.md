@@ -1,4 +1,143 @@
-# VΞRN — Library Expansion P13 Audit (2026-12-18)
+# VΞRN — Library Expansion P14 Audit (2026-12-18)
+
+> **Mission outcome: COMPLETE WITH LIMITATIONS.** Library Expansion P14 — Research & Technical
+> Documentation added **136 durable resources** (136 entries, 0 new components) across standards
+> organizations and open-source foundations, official technical documentation ecosystems, research
+> institutions and laboratories, research/scholarly knowledge infrastructures, educational
+> platforms, technical editorial platforms and documentation/knowledge-management tools. It also
+> enriched **157 existing anchors** with the `research-documentation` umbrella tag and meaningful
+> relationships. VERN remains **fully static** (HTML/CSS/vanilla JS/JSON/static hosting/local
+> scripts/Git); no backend, database, account/auth, remote API, analytics/tracking or runtime
+> dependency was added.
+>
+> **Content rule verified:** every new entry is a durable organization, portal, institution,
+> infrastructure, tool, platform or editorial publication treated as a whole—not an individual
+> article, blog post, paper, book, tutorial, video or conference talk. No single publication is
+> catalogued as a standalone entry.
+>
+> **Roadmap:** P1–P14 complete; **P15 — Advanced Software Development & Infrastructure** (compilers,
+> toolchains, build systems, distributed systems, storage systems, filesystems, OS internals, formal
+> methods and advanced software engineering) is the next proposed Library expansion, not started.
+> Broad Mathematics & Scientific Computing remains withdrawn and is not reintroduced; technical
+> refactor remains deferred/not started. Manual browser validation remains **NOT TESTED**.
+
+## 1. Coverage audit and P14 delivery
+
+Before authoring, the Library was recalculated at 2,481 entries (2,218 resources and 263
+components) and searched for existing standards bodies, documentation portals, research
+institutions/platforms, educational resources, editorial sites and documentation tools. Existing coverage already included W3C, WHATWG,
+IETF, NIST, IEEE 802, ETSI, ITU, CERN, DESY, Fermilab, SLAC, NIST metrology bodies, MDN Web Docs,
+Python/Rust/Go/Java documentation, DevDocs, Sphinx, MkDocs, Docusaurus, mdBook, Read the Docs,
+GitBook, Doxygen, TypeDoc, Pandoc, Quarto, Mermaid-adjacent diagramming, arXiv, Semantic Scholar,
+OpenReview, Zenodo, Figshare, OSF, Dataverse, Dryad, OpenML, PhysioNet, freeCodeCamp, Exercism and
+PortSwigger Web Academy. The audit identified gaps in standards governance bodies, official
+language/system documentation portals, public research laboratories, scholarly identifier/metadata
+infrastructure, OER platforms, technical editorial ecosystems and documentation/KM tooling.
+
+| P14 group | New entries | Representative resources |
+| --- | ---: | --- |
+| Standards organizations & open-source foundations | 26 | ISO, IEC, IEEE Standards Association, ANSI, Ecma International, OASIS Open, Unicode Consortium, Open Geospatial Consortium, Khronos Group, PCI-SIG, USB-IF, JEDEC, SAE International, FIDO Alliance, OpenID Foundation, Open Source Initiative, Linux Foundation, Apache Software Foundation, Eclipse Foundation, OpenJS Foundation, CNCF, Free Software Foundation, Python Software Foundation, Rust Foundation, CVE Program, SPDX |
+| Official technical documentation ecosystems | 25 | TypeScript, Node.js, PHP Manual, Ruby, PostgreSQL, SQLite, Redis, nginx, Git, Linux Kernel, GNU Manuals, Debian, freedesktop.org, Swift, Kotlin, Julia, R, Docker, Kubernetes, GitHub, Firefox Source Docs, Chromium, Cloudflare, GitLab, Deno |
+| Research institutions & laboratories | 15 | MIT CSAIL, Berkeley AI Research, Microsoft Research, Google Research, Google DeepMind, OpenAI Research, Allen Institute for AI, MITRE, CMU Software Engineering Institute, Inria, Max Planck Institute for Informatics, IBM Research, Nokia Bell Labs, Alan Turing Institute, Mila |
+| Research & scholarly knowledge infrastructures | 18 | OpenAlex, Crossref, DataCite, ORCID, ROR, DOAJ, CORE, BASE, OpenAIRE, FAIRsharing, re3data, PubMed, bioRxiv, Software Heritage, Wikidata, NASA NTRS, OSTI, CORDIS |
+| Documentation & knowledge-management tools | 23 | Mermaid, PlantUML, Graphviz, Vale, Antora, Asciidoctor, Docutils, MyST Markdown, JSDoc, Redoc, DITA-OT, Diátaxis, Write the Docs, The Good Docs Project, MediaWiki, BookStack, Wiki.js, Zotero, JabRef, Zettlr, Logseq, TiddlyWiki, Binder |
+| Educational platforms | 15 | MIT OpenCourseWare, CS50, edX, Khan Academy, OpenLearn, OpenStax, LibreTexts, The Carpentries, Real Python, Cisco Networking Academy, TryHackMe, CyLab Security Academy, OverTheWire, Nand2Tetris, Open Source Society University |
+| Technical editorial platforms | 14 | Cloudflare Blog, Netflix Technology Blog, Uber Engineering Blog, GitHub Engineering Blog, Stripe Engineering Blog, Meta Engineering Blog, Mozilla Hacks, WebKit Blog, Trail of Bits Blog, PortSwigger Research, LWN.net, ACM Queue, Communications of the ACM, IEEE Spectrum |
+
+No individual chapters, lessons, papers, videos or articles were added as separate entries; for
+example, multiple official docs or blog posts are represented by one portal/platform entry, and
+CyLab Security Academy records the verified Carnegie Mellon CyLab successor status to picoCTF.
+
+## 2. Metrics, taxonomy and relationships
+
+- Library: **2,481→2,617 entries** (+136; 2,354 resources, 263 components), 2,624 JSON files,
+  ~18.8 MB, **3,239 unique tags** (18,110 tag instances; +10 unique tags, +1,136 instances),
+  **7,848 source entries** (7,691 unique URLs; +272 source entries, +249 net unique URLs),
+  **14,765 navigable relations** (+11 descriptive-only) and **2,765 reverse-index targets**.
+- P14 categories: Website (105), Application (19), Web Service (10), Standard (2); types: website
+  (105), application (19), service (10), standard (1), framework (1). All 136 entries are active and
+  each has exactly two distinct official HTTPS sources plus licence/platform metadata.
+- **No new categories, types, statuses or component_type values.** Added one umbrella tag
+  `research-documentation` and nine reusable domain tags (`technical-blog`, `research-institution`,
+  `open-educational-resources`, `scholarly-communication`, `open-access`, `documentation-tooling`,
+  `knowledge-management`, `software-engineering`, `systems`); other tags were normalized onto the
+  existing vocabulary. No schema, validator, renderer or Tracks changes were required.
+- **Relationships:** 157 existing entries enriched (all gained `research-documentation`; 156 gained
+  new forward relations); new entries contribute 748 outgoing relations and enrichment contributes
+  262, taking navigable relations 13,755→14,765 and reverse targets 2,624→2,765. Links connect
+  standards bodies to standards, documentation portals to technologies, research institutions to
+  outputs, scholarly infrastructures to repositories/identifiers, educational platforms to
+  subjects, editorial platforms to domains and documentation tools to formats/workflows. Zero new
+  unresolved targets; legacy unresolved references remain 403 pairs/385 IDs.
+- **Pre-existing Library debt unchanged:** 403 unresolved pairs/385 IDs; 44 validator warnings
+  (32 legacy HTTP source URLs, 11 descriptive-only relations, 1 aggregate); 71 missing licences;
+  87 missing platforms; 37 legacy relation `type` keys; 11 descriptive-only relations; no compact
+  catalog index (2,617 full JSON fetches/~18.8 MB); manual browser validation pending.
+
+## 3. Source quality, access and verification findings
+
+- 272 new source entries cover 271 unique URLs (two entries share `https://www.acm.org/`). Each
+  new entry has two distinct official sources; no invented URLs, licences, capabilities or
+  maintenance claims; 136 entries carry licence and platform metadata.
+- Final new-source sweep (271 unique URLs, Firefox UA with curl UA fallback and retries):
+  **253 HTTP 200**, **3 HTTP 202** challenge responses (`iec.ch` ×2 and `ieee.org`), **14 HTTP 403**
+  bot-protected endpoints (ISO ×2, ANSI ×2, MITRE ×2, Alan Turing Institute ×2, OpenLearn ×2,
+  Netflix Technology Blog, ACM Queue, CACM and shared `acm.org`), and **1 HTTP 429** rate-limited
+  homepage (`ror.org`). Some blocked endpoints resolved through a curl UA fallback; alternate
+  official ROR documentation URLs verified 200. **No 404 or connection errors** were observed.
+- HTTP status and UA fallback are **not** full content verification. The bot-protected/rate-limited
+  sources remain live official portals but require manual browser verification; paywall/membership/
+  certificate boundaries were recorded honestly in each entry (for example standards bodies,
+  MITRE, ACM publications, Real Python memberships, edX/Cisco/TryHackMe access tiers, LWN
+  subscriber early access and IEEE Spectrum mixed access).
+- Access/current facts checked during authoring: picoCTF.org announces its 2026 transition to
+  CyLab Security Academy (catalogued as `cylab-security-academy` using `cylabacademy.org` and
+  `cylab.cmu.edu`); PCI-SIG canonical URLs moved to `pcisig.com`; Firefox Source Docs resolves to
+  `source.firefox.dev`; ROR/Fairsharing/re3data licensing and bioRxiv author licence options were
+  checked; ROR's homepage was rate-limited while its official documentation remained accessible.
+- Manual browser validation, assistive-technology checks and live external-link verification from
+  a real browser session remain **NOT TESTED**. Source URL sweeps do not test site usability,
+  accessibility, interactive exercises or account-gated content.
+
+## 4. Validation executed
+
+- `python3 scripts/build-library-relations.py` → wrote `_relations.json` with **2,765 targets**.
+- `python3 scripts/validate-library.py` → exit 0: 2,617 entries, 263 components, **0 errors**,
+  44 pre-existing warnings, 403 unresolved pairs/385 IDs unchanged, 0 duplicate names.
+- `python3 scripts/validate-tracks.py` → exit 0: 6 total / 5 public tracks, 53/52 lessons,
+  0 warnings, 0 errors; Tracks unchanged.
+- `python3 scripts/build-pages.py` → regenerated six shells reproducibly with count 2,617; shell
+  diff is limited to the count update in `index.html`, `about/index.html`, `library/index.html`.
+- `node scripts/check-language.js --titles` → exit 0: `CONFORME`, 2,617/2,617 rendered, 0 render
+  errors, 0 empty pages, 0 detections, 0 problems, 40/40 labels, read-only check confirmed.
+- `node --check` across all JS and `python3 -m py_compile scripts/*.py` passed; `git diff --check`
+  clean. No application scripts, validators, renderers, schemas, Tracks, dependencies or backend
+  code changed. No Nullsec repository was modified.
+
+## 5. Remaining gaps and next work
+
+- **P14 coverage gaps:** the resource-not-publication boundary intentionally excludes individual
+  articles/papers/posts; coverage of emerging technical blogs, local/national standards bodies and
+  domain-specific OER platforms remains selective; bot-protected/paywalled sources require manual
+  browser checks; several platforms offer commercial tiers that need ongoing access-cost review.
+- **Library-wide legacy debt:** 403 unresolved reference pairs/385 IDs, 71 missing licences,
+  87 missing platforms, 37 legacy relation `type` keys, 11 descriptive-only relations, 32 legacy
+  HTTP source URLs, 44 warnings, no compact index, 2,617 full JSON fetches (~18.8 MB) and no
+  committed browser test suite/CI.
+- **Next proposed expansion:** **P15 — Advanced Software Development & Infrastructure** covering
+  compilers, toolchains, build systems, distributed systems, storage systems, filesystems, OS
+  internals, formal methods and advanced software engineering. Do not reintroduce broad
+  Mathematics & Scientific Computing or backend/account architecture; do not begin P15 automatically.
+  The transversal technical refactor remains deferred until after P15 and a later audit, with a
+  bounded, separately approved scope.
+
+---
+
+# VΞRN — Library Expansion P13 Audit (2026-12-18; historical record)
+
+> **Historical expansion audit:** preserved below as the completed P13 record. P14 Research &
+> Technical Documentation has since been completed; see the P14 audit at the top of this file and
+> `ROADMAP.md` §2.7.4. P15 remains the next proposed Library expansion.
 
 > **Mission outcome: COMPLETE.** Library Expansion P13 — Static Web Platform Engineering &
 > Quality added **75 entries** (68 resources, 7 components) and enriched **82 existing anchors**
@@ -9,10 +148,11 @@
 >
 > **Previous proposal withdrawn:** the earlier 2026-12-18 Nullsec-oriented strategic proposal
 > (including a backend/identity-oriented P13–P16 sequence) was **not approved and is withdrawn**;
-> it is retained below only as historical context with a withdrawal notice. Current roadmap:
-> P1–P13 complete; **P14 Research & Technical Documentation** and **P15 Advanced Software
-> Development & Infrastructure** remain the next proposed Library expansions; broad Mathematics
-> & Scientific Computing is not reintroduced; technical refactor remains deferred/not started.
+> it is retained below only as historical context with a withdrawal notice. Roadmap at P13
+> completion: P1–P13 complete; **P14 Research & Technical Documentation** and **P15 Advanced
+> Software Development & Infrastructure** were recorded as the next proposed Library expansions;
+> P14 has since been completed and P15 remains next; broad Mathematics & Scientific Computing is
+> not reintroduced; technical refactor remains deferred/not started.
 
 ## 1. P13 scope audit and delivered coverage
 
@@ -89,12 +229,10 @@ shells reproducibly with count 2,481; `node scripts/check-language.js --titles` 
 `git diff --check` clean. Manual browser checks remain **NOT TESTED**; no browser automation was
 claimed.
 
-**Next proposed work:** P14 Research & Technical Documentation (useful websites, blogs,
-documentation platforms, standards organizations and resource infrastructures; no direct entries
-for individual articles, papers, publications or isolated blog posts) and P15 Advanced Software
-Development & Infrastructure (compilers, toolchains, build systems, distributed systems, storage,
-filesystems, OS internals, formal methods), both awaiting approval/not started. Technical refactor
-remains deferred.
+**Next proposed work at P13 completion (historical):** P14 Research & Technical Documentation and
+P15 Advanced Software Development & Infrastructure were recorded as the next proposed expansions.
+P14 has since been completed (see the P14 audit at the top of this file); P15 remains next proposed
+and not started. Technical refactor remains deferred.
 
 ---
 

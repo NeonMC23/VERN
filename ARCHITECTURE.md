@@ -1,6 +1,6 @@
 # VΞRN — Architecture
 
-**Scope:** current repository after Library Expansion P13 — Static Web Platform Engineering & Quality (2026-12-18), originally audited at `e7b6a4e` (2026-11-27).
+**Scope:** current repository after Library Expansion P14 — Research & Technical Documentation (2026-12-18), originally audited at `e7b6a4e` (2026-11-27).
 **Status:** describes implemented code only. Planned work is in `ROADMAP.md`.
 
 ---
@@ -21,7 +21,7 @@ development.
 │      ├── assets/css/vern.css        design system               │
 │      ├── assets/js/vern-ui.js       nav, theme, header          │
 │      │                                                          │
-│      ├── Library page ──► library-catalog.js ──► 2,481 JSON entries │
+│      ├── Library page ──► library-catalog.js ──► 2,617 JSON entries │
 │      ├── Library route ─► library-builder.js ──► one JSON file  │
 │      └── Tracks page ───► tracks-*.js ─────────► tracks JSON    │
 │                                                                 │
@@ -70,7 +70,7 @@ development.
 │           └── tracks-app.js
 │
 ├── data/
-│   ├── library/*.json          Library source of truth (2,481 entries + 6 fixtures + generated index)
+│   ├── library/*.json          Library source of truth (2,617 entries + 6 fixtures + generated index)
 │   └── tracks/
 │       ├── index.json          Track/lesson manifest
 │       ├── digital-fundamentals/*.json
@@ -191,7 +191,7 @@ id, name, type, summary, tags, status, content, sources, last_verified
 
 `category` is the broad catalog classification (one of ten fixed values: `Operating System`,
 `Application`, `Browser`, `Extension`, `Website`, `Web Service`, `Web Tool`, `Web Technology`,
-`Standard`, `Component`) and is present in all 2,481 catalogued entries, although the builder does
+`Standard`, `Component`) and is present in all 2,617 catalogued entries, although the builder does
 not reject a document without it. `type` is the technical kind (`operating_system`, `application`,
 `browser`, `browser_extension`, `service`, `website`, `framework`, `project`, `technology`,
 `protocol`, `standard`, `component`). Entries with `type: "component"` use `category: "Component"`
@@ -602,7 +602,7 @@ There is no unit-test framework, no JSON Schema file, no HTML validator and no C
 | Trade-off | Consequence |
 | --- | --- |
 | Dynamic Library route via 404 fallback | Works without a build step; GitHub Pages returns HTTP 404 and crawlers skip it. |
-| Catalog fetches all JSON | Zero index duplication and instant local search; 2,481 requests and ~18.0 MB on first load. |
+| Catalog fetches all JSON | Zero index duplication and instant local search; 2,617 requests and ~18.8 MB on first load. |
 | No build step | Simple contribution model; no place to generate a compact index, sitemap or hashed assets. |
 | Google Fonts | Consistent typography with no font files in the repo; external request and CDN dependency. |
 | No persistence | Strong privacy default; no resume/progress experience yet. |
@@ -622,7 +622,7 @@ P11 added 79 entries across 15 robotics tags (foundations, middleware/ROS 2, sim
 
 ### 4.16 Sciences & Instrumentation expansion (Library Expansion P12)
 
-Library Expansion P12 added 104 entries (78 resources and 26 components) across 11 canonical tags under the `science` umbrella: physics-experimental (9), chemistry-analytical (10), materials-characterization (10), scientific-instrumentation (9), metrology-calibration (10), research-facilities (9), instrumentation-software (10), scientific-sensors (8), scientific-imaging-spectroscopy (9), scientific-data-formats (9) and environmental-geophysical-instrumentation (11). No schema, category, type, status, component_type, validator, renderer or Tracks changes were made. The 26 new components reuse existing component types (`scientific_library`, `instrument_control_library`, `scientific_data_format_library`), leaving the component_type vocabulary at 117 values. Thirty-four existing anchors were enriched with `science`/P12 tags and related links; P12 adds 386 outgoing relations to new entries plus 73 anchor relations (navigable relations 12,511→12,970; 11 descriptive-only), and the reverse index now indexes 2,545 targets. Unresolved legacy references remain 403 pairs/385 IDs with zero new P12 unresolved targets. Sources add 255 official source entries (7,414 total; every new entry has 2–3 distinct official sources, licence and platform metadata). The residual 403/connection-error official URLs and source repairs are documented in AUDIT.md/PROJECT_STATUS.md/TEST_PLAN.md. **Roadmap update (post-P12):** the earlier post-P12 sequencing was superseded by the approved P13 Static Web Platform Engineering & Quality expansion (completed; see §4.17) and P14 Research & Technical Documentation / P15 Advanced Software Development & Infrastructure as the next proposed Library expansions; technical refactor remains deferred/not started.
+Library Expansion P12 added 104 entries (78 resources and 26 components) across 11 canonical tags under the `science` umbrella: physics-experimental (9), chemistry-analytical (10), materials-characterization (10), scientific-instrumentation (9), metrology-calibration (10), research-facilities (9), instrumentation-software (10), scientific-sensors (8), scientific-imaging-spectroscopy (9), scientific-data-formats (9) and environmental-geophysical-instrumentation (11). No schema, category, type, status, component_type, validator, renderer or Tracks changes were made. The 26 new components reuse existing component types (`scientific_library`, `instrument_control_library`, `scientific_data_format_library`), leaving the component_type vocabulary at 117 values. Thirty-four existing anchors were enriched with `science`/P12 tags and related links; P12 adds 386 outgoing relations to new entries plus 73 anchor relations (navigable relations 12,511→12,970; 11 descriptive-only), and the reverse index now indexes 2,545 targets. Unresolved legacy references remain 403 pairs/385 IDs with zero new P12 unresolved targets. Sources add 255 official source entries (7,414 total; every new entry has 2–3 distinct official sources, licence and platform metadata). The residual 403/connection-error official URLs and source repairs are documented in AUDIT.md/PROJECT_STATUS.md/TEST_PLAN.md. **Roadmap update (post-P12):** the earlier post-P12 sequencing was superseded by the approved P13 Static Web Platform Engineering & Quality expansion (completed; see §4.17) and P14 Research & Technical Documentation / P15 Advanced Software Development & Infrastructure as the next roadmap sequence (P14 subsequently completed; P15 remains proposed); technical refactor remains deferred/not started.
 
 
 ### 4.17 Static Web Platform Engineering & Quality expansion (Library Expansion P13)
@@ -641,5 +641,36 @@ component types for genuine JS libraries (`sanitization_library`, `web_performan
 (473 from new entries +312 enrichment), with zero new unresolved targets; unresolved legacy refs
 remain 403 pairs/385 IDs. The earlier backend-oriented strategic proposal was withdrawn/not
 approved; VERN remains fully static and no backend/database/account/API/runtime dependency was
-introduced. Next proposed expansions are P14 Research & Technical Documentation and P15 Advanced
-Software Development & Infrastructure; technical refactor remains deferred and not started.
+introduced. P14 Research & Technical Documentation was subsequently completed (see §4.18) and
+P15 Advanced Software Development & Infrastructure remains the next proposed expansion; technical
+refactor remains deferred and not started.
+
+
+### 4.18 Research & Technical Documentation expansion (Library Expansion P14)
+
+P14 added **136 durable resources** (136 entries, 0 new components) across standards organizations
+and open-source foundations (26), official technical documentation ecosystems (25), research
+institutions and laboratories (15), research/scholarly knowledge infrastructures (18),
+documentation and knowledge-management tools (23), educational platforms (15) and technical
+editorial platforms (14). The Library now has **2,617 entries** (2,354 resources, 263 components),
+2,624 JSON files, 3,239 unique tags (18,110 tag instances), 7,848 source entries (7,691 unique
+URLs), 14,765 navigable relations (+11 descriptive-only), 2,765 reverse-index targets and 121
+component_type values. No schema, category, type, status or component_type changes were made; the
+renderer, Tracks engine, validators, static architecture and generated-shell contract are unchanged.
+Taxonomy additions were one umbrella tag `research-documentation` and nine reusable domain tags
+(`technical-blog`, `research-institution`, `open-educational-resources`, `scholarly-communication`,
+`open-access`, `documentation-tooling`, `knowledge-management`, `software-engineering`, `systems`);
+other tags reuse the existing controlled vocabulary. P14 enriched 157 existing anchors and added
+1,010 navigable relations (748 from new entries +262 enrichment), with zero new unresolved targets;
+legacy unresolved refs remain 403 pairs/385 IDs, warnings remain 44 and pre-existing missing
+licence/platform counts remain 71/87. New entries have 272 official source entries (271 unique URLs
+plus one shared source) and 2 distinct sources each. The source sweep returned 253 HTTP 200, 3 HTTP
+202 challenge responses (IEC and IEEE), 14 HTTP 403 bot-protected endpoints (ISO, ANSI, MITRE, Alan
+Turing Institute, OpenLearn, ACM/Queue/CACM and Netflix Tech Blog) and 1 HTTP 429 rate-limited ROR
+homepage, with no 404s or connection errors; alternate official ROR documentation URLs were verified
+200. Automated status checks and UA fallbacks are not manual browser validation, which remains
+**NOT TESTED**. VERN remains fully static; no backend, database, accounts/auth, remote API,
+analytics/tracking or runtime dependency was introduced. **P15 — Advanced Software Development &
+Infrastructure** (compilers, toolchains, build systems, distributed systems, storage systems,
+filesystems, OS internals, formal methods and advanced software engineering) is the next proposed
+expansion; technical refactor remains deferred and not started.

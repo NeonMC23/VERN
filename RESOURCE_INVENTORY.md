@@ -1,6 +1,6 @@
 # VΞRN — Resource Inventory
 
-**Snapshot:** 2026-12-18, `main` after Library Expansion P13 — Static Web Platform Engineering & Quality.
+**Snapshot:** 2026-12-18, `main` after Library Expansion P14 — Research & Technical Documentation.
 
 This is an inventory of what can be reused. Before proposing a new dependency, asset or content
 format, check whether an equivalent already exists here.
@@ -13,46 +13,46 @@ format, check whether an equivalent already exists here.
 
 | Measure | Value |
 | --- | --- |
-| Catalogued entries | 2,481 (2,218 resources + 263 components) |
-| JSON files in `data/library/` | 2,488 (2,481 catalogued + 6 test fixtures + generated `_relations.json`) |
-| Total size | ~18.0 MB of catalogued JSON |
+| Catalogued entries | 2,617 (2,354 resources + 263 components) |
+| JSON files in `data/library/` | 2,624 (2,617 catalogued + 6 test fixtures + generated `_relations.json`) |
+| Total size | ~18.8 MB of catalogued JSON |
 | Average sections per entry | 13.1 (max 25) |
-| Average sources per entry | 3.1 (none has zero) |
+| Average sources per entry | 3.0 (none has zero) |
 | Verified date range | 2026-09-19 → 2026-12-18 |
-| Entries with a category | 2,481 / 2,481 |
-| Entries with all required fields | 2,481 / 2,481 |
-| Licences recorded | 2,410 / 2,481 |
-| Platforms recorded | 2,394 / 2,481 |
+| Entries with a category | 2,617 / 2,617 |
+| Entries with all required fields | 2,617 / 2,617 |
+| Licences recorded | 2,546 / 2,617 |
+| Platforms recorded | 2,530 / 2,617 |
 
 **By catalog category**
 
 | Category | Count |
 | --- | --- |
-| Application | 1,439 |
-| Web Service | 184 |
+| Application | 1,458 |
+| Website | 312 |
 | Component | 263 |
+| Web Service | 194 |
+| Standard | 190 |
 | Operating System | 114 |
-| Website | 207 |
-| Standard | 188 |
 | Extension | 28 |
-| Browser | 24 |
 | Web Tool | 25 |
+| Browser | 24 |
 | Web Technology | 9 |
 
 **By technical type**
 
 | Type | Count |
 | --- | --- |
-| application | 1,446 |
-| service | 190 |
-| operating_system | 113 |
+| application | 1,465 |
+| website | 308 |
 | component | 263 |
-| website | 203 |
-| standard | 152 |
+| service | 200 |
+| standard | 153 |
+| operating_system | 113 |
+| framework | 35 |
 | browser_extension | 28 |
 | browser | 24 |
 | protocol | 17 |
-| framework | 34 |
 | project | 6 |
 | technology | 5 |
 
@@ -67,28 +67,28 @@ larger). P3 added `protocol_sdk`; P4 added 7 kinds; P5 added 13 kinds; P6 added 
 `biomedical_simulation_framework`, `cheminformatics_library`, `epidemiology_library`,
 `instrument_control_library`, `lab_automation_library`, `mass_spectrometry_library`,
 `medical_imaging_ai_library`, `medical_imaging_ai_model`, `medical_imaging_library`,
-`neuroimaging_library`, `single_cell_library`); P10 added 4 kinds (`nat_traversal_server`, `network_operating_system`, `sip_proxy`, `telephony_platform`). P12 added 26 components reusing existing kinds (`scientific_library`, `instrument_control_library`, `scientific_data_format_library`). P13 added 7 components reusing `font_library` (Fontsource) and `testing_library` (@axe-core/playwright) and adding 4 precise kinds: `sanitization_library` (DOMPurify), `web_performance_library` (web-vitals), `image_optimization_library` (Sharp) and `schema_validation_library` (Ajv, Zod), taking the vocabulary from 117 to 121 values.
+`neuroimaging_library`, `single_cell_library`); P10 added 4 kinds (`nat_traversal_server`, `network_operating_system`, `sip_proxy`, `telephony_platform`). P12 added 26 components reusing existing kinds (`scientific_library`, `instrument_control_library`, `scientific_data_format_library`). P13 added 7 components reusing `font_library` (Fontsource) and `testing_library` (@axe-core/playwright) and adding 4 precise kinds: `sanitization_library` (DOMPurify), `web_performance_library` (web-vitals), `image_optimization_library` (Sharp) and `schema_validation_library` (Ajv, Zod), taking the vocabulary from 117 to 121 values. P14 added no components or component_type values.
 
-**Status values:** `active` 2,445, `discontinued` 20, `experimental` 5, `maintained` 11.
+**Status values:** `active` 2,581, `discontinued` 20, `experimental` 5, `maintained` 11.
 Discontinued entries include P8 BioSPPy, P7 Apache MXNet and Demucs, P5 Autodesk EAGLE, Mbed OS and
 gEDA, P3 historical/retired products (Flowise, Neptune.ai, Amundsen, Papers with Code, TorchServe),
 P2 Highlight.io and P1 tools plus pre-existing entries. Experimental entries include P4 Olive, P3
 PowerInfer and P2 Ladybird/Servo/LibWeb; maintained entries include P6 GRASSMARLIN plus P5 Qucs,
 Orocos, gvSIG Desktop and SAGA GIS, P4 Peek, Luigi, Apache Hadoop, Adobe XD, tota11y and Gogs.
 
-**Most common section keys:** `introduction` (2,481), `verdict` (2,435), `what_is_it` (2,421),
-`who_is_it_for`/`who_is_it_not_for` (2,418 each), `advantages`/`disadvantages` (2,372 each),
-`how_it_works` (2,276), `key_capabilities`/`ecosystem_and_integrations`/`compatibility_and_platforms`/
-`licensing_and_business_model`/`privacy_and_control` (2,212 each), with legacy editorial sections
+**Most common section keys:** `introduction` (2,617), `verdict` (2,571), `what_is_it` (2,557),
+`who_is_it_for`/`who_is_it_not_for` (2,554 each), `advantages`/`disadvantages` (2,508 each),
+`how_it_works` (2,412), `key_capabilities`/`ecosystem_and_integrations`/`compatibility_and_platforms`/
+`licensing_and_business_model`/`privacy_and_control` (2,348 each), with legacy editorial sections
 retained across the original corpus.
 
-**Reference graph:** 14,408 component/relation references: 642 `components` entries, 13,755 navigable
+**Reference graph:** 15,418 component/relation references: 642 `components` entries, 14,765 navigable
 `relations` entries and 11 descriptive-only relations without an ID. 403 pairs target 385 undocumented
-IDs; P12 and P13 introduced zero unresolved targets. The curated 263 components cover the reusable core;
+IDs; P12, P13 and P14 introduced zero unresolved targets. The curated 263 components cover the reusable core;
 vendor-specific one-off names remain inert rather than becoming stubs.
 
 **Reverse index:** `data/library/_relations.json` is generated from canonical relationships and
-currently indexes 2,624 targets for component backlinks. It is not hand-edited.
+currently indexes 2,765 targets for component backlinks. It is not hand-edited.
 
 **Legacy data conventions:** 37 `relations` entries use the historical `type` key instead of the
 canonical `relation` key. The 11 relations without an ID remain descriptive-only and non-navigable
@@ -616,8 +616,8 @@ classified the then 2,406 entries as A 15 / B 355 / C 354 / D 812 / E 870 for Nu
 engineering context. Its backend/identity-oriented P13–P16 roadmap proposal was **not approved and
 was withdrawn**; it is retained only as historical context in `AUDIT.md`. VERN remains a fully
 static application, and no backend/database/account/auth architecture or resource expansion is part
-of the roadmap. The approved P13 static-web expansion below supersedes that proposal; P14 and P15
-are the next proposed expansions.
+of the roadmap. The completed P13 and P14 expansions below supersede that proposal; P15 is the next
+proposed expansion.
 
 ### 1.1.14 Static Web Platform Engineering & Quality catalogue (Library Expansion P13)
 
@@ -669,6 +669,60 @@ Technical Documentation** (useful websites/blogs/documentation platforms/standar
 resource infrastructures; no individual articles/publications) and **P15 Advanced Software
 Development & Infrastructure** (compilers/toolchains/build/distributed/storage/filesystems/OS
 internals/formal methods); broad Mathematics & Scientific Computing is withdrawn/not reintroduced;
+technical refactor remains deferred/not started. **Historical P13 record; superseded by the completed P14 expansion (§1.1.15 and `ROADMAP.md` §2.7.4).**
+
+### 1.1.15 Research & Technical Documentation catalogue (Library Expansion P14)
+
+P14 added **136 new durable resources** (136 entries, 0 new components) while preserving the
+resource-not-publication rule: every entry catalogues an organization, portal, platform,
+institution, infrastructure, tool or editorial publication as a whole, not an individual article,
+paper, post, book, tutorial, video or talk. The Library now has **2,617 entries** (2,354 resources,
+263 components), 2,624 JSON files, 3,239 unique tags (18,110 tag instances), 7,848 source entries
+(7,691 unique URLs), **14,765 navigable relations** (+11 descriptive-only), **2,765 reverse-index
+targets** and **403 unresolved legacy pairs/385 IDs**. All 136 new entries are active; categories:
+Website (105), Application (19), Web Service (10), Standard (2); types: website (105), application
+(19), service (10), standard (1), framework (1).
+
+| P14 resource group | New entries | Representative resources |
+| --- | ---: | --- |
+| Standards organizations & open-source foundations | 26 | ISO, IEC, IEEE SA, ANSI, Ecma International, OASIS Open, Unicode Consortium, OGC, Khronos Group, PCI-SIG, USB-IF, JEDEC, SAE International, FIDO Alliance, OpenID Foundation, OSI, Linux Foundation, Apache, Eclipse, OpenJS, CNCF, FSF, PSF, Rust Foundation, CVE Program, SPDX |
+| Official technical documentation ecosystems | 25 | TypeScript, Node.js, PHP, Ruby, PostgreSQL, SQLite, Redis, nginx, Git, Linux Kernel, GNU Manuals, Debian, freedesktop.org, Swift, Kotlin, Julia, R, Docker, Kubernetes, GitHub, Firefox Source Docs, Chromium, Cloudflare, GitLab, Deno |
+| Research institutions & laboratories | 15 | MIT CSAIL, Berkeley AI Research, Microsoft Research, Google Research, Google DeepMind, OpenAI Research, Allen Institute for AI, MITRE, CMU SEI, Inria, Max Planck Institute for Informatics, IBM Research, Nokia Bell Labs, Alan Turing Institute, Mila |
+| Research & scholarly knowledge infrastructures | 18 | OpenAlex, Crossref, DataCite, ORCID, ROR, DOAJ, CORE, BASE, OpenAIRE, FAIRsharing, re3data, PubMed, bioRxiv, Software Heritage, Wikidata, NASA NTRS, OSTI, CORDIS |
+| Documentation & knowledge-management tools | 23 | Mermaid, PlantUML, Graphviz, Vale, Antora, Asciidoctor, Docutils, MyST Markdown, JSDoc, Redoc, DITA-OT, Diátaxis, Write the Docs, The Good Docs Project, MediaWiki, BookStack, Wiki.js, Zotero, JabRef, Zettlr, Logseq, TiddlyWiki, Binder |
+| Educational platforms | 15 | MIT OpenCourseWare, CS50, edX, Khan Academy, OpenLearn, OpenStax, LibreTexts, The Carpentries, Real Python, Cisco Networking Academy, TryHackMe, CyLab Security Academy, OverTheWire, Nand2Tetris, OSSU |
+| Technical editorial platforms | 14 | Cloudflare Blog, Netflix Technology Blog, Uber Engineering Blog, GitHub Engineering Blog, Stripe Engineering Blog, Meta Engineering Blog, Mozilla Hacks, WebKit Blog, Trail of Bits Blog, PortSwigger Research, LWN.net, ACM Queue, CACM, IEEE Spectrum |
+
+**Enrichment and relationships:** 157 existing entries were enriched with the `research-documentation`
+umbrella and meaningful relationships; 156 gained new explicit forward links. P14 new entries add
+**748** outgoing relations and enrichment adds **262**; navigable relations rose 13,755→14,765 and
+the reverse index 2,624→2,765 targets. Links connect standards bodies to governed standards,
+documentation portals to technologies, institutions to outputs, scholarly infrastructures to
+repositories/identifiers, educational platforms to subjects, editorial platforms to domains and
+documentation tools to formats/workflows. Zero new unresolved targets.
+
+**Taxonomy:** no new categories, types, statuses or component types. Reused existing tags plus one
+umbrella tag `research-documentation` and nine reusable domain tags (`technical-blog`,
+`research-institution`, `open-educational-resources`, `scholarly-communication`, `open-access`,
+`documentation-tooling`, `knowledge-management`, `software-engineering`, `systems`); other descriptive
+needs were normalized onto the existing tag vocabulary. Library totals: 3,239 unique tags (18,110
+tag instances), 10 categories, 12 types, 5 statuses (4 used) and 121 component_type values.
+
+**Sources/validation:** 272 new source entries (2 distinct official HTTPS sources for every new
+entry; 271 unique URLs because `acm.org` is shared by ACM Queue and CACM). New-source sweep: 253 HTTP
+200, 3 HTTP 202 challenge responses (IEC ×2, IEEE), 14 HTTP 403 bot-protected endpoints (ISO ×2,
+ANSI ×2, MITRE ×2, Alan Turing Institute ×2, OpenLearn ×2, Netflix Technology Blog, ACM Queue, CACM,
+`acm.org`), and 1 HTTP 429 rate-limited `ror.org`; some endpoints resolved via curl UA fallback and
+alternate official ROR documentation URLs returned 200; no 404s or connection errors were observed.
+HTTP status and UA fallback are not full content verification; manual browser validation remains
+**NOT TESTED**. CyLab Security Academy reflects the official picoCTF→CyLab rebrand. `validate-library.py`
+exit 0 (2,617 entries, 263 components, 0 errors, 44 warnings, 403/385 unresolved unchanged, 0 duplicate
+names), reverse index 2,765 targets, `validate-tracks.py` exit 0, scripts unchanged, reproducible
+2,617-entry shells, language guard `CONFORME` 2,617/2,617, syntax and `git diff --check` clean. No
+backend/database/account/auth/remote-API/tracking/runtime dependency was added. **Next proposed
+expansion: P15 Advanced Software Development & Infrastructure** (compilers, toolchains, build
+systems, distributed systems, storage systems, filesystems, OS internals, formal methods and
+advanced software engineering); broad Mathematics & Scientific Computing remains withdrawn and the
 technical refactor remains deferred/not started.
 
 ### 1.2 Tracks content
@@ -949,22 +1003,23 @@ These are citations, not runtime dependencies. No link-rot check is currently au
 1. **Learning content**, not rendering capability, remains the largest gap: Digital Fundamentals,
    Programming Foundations, Operating Systems & Linux, Computer Networking and Cloud & Infrastructure
    are complete (52 lessons), but eight curriculum Tracks are planned.
-2. **Library coverage gaps after P13** are the remaining proposed expansions: **P14 Research &
-   Technical Documentation** (useful websites, blogs, documentation platforms, standards
-   organizations and resource infrastructures; no direct entries for individual articles,
-   publications or isolated blog posts) and **P15 Advanced Software Development & Infrastructure**
-   (compilers, toolchains, build systems, distributed systems, storage, filesystems, OS internals
-   and formal methods), both awaiting approval/not started. Within P13, manual browser/assistive-
-   technology validation remains untested; framework/CMS/backend/account expansion is intentionally
-   out of scope for VERN's static architecture. Legacy Library debt remains documented below and
-   is not hidden or bulk-deleted.
+2. **Library coverage gaps after P14** are the remaining proposed expansion: **P15 — Advanced
+   Software Development & Infrastructure** (compilers, toolchains, build systems, distributed
+   systems, storage systems, filesystems, OS internals, formal methods and advanced software
+   engineering), awaiting approval/not started. P14 completed the durable-resource coverage for
+   standards organizations, official documentation, research institutions/infrastructures,
+   educational platforms, editorial platforms and documentation/knowledge tools without adding
+   individual articles, papers or posts. Manual browser/assistive-technology validation for P14
+   and P13 remains untested; backend/account expansion is intentionally out of scope for VERN's
+   static architecture. Legacy Library debt remains documented below and is not hidden or
+   bulk-deleted.
 3. **Exercises** appear across all five public Tracks (312 total: 17 in Digital Fundamentals, 65 in
    Programming Foundations, 76 in Operating Systems & Linux, 79 in Computer Networking and 75 in Cloud
    & Infrastructure); the widget laboratory remains development-only.
 4. **Media** is one SVG diagram in the hidden laboratory; most lessons use text, tables and code but
    no custom diagrams.
 5. **No progress model** or exported state format exists.
-6. **No compact catalog index** exists; the catalog fetches all 2,481 resource documents.
+6. **No compact catalog index** exists; the catalog fetches all 2,617 resource documents.
 7. **No repository license or formal contribution guide** exists yet.
 8. **385 undocumented reference targets** (403 reference pairs) remain in the Library graph (down from
    631 before the component curation), both a gap and a backlog.
