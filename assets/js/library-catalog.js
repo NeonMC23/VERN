@@ -2155,7 +2155,28 @@ var LIBRARY_RESOURCES = [
   "chipsec",
   "opentitan",
   "trusted-firmware-a",
-  "tpm2-tools"
+  "tpm2-tools",
+  "ietf",
+  "iana",
+  "icann",
+  "ripe-ncc",
+  "arin",
+  "apnic",
+  "lacnic",
+  "afrinic",
+  "itu",
+  "3gpp",
+  "etsi",
+  "ieee-802",
+  "gsma",
+  "o-ran-alliance",
+  "wifi-alliance",
+  "bluetooth-sig",
+  "lora-alliance",
+  "mef",
+  "broadband-forum",
+  "tm-forum",
+  "ccsds"
 ];
 
 (function () {
