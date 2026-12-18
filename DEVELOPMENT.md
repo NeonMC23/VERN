@@ -240,6 +240,45 @@ Source URLs use official documentation/repositories (at least two distinct sourc
 dead/unreachable links were replaced with verified official alternatives, renamed projects were
 updated and remaining bot-protected or unreachable sources are documented as caveats.
 
+### Life sciences, healthcare and laboratory informatics conventions (Library Expansion P8)
+
+Library Expansion P8 added 177 new entries and enriched 42 pre-P8 entries with tags and
+relationships rather than duplicating them; the catalogue grew from 1,849 to 2,026 entries (1,801
+resources, 225 components). P8 made **no new category, type, status, schema or validator changes**:
+existing functional categories/types cover biomedical resources, with `Standard` for biological/
+healthcare formats, DICOM/HL7/terminology/data models, `Component` for bioinformatics/clinical
+libraries, model families and toolkits, and `Application`/`Website` for tools, EHR/LIMS platforms,
+registries, datasets and repositories. Thirteen new `component_type` values describe specialized
+libraries/models/platforms (`bioinformatics_library`, `biomedical_signal_library`,
+`biomedical_simulation_framework`, `cheminformatics_library`, `epidemiology_library`,
+`instrument_control_library`, `lab_automation_library`, `mass_spectrometry_library`,
+`medical_imaging_ai_library`, `medical_imaging_ai_model`, `medical_imaging_library`,
+`neuroimaging_library`, `single_cell_library`).
+
+P8 entries carry `life-science` and/or `healthcare` umbrella tags plus one or more canonical tags
+(existing anchors were also enriched with relevant tags):
+
+`bioinformatics-genomics`, `biological-databases`, `lab-informatics`, `medical-imaging`,
+`clinical-interoperability`, `healthcare-information-systems`, `public-health-epidemiology`,
+`biomedical-engineering`, `life-science-datasets`, `clinical-research-evidence`,
+`laboratory-automation`, `scientific-formats`.
+
+Subject-domain categories such as `Biology`, `Medicine`, `Healthcare`, `Genomics` or `Imaging`, new
+types such as `dataset`/`registry`/`terminology`, and new statuses were rejected for the same
+functional-axis/backward-compatibility reasons as P4–P7. Model/clinical/standards distinctions live in
+category/type, `component_type`, tags, content and relationships; existing `related`/`alternative`
+relationships were used without adding new relationship types. P8 distinguishes research software from
+clinically validated/medical-device software and makes no unsupported regulatory/clinical-validation
+claims; medical/clinical software entries include educational-only caveats and do not process patient
+data. Dataset entries document provenance, maintainer, access conditions, licences/attribution,
+controlled-access/privacy/consent and citation requirements; public accessibility is never treated as
+unrestricted reuse. Standards/terminology entries record the responsible organization and licensing/
+IP terms (e.g., NEMA DICOM, HL7, SNOMED International, Regenstrief LOINC, WHO, NLM, openEHR, OHDSI,
+IHE). Sources use official project documentation/repositories, government/health agencies, standards
+organizations and research databases (at least two distinct sources per new entry); bot-protected
+official pages are retained only with documented verification caveats and accessible alternatives are
+preferred when available.
+
 ### Section headings (`SECTION_TITLES`)
 
 `content` keys are structural: they are quoted by the audits under `research/verify/` and the
@@ -583,13 +622,13 @@ not part of what a visitor sees, so they are not scanned. Nothing is written: th
 input file it reads before and after, and reports a mismatch instead of staying quiet.
 
 ```bash
-node scripts/check-language.js                    # 1,849 catalogued entries, no options needed
+node scripts/check-language.js                    # 2,026 catalogued entries, no options needed
 node scripts/check-language.js --titles           # also the section-label register
 node scripts/check-language.js --only debian      # one resource
 node scripts/check-language.js --help             # options and documented limits
 ```
 
-The current expected result is `CONFORME` with 1,849/1,849 entries rendered. The count grows when an
+The current expected result is `CONFORME` with 2,026/2,026 entries rendered. The count grows when an
 entry is added to `LIBRARY_RESOURCES`.
 
 | State | Exit code | Meaning |

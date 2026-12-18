@@ -1,6 +1,6 @@
 # VΞRN — Resource Inventory
 
-**Snapshot:** 2026-12-17, `main` after Library Expansion P7 (Artificial Intelligence & Intelligent Systems).
+**Snapshot:** 2026-12-18, `main` after Library Expansion P8 (Life Sciences, Healthcare & Laboratory Informatics).
 
 This is an inventory of what can be reused. Before proposing a new dependency, asset or content
 format, check whether an equivalent already exists here.
@@ -13,27 +13,27 @@ format, check whether an equivalent already exists here.
 
 | Measure | Value |
 | --- | --- |
-| Catalogued entries | 1,849 (1,657 resources + 192 components) |
-| JSON files in `data/library/` | 1,856 (1,849 catalogued + 6 test fixtures + generated `_relations.json`) |
-| Total size | ~13.8 MB of catalogued JSON |
+| Catalogued entries | 2,026 (1,801 resources + 225 components) |
+| JSON files in `data/library/` | 2,033 (2,026 catalogued + 6 test fixtures + generated `_relations.json`) |
+| Total size | ~15.0 MB of catalogued JSON |
 | Average sections per entry | 13.1 (max 25) |
-| Average sources per entry | 3.3 (none has zero) |
-| Verified date range | 2026-09-19 → 2026-12-17 |
-| Entries with a category | 1,849 / 1,849 |
-| Entries with all required fields | 1,849 / 1,849 |
-| Licences recorded | 1,778 / 1,849 |
-| Platforms recorded | 1,762 / 1,849 |
+| Average sources per entry | 3.2 (none has zero) |
+| Verified date range | 2026-09-19 → 2026-12-18 |
+| Entries with a category | 2,026 / 2,026 |
+| Entries with all required fields | 2,026 / 2,026 |
+| Licences recorded | 1,955 / 2,026 |
+| Platforms recorded | 1,939 / 2,026 |
 
 **By catalog category**
 
 | Category | Count |
 | --- | --- |
-| Application | 1,130 |
+| Application | 1,206 |
 | Web Service | 181 |
-| Component | 192 |
+| Component | 225 |
 | Operating System | 114 |
-| Website | 88 |
-| Standard | 67 |
+| Website | 130 |
+| Standard | 93 |
 | Extension | 28 |
 | Browser | 24 |
 | Web Tool | 21 |
@@ -43,49 +43,50 @@ format, check whether an equivalent already exists here.
 
 | Type | Count |
 | --- | --- |
-| application | 1,134 |
+| application | 1,210 |
 | service | 186 |
 | operating_system | 113 |
-| component | 192 |
-| website | 84 |
-| standard | 52 |
+| component | 225 |
+| website | 126 |
+| standard | 78 |
 | browser_extension | 28 |
 | browser | 24 |
 | protocol | 14 |
 | framework | 16 |
 | project | 6 |
 
-**Component kinds:** 192 components across 100 `component_type` values. Largest kinds are
+**Component kinds:** 225 components across 113 `component_type` values. Largest kinds are
 `foundation_model_family` (12), `runtime` (11), `geospatial_library` (9), `mapping_library` (6),
 `package_manager` (5), `interpreter` (5), `init_system`/`desktop_environment`/`browser_engine`/
 `numerical_library` (4 each), plus `javascript_engine`/`compiler_toolchain`/`toolchain`/
-`protocol_stack`/`pdk` (3 each), 20 two-entry kinds and 61 single-entry kinds. P3 added
-`protocol_sdk`; P4 added 7 kinds; P5 added 13 kinds; P6 added 15 kinds; P7 added 15 kinds
-(`audio_model_family`, `deep_learning_framework`, `edge_ai_platform`, `edge_inference_runtime`,
-`embedded_kernel_library`, `foundation_model_family`, `gpu_computing_api`, `gpu_computing_toolkit`,
-`inference_kernel_library`, `media_io_library`, `model_conversion_library`,
-`model_optimization_library`, `tensor_library`, `video_model_family`, `vision_model_family`).
+`protocol_stack`/`pdk` (3 each), 20 two-entry kinds and 74 single-entry kinds (with the remainder
+larger). P3 added `protocol_sdk`; P4 added 7 kinds; P5 added 13 kinds; P6 added 15 kinds; P7 added
+15 kinds; P8 added 13 kinds (`bioinformatics_library`, `biomedical_signal_library`,
+`biomedical_simulation_framework`, `cheminformatics_library`, `epidemiology_library`,
+`instrument_control_library`, `lab_automation_library`, `mass_spectrometry_library`,
+`medical_imaging_ai_library`, `medical_imaging_ai_model`, `medical_imaging_library`,
+`neuroimaging_library`, `single_cell_library`).
 
-**Status values:** `active` 1,815, `discontinued` 18, `experimental` 5, `maintained` 11.
-Discontinued entries include P7 Apache MXNet and Demucs, P5 Autodesk EAGLE, Mbed OS and gEDA, P3
-historical/retired products (Flowise, Neptune.ai, Amundsen, Papers with Code, TorchServe), P2
-Highlight.io and P1 tools plus pre-existing entries. Experimental entries include P4 Olive, P3
+**Status values:** `active` 1,991, `discontinued` 19, `experimental` 5, `maintained` 11.
+Discontinued entries include P8 BioSPPy, P7 Apache MXNet and Demucs, P5 Autodesk EAGLE, Mbed OS and
+gEDA, P3 historical/retired products (Flowise, Neptune.ai, Amundsen, Papers with Code, TorchServe),
+P2 Highlight.io and P1 tools plus pre-existing entries. Experimental entries include P4 Olive, P3
 PowerInfer and P2 Ladybird/Servo/LibWeb; maintained entries include P6 GRASSMARLIN plus P5 Qucs,
 Orocos, gvSIG Desktop and SAGA GIS, P4 Peek, Luigi, Apache Hadoop, Adobe XD, tota11y and Gogs.
 
-**Most common section keys:** `introduction` (1,849), `verdict` (1,803), `what_is_it` (1,789),
-`who_is_it_for`/`who_is_it_not_for` (1,786 each), `advantages`/`disadvantages` (1,740 each),
-`how_it_works` (1,644), `key_capabilities`/`ecosystem_and_integrations`/`compatibility_and_platforms`/
-`licensing_and_business_model` (1,580 each), with legacy editorial sections retained across the
+**Most common section keys:** `introduction` (2,026), `verdict` (1,980), `what_is_it` (1,966),
+`who_is_it_for`/`who_is_it_not_for` (1,963 each), `advantages`/`disadvantages` (1,917 each),
+`how_it_works` (1,821), `key_capabilities`/`ecosystem_and_integrations`/`compatibility_and_platforms`/
+`licensing_and_business_model` (1,757 each), with legacy editorial sections retained across the
 original corpus.
 
-**Reference graph:** 11,373 component/relation references: 642 `components` entries, 10,720 navigable
-`relations` entries and 11 descriptive-only relations without an ID. 10,958 resolve to a catalogued
-entry; 404 target 386 undocumented IDs. The curated 192 components cover the reusable core;
+**Reference graph:** 12,325 component/relation references: 642 `components` entries, 11,672 navigable
+`relations` entries and 11 descriptive-only relations without an ID. 11,910 resolve to a catalogued
+entry; 404 target 386 undocumented IDs. The curated 225 components cover the reusable core;
 vendor-specific one-off names remain inert rather than becoming stubs.
 
 **Reverse index:** `data/library/_relations.json` is generated from canonical relationships and
-currently indexes 2,088 targets for component backlinks. It is not hand-edited.
+currently indexes 2,257 targets for component backlinks. It is not hand-edited.
 
 **Legacy data conventions:** 37 `relations` entries use the historical `type` key instead of the
 canonical `relation` key. The 11 relations without an ID remain descriptive-only and non-navigable
@@ -490,6 +491,65 @@ research/non-commercial terms, Dolma ODC-BY upstream rights) and standards/gover
 public domain, ISO paywalled standards, OWASP CC-BY-SA, MITRE ATLAS data Apache-2.0, EU legislation).
 Apache MXNet and Demucs are marked discontinued/archived.
 
+### 1.1.8 Life Sciences, Healthcare & Laboratory Informatics catalogue (Library Expansion P8)
+
+Library Expansion P8 added **177 new entries** (144 resources and 33 components) across 12 canonical
+P8 tags, bringing the Library to **2,026 entries** (1,801 resources and 225 components). P8 entries
+map to existing functional categories/types: Application 76, Website 42, Component 33 and Standard
+26 (types: application 76, website 42, component 33, standard 26). Statuses are 176 active and 1
+discontinued (`biosppy`, archived). P8 made no category, type or status additions; umbrella tags
+`life-science` (125 entries) and `healthcare` (92 entries) identify research/life-science and clinical
+domains. Thirteen entries carry two canonical tags because formats/standards are also indexed under
+their domain (e.g., DICOM under medical imaging and scientific formats).
+
+| Domain / area | Canonical tag | New entries | Tagged entries |
+| --- | --- | ---: | ---: |
+| Bioinformatics, genomics, workflows and computational biology | `bioinformatics-genomics` | 42 | 48 |
+| Biological reference databases and portals | `biological-databases` | 19 | 19 |
+| LIMS, ELN and laboratory data management | `lab-informatics` | 10 | 10 |
+| Medical imaging, DICOM, PACS, pathology and imaging AI | `medical-imaging` | 15 | 20 |
+| Clinical interoperability standards, terminology and FHIR tools | `clinical-interoperability` | 15 | 16 |
+| EHR/EMR and health information systems | `healthcare-information-systems` | 4 | 4 |
+| Public health, epidemiology and health statistics | `public-health-epidemiology` | 15 | 16 |
+| Biomedical engineering, signals, biomechanics and neurotechnology | `biomedical-engineering` | 11 | 14 |
+| Life-science datasets, chemical/drug resources and repositories | `life-science-datasets` | 11 | 14 |
+| Clinical research, trial registries and evidence synthesis | `clinical-research-evidence` | 10 | 10 |
+| Laboratory automation, instrumentation and microscopy | `laboratory-automation` | 13 | 13 |
+| Biological/healthcare formats, standards and data models | `scientific-formats` | 25 | 25 |
+
+**Enrichment and relationships:** 42 pre-P8 entries were enriched without duplication—including
+Python, R, JupyterLab, pandas, NumPy, SciPy, MATLAB, PostgreSQL, FEBio, VTK, PyTorch, OpenCV, SAM and
+SAM2, Zenodo, Figshare and OSF—with P8 tags/umbrellas and **103** additional related links to existing
+resources. A further 35 deferred forward links were applied to P8 entries. P8 entries contribute
+**849** structured outgoing relations (518 `related`, 331 `alternative`), all targeting catalogued IDs.
+Navigable relations rose from 10,720 to **11,672** (plus 11 descriptive-only); the reverse index now
+indexes **2,257** targets. P8 introduced no unresolved references; legacy unresolved targets remain
+404 pairs/386 IDs.
+
+**Sources and URL verification:** P8 entries add **401** official sources (2.27 per new entry;
+**6,508** sources total; 3.2 average per entry). Every P8 entry has at least two distinct official
+sources plus licence and platform metadata. An initial sweep of 397 unique P8 URLs found dead links
+and connection failures; affected sources were repaired/replaced with verified official repositories,
+documentation or accessible alternate official pages. The final 397-URL sweep returned 384 HTTP 2xx
+responses and no 404/503/connection errors, with 13 bot-protected 403 pages (DrugBank ×2, LabArchives
+help, Rayyan help, Agilent OpenLab ×2, CDC home + Epi Info ×2, Cochrane Library ×2 and OECD Health
+Statistics ×2) remaining flagged for manual verification. Cochrane also has an accessible
+cochrane.org/evidence source; CDC has accessible data.cdc.gov.
+
+**Licensing, access and lifecycle findings:** P8 distinguishes open-source projects and libraries
+(Biopython BSD-style, Bioconductor package-specific, BSD/MIT/Apache/GPL/LGPL/AGPL/EPL licences) from
+proprietary/commercial or no-cost-restricted tools (Benchling, LabArchives, RSpace dual, DrugBank
+academic/commercial, REDCap consortium, Cochrane Library subscription, Covidence, Rayyan freemium,
+Aidbox, Firely dual, Agilent OpenLab, OpenClinica LGPL plus enterprise, RevMan free proprietary).
+Standards/terminologies have specific terms: DICOM/NEMA, HL7 v2/CDA versus CC0 FHIR core, SNOMED CT
+member/affiliate licence, LOINC licence, WHO ICD, NLM RxNorm/UMLS, openEHR CC BY-SA, OHDSI OMOP and
+IHE profiles. Data resources distinguish public access from unrestricted reuse and controlled-access
+human data (NCBI/SRA/GEO, GTEx, Human Cell Atlas, gnomAD, ClinVar, EBI/ArrayExpress-BioStudies,
+PhysioNet credentialed datasets, trial registries and per-dataset terms). Research tools are not
+presented as clinically validated devices; de-identification/privacy/consent and local validation are
+required. ArrayExpress is documented as integrated into EMBL-EBI BioStudies; BioSPPy is marked
+discontinued (archived).
+
 ### 1.2 Tracks content
 
 | Item | File | Size | Blocks | Notes |
@@ -768,24 +828,24 @@ These are citations, not runtime dependencies. No link-rot check is currently au
 1. **Learning content**, not rendering capability, remains the largest gap: Digital Fundamentals,
    Programming Foundations, Operating Systems & Linux, Computer Networking and Cloud & Infrastructure
    are complete (52 lessons), but eight curriculum Tracks are planned.
-2. **Library coverage gaps** now center on remaining AI gaps (additional frontier/multimodal model
-   families, vendor NPU/accelerator toolchains, large-scale distributed inference/agent operations,
-   formal assurance/certification and additional multilingual/domain datasets), advanced semiconductor
-   manufacturing/foundry/safety/PDK/IP ecosystems, utility-scale EMT/market/real-time SCADA/DCS/edge
-   devices, specialist geology/mining/geophysics/hydrogeology commercial suites, niche engineering
-   data repositories, regulatory/safety standards beyond public summaries and long-tail proprietary
-   tools. P7 now covers AI model families, agents/protocols, training/fine-tuning, inference/formats,
-   RAG, multimodal, edge acceleration, evaluation, security/governance, datasets and application
-   infrastructure; long-tail candidates intentionally omitted for lack of sufficient verification
-   sources should be added only with reliable official documentation. The agreed roadmap next turns to
-   P8 Life Sciences, Healthcare & Laboratory Informatics.
+2. **Library coverage gaps** now center on deeper multi-omics/proteomics/metabolomics, single-cell/
+   spatial and clinical-genomics interpretation workflows, prospective clinical/regulatory validation
+   for medical AI, controlled-access/rare-disease datasets, localisation and implementation evidence
+   for global-health/EHR platforms, vendor-specific automation protocols/GxP validation and more
+   healthcare terminology/format implementation guides. Other gaps remain in AI frontier/operations/
+   assurance, advanced semiconductor/foundry/energy/geology suites and long-tail proprietary tools.
+   P8 now covers bioinformatics workflows, biological databases, LIMS/ELN, medical imaging, clinical
+   interoperability/EHR, public health/epidemiology, biomedical engineering, life-science datasets,
+   clinical research, laboratory automation and bio/health formats; long-tail candidates intentionally
+   omitted for lack of sufficient verification sources should be added only with reliable official
+   documentation. The agreed roadmap next turns to P9 Cybersecurity & Information Security.
 3. **Exercises** appear across all five public Tracks (312 total: 17 in Digital Fundamentals, 65 in
    Programming Foundations, 76 in Operating Systems & Linux, 79 in Computer Networking and 75 in Cloud
    & Infrastructure); the widget laboratory remains development-only.
 4. **Media** is one SVG diagram in the hidden laboratory; most lessons use text, tables and code but
    no custom diagrams.
 5. **No progress model** or exported state format exists.
-6. **No compact catalog index** exists; the catalog fetches all 1,849 resource documents.
+6. **No compact catalog index** exists; the catalog fetches all 2,026 resource documents.
 7. **No repository license or formal contribution guide** exists yet.
 8. **386 undocumented reference targets** (404 reference pairs) remain in the Library graph (down from
    631 before the component curation), both a gap and a backlog.

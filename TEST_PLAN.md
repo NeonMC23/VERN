@@ -3,7 +3,7 @@
 **Purpose:** record the checks that matter for the public surface and the checks that still need a
 real browser session. This is not an automated test suite.
 
-**Last updated:** 2026-12-17 (Library Expansion P7 — Artificial Intelligence & Intelligent Systems)
+**Last updated:** 2026-12-18 (Library Expansion P8 — Life Sciences, Healthcare & Laboratory Informatics)
 
 ---
 
@@ -32,7 +32,7 @@ python3 scripts/build-pages.py
 git diff --check
 ```
 
-Expected current language-guard result: **1,849/1,849 entries rendered, 0 render errors, 0 detections,
+Expected current language-guard result: **2,026/2,026 entries rendered, 0 render errors, 0 detections,
 exit 0** (with 40/40 approved section labels under `--titles`). Expected library validation: **0
 errors**, 44 warnings (32 legacy HTTP source URLs, 11 descriptive-only relations and 1 aggregate
 warning for 404 unresolved reference pairs across 386 target IDs). `--strict-refs` intentionally
@@ -404,18 +404,37 @@ Manual checks still required are listed in §3.
 
 Manual checks still required are listed in §3.
 
+### Library Expansion P8 validation (2026-12-18)
+
+| Check | Result |
+| --- | --- |
+| Domain coverage | Pass — 177 new entries (144 resources, 33 components) across 12 canonical P8 tags: bioinformatics-genomics 42, biological-databases 19, lab-informatics 10, medical-imaging 15, clinical-interoperability 15, healthcare-information-systems 4, public-health-epidemiology 15, biomedical-engineering 11, life-science-datasets 11, clinical-research-evidence 10, laboratory-automation 13 and scientific-formats 25; 13 entries carry two canonical tags |
+| Schema and catalog integrity | Pass — 2,026 entries (1,801 resources, 225 components), 2,026 catalog IDs with no duplicates/missing/unlisted non-test files; 2,033 JSON files; 225 components across 113 component types; all 177 new entries have at least two distinct official sources, licence and platform metadata |
+| Taxonomy audit | Pass — no new categories, types or statuses; reused existing functional categories/types (Standard for formats/terminology/data models); 12 canonical P8 tags + `life-science`/`healthcare` umbrellas; 13 new component_type values; conventions documented in DEVELOPMENT.md |
+| Existing-entry enrichment | Pass — 42 pre-P8 entries enriched without duplication (Python, R, JupyterLab, pandas, NumPy, SciPy, MATLAB, PostgreSQL, FEBio, VTK, PyTorch, OpenCV, SAM/SAM2, Zenodo/Figshare/OSF and related anchors); 37 tag/umbrella assignments and 103 additional links to existing entries, plus 35 deferred forward links on P8 entries |
+| Structured relationships | Pass — 849 new P8 outgoing relations (518 related, 331 alternative) resolve to catalogued IDs; with 103 anchor links navigable relations rose 10,720→11,672 (plus 11 descriptive-only); reverse index regenerated with 2,257 targets and fresh; no new unresolved targets (404 pairs / 386 IDs unchanged) |
+| Sources and URLs | Pass — 401 new official sources (2.27 per new entry; 6,508 total; 3.2 avg per entry); initial 397-URL sweep repaired dead/connectivity sources; final 397-URL sweep returned 384 HTTP 2xx and no 404/503/connection errors, with 13 bot-protected 403 pages (DrugBank, LabArchives help, Rayyan help, Agilent OpenLab, CDC/Epi Info, Cochrane Library, OECD) flagged for manual verification |
+| Licensing and data access | Pass — open-source/proprietary/commercial distinctions (Benchling, LabArchives, RSpace, DrugBank, REDCap, Cochrane Library, Covidence, Rayyan, Aidbox, Firely, Agilent OpenLab, OpenClinica, RevMan), standard/terminology terms (DICOM, HL7/FHIR/v2/CDA, SNOMED CT, LOINC, ICD, RxNorm, openEHR, OMOP, IHE), controlled-access/public dataset distinctions and research-vs-clinical caveats documented; BioSPPy marked discontinued; ArrayExpress/BioStudies migration noted |
+| Library validation | Pass — `validate-library.py` exit 0: 2,026 entries, 225 components, 0 errors, 44 pre-existing warnings (32 legacy HTTP source URLs, 11 descriptive-only relations, 1 aggregate warning), 0 duplicate display names, 404 unresolved pairs / 386 IDs |
+| Language guard | Pass — `check-language.js --titles` exit 0: `CONFORME`, 2,026/2,026 rendered, 0 detections, 40 approved section labels |
+| Tracks regression | Pass — `validate-tracks.py` 0 errors / 0 warnings over 6 total / 5 public tracks and 52 public lessons; Tracks files unchanged |
+| Syntax and generated shells | Pass — all JS syntax checks and `py_compile` pass; `build-pages.py` reproduces the six generated shells byte-for-byte; `git diff --check` clean; dynamic counts updated to 2,026 |
+| Manual/browser coverage | Not run for the 2,026-row catalog or P8 entries; full browser interaction, visual, keyboard, console and loading-performance checks remain in §3 |
+
+Manual checks still required are listed in §3.
+
 ### Known visual-check limits
 
-The full 1,849-row catalog was **not** rendered in a real browser session after the P7 expansion. The
+The full 2,026-row catalog was **not** rendered in a real browser session after the P8 expansion. The
 pre-expansion 269-row baseline had its complete row markup and filter states serialized from the
 real renderer into static previews, and its search/filter/sort logic exercised against all 269
-documents in a Node DOM harness. The expanded 1,849-entry catalogue needs a fresh full-dataset
-browser/DOM harness pass, especially for the P7 AI tags, filter panel, tag scrolling,
-relationship/backlink cards for standards and components, licence/open-weight/dataset notes,
+documents in a Node DOM harness. The expanded 2,026-entry catalogue needs a fresh full-dataset
+browser/DOM harness pass, especially for the P8 life-science/healthcare tags, filter panel, tag
+scrolling, relationship/backlink cards for standards and components, licence/medical/dataset notes,
 long descriptions and source links, light/dark themes, mobile layouts, keyboard focus, console errors
 and loading/filtering performance.
 
-The 2,643-value tag filter deliberately uses a scrollable chip area; an in-filter text search is not
+The 2,839-value tag filter deliberately uses a scrollable chip area; an in-filter text search is not
 implemented yet.
 
 ## 3. Still to verify in a full browser session
@@ -424,11 +443,11 @@ These were not automated. They should be checked manually after deployment or be
 
 1. **Home call to action:** clicking “Start with Digital Fundamentals” opens the Digital Fundamentals
    track and the first lesson can be opened.
-2. **Library catalog:** all 1,849 rows render after loading; search, every filter group (including
-   Type, the P7 AI tags and the industrial/semiconductor/energy/earth-science tags), every
+2. **Library catalog:** all 2,026 rows render after loading; search, every filter group (including
+   Type, the P8 life-science/healthcare tags, P7 AI tags and industrial/semiconductor/energy/earth-science tags), every
    sort mode, active-filter removal, Clear filters, Clear all filters, the filter panel open/close
    state and the empty state behave correctly.
-3. **Tag filter:** scroll the 2,643-value list, select/remove a tag, and confirm the long licence chips’
+3. **Tag filter:** scroll the 2,839-value list, select/remove a tag, and confirm the long licence chips’
    tooltips reveal their full value.
 3a. **Expanded development catalogue (P1):** open representative entries across all 15 P1 subcategories
    (for example `rust`, `visual-studio-code`, `gitlab`, `cargo`, `pytest`, `dbeaver`, `mkdocs`,
@@ -454,7 +473,7 @@ These were not automated. They should be checked manually after deployment or be
    sources and many relationships (for example `directus`, `sentry`, `wordpress`, `mozilla-firefox`,
    `webflow`, `cloudflare-workers`, `axe-devtools`); verify source links, metadata, long text wrapping,
    light and dark themes, 390 px narrow viewport, keyboard navigation/visible focus, no browser
-   console errors, and measure catalogue load/filter responsiveness at 1,849 entries.
+   console errors, and measure catalogue load/filter responsiveness at 2,026 entries.
 3e. **Data/AI search and filters (P3):** search representative entries from all 15 P3 subcategories
    (for example PostgreSQL, DBeaver, Prisma, Apache Airflow, Polars, JupyterLab, Metabase, PyTorch,
    LangChain, llama.cpp, vLLM, Qdrant, Hugging Face Hub, MLflow, Apache Kafka) and filter by each P3
@@ -533,6 +552,26 @@ These were not automated. They should be checked manually after deployment or be
    `openhands`, `vllm`) on desktop and 390 px mobile in both themes; verify sources,
    metadata, relationship cards, long prose/tables wrapping, keyboard focus and no console errors.
 
+3p. **Life-science/healthcare search and filters (P8):** search representative entries from all 12 P8
+   tags (for example Biopython, Galaxy, BWA, SAMtools, AlphaFold, NCBI, UniProt, RCSB PDB, openBIS,
+   eLabFTW, Orthanc, DICOM, 3D Slicer, MONAI, HL7 FHIR, HAPI FHIR, SNOMED CT, OpenMRS, OpenEMR,
+   EpiNow2, OpenSAFELY, DHIS2, MNE-Python, OpenSim, PubChem, ChEMBL, PhysioNet, ClinicalTrials.gov,
+   Cochrane Library, PyLabRobot, Micro-Manager, OpenMS, FASTA, SAM/BAM/CRAM, mzML, NIfTI) plus the
+   `life-science` and `healthcare` umbrella tags; test combined search/filter states and active-chip
+   removal.
+3q. **P8 relationships, licences and clinical distinctions:** verify cards for Biopython↔Pysam↔SAMtools↔
+   SAM/BAM/CRAM, BWA↔minimap2↔samtools, AlphaFold↔OpenFold↔PDB/mmCIF, Galaxy↔Nextflow↔Snakemake↔
+   nf-core↔CWL, DICOM↔Orthanc↔dcm4che↔OHIF Viewer↔3D Slicer↔MONAI, HL7 FHIR↔HAPI FHIR↔Medplum↔
+   OpenMRS↔OpenEMR↔SNOMED CT/LOINC, OpenSAFELY↔DHIS2↔REDCap↔EpiNow2, OpenSim↔SimVascular↔SOFA↔FEBio↔VTK,
+   PyLabRobot↔PyVISA↔QCoDeS↔Bluesky and ClinicalTrials.gov↔WHO ICTRP↔EU CTIS↔PROSPERO↔Cochrane Library;
+   check open-source vs proprietary/commercial/licence notes, controlled-access dataset warnings
+   (SRA/GTEx/HCA/gnomAD/PhysioNet), research-vs-clinical caveats, `biosppy` discontinued status and
+   component backlinks on new P8 components.
+3r. **P8 rendering and themes:** open long P8 entries and standards/dataset/consent-heavy entries (for
+   example `dicom`, `hl7-fhir`, `snomed-ct`, `gtex`, `pubchem`, `drugbank`, `openmrs`,
+   `openemr`, `mne-python`, `openms`, `clinicaltrials-gov`) on desktop and 390 px mobile in both themes;
+   verify source links, metadata, long tables/prose wrapping, keyboard focus and no console errors.
+
 4. **Library heading outline:** catalog rows are `h2` and the filter controls do not introduce a
    skipped heading.
 5. **Tracks list:** exactly five public tracks appear; Digital Fundamentals shows six lessons,
@@ -603,5 +642,5 @@ These were not automated. They should be checked manually after deployment or be
 - Automated unit or integration tests.
 - Automated external citation link checking (P2 source URLs were checked ad hoc; no ongoing link checker).
 - Full screen-reader certification.
-- Performance measurement of the 1,849-document catalog fetch.
+- Performance measurement of the 2,026-document catalog fetch.
 - Progress persistence or completion tracking.
