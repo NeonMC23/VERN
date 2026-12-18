@@ -2402,7 +2402,27 @@ var LIBRARY_RESOURCES = [
   "tomopy",
   "pyxem",
   "silx",
-  "scikit-image"
+  "scikit-image",
+  "fits",
+  "cif",
+  "nexus",
+  "openpmd",
+  "asdf",
+  "ome-zarr",
+  "bids",
+  "edf-plus",
+  "stationxml",
+  "copernicus-cds",
+  "noaa-ncei",
+  "noaa-tides-currents",
+  "openaq",
+  "sensor-community",
+  "seiscomp",
+  "metpy",
+  "wradlib",
+  "gsw",
+  "arm",
+  "neon"
 ];
 
 (function () {
