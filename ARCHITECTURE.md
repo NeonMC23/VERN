@@ -195,7 +195,7 @@ id, name, type, summary, tags, status, content, sources, last_verified
 not reject a document without it. `type` is the technical kind (`operating_system`, `application`,
 `browser`, `browser_extension`, `service`, `website`, `framework`, `project`, `technology`,
 `protocol`, `standard`, `component`). Entries with `type: "component"` use `category: "Component"`
-and carry a lowercase snake_case `component_type` (230 entries across 113 component types).
+and carry a lowercase snake_case `component_type` (230 entries across 117 component types).
 
 Optional fields: `platforms`, `license`, `components`, `relations`, `variants`, `links`, `articles`.
 Unknown top-level fields are still rendered generically.

@@ -55,7 +55,7 @@ format, check whether an equivalent already exists here.
 | framework | 16 |
 | project | 6 |
 
-**Component kinds:** 225 components across 113 `component_type` values. Largest kinds are
+**Component kinds:** 225 components across 117 `component_type` values. Largest kinds are
 `foundation_model_family` (12), `runtime` (11), `geospatial_library` (9), `mapping_library` (6),
 `package_manager` (5), `interpreter` (5), `init_system`/`desktop_environment`/`browser_engine`/
 `numerical_library` (4 each), plus `javascript_engine`/`compiler_toolchain`/`toolchain`/
@@ -65,7 +65,7 @@ larger). P3 added `protocol_sdk`; P4 added 7 kinds; P5 added 13 kinds; P6 added 
 `biomedical_simulation_framework`, `cheminformatics_library`, `epidemiology_library`,
 `instrument_control_library`, `lab_automation_library`, `mass_spectrometry_library`,
 `medical_imaging_ai_library`, `medical_imaging_ai_model`, `medical_imaging_library`,
-`neuroimaging_library`, `single_cell_library`).
+`neuroimaging_library`, `single_cell_library`); P10 added 4 kinds (`nat_traversal_server`, `network_operating_system`, `sip_proxy`, `telephony_platform`).
 
 **Status values:** `active` 2,188, `discontinued` 19, `experimental` 5, `maintained` 11.
 Discontinued entries include P8 BioSPPy, P7 Apache MXNet and Demucs, P5 Autodesk EAGLE, Mbed OS and
@@ -579,7 +579,7 @@ Library Expansion P9 added **113 new entries** across 15 canonical tags under th
 
 ### 1.1.10 Telecommunications & Network Infrastructure catalogue (Library Expansion P10)
 
-Library Expansion P10 added **84 new entries** (79 resources, 5 components) across 14 canonical telecom/network tags under the `telecommunications` umbrella: standards/governance bodies, Internet protocols/implementations, foundations, routing/switching, SDN/NFV, mobile networks, radio/wireless/SDR, optical transport, satellite/NTN, real-time communications, monitoring/measurement, simulation, OSS/BSS and automation. Final library: 2,223 entries (1,993 resources, 230 components), 2,230 JSON files, 132 Standard entries, 2,974 tags, 12,210 navigable relations, reverse index 2,386, unresolved legacy 403 pairs/385 IDs. P10 sources: 200 new official sources (6,981 total). No new categories/types/statuses; 5 new components use descriptive component types. Residual URL caveats documented in TEST_PLAN/PROJECT_STATUS.
+Library Expansion P10 added **84 new entries** (79 resources, 5 components) across 14 canonical telecom/network tags under the `telecommunications` umbrella: standards/governance bodies, Internet protocols/implementations, foundations, routing/switching, SDN/NFV, mobile networks, radio/wireless/SDR, optical transport, satellite/NTN, real-time communications, monitoring/measurement, simulation, OSS/BSS and automation. Final library: 2,223 entries (1,993 resources, 230 components), 2,230 JSON files, 132 Standard entries, 2,974 tags, 12,210 navigable relations, reverse index 2,386, unresolved legacy 403 pairs/385 IDs. P10 sources: 200 new official sources (6,981 total). No new categories/types/statuses; 5 new components add 4 descriptive component_type values. Residual URL caveats documented in TEST_PLAN/PROJECT_STATUS.
 
 ### 1.2 Tracks content
 

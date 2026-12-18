@@ -253,7 +253,7 @@ libraries/models/platforms (`bioinformatics_library`, `biomedical_signal_library
 `biomedical_simulation_framework`, `cheminformatics_library`, `epidemiology_library`,
 `instrument_control_library`, `lab_automation_library`, `mass_spectrometry_library`,
 `medical_imaging_ai_library`, `medical_imaging_ai_model`, `medical_imaging_library`,
-`neuroimaging_library`, `single_cell_library`).
+`neuroimaging_library`, `single_cell_library`); P10 added 4 kinds (`nat_traversal_server`, `network_operating_system`, `sip_proxy`, `telephony_platform`).
 
 P8 entries carry `life-science` and/or `healthcare` umbrella tags plus one or more canonical tags
 (existing anchors were also enriched with relevant tags):
@@ -671,4 +671,4 @@ P9 added 113 entries across 15 canonical tags (`security-foundations`, `network-
 
 ### Telecommunications and network infrastructure conventions (Library Expansion P10)
 
-P10 uses existing functional categories/types plus 14 canonical tags (`telecom-foundations`, `telecom-standards`, `internet-protocols`, `routing-switching`, `sdn-nfv`, `mobile-networks`, `radio-wireless`, `optical-transport`, `satellite-ntn`, `realtime-communications`, `network-monitoring`, `network-simulation`, `telecom-oss-bss`, `network-automation`) under the `telecommunications` umbrella. No new categories/types/statuses/component-type taxonomy was introduced beyond descriptive component types for 5 components. Prefer official standards bodies/projects/regulators with 2+ distinct sources; document protocol versions, licences, deployment/hardware requirements and no live network/radio functionality in VERN.
+P10 uses existing functional categories/types plus 14 canonical tags (`telecom-foundations`, `telecom-standards`, `internet-protocols`, `routing-switching`, `sdn-nfv`, `mobile-networks`, `radio-wireless`, `optical-transport`, `satellite-ntn`, `realtime-communications`, `network-monitoring`, `network-simulation`, `telecom-oss-bss`, `network-automation`) under the `telecommunications` umbrella. No new categories/types/statuses were introduced; 5 new components add 4 descriptive component_type values (`nat_traversal_server`, `network_operating_system`, `sip_proxy`, `telephony_platform`). Prefer official standards bodies/projects/regulators with 2+ distinct sources; document protocol versions, licences, deployment/hardware requirements and no live network/radio functionality in VERN.
