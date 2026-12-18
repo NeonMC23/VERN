@@ -2474,7 +2474,30 @@ var LIBRARY_RESOURCES = [
   "lighthouse-ci",
   "sitespeed-io",
   "backstopjs",
-  "axe-core-playwright"
+  "axe-core-playwright",
+  "http-caching",
+  "http-redirects",
+  "codeberg-pages",
+  "actionlint",
+  "zizmor",
+  "editorconfig",
+  "commitlint",
+  "lefthook",
+  "core-web-vitals",
+  "web-vitals",
+  "resource-hints",
+  "css-containment",
+  "native-lazy-loading",
+  "css-fonts-font-display",
+  "fontsource",
+  "sharp",
+  "webpack-bundle-analyzer",
+  "json",
+  "json-schema",
+  "ajv",
+  "zod",
+  "schemastore",
+  "check-jsonschema"
 ];
 
 (function () {
