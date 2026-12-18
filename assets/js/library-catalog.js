@@ -2042,7 +2042,25 @@ var LIBRARY_RESOURCES = [
   "animl",
   "isa-tab",
   "nifti",
-  "ome-tiff"
+  "ome-tiff",
+  "nist-csf",
+  "nist-rmf",
+  "nist-sp-800-53",
+  "nist-sp-800-171",
+  "cis-controls",
+  "mitre-attack",
+  "mitre-d3fend",
+  "sabsa",
+  "open-security-architecture",
+  "common-criteria",
+  "owasp-samm",
+  "bsimm",
+  "iso-iec-27001",
+  "iso-iec-27002",
+  "iso-iec-27005",
+  "iso-22301",
+  "soc-2",
+  "pci-dss"
 ];
 
 (function () {
