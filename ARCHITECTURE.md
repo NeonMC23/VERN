@@ -1,6 +1,6 @@
 # VΞRN — Architecture
 
-**Scope:** current repository after Library Expansion P11 (2026-12-18), originally audited at `e7b6a4e` (2026-11-27).
+**Scope:** current repository after Library Expansion P12 — Sciences & Instrumentation (2026-12-18), originally audited at `e7b6a4e` (2026-11-27).
 **Status:** describes implemented code only. Planned work is in `ROADMAP.md`.
 
 ---
@@ -21,7 +21,7 @@ development.
 │      ├── assets/css/vern.css        design system               │
 │      ├── assets/js/vern-ui.js       nav, theme, header          │
 │      │                                                          │
-│      ├── Library page ──► library-catalog.js ──► 2,026 JSON entries │
+│      ├── Library page ──► library-catalog.js ──► 2,406 JSON entries │
 │      ├── Library route ─► library-builder.js ──► one JSON file  │
 │      └── Tracks page ───► tracks-*.js ─────────► tracks JSON    │
 │                                                                 │
@@ -70,7 +70,7 @@ development.
 │           └── tracks-app.js
 │
 ├── data/
-│   ├── library/*.json          Library source of truth (2,026 entries + 6 fixtures + generated index)
+│   ├── library/*.json          Library source of truth (2,406 entries + 6 fixtures + generated index)
 │   └── tracks/
 │       ├── index.json          Track/lesson manifest
 │       ├── digital-fundamentals/*.json
@@ -191,7 +191,7 @@ id, name, type, summary, tags, status, content, sources, last_verified
 
 `category` is the broad catalog classification (one of ten fixed values: `Operating System`,
 `Application`, `Browser`, `Extension`, `Website`, `Web Service`, `Web Tool`, `Web Technology`,
-`Standard`, `Component`) and is present in all 2,026 catalogued entries, although the builder does
+`Standard`, `Component`) and is present in all 2,406 catalogued entries, although the builder does
 not reject a document without it. `type` is the technical kind (`operating_system`, `application`,
 `browser`, `browser_extension`, `service`, `website`, `framework`, `project`, `technology`,
 `protocol`, `standard`, `component`). Entries with `type: "component"` use `category: "Component"`
@@ -602,7 +602,7 @@ There is no unit-test framework, no JSON Schema file, no HTML validator and no C
 | Trade-off | Consequence |
 | --- | --- |
 | Dynamic Library route via 404 fallback | Works without a build step; GitHub Pages returns HTTP 404 and crawlers skip it. |
-| Catalog fetches all JSON | Zero index duplication and instant local search; 2,026 requests and ~15.0 MB on first load. |
+| Catalog fetches all JSON | Zero index duplication and instant local search; 2,406 requests and ~17.4 MB on first load. |
 | No build step | Simple contribution model; no place to generate a compact index, sitemap or hashed assets. |
 | Google Fonts | Consistent typography with no font files in the repo; external request and CDN dependency. |
 | No persistence | Strong privacy default; no resume/progress experience yet. |
@@ -618,4 +618,8 @@ P10 added 84 entries across 14 canonical telecommunications/network tags (standa
 
 ### 4.15 Robotics & Autonomous Systems expansion (Library Expansion P11) and post-P11 audit
 
-P11 added 79 entries across 15 robotics tags (foundations, middleware/ROS 2, simulation, motion planning/control, SLAM/navigation, perception, manipulation, industrial, autonomous vehicles, drones, legged/humanoid, embedded/real-time, robot learning, multi-robot fleets and safety standards). No schema/category/type/status/component-type or renderer/Tracks changes; 28 anchors enriched; reverse index 2,449 targets. The post-P11 global audit (see PROJECT_STATUS.md/RESOURCE_INVENTORY.md) prioritizes Sciences & Instrumentation, Mathematics & Scientific Computing, Research & Technical Documentation and Advanced Software/Infrastructure expansions; the transversal technical refactor remains deferred and was not started.
+P11 added 79 entries across 15 robotics tags (foundations, middleware/ROS 2, simulation, motion planning/control, SLAM/navigation, perception, manipulation, industrial, autonomous vehicles, drones, legged/humanoid, embedded/real-time, robot learning, multi-robot fleets and safety standards). No schema/category/type/status/component-type or renderer/Tracks changes; 28 anchors enriched; reverse index 2,449 targets. The post-P11 global audit (see PROJECT_STATUS.md/RESOURCE_INVENTORY.md) prioritized Sciences & Instrumentation, Mathematics & Scientific Computing, Research & Technical Documentation and Advanced Software/Infrastructure expansions; the transversal technical refactor remains deferred and was not started.
+
+### 4.16 Sciences & Instrumentation expansion (Library Expansion P12)
+
+Library Expansion P12 added 104 entries (78 resources and 26 components) across 11 canonical tags under the `science` umbrella: physics-experimental (9), chemistry-analytical (10), materials-characterization (10), scientific-instrumentation (9), metrology-calibration (10), research-facilities (9), instrumentation-software (10), scientific-sensors (8), scientific-imaging-spectroscopy (9), scientific-data-formats (9) and environmental-geophysical-instrumentation (11). No schema, category, type, status, component_type, validator, renderer or Tracks changes were made. The 26 new components reuse existing component types (`scientific_library`, `instrument_control_library`, `scientific_data_format_library`), leaving the component_type vocabulary at 117 values. Thirty-four existing anchors were enriched with `science`/P12 tags and related links; P12 adds 386 outgoing relations to new entries plus 73 anchor relations (navigable relations 12,511→12,970; 11 descriptive-only), and the reverse index now indexes 2,545 targets. Unresolved legacy references remain 403 pairs/385 IDs with zero new P12 unresolved targets. Sources add 255 official source entries (7,414 total; every new entry has 2–3 distinct official sources, licence and platform metadata). The residual 403/connection-error official URLs and source repairs are documented in AUDIT.md/PROJECT_STATUS.md/TEST_PLAN.md. The remaining roadmap order is preserved: P13 Mathematics & Scientific Computing next, P14 Research & Technical Documentation (resources/platforms/infrastructures only; no entries for individual articles, papers, publications or isolated blog posts), P15 Advanced Software Development & Infrastructure, then post-P15 global audit and deferred technical refactor.

@@ -3,7 +3,7 @@
 **Purpose:** record the checks that matter for the public surface and the checks that still need a
 real browser session. This is not an automated test suite.
 
-**Last updated:** 2026-12-18 (Library Expansion P9 — Cybersecurity & Information Security)
+**Last updated:** 2026-12-18 (Library Expansion P12 — Sciences & Instrumentation)
 
 ---
 
@@ -32,10 +32,10 @@ python3 scripts/build-pages.py
 git diff --check
 ```
 
-Expected current language-guard result: **2,302/2,302 entries rendered, 0 render errors, 0 detections,
+Expected current language-guard result: **2,406/2,406 entries rendered, 0 render errors, 0 detections,
 exit 0** (with 40/40 approved section labels under `--titles`). Expected library validation: **0
 errors**, 44 warnings (32 legacy HTTP source URLs, 11 descriptive-only relations and 1 aggregate
-warning for 404 unresolved reference pairs across 386 target IDs). `--strict-refs` intentionally
+warning for 403 unresolved reference pairs across 385 target IDs). `--strict-refs` intentionally
 fails while any target remains undocumented. Expected Tracks validation: **0 errors, 0 warnings**,
 6 total tracks (5 public / 52 lessons, plus the hidden widget laboratory).
 
@@ -157,7 +157,7 @@ fails while any target remains undocumented. Expected Tracks validation: **0 err
 | Foundational resources added | Pass — `http`, `tls`, `dns`, `git`, `openssh` |
 | `scripts/build-library-relations.py` | Pass — `_relations.json` indexes 536 targets |
 | `scripts/validate-library.py` | Pass — 0 errors; checks JSON, required fields, IDs, category/type enums, component metadata, duplicates, source URLs, references, reverse index and generated internal routes |
-| `scripts/validate-library.py --strict-refs` | Expected failure — 386 undocumented targets remain inert (vendor-specific/one-off policy) |
+| `scripts/validate-library.py --strict-refs` | Expected failure — 385 undocumented target IDs remain inert (vendor-specific/one-off policy) |
 | Catalog DOM harness | Pass — 261 rows render, 54 Component rows, Type filter OR logic, category filter, active chips, search, clear-all, empty state, category/type labels |
 | Component builder harness | Pass — systemd page renders metadata, related component links (`systemd-boot`, etc.) and backlinks (`arch-linux`, `fedora`, …); gecko renders browser backlinks and SpiderMonkey relation |
 | Resource builder harness | Pass — Firefox page links to Gecko and SpiderMonkey components; category/type metadata present |
@@ -425,10 +425,10 @@ Manual checks still required are listed in §3.
 
 ### Known visual-check limits
 
-The full 2,302-row catalog was **not** rendered in a real browser session after the P9 expansion. The
+The full 2,406-row catalog was **not** rendered in a real browser session after the P12 expansion. The
 pre-expansion 269-row baseline had its complete row markup and filter states serialized from the
 real renderer into static previews, and its search/filter/sort logic exercised against all 269
-documents in a Node DOM harness. The expanded 2,139-entry catalogue needs a fresh full-dataset
+documents in a Node DOM harness. The expanded 2,406-entry catalogue needs a fresh full-dataset
 browser/DOM harness pass, especially for the P8 life-science/healthcare tags, filter panel, tag
 scrolling, relationship/backlink cards for standards and components, licence/medical/dataset notes,
 long descriptions and source links, light/dark themes, mobile layouts, keyboard focus, console errors
@@ -443,11 +443,11 @@ These were not automated. They should be checked manually after deployment or be
 
 1. **Home call to action:** clicking “Start with Digital Fundamentals” opens the Digital Fundamentals
    track and the first lesson can be opened.
-2. **Library catalog:** all 2,302 rows render after loading; search, every filter group (including
+2. **Library catalog:** all 2,406 rows render after loading; search, every filter group (including
    Type, the P8 life-science/healthcare tags, P7 AI tags and industrial/semiconductor/energy/earth-science tags), every
    sort mode, active-filter removal, Clear filters, Clear all filters, the filter panel open/close
    state and the empty state behave correctly.
-3. **Tag filter:** scroll the 3,026-value list, select/remove a tag, and confirm the long licence chips’
+3. **Tag filter:** scroll the 3,165-value list, select/remove a tag, and confirm the long licence chips’
    tooltips reveal their full value.
 3a. **Expanded development catalogue (P1):** open representative entries across all 15 P1 subcategories
    (for example `rust`, `visual-studio-code`, `gitlab`, `cargo`, `pytest`, `dbeaver`, `mkdocs`,
@@ -473,7 +473,7 @@ These were not automated. They should be checked manually after deployment or be
    sources and many relationships (for example `directus`, `sentry`, `wordpress`, `mozilla-firefox`,
    `webflow`, `cloudflare-workers`, `axe-devtools`); verify source links, metadata, long text wrapping,
    light and dark themes, 390 px narrow viewport, keyboard navigation/visible focus, no browser
-   console errors, and measure catalogue load/filter responsiveness at 2,302 entries.
+   console errors, and measure catalogue load/filter responsiveness at 2,406 entries.
 3e. **Data/AI search and filters (P3):** search representative entries from all 15 P3 subcategories
    (for example PostgreSQL, DBeaver, Prisma, Apache Airflow, Polars, JupyterLab, Metabase, PyTorch,
    LangChain, llama.cpp, vLLM, Qdrant, Hugging Face Hub, MLflow, Apache Kafka) and filter by each P3
@@ -642,7 +642,7 @@ These were not automated. They should be checked manually after deployment or be
 - Automated unit or integration tests.
 - Automated external citation link checking (P2 source URLs were checked ad hoc; no ongoing link checker).
 - Full screen-reader certification.
-- Performance measurement of the 2,139-document catalog fetch.
+- Performance measurement of the 2,406-document catalog fetch.
 - Progress persistence or completion tracking.
 
 ### Library Expansion P9 validation (2026-12-18)
@@ -678,3 +678,19 @@ Manual checks still required: review P9 canonical tags/umbrellas and dual-use/au
 - Relationships/taxonomy: 28 anchors enriched; navigable relations 12,210→12,511; reverse index 2,449 targets; unresolved legacy 403 pairs/385 IDs; zero new unresolved P11 targets; no new categories/types/statuses/component types.
 - Validation: validate-library exit 0; 44 warnings (32 legacy HTTP, 11 descriptive-only, 1 aggregate); language guard `CONFORME` 2,302/2,302; generated shells refreshed; manual browser checks remain §3.
 - Post-P11 global audit documented in PROJECT_STATUS/AUDIT/ROADMAP; prioritized expansions Sciences & Instrumentation, Mathematics & Scientific Computing, Research & Technical Documentation, Advanced Software/Infrastructure; technical refactor deferred/not started.
+
+
+### Library Expansion P12 validation (2026-12-18)
+
+**Automated checks executed (data + docs pass).** Manual browser checks remain NOT TESTED.
+
+- Domain coverage: 104 new entries (78 resources, 26 components) across 11 canonical P12 tags under the `science` umbrella (physics 9, chemistry 10, materials 10, instruments 9, metrology 10, facilities 9, control 10, sensors 8, imaging 9, formats 9, environmental/geophysics 11); all P12 entries active; 26 components reuse existing component_type values (`scientific_library` 15, `instrument_control_library` 9, `scientific_data_format_library` 2), vocabulary unchanged at 117.
+- Schema/sources: Library now 2,406 entries (2,150 resources, 256 components); catalog list/files 2,406; JSON files 2,413 (2,406 catalogued + 6 fixtures + `_relations.json`); P12 adds 255 official sources (7,414 total; 57 entries with 2 sources, 47 with 3); all 104 entries have ≥2 distinct official sources, licence and platform metadata; no single-source exceptions. Duplicate display names: 0.
+- Source URL sweep: initial 262 URLs found 7 obsolete 404 documentation/repository URLs and 3 connection errors; 7 broken duplicates removed where two authoritative sources remained; final 255-URL sweep returned 246 HTTP 2xx, 7 bot-protected 403s (OpenHantek, ESRF ×2, Fermilab ×2, IUCr CIF ×2), 2 connection errors (ILAC publications page, openPMD site) and no 404s. Residual 403/connection-error official URLs flagged for manual verification; no auto-deletion of 403s. Licence/standards repairs documented (CS-Studio EPL-1.0, TomoPy UChicago Argonne, Lab Streaming Layer subprojects, wradlib mixed, openPMD CC BY 4.0, SDI-12/SCPI/LXI/SiLA/GUM).
+- Relationships/taxonomy: 34 anchors enriched; P12 adds 386 outgoing relations on new entries plus 73 anchor relations; navigable relations 12,511→12,970 (plus 11 descriptive-only); reverse index 2,545 targets; unresolved legacy references 403 pairs/385 IDs unchanged with zero new P12 unresolved targets; no new categories/types/statuses/component_type values.
+- Validation: `scripts/build-library-relations.py` regenerated reverse index; `scripts/validate-library.py` exit 0, 0 errors, 44 warnings unchanged (32 legacy HTTP, 11 descriptive-only, 1 aggregate), 403 unresolved pairs/385 IDs; `scripts/build-pages.py` reproducible (no unexpected shell diff); `git diff --check` clean; JS syntax (`node --check`) and `python3 -m py_compile scripts/*.py` pass; `scripts/validate-tracks.py` 0 errors/0 warnings, Tracks unchanged; language guard `node scripts/check-language.js --titles` `CONFORME` 2,406/2,406, 0 detections, 40/40 labels.
+- Manual/browser coverage: **NOT TESTED** for P12. Manual scenarios still required: open `/library/` and filter by each P12 tag (`physics-experimental`, `chemistry-analytical`, `materials-characterization`, `scientific-instrumentation`, `metrology-calibration`, `research-facilities`, `instrumentation-software`, `scientific-sensors`, `scientific-imaging-spectroscopy`, `scientific-data-formats`, `environmental-geophysical-instrumentation`) and `science`; verify counts/search/sort/chips/empty-state; inspect several P12 resource pages (software, component, standard, facility, metrology institute) at desktop/mobile and light/dark themes; confirm source/relationship links render and external links open safely; review long relationship lists and source cards wrap without horizontal overflow; manually open residual 403/connection-error source URLs (OpenHantek, ESRF, Fermilab, IUCr CIF, ILAC, openPMD) from a normal browser/network and repair only if confirmed dead; verify Tracks pages/resources links unchanged and no runtime/network/control functionality was added.
+
+### Remaining post-P12 roadmap checks (NOT TESTED)
+
+- P13 Mathematics & Scientific Computing has **not** been started; P14 Research & Technical Documentation (resource websites/platforms/infrastructures only; no individual article/paper/publication/isolated blog-post entries) and P15 Advanced Software Development & Infrastructure remain planned after P13; post-P15 global audit and deferred technical refactor remain not started.

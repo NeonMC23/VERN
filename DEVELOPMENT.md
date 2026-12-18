@@ -622,13 +622,13 @@ not part of what a visitor sees, so they are not scanned. Nothing is written: th
 input file it reads before and after, and reports a mismatch instead of staying quiet.
 
 ```bash
-node scripts/check-language.js                    # 2,026 catalogued entries, no options needed
+node scripts/check-language.js                    # 2,406 catalogued entries, no options needed
 node scripts/check-language.js --titles           # also the section-label register
 node scripts/check-language.js --only debian      # one resource
 node scripts/check-language.js --help             # options and documented limits
 ```
 
-The current expected result is `CONFORME` with 2,026/2,026 entries rendered. The count grows when an
+The current expected result is `CONFORME` with 2,406/2,406 entries rendered. The count grows when an
 entry is added to `LIBRARY_RESOURCES`.
 
 | State | Exit code | Meaning |
@@ -676,3 +676,8 @@ P10 uses existing functional categories/types plus 14 canonical tags (`telecom-f
 ### Robotics & autonomous systems conventions (Library Expansion P11)
 
 P11 adds 79 entries using existing functional categories/types and 15 canonical tags under the `robotics` umbrella (`robotics-foundations`, `robot-middleware`, `robot-simulation`, `motion-planning-control`, `slam-navigation`, `robot-perception`, `manipulation-grasping`, `industrial-robotics`, `autonomous-vehicles`, `drones-uav`, `legged-humanoid`, `embedded-robotics`, `robot-learning`, `multi-robot-fleets`, `robotics-safety-standards`). No new categories/types/statuses/component types or validator/renderer changes. Standards/organizations use Standard/website; software uses Application/Component; hardware/vendor platforms are reference websites. Document simulation vs physical deployment, hardware/ROS/licence constraints, experimental status and safety/regulatory caveats; no physical robot/drone/vehicle operation or simulator/control functionality in VERN.
+
+
+### Sciences & instrumentation conventions (Library Expansion P12)
+
+P12 adds 104 entries (78 resources and 26 components) using existing functional categories/types and 11 canonical tags under the `science` umbrella: `physics-experimental`, `chemistry-analytical`, `materials-characterization`, `scientific-instrumentation`, `metrology-calibration`, `research-facilities`, `instrumentation-software`, `scientific-sensors`, `scientific-imaging-spectroscopy`, `scientific-data-formats` and `environmental-geophysical-instrumentation`. No new categories, types, statuses or component_type values were introduced; 26 new components reuse `scientific_library`, `instrument_control_library` and `scientific_data_format_library`, and no validator/renderer/Tracks changes were needed. Standards/specifications and metrology/facility organizations use `Standard`/`Website` with `standard` or `website` types; scientific software uses `Application`, reusable libraries/SDKs use `Component`, and hosted environmental data services use `Web Service`. Every new entry has at least two distinct official sources plus licence/platform metadata; document open-source vs proprietary/commercial/dual/standard terms, instrument/beamline/facility access limits, calibration/uncertainty caveats, data licences and URL bot-protection/connection caveats. VERN documents scientific resources only: never imply operation of physical instruments, accelerators, beamlines, telescopes, laboratories or hazardous experiments, nor clinical/regulatory validation. Preserve the roadmap order: P12 complete; P13 Mathematics & Scientific Computing next; P14 Research & Technical Documentation must cover only blogs/websites/platforms/infrastructures providing resources—never direct entries for individual articles, papers, publications or isolated blog posts; P15 Advanced Software Development & Infrastructure then post-P15 global audit and deferred technical refactor.

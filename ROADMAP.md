@@ -322,7 +322,7 @@ Priority labels: **Essential**, **High value**, **Optional**, **Ambitious**.
 | **EDU-A. Complete Digital Fundamentals** — 5–7 lessons with objectives, worked examples, exercises, recap and next step. | Two fragment lessons. | This is the product’s core promise. | All 17 blocks and 5 exercise widgets exist. | **Medium** / editorial effort, accuracy risk. |
 | **EDU-B. Complete Programming foundations** — ✅ **Delivered 2026-12-15:** 12 lesson Python course with 65 exercises, final project and Python Library reference. | Seed lessons were fragment-length. | A visible progressive path for beginners. | Same engine. | **Medium** / editorial effort. |
 | **EDU-C. Track metadata and outcomes** — add duration, prerequisites, outcomes and difficulty to the manifest and track page. | No expectation-setting. | Helps learners choose. | `data/tracks/index.json`, `tracks-renderer.js`. | **Low–Medium** / schema change, backward compatible. |
-| **EDU-D. Curated Library collections** — small hand-curated lists (“Privacy starters”, “Linux distributions”, “Browsers”) linked from home and tracks. | 2,302 entries are intimidating; no learning goals. | Turns reference volume into guided exploration. | Resource IDs already exist. | **Low** / curation time. |
+| **EDU-D. Curated Library collections** — small hand-curated lists (“Privacy starters”, “Linux distributions”, “Browsers”) linked from home and tracks. | 2,406 entries are intimidating; no learning goals. | Turns reference volume into guided exploration. | Resource IDs already exist. | **Low** / curation time. |
 | **EDU-E. Exercise coverage in real lessons** — use `choice`, `text_input`, `fill_blank`, `matching`, `ordering` deliberately. | The lab proves the engine; learners never see it. | Active recall is the main learning gain. | Engine complete. | **Low** once content is written. |
 
 ### 2.3 Practical exercises and interactive experiences
@@ -339,7 +339,7 @@ Priority labels: **Essential**, **High value**, **Optional**, **Ambitious**.
 | --- | --- | --- | --- | --- |
 | **TEC-A. Library validation script** — ✅ **Delivered 2026-12-15:** `scripts/validate-library.py` checks JSON, required fields, IDs, category/type enums, components, relationships, duplicates, source URLs, internal routes and reverse links; `scripts/build-library-relations.py` regenerates the derived index. `scripts/validate-tracks.py` adds Tracks manifest/lesson/widget validation. | Validation happened only at render time; data errors were caught late. | Prevents regressions in Library and Tracks JSON. | Existing data conventions and checks in this audit. | **Low** / read-only, no dependencies. |
 | **TEC-B. Minimal CI** — run JS syntax, Python compile, language guard and validation on push/PR. | No automated safety net. | Catches drift before deployment. | GitHub Actions, existing scripts. | **Low–Medium** / language guard needs Node. |
-| **TEC-C. Compact catalog index** — generate or maintain a metadata-only index for the catalog; load full JSON only on the resource page. | 2,302 requests and 16.8 MB on first load. | Faster catalog, less bandwidth. | Existing `build-pages.py` or a new read-only generator. | **Medium** / risk of duplicating source of truth; must be generated, never hand-edited. |
+| **TEC-C. Compact catalog index** — generate or maintain a metadata-only index for the catalog; load full JSON only on the resource page. | 2,406 requests and 17.4 MB on first load. | Faster catalog, less bandwidth. | Existing `build-pages.py` or a new read-only generator. | **Medium** / risk of duplicating source of truth; must be generated, never hand-edited. |
 | **TEC-D. Deduplicate helpers** — shared `el`, `siteBase`, `humanize`, `fold` utilities. | Three copies of DOM helpers. | Lower maintenance cost. | Existing code. | **Low** / avoid a module loader; a single global script is enough. |
 | **TEC-E. Data cleanup** — normalize 37 legacy `relations.type` keys and document/test the canonical key. | Two key names for one concept. | Consistent schema. | Existing data. | **Low–Medium** / must not change values, only keys, with review. |
 | **TEC-F. Dev fixture isolation** — exclude `widget-lab` from the public manifest, or move it behind an explicit dev flag/route. | A fixture is presented as content. | Credibility and clarity. | Manifest and renderer. | **Low** / keep the fixture for manual testing. |
@@ -349,7 +349,7 @@ Priority labels: **Essential**, **High value**, **Optional**, **Ambitious**.
 
 | Proposal | Problem | Why it matters | Reuse | Complexity / risk |
 | --- | --- | --- | --- | --- |
-| **PERF-A. Catalog loading strategy** — compact index, pagination or progressive rendering. | 2,302 full fetches. | Mobile/slow-network usability. | `library-catalog.js`, existing search logic. | **Medium** / search over full content must be preserved or scoped. |
+| **PERF-A. Catalog loading strategy** — compact index, pagination or progressive rendering. | 2,406 full fetches. | Mobile/slow-network usability. | `library-catalog.js`, existing search logic. | **Medium** / search over full content must be preserved or scoped. |
 | **PERF-B. Self-host Inter and JetBrains Mono** — WOFF2 in `assets/fonts/`, `@font-face`, `font-display: swap`. | Google Fonts is the only third-party request. | Privacy and offline resilience. | CSS tokens already parameterized. | **Low–Medium** / font licensing and file size. |
 | **PERF-C. Offline/service worker** — cache shells, CSS, JS and visited JSON. | Static site still needs network for every visit. | Genuine offline learning. | Plain service worker, no build. | **Medium** / cache invalidation and versioning. |
 | **A11Y-A. Accessibility refinements** — heading levels, 404 titles, error announcements. | Small semantic gaps. | Inclusive by default. | Existing styles and ARIA. | **Low**. |
@@ -370,31 +370,35 @@ Priority labels: **Essential**, **High value**, **Optional**, **Ambitious**.
 | **RES-A. Document high-value dangling references** — start with concepts used by lessons (`apt`, `systemd`, `wayland`, `flatpak`, `btrfs` if present in the list). | 386 missing target IDs remain (404 reference pairs). | Strengthens the reference graph where learners actually click. | Existing schema and source rules. | **Medium** / research time; do not invent. |
 | **RES-B. Balance the Library** — add kernel, package manager, init system, filesystem, display protocol and protocol entries. | Coverage is OS/application heavy. | Makes the Library a technology reference, not a distro list. | Existing schema. | **Medium** / editorial research. |
 | **RES-C. Use existing media** — the working-directory SVG is the only lesson image; create diagrams only where a concept needs one. | Text-only explanations. | Visual learning. | Inline SVG, `image` block. | **Low–Medium**. |
-| **RES-D. Curated collections** (same as EDU-D). | Discovery. | Reuse 2,302 existing entries. | — | **Low**. |
+| **RES-D. Curated collections** (same as EDU-D). | Discovery. | Reuse 2,406 existing entries. | — | **Low**. |
 
 
 ### 2.7.1 Agreed Library content-expansion roadmap (updated 2026-12-18)
 
 The Library content expansion continues before any transversal performance/discovery/loading
-architecture refactor. P1–P5 are complete (Development & Programming; Web Development, Browsers &
+architecture refactor. P1–P12 are complete (Development & Programming; Web Development, Browsers &
 Accessibility; Data, Databases & AI/ML; Creative & Media Production; CAD, Engineering, Electronics,
-Simulation & GIS; Artificial Intelligence & Intelligent Systems). The agreed sequence from P6 onward is:
+Simulation & GIS; Industrial Systems, Semiconductor Engineering, Energy & Earth Sciences; Artificial
+Intelligence & Intelligent Systems; Life Sciences, Healthcare & Laboratory Informatics; Cybersecurity
+& Information Security; Telecommunications & Network Infrastructure; Robotics & Autonomous Systems;
+Sciences & Instrumentation). The agreed sequence from P6 onward is:
 
 | Milestone | Domain | Status / priority |
 | --- | --- | --- |
 | P6 | Industrial systems, semiconductor engineering, energy, earth sciences and related engineering resources | **Completed** (Library Expansion P6, 155 entries) |
 | P7 | Artificial Intelligence & Intelligent Systems | **Completed** (Library Expansion P7, 178 entries) |
 | P8 | Life Sciences, Healthcare & Laboratory Informatics | **Completed** (Library Expansion P8, 177 entries) |
-| P9 | Cybersecurity & Information Security | **Completed** (Library Expansion P9, 113 entries; this mission) |
-| P10 | Telecommunications & Network Infrastructure | **Next** — high priority |
-| P11 | Robotics & Autonomous Systems | **Completed** (Library Expansion P11, 79 entries; this mission) |
-| Post-P11 | Global coverage audit and prioritized additional content expansions (Sciences & Instrumentation; Mathematics & Scientific Computing; Research & Technical Documentation; Advanced Software/Infrastructure) | Audited — expansions pending |
-| Final phase | Transversal technical refactor (loading/index, discovery, accessibility, data normalization/validation) | Deferred until remaining content expansions complete |
+| P9 | Cybersecurity & Information Security | **Completed** (Library Expansion P9, 113 entries) |
+| P10 | Telecommunications & Network Infrastructure | **Completed** (Library Expansion P10, 84 entries) |
+| P11 | Robotics & Autonomous Systems | **Completed** (Library Expansion P11, 79 entries) |
+| P12 | Sciences & Instrumentation | **Completed** (Library Expansion P12, 104 entries) |
+| P13 | Mathematics & Scientific Computing | **Next** — high priority (numerical analysis, optimization, symbolic/statistical computing, applied mathematics, scientific simulation/modelling) |
+| P14 | Research & Technical Documentation | Planned (scientific publishing/repositories, reproducible research, documentation/knowledge systems, academic reference infrastructure). **Constraint:** only blogs/websites/platforms/infrastructures providing resources—no direct entries for individual articles, papers, publications or isolated blog posts. |
+| P15 | Advanced Software Development & Infrastructure | Planned (compilers/toolchains, distributed systems, storage/filesystems, OS internals, build systems, formal methods) |
+| Post-P15 | Global coverage audit and deferred technical refactor | After P15; audit before any refactor planning/start |
+| Final phase | Transversal technical refactor (loading/index, discovery, accessibility, data normalization/validation) | Deferred until P13–P15 and post-P15 audit complete |
 
-P11 is complete and the post-P11 global Library coverage audit is documented below. The next work is prioritized additional content expansion, not the technical refactor. The future technical refactor (compact catalog index, discovery/performance
-work, broader platform changes) must **not** begin before the planned content expansion is complete
-and remaining content gaps have been audited. P6's secondary engineering domains were intentionally
-kept light and should not be reopened for exhaustive expansion without a clear, important gap.
+P12 Sciences & Instrumentation is complete and the post-P11 global Library coverage audit is documented below with post-P12 status. The next work is **P13 Mathematics & Scientific Computing**, followed by P14 Research & Technical Documentation, P15 Advanced Software Development & Infrastructure and a post-P15 global coverage audit before any technical-refactor planning or implementation. The future technical refactor (compact catalog index, discovery/performance work, broader platform changes) must **not** begin before those content expansions and the post-P15 audit are complete. P6's secondary engineering domains were intentionally kept light and should not be reopened for exhaustive expansion without a clear, important gap. **P14 special constraint:** only blogs/websites/platforms/infrastructures providing resources—never direct entries for individual articles, papers, publications or isolated blog posts.
 
 ### 2.7.2 Post-P11 global Library coverage audit (2026-12-18)
 
@@ -406,9 +410,21 @@ kept light and should not be reopened for exhaustive expansion without a clear, 
 3. **Research & Technical Documentation** — scientific publishing/repositories, reproducible research workflows, documentation/knowledge systems and academic reference infrastructure. Priority: Medium-High; reuse existing repositories/research data entries.
 4. **Advanced Software Development & Infrastructure** — compilers/toolchains, language implementation, distributed systems, storage/filesystems, OS internals, observability and formal verification. Priority: Medium-High; overlaps P1/P3 anchors.
 
-**Taxonomy/data-quality audit:** 10 categories, 11 types, 5 statuses, 117 component types and 3,026 tags remain coherent but require duplicate/near-duplicate tag review; 37 legacy relation `type` keys and 11 descriptive-only relations remain. Debt: 403 unresolved relation pairs/385 IDs, 71 missing licences, 87 missing platforms, 32 legacy HTTP source URLs, residual unreachable/403 URLs, 2,302 individual JSON fetches (~16.8 MB), no compact index, manual browser validation pending.
+**Taxonomy/data-quality audit at post-P11 (superseded by §2.7.3 after P12):** 10 categories, 11 types, 5 statuses, 117 component types and 3,026 tags remained coherent but require duplicate/near-duplicate tag review; 37 legacy relation `type` keys and 11 descriptive-only relations remain. Debt: 403 unresolved relation pairs/385 IDs, 71 missing licences, 87 missing platforms, 32 legacy HTTP source URLs, residual unreachable/403 URLs, 2,302 individual JSON fetches (~16.8 MB), no compact index, manual browser validation pending.
 
 **Deferred technical refactor (NOT started):** 1) generated compact catalog/search index and loading/pagination strategy; 2) tag/filter scalability and relationship/backlink loading; 3) accessibility/mobile/theme/performance verification; 4) data normalization/validation automation/CI; 5) generated shell/version consistency and documentation traceability. Begin only after prioritized content expansions are complete or explicitly deferred.
+
+### 2.7.3 Post-P12 status and remaining roadmap (2026-12-18)
+
+**Completed:** P12 Sciences & Instrumentation added 104 entries (78 resources, 26 components) across 11 canonical tags under the `science` umbrella, raising the Library to **2,406 entries** (2,150 resources, 256 components), 2,413 JSON files, 157 Standard entries, 3,165 unique tags, 12,970 navigable relations (plus 11 descriptive-only) and reverse index 2,545 targets. Thirty-four anchors were enriched; unresolved legacy refs remain 403 pairs/385 IDs with zero new P12 unresolved targets. No new categories/types/statuses/component types; 26 components reuse existing component_type values. P12 adds 255 official sources (7,414 total; all new entries have ≥2 sources and licence/platform metadata); the final 255-URL sweep returned 246 2xx, 7 bot-protected 403s and 2 connection errors, with no 404s (residual URLs flagged for manual verification).
+
+**Remaining sequence (do not reorder):**
+1. **P13 — Mathematics & Scientific Computing** (next): numerical analysis, optimization, symbolic and statistical computing, applied mathematics, computational physics/chemistry and scientific simulation/modelling. Overlaps existing Python/R/Julia/SciPy/NumPy/simulation anchors; add concrete maintained libraries/platforms/references rather than duplicating existing entries.
+2. **P14 — Research & Technical Documentation**: scientific publishing/repositories, reproducible research, documentation/knowledge systems and academic reference infrastructure. **Special constraint:** only blogs/websites/platforms/infrastructures providing resources—no direct entries for individual articles, papers, publications or isolated blog posts.
+3. **P15 — Advanced Software Development & Infrastructure**: compilers/toolchains, language implementation, distributed systems, storage/filesystems, OS internals, observability, build systems and formal methods.
+4. **Post-P15 global coverage audit**, then **technical refactor planning and implementation** (only after that audit).
+
+**Taxonomy/data-quality debt:** 10 categories, 11 types, 5 statuses, 117 component types; 3,165 unique tags need duplicate/near-duplicate review; 37 legacy relation `type` keys and 11 descriptive-only relations remain. Debt: 403 unresolved relation pairs/385 IDs, 71 missing licences, 87 missing platforms, 32 legacy HTTP source URLs, residual P11/P12 unreachable/403 URLs, 2,406 individual JSON fetches (~17.4 MB), no compact index, manual browser validation pending. **Deferred technical refactor remains NOT started.**
 
 ### 2.8 New features and ambitious ideas
 
@@ -701,7 +717,7 @@ trade-off explicit. Validate imported files to avoid DOM/ID abuse.
 
 ### M8 — Catalog performance and discovery
 
-**Objective:** make 2,302+ entries fast to browse and easier to enter.
+**Objective:** make 2,406+ entries fast to browse and easier to enter.
 
 **Deliverables**
 1. Decide between a generated metadata index, pagination, or progressive loading. Prefer a generated
@@ -724,7 +740,7 @@ check it in CI. Do not create a second editable source of truth.
 - Catalog first load transfers substantially less than the full corpus.
 - Search still finds a term that appears only in resource prose, or the limitation is documented.
 - No duplicated hand-maintained metadata.
-- 2,223 entries still appear and filter correctly.
+- 2,406 entries still appear and filter correctly.
 
 ---
 

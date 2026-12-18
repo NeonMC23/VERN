@@ -1,6 +1,6 @@
 # VΞRN — Resource Inventory
 
-**Snapshot:** 2026-12-18, `main` after Library Expansion P11 (Robotics & Autonomous Systems) and post-P11 global audit.
+**Snapshot:** 2026-12-18, `main` after Library Expansion P12 (Sciences & Instrumentation) and post-P11 global audit.
 
 This is an inventory of what can be reused. Before proposing a new dependency, asset or content
 format, check whether an equivalent already exists here.
@@ -13,27 +13,27 @@ format, check whether an equivalent already exists here.
 
 | Measure | Value |
 | --- | --- |
-| Catalogued entries | 2,302 (2,072 resources + 230 components) |
-| JSON files in `data/library/` | 2,309 (2,302 catalogued + 6 test fixtures + generated `_relations.json`) |
-| Total size | ~16.8 MB of catalogued JSON |
+| Catalogued entries | 2,406 (2,150 resources + 256 components) |
+| JSON files in `data/library/` | 2,413 (2,406 catalogued + 6 test fixtures + generated `_relations.json`) |
+| Total size | ~17.4 MB of catalogued JSON |
 | Average sections per entry | 13.1 (max 25) |
-| Average sources per entry | 3.2 (none has zero) |
+| Average sources per entry | 3.1 (none has zero) |
 | Verified date range | 2026-09-19 → 2026-12-18 |
-| Entries with a category | 2,302 / 2,302 |
-| Entries with all required fields | 2,302 / 2,302 |
-| Licences recorded | 2,231 / 2,302 |
-| Platforms recorded | 2,215 / 2,302 |
+| Entries with a category | 2,406 / 2,406 |
+| Entries with all required fields | 2,406 / 2,406 |
+| Licences recorded | 2,335 / 2,406 |
+| Platforms recorded | 2,319 / 2,406 |
 
 **By catalog category**
 
 | Category | Count |
 | --- | --- |
-| Application | 1,387 |
-| Web Service | 181 |
-| Component | 230 |
+| Application | 1,422 |
+| Web Service | 183 |
+| Component | 256 |
 | Operating System | 114 |
-| Website | 170 |
-| Standard | 143 |
+| Website | 197 |
+| Standard | 157 |
 | Extension | 28 |
 | Browser | 24 |
 | Web Tool | 21 |
@@ -43,50 +43,51 @@ format, check whether an equivalent already exists here.
 
 | Type | Count |
 | --- | --- |
-| application | 1,391 |
-| service | 186 |
+| application | 1,426 |
+| service | 188 |
 | operating_system | 113 |
-| component | 230 |
-| website | 166 |
-| standard | 111 |
+| component | 256 |
+| website | 193 |
+| standard | 121 |
 | browser_extension | 28 |
 | browser | 24 |
-| protocol | 15 |
-| framework | 16 |
+| protocol | 17 |
+| framework | 34 |
 | project | 6 |
 
-**Component kinds:** 230 components across 117 `component_type` values. Largest kinds are
-`foundation_model_family` (12), `runtime` (11), `geospatial_library` (9), `mapping_library` (6),
-`package_manager` (5), `interpreter` (5), `init_system`/`desktop_environment`/`browser_engine`/
-`numerical_library` (4 each), plus `javascript_engine`/`compiler_toolchain`/`toolchain`/
-`protocol_stack`/`pdk` (3 each), 20 two-entry kinds and 74 single-entry kinds (with the remainder
+**Component kinds:** 256 components across 117 `component_type` values. Largest kinds are
+`scientific_library` (17), `foundation_model_family` (12), `instrument_control_library` (12),
+`runtime` (11), `geospatial_library` (9), `mapping_library`/`bioinformatics_library` (6 each),
+`package_manager`/`interpreter`/`scientific_data_format_library`/`medical_imaging_library`/
+`epidemiology_library` (5 each), `init_system`/`desktop_environment`/`browser_engine`/
+`numerical_library` (4 each), plus 25 two-entry kinds and 68 single-entry kinds (with the remainder
 larger). P3 added `protocol_sdk`; P4 added 7 kinds; P5 added 13 kinds; P6 added 15 kinds; P7 added
 15 kinds; P8 added 13 kinds (`bioinformatics_library`, `biomedical_signal_library`,
 `biomedical_simulation_framework`, `cheminformatics_library`, `epidemiology_library`,
 `instrument_control_library`, `lab_automation_library`, `mass_spectrometry_library`,
 `medical_imaging_ai_library`, `medical_imaging_ai_model`, `medical_imaging_library`,
-`neuroimaging_library`, `single_cell_library`); P10 added 4 kinds (`nat_traversal_server`, `network_operating_system`, `sip_proxy`, `telephony_platform`).
+`neuroimaging_library`, `single_cell_library`); P10 added 4 kinds (`nat_traversal_server`, `network_operating_system`, `sip_proxy`, `telephony_platform`). P12 added 26 components but reused existing kinds (`scientific_library`, `instrument_control_library`, `scientific_data_format_library`), so the vocabulary remains 117 values.
 
-**Status values:** `active` 2,266, `discontinued` 20, `experimental` 5, `maintained` 11.
+**Status values:** `active` 2,370, `discontinued` 20, `experimental` 5, `maintained` 11.
 Discontinued entries include P8 BioSPPy, P7 Apache MXNet and Demucs, P5 Autodesk EAGLE, Mbed OS and
 gEDA, P3 historical/retired products (Flowise, Neptune.ai, Amundsen, Papers with Code, TorchServe),
 P2 Highlight.io and P1 tools plus pre-existing entries. Experimental entries include P4 Olive, P3
 PowerInfer and P2 Ladybird/Servo/LibWeb; maintained entries include P6 GRASSMARLIN plus P5 Qucs,
 Orocos, gvSIG Desktop and SAGA GIS, P4 Peek, Luigi, Apache Hadoop, Adobe XD, tota11y and Gogs.
 
-**Most common section keys:** `introduction` (2,026), `verdict` (1,980), `what_is_it` (1,966),
-`who_is_it_for`/`who_is_it_not_for` (1,963 each), `advantages`/`disadvantages` (1,917 each),
-`how_it_works` (1,821), `key_capabilities`/`ecosystem_and_integrations`/`compatibility_and_platforms`/
-`licensing_and_business_model` (1,757 each), with legacy editorial sections retained across the
-original corpus.
+**Most common section keys:** `introduction` (2,406), `verdict` (2,360), `what_is_it` (2,346),
+`who_is_it_for`/`who_is_it_not_for` (2,343 each), `advantages`/`disadvantages` (2,297 each),
+`how_it_works` (2,201), `key_capabilities`/`ecosystem_and_integrations`/`compatibility_and_platforms`/
+`licensing_and_business_model`/`privacy_and_control` (2,137 each), with legacy editorial sections
+retained across the original corpus.
 
-**Reference graph:** 12,820 component/relation references: 642 `components` entries, 12,167 navigable
-`relations` entries and 11 descriptive-only relations without an ID. 12,405 resolve to a catalogued
-entry; 404 target 386 undocumented IDs. The curated 225 components cover the reusable core;
+**Reference graph:** 13,623 component/relation references: 642 `components` entries, 12,970 navigable
+`relations` entries and 11 descriptive-only relations without an ID. 403 pairs target 385 undocumented
+IDs; P12 introduced zero unresolved targets. The curated 256 components cover the reusable core;
 vendor-specific one-off names remain inert rather than becoming stubs.
 
 **Reverse index:** `data/library/_relations.json` is generated from canonical relationships and
-currently indexes 2,449 targets for component backlinks. It is not hand-edited.
+currently indexes 2,545 targets for component backlinks. It is not hand-edited.
 
 **Legacy data conventions:** 37 `relations` entries use the historical `type` key instead of the
 canonical `relation` key. The 11 relations without an ID remain descriptive-only and non-navigable
@@ -585,6 +586,28 @@ Library Expansion P10 added **84 new entries** (79 resources, 5 components) acro
 
 P11 added **79 new entries** (all resources; 0 new components) across 15 canonical robotics tags/40+ manufacturer/software/research/standards domains, bringing the Library to **2,302 entries** (2,072 resources, 230 components), 2,309 JSON files, 143 Standard entries, 3,026 tags, 12,511 navigable relations, reverse index 2,449 targets, unresolved legacy 403 pairs/385 IDs. P11 sources: 189 new official sources (7,170 total); 28 existing anchors enriched. No new categories/types/statuses/component types. See `PROJECT_STATUS.md` post-P11 global audit and `ROADMAP.md` for prioritized additional expansions and deferred refactor.
 
+### 1.1.12 Sciences & Instrumentation catalogue (Library Expansion P12)
+
+P12 added **104 new entries** (78 resources and 26 components) across 11 canonical tags under the `science` umbrella, bringing the Library to **2,406 entries** (2,150 resources, 256 components), 2,413 JSON files, 157 Standard entries, 3,165 unique tags (16,392 tag instances), 12,970 navigable relations (plus 11 descriptive-only), reverse index 2,545 targets, and unresolved legacy 403 pairs/385 IDs. P12 categories: Application (35), Website (27), Component (26), Standard (14) and Web Service (2); types: application (35), website (27), component (26), standard (14) and service (2); all 104 entries are active. The 26 components reuse existing component_type values (`scientific_library` 15, `instrument_control_library` 9, `scientific_data_format_library` 2), leaving the vocabulary at 117.
+
+| Canonical P12 tag | Count | Scope |
+| --- | ---: | --- |
+| `physics-experimental` | 9 | Experimental/computational physics, astronomy/astrophysics, quantum and plasma simulation |
+| `chemistry-analytical` | 10 | Quantum chemistry, cheminformatics, mass spectrometry, NMR and molecular dynamics |
+| `materials-characterization` | 10 | Computational materials, crystallography, diffraction, atomistic simulation, materials workflows |
+| `scientific-instrumentation` | 9 | Lab automation platforms, test/measurement hardware/software and instrument-interface standards |
+| `metrology-calibration` | 10 | National/international metrology institutes, legal metrology, accreditation, GUM and uncertainty/unit libraries |
+| `research-facilities` | 9 | Particle/accelerator, synchrotron/neutron, fusion and astronomy research facilities |
+| `instrumentation-software` | 10 | Distributed control systems, acquisition frameworks, drivers/bindings and measurement automation |
+| `scientific-sensors` | 8 | Environmental sensor buses, DAQ/SDK frameworks, streaming, IIO, machine-vision camera APIs and USB/BLE sensors |
+| `scientific-imaging-spectroscopy` | 9 | Multidimensional viewers, electron/spectroscopy analysis, microscopy I/O, tomography, X-ray and image-processing libraries |
+| `scientific-data-formats` | 9 | Astronomy, crystallography, neutron/X-ray, particle-mesh, bioimaging, neuroimaging, physiological and seismology formats |
+| `environmental-geophysical-instrumentation` | 11 | Climate/air-quality/coastal/ocean data services, seismic monitoring, radar/meteorology/oceanography tools and observation facilities |
+
+**Enrichment and relationships:** 34 existing anchors (Cantera, CoolProp, OpenMC, Materials Project, Crystallography Open Database, PubChem, ChEMBL, Open Babel, RDKit, OpenMS, OpenChrom, ProteoWizard, PyVISA, QCoDeS, Bluesky, PyLabRobot, Autoprotocol, Micro-Manager, OpenFlexure, ImageJ/Fiji, CellProfiler, QuPath, OMERO, HDF5, NetCDF, Zarr, OME-TIFF, AnIML, NIST Chemistry WebBook, ObsPy, EarthScope, PANGAEA, USGS Water Data, GMT) were enriched with `science`/P12 tags and related links. P12 entries add **386** outgoing relations and enrichment adds **73** anchor relations; navigable relations rose from 12,511 to **12,970**, with zero new unresolved targets.
+
+**Sources and caveats:** P12 adds **255** official source entries (total 7,414; 57 entries have 2 sources, 47 have 3; all new entries have licence and platform metadata and no single-source exceptions). The initial 262-URL sweep found 7 obsolete 404 documentation/repository URLs and 3 connection errors; broken duplicates were removed where two authoritative sources remained. The final 255-URL sweep returned 246 HTTP 2xx, 7 bot-protected 403s (OpenHantek, ESRF ×2, Fermilab ×2, IUCr CIF ×2) and 2 connection errors (ILAC publications page, openPMD site), with no 404s; residual URLs are flagged for manual verification. Licence/standards repairs and distinctions include CS-Studio EPL-1.0, TomoPy UChicago Argonne licence, Lab Streaming Layer subproject licences, wradlib mixed code/documentation licence, openPMD standard CC BY 4.0, and SDI-12/SCPI/LXI/SiLA 2/GUM standards. No physical instruments, accelerators, beamlines, telescopes, labs or hazardous experiments were operated. Roadmap order after P12: **P13 Mathematics & Scientific Computing** next; P14 Research & Technical Documentation (resource websites/platforms/infrastructures only; no individual articles, papers, publications or isolated blog posts); P15 Advanced Software Development & Infrastructure; post-P15 global audit; then deferred technical refactor.
+
 ### 1.2 Tracks content
 
 | Item | File | Size | Blocks | Notes |
@@ -820,7 +843,7 @@ No package manifest, lockfile, test runner, linter config or CI workflow exists.
 
 ### External references in content
 
-The Library JSON contains roughly 7,961 external URL references from `links` and `sources`. The most
+The Library JSON contains 14,037 external URL references from `sources` and `links` (7,546 unique URLs). The most
 frequent hosts are:
 
 ```
@@ -863,24 +886,14 @@ These are citations, not runtime dependencies. No link-rot check is currently au
 1. **Learning content**, not rendering capability, remains the largest gap: Digital Fundamentals,
    Programming Foundations, Operating Systems & Linux, Computer Networking and Cloud & Infrastructure
    are complete (52 lessons), but eight curriculum Tracks are planned.
-2. **Library coverage gaps** now center on deeper multi-omics/proteomics/metabolomics, single-cell/
-   spatial and clinical-genomics interpretation workflows, prospective clinical/regulatory validation
-   for medical AI, controlled-access/rare-disease datasets, localisation and implementation evidence
-   for global-health/EHR platforms, vendor-specific automation protocols/GxP validation and more
-   healthcare terminology/format implementation guides. Other gaps remain in AI frontier/operations/
-   assurance, advanced semiconductor/foundry/energy/geology suites and long-tail proprietary tools.
-   P8 now covers bioinformatics workflows, biological databases, LIMS/ELN, medical imaging, clinical
-   interoperability/EHR, public health/epidemiology, biomedical engineering, life-science datasets,
-   clinical research, laboratory automation and bio/health formats; long-tail candidates intentionally
-   omitted for lack of sufficient verification sources should be added only with reliable official
-   documentation. The agreed roadmap now turns to P10 Telecommunications & Network Infrastructure.
+2. **Library coverage gaps after P12** center on the remaining roadmap groups: **P13 Mathematics & Scientific Computing** (next), **P14 Research & Technical Documentation** (resource websites/platforms/infrastructures only; no direct entries for individual articles, papers, publications or isolated blog posts), **P15 Advanced Software Development & Infrastructure**, then a post-P15 global audit before any deferred technical refactor. Long-tail depth also remains in clinical/regulatory validation, controlled-access datasets, AI assurance/frontier operations, foundry/energy/geology suites and vendor-specific protocols; candidates without reliable official sources should be added only with verification. P12 now covers physics, chemistry, materials, scientific instrumentation, metrology, research facilities, instrument control, sensors, imaging/spectroscopy, scientific data formats and environmental/geophysical instrumentation.
 3. **Exercises** appear across all five public Tracks (312 total: 17 in Digital Fundamentals, 65 in
    Programming Foundations, 76 in Operating Systems & Linux, 79 in Computer Networking and 75 in Cloud
    & Infrastructure); the widget laboratory remains development-only.
 4. **Media** is one SVG diagram in the hidden laboratory; most lessons use text, tables and code but
    no custom diagrams.
 5. **No progress model** or exported state format exists.
-6. **No compact catalog index** exists; the catalog fetches all 2,302 resource documents.
+6. **No compact catalog index** exists; the catalog fetches all 2,406 resource documents.
 7. **No repository license or formal contribution guide** exists yet.
-8. **386 undocumented reference targets** (404 reference pairs) remain in the Library graph (down from
+8. **385 undocumented reference targets** (403 reference pairs) remain in the Library graph (down from
    631 before the component curation), both a gap and a backlog.
