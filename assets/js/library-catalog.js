@@ -2105,7 +2105,16 @@ var LIBRARY_RESOURCES = [
   "juice-shop",
   "webgoat",
   "dvwa",
-  "portswigger-academy"
+  "portswigger-academy",
+  "prowler",
+  "scoutsuite",
+  "cloud-custodian",
+  "opa",
+  "falco",
+  "kyverno",
+  "hashicorp-vault",
+  "openbao",
+  "sops"
 ];
 
 (function () {
