@@ -2068,14 +2068,6 @@ var LIBRARY_RESOURCES = [
   "dora",
   "cyber-resilience-act",
   "enisa",
-  "anssi",
-  "iec-62443",
-  "csa-ccm",
-  "fips-140-3",
-  "nis2",
-  "dora",
-  "cyber-resilience-act",
-  "enisa",
   "anssi"
 ];
 
