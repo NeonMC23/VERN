@@ -1,6 +1,6 @@
 # VΞRN — Resource Inventory
 
-**Snapshot:** 2026-12-18, `main` after Library Expansion P10 (Telecommunications & Network Infrastructure).
+**Snapshot:** 2026-12-18, `main` after Library Expansion P11 (Robotics & Autonomous Systems) and post-P11 global audit.
 
 This is an inventory of what can be reused. Before proposing a new dependency, asset or content
 format, check whether an equivalent already exists here.
@@ -13,27 +13,27 @@ format, check whether an equivalent already exists here.
 
 | Measure | Value |
 | --- | --- |
-| Catalogued entries | 2,223 (1,993 resources + 230 components) |
-| JSON files in `data/library/` | 2,230 (2,223 catalogued + 6 test fixtures + generated `_relations.json`) |
-| Total size | ~16.2 MB of catalogued JSON |
+| Catalogued entries | 2,302 (2,072 resources + 230 components) |
+| JSON files in `data/library/` | 2,309 (2,302 catalogued + 6 test fixtures + generated `_relations.json`) |
+| Total size | ~16.8 MB of catalogued JSON |
 | Average sections per entry | 13.1 (max 25) |
 | Average sources per entry | 3.2 (none has zero) |
 | Verified date range | 2026-09-19 → 2026-12-18 |
-| Entries with a category | 2,223 / 2,223 |
-| Entries with all required fields | 2,223 / 2,223 |
-| Licences recorded | 2,152 / 2,223 |
-| Platforms recorded | 2,136 / 2,223 |
+| Entries with a category | 2,302 / 2,302 |
+| Entries with all required fields | 2,302 / 2,302 |
+| Licences recorded | 2,231 / 2,302 |
+| Platforms recorded | 2,215 / 2,302 |
 
 **By catalog category**
 
 | Category | Count |
 | --- | --- |
-| Application | 1,323 |
+| Application | 1,387 |
 | Web Service | 181 |
 | Component | 230 |
 | Operating System | 114 |
-| Website | 166 |
-| Standard | 132 |
+| Website | 170 |
+| Standard | 143 |
 | Extension | 28 |
 | Browser | 24 |
 | Web Tool | 21 |
@@ -43,15 +43,15 @@ format, check whether an equivalent already exists here.
 
 | Type | Count |
 | --- | --- |
-| application | 1,327 |
+| application | 1,391 |
 | service | 186 |
 | operating_system | 113 |
 | component | 230 |
-| website | 162 |
-| standard | 101 |
+| website | 166 |
+| standard | 111 |
 | browser_extension | 28 |
 | browser | 24 |
-| protocol | 14 |
+| protocol | 15 |
 | framework | 16 |
 | project | 6 |
 
@@ -67,7 +67,7 @@ larger). P3 added `protocol_sdk`; P4 added 7 kinds; P5 added 13 kinds; P6 added 
 `medical_imaging_ai_library`, `medical_imaging_ai_model`, `medical_imaging_library`,
 `neuroimaging_library`, `single_cell_library`); P10 added 4 kinds (`nat_traversal_server`, `network_operating_system`, `sip_proxy`, `telephony_platform`).
 
-**Status values:** `active` 2,188, `discontinued` 19, `experimental` 5, `maintained` 11.
+**Status values:** `active` 2,266, `discontinued` 20, `experimental` 5, `maintained` 11.
 Discontinued entries include P8 BioSPPy, P7 Apache MXNet and Demucs, P5 Autodesk EAGLE, Mbed OS and
 gEDA, P3 historical/retired products (Flowise, Neptune.ai, Amundsen, Papers with Code, TorchServe),
 P2 Highlight.io and P1 tools plus pre-existing entries. Experimental entries include P4 Olive, P3
@@ -86,7 +86,7 @@ entry; 404 target 386 undocumented IDs. The curated 225 components cover the reu
 vendor-specific one-off names remain inert rather than becoming stubs.
 
 **Reverse index:** `data/library/_relations.json` is generated from canonical relationships and
-currently indexes 2,386 targets for component backlinks. It is not hand-edited.
+currently indexes 2,449 targets for component backlinks. It is not hand-edited.
 
 **Legacy data conventions:** 37 `relations` entries use the historical `type` key instead of the
 canonical `relation` key. The 11 relations without an ID remain descriptive-only and non-navigable
@@ -581,6 +581,10 @@ Library Expansion P9 added **113 new entries** across 15 canonical tags under th
 
 Library Expansion P10 added **84 new entries** (79 resources, 5 components) across 14 canonical telecom/network tags under the `telecommunications` umbrella: standards/governance bodies, Internet protocols/implementations, foundations, routing/switching, SDN/NFV, mobile networks, radio/wireless/SDR, optical transport, satellite/NTN, real-time communications, monitoring/measurement, simulation, OSS/BSS and automation. Final library: 2,223 entries (1,993 resources, 230 components), 2,230 JSON files, 132 Standard entries, 2,974 tags, 12,210 navigable relations, reverse index 2,386, unresolved legacy 403 pairs/385 IDs. P10 sources: 200 new official sources (6,981 total). No new categories/types/statuses; 5 new components add 4 descriptive component_type values. Residual URL caveats documented in TEST_PLAN/PROJECT_STATUS.
 
+### 1.1.11 Robotics & Autonomous Systems catalogue (Library Expansion P11)
+
+P11 added **79 new entries** (all resources; 0 new components) across 15 canonical robotics tags/40+ manufacturer/software/research/standards domains, bringing the Library to **2,302 entries** (2,072 resources, 230 components), 2,309 JSON files, 143 Standard entries, 3,026 tags, 12,511 navigable relations, reverse index 2,449 targets, unresolved legacy 403 pairs/385 IDs. P11 sources: 189 new official sources (7,170 total); 28 existing anchors enriched. No new categories/types/statuses/component types. See `PROJECT_STATUS.md` post-P11 global audit and `ROADMAP.md` for prioritized additional expansions and deferred refactor.
+
 ### 1.2 Tracks content
 
 | Item | File | Size | Blocks | Notes |
@@ -876,7 +880,7 @@ These are citations, not runtime dependencies. No link-rot check is currently au
 4. **Media** is one SVG diagram in the hidden laboratory; most lessons use text, tables and code but
    no custom diagrams.
 5. **No progress model** or exported state format exists.
-6. **No compact catalog index** exists; the catalog fetches all 2,223 resource documents.
+6. **No compact catalog index** exists; the catalog fetches all 2,302 resource documents.
 7. **No repository license or formal contribution guide** exists yet.
 8. **386 undocumented reference targets** (404 reference pairs) remain in the Library graph (down from
    631 before the component curation), both a gap and a backlog.

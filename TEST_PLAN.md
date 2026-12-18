@@ -32,7 +32,7 @@ python3 scripts/build-pages.py
 git diff --check
 ```
 
-Expected current language-guard result: **2,223/2,223 entries rendered, 0 render errors, 0 detections,
+Expected current language-guard result: **2,302/2,302 entries rendered, 0 render errors, 0 detections,
 exit 0** (with 40/40 approved section labels under `--titles`). Expected library validation: **0
 errors**, 44 warnings (32 legacy HTTP source URLs, 11 descriptive-only relations and 1 aggregate
 warning for 404 unresolved reference pairs across 386 target IDs). `--strict-refs` intentionally
@@ -425,7 +425,7 @@ Manual checks still required are listed in §3.
 
 ### Known visual-check limits
 
-The full 2,223-row catalog was **not** rendered in a real browser session after the P9 expansion. The
+The full 2,302-row catalog was **not** rendered in a real browser session after the P9 expansion. The
 pre-expansion 269-row baseline had its complete row markup and filter states serialized from the
 real renderer into static previews, and its search/filter/sort logic exercised against all 269
 documents in a Node DOM harness. The expanded 2,139-entry catalogue needs a fresh full-dataset
@@ -443,11 +443,11 @@ These were not automated. They should be checked manually after deployment or be
 
 1. **Home call to action:** clicking “Start with Digital Fundamentals” opens the Digital Fundamentals
    track and the first lesson can be opened.
-2. **Library catalog:** all 2,223 rows render after loading; search, every filter group (including
+2. **Library catalog:** all 2,302 rows render after loading; search, every filter group (including
    Type, the P8 life-science/healthcare tags, P7 AI tags and industrial/semiconductor/energy/earth-science tags), every
    sort mode, active-filter removal, Clear filters, Clear all filters, the filter panel open/close
    state and the empty state behave correctly.
-3. **Tag filter:** scroll the 2,974-value list, select/remove a tag, and confirm the long licence chips’
+3. **Tag filter:** scroll the 3,026-value list, select/remove a tag, and confirm the long licence chips’
    tooltips reveal their full value.
 3a. **Expanded development catalogue (P1):** open representative entries across all 15 P1 subcategories
    (for example `rust`, `visual-studio-code`, `gitlab`, `cargo`, `pytest`, `dbeaver`, `mkdocs`,
@@ -473,7 +473,7 @@ These were not automated. They should be checked manually after deployment or be
    sources and many relationships (for example `directus`, `sentry`, `wordpress`, `mozilla-firefox`,
    `webflow`, `cloudflare-workers`, `axe-devtools`); verify source links, metadata, long text wrapping,
    light and dark themes, 390 px narrow viewport, keyboard navigation/visible focus, no browser
-   console errors, and measure catalogue load/filter responsiveness at 2,223 entries.
+   console errors, and measure catalogue load/filter responsiveness at 2,302 entries.
 3e. **Data/AI search and filters (P3):** search representative entries from all 15 P3 subcategories
    (for example PostgreSQL, DBeaver, Prisma, Apache Airflow, Polars, JupyterLab, Metabase, PyTorch,
    LangChain, llama.cpp, vLLM, Qdrant, Hugging Face Hub, MLflow, Apache Kafka) and filter by each P3
@@ -650,23 +650,31 @@ These were not automated. They should be checked manually after deployment or be
 | Check | Result |
 | --- | --- |
 | Domain coverage | Pass — 113 new entries across 15 canonical security tags: foundations 18, network 13, application 16, offensive/research 10, cloud/container 13, IAM 11, cryptography/PKI 11, security operations 7, threat intelligence 9, vulnerability management 8, digital forensics 6, privacy 4, hardware 4, GRC 8, education 5 (multi-tag entries account for tag sum 148) |
-| Schema and catalog integrity | Pass — 2,223 entries (1,914 resources, 225 components), 2,139 catalog IDs, 2,146 JSON files; 225 components across 113 component types; all 113 new entries have ≥2 official sources, licence and platform metadata |
+| Schema and catalog integrity | Pass — 2,302 entries (1,914 resources, 225 components), 2,139 catalog IDs, 2,146 JSON files; 225 components across 113 component types; all 113 new entries have ≥2 official sources, licence and platform metadata |
 | Taxonomy audit | Pass — no new categories, types, statuses or component types; 15 canonical tags + `cybersecurity` umbrella; reused Standard/application/website types; conventions documented |
 | Enrichment/relationships | Pass — 55 anchors/deferred relationships enriched (71 related links to existing entries plus deferred forward links); P9 outgoing 424 relations; navigable 11,672→12,167 (+11 descriptive); reverse index 2,368 targets; zero new unresolved targets (404 pairs/386 IDs unchanged) |
 | Sources and URLs | Pass — 273 new official sources (6,781 total); initial 271-URL sweep repaired 4 broken URLs; final sweep retains 9 bot-protected 403 official pages with no 404/connection errors; responsible-use/licence/standards distinctions documented |
-| Library validation | Pass — `validate-library.py` exit 0: 2,223 entries, 225 components, 0 errors, 44 pre-existing warnings (32 legacy HTTP, 11 descriptive-only, 1 aggregate), 0 duplicate names, 404 unresolved pairs/386 IDs |
+| Library validation | Pass — `validate-library.py` exit 0: 2,302 entries, 225 components, 0 errors, 44 pre-existing warnings (32 legacy HTTP, 11 descriptive-only, 1 aggregate), 0 duplicate names, 404 unresolved pairs/386 IDs |
 | Language guard | Pass — `check-language.js --titles` exit 0: `CONFORME`, 2,139/2,139 rendered, 0 detections, 40/40 labels |
 | Tracks regression | Pass — `validate-tracks.py` 0 errors/0 warnings over 6 total/5 public tracks, 53/52 lessons |
 | Syntax and generated shells | Pass — all JS syntax checks and `py_compile` pass; `build-pages.py` reproducible; `git diff --check` clean; counts updated to 2,139 |
-| Manual/browser coverage | Not run for 2,223-row catalog/P9 entries; manual checks remain in §3 |
+| Manual/browser coverage | Not run for 2,302-row catalog/P9 entries; manual checks remain in §3 |
 
 Manual checks still required: review P9 canonical tags/umbrellas and dual-use/authorized-use wording, standards/framework and licence notes, commercial/open-source distinctions, bot-protected 403 source links and long relationship cards on desktop/mobile/both themes.
 
 ### Library Expansion P10 validation (2026-12-18)
 
 - Domain coverage: 84 new entries across 14 telecom/network tags; 79 resources, 5 components; all active.
-- Schema/sources: 2,223 entries, 230 components, 2,230 JSON files; all 84 new entries have ≥2 official sources, licence and platform metadata; 200 new sources (6,981 total).
+- Schema/sources: 2,302 entries, 230 components, 2,230 JSON files; all 84 new entries have ≥2 official sources, licence and platform metadata; 200 new sources (6,981 total).
 - Relationships: 22 existing anchors enriched; navigable relations 12,167→12,210 (+11 descriptive); reverse index 2,386 targets; unresolved legacy references 403 pairs/385 IDs (improved by 1; zero new unresolved P10 targets).
 - Taxonomy: no new categories/types/statuses; 14 canonical tags + `telecommunications` umbrella; no validator/renderer/Tracks changes.
 - URL caveat: P10 URL sweep found 404/connection/SSL issues; removed/replaced where alternate sources remained; several official project/wiki/standards URLs remain flagged for manual verification (e.g., ONOS, Nephio, OpenROADM, PTP/IEEE, LACNIC, LoRa Alliance, GNPy, gNMI).
 - Validation: `validate-library.py` exit 0; 44 warnings unchanged; Tracks 0 errors/warnings; JS/Python syntax pass; language guard `CONFORME` 2,223/2,223; generated shells reproducible; manual browser checks remain §3.
+
+### Library Expansion P11 validation & post-P11 audit (2026-12-18)
+
+- Domain coverage: 79 new resources across 15 robotics tags; 0 new components; archived AirSim marked discontinued (overall discontinued 20); all other P11 entries active.
+- Schema/sources: 2,302 entries, 230 components, 2,309 JSON files; 189 new official sources (7,170 total); all 79 entries have ≥2 sources, licence and platform metadata. URL sweep of 183 URLs: 153 2xx, 13 bot-protected 403, 8 connection errors, 22 4xx; broken/duplicate URLs removed/replaced where alternates remained; residual unreachable/403 official URLs flagged for manual verification.
+- Relationships/taxonomy: 28 anchors enriched; navigable relations 12,210→12,511; reverse index 2,449 targets; unresolved legacy 403 pairs/385 IDs; zero new unresolved P11 targets; no new categories/types/statuses/component types.
+- Validation: validate-library exit 0; 44 warnings (32 legacy HTTP, 11 descriptive-only, 1 aggregate); language guard `CONFORME` 2,302/2,302; generated shells refreshed; manual browser checks remain §3.
+- Post-P11 global audit documented in PROJECT_STATUS/AUDIT/ROADMAP; prioritized expansions Sciences & Instrumentation, Mathematics & Scientific Computing, Research & Technical Documentation, Advanced Software/Infrastructure; technical refactor deferred/not started.

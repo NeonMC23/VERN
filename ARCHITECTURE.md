@@ -1,6 +1,6 @@
 # VΞRN — Architecture
 
-**Scope:** current repository after Library Expansion P10 (2026-12-18), originally audited at `e7b6a4e` (2026-11-27).
+**Scope:** current repository after Library Expansion P11 (2026-12-18), originally audited at `e7b6a4e` (2026-11-27).
 **Status:** describes implemented code only. Planned work is in `ROADMAP.md`.
 
 ---
@@ -615,3 +615,7 @@ Library Expansion P9 added 113 entries across 15 canonical security tags under t
 ### 4.14 Telecommunications & Network Infrastructure expansion (Library Expansion P10)
 
 P10 added 84 entries across 14 canonical telecommunications/network tags (standards/governance, Internet protocols, routing/switching, SDN/NFV, mobile networks, radio/wireless, optical transport, satellite/NTN, real-time communications, network monitoring, simulation, OSS/BSS and network automation). No schema/category/type/status/component-type or renderer/Tracks changes; 22 anchors enriched; reverse index 2,386 targets.
+
+### 4.15 Robotics & Autonomous Systems expansion (Library Expansion P11) and post-P11 audit
+
+P11 added 79 entries across 15 robotics tags (foundations, middleware/ROS 2, simulation, motion planning/control, SLAM/navigation, perception, manipulation, industrial, autonomous vehicles, drones, legged/humanoid, embedded/real-time, robot learning, multi-robot fleets and safety standards). No schema/category/type/status/component-type or renderer/Tracks changes; 28 anchors enriched; reverse index 2,449 targets. The post-P11 global audit (see PROJECT_STATUS.md/RESOURCE_INVENTORY.md) prioritizes Sciences & Instrumentation, Mathematics & Scientific Computing, Research & Technical Documentation and Advanced Software/Infrastructure expansions; the transversal technical refactor remains deferred and was not started.

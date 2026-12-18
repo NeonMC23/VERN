@@ -1,9 +1,9 @@
 # VΞRN — Project Status
 
-**Snapshot:** 2026-12-18 (after Library Expansion P10 — Telecommunications & Network Infrastructure)
-**Branch / HEAD:** `main` — Library Expansion P10 commits on top of P9 / P8 / P7 / P6 / P5 / P4 / P3 / P2 / P1 / Cloud & Infrastructure
+**Snapshot:** 2026-12-18 (after Library Expansion P11 — Robotics & Autonomous Systems and post-P11 global audit)
+**Branch / HEAD:** `main` — Library Expansion P11 commits on top of P10 / P9 / P8 / P7 / P6 / P5 / P4 / P3 / P2 / P1 / Cloud & Infrastructure
 **Upstream:** `origin/main` at `https://github.com/NeonMC23/VERN.git`
-**Working tree:** clean after the final Library Expansion P10 commit
+**Working tree:** clean after the final Library Expansion P11 commit
 **Primary deployment target:** GitHub Pages project page (`https://neonmc23.github.io/VERN/`)
 
 This document describes what exists in the repository, not what is planned. It is intentionally
@@ -14,12 +14,12 @@ blunt: the purpose is to make the next decision obvious.
 ## 1. One-paragraph summary
 
 VΞRN is a vanilla, static, JSON-driven technology knowledge base. Its **Library is mature**:
-2,223 catalogued entries (1,993 resources and 230 technical components), including P1 Development &
+2,302 catalogued entries (2,072 resources and 230 technical components), including P1 Development &
 Programming (383), P2 Web Development, Browsers & Accessibility (205), P3 Data, Databases & AI/ML
 (290), P4 Creative & Media Production (175), P5 CAD, Engineering, Electronics, Simulation & GIS
 (194), P6 Industrial Systems, Semiconductor Engineering, Energy & Earth Sciences (155), P7
 Artificial Intelligence & Intelligent Systems (178), P8 Life Sciences, Healthcare & Laboratory
-Informatics (177) and P9 Cybersecurity & Information Security (113) and P10 Telecommunications & Network Infrastructure (84) entries,
+Informatics (177) and P9 Cybersecurity & Information Security (113) and P10 Telecommunications & Network Infrastructure (84) and P11 Robotics & Autonomous Systems (79) entries,
 with a generic renderer, a searchable/filterable catalog with separate category/type axes, component
 pages with backlinks, reusable validation tooling and a passing language guard. **Digital Fundamentals** (six lessons),
 **Programming Foundations** (twelve lessons ending in the Study Session Log project),
@@ -47,9 +47,9 @@ validation and reference debt.
 
 ### Library
 
-- 2,223 catalogued entries in `data/library/`: 1,993 resources and 230 technical components.
-- 2,223 IDs listed in `LIBRARY_RESOURCES`; no duplicate, missing or unlisted non-test file.
-- 2,230 JSON files in `data/library/` (2,223 catalogued + 6 `test-*` development fixtures + generated
+- 2,302 catalogued entries in `data/library/`: 2,072 resources and 230 technical components.
+- 2,302 IDs listed in `LIBRARY_RESOURCES`; no duplicate, missing or unlisted non-test file.
+- 2,309 JSON files in `data/library/` (2,302 catalogued + 6 `test-*` development fixtures + generated
   `_relations.json`).
 - Categories (`Operating System`, `Application`, `Browser`, `Extension`, `Website`, `Web Service`,
   `Web Tool`, `Web Technology`, `Standard`, `Component`) and technical types are separate controlled
@@ -57,7 +57,7 @@ validation and reference debt.
 - Dedicated component pages use the same generic schema and `/library/{id}/` route. Component pages
   show related components and a generated “Referenced by” backlink list.
 - `data/library/_relations.json` is regenerated from canonical relationships by
-  `scripts/build-library-relations.py`; it currently indexes 2,386 targets for component backlinks.
+  `scripts/build-library-relations.py`; it currently indexes 2,449 targets for component backlinks.
 - Required-field validation in the builder (`id`, `name`, `type`, `summary`, `tags`, `status`,
   `content`, `sources`, `last_verified`).
 - ID/filename consistency enforced at render time; invalid IDs rejected.
@@ -349,6 +349,13 @@ validation and reference debt.
   85 component types, 159 components) increases existing performance/discovery pressure documented as
   future work.
 
+### Library Expansion P11 — Robotics & Autonomous Systems (2026-12-18)
+
+- Added **79 new entries** across 15 canonical robotics tags under the `robotics` umbrella: foundations/description formats (3), ROS 2/middleware (9), simulation/digital twins (15 including existing anchors), planning/control (9), SLAM/navigation (9), perception (7), manipulation/grasping (4), industrial/collaborative (6), autonomous vehicles/mobile robots (7), drones/UAV (8), legged/humanoid (4), embedded/real-time (8), robot learning/embodied AI (10), multi-robot fleets (3) and safety standards (6). Catalog grew from 2,223 to **2,302 entries** (2,072 resources and 230 components); all 79 were resources; no components or component_type values added; all P11 entries active except archived AirSim marked discontinued (overall discontinued 20).
+- Coverage includes URDF/SDFormat/FCL, ROS 2, DDS/Cyclone DDS/Fast DDS, Zenoh, micro-ROS, YARP, BehaviorTree.CPP/Groot, Isaac Lab, PyBullet, Drake, Bullet, Project Chrono, archived AirSim, Unity Robotics Hub, OMPL, Pinocchio, Ruckig, Crocoddyl, acados, CasADi, OSQP, OCS2, Nav2, ORB-SLAM3, RTAB-Map, GTSAM, Ceres Solver, OctoMap, Grid Map, LIO-SAM, FAST-LIO, Open3D, PCL, AprilTag, COLMAP, Kornia, ROS 2 Image Pipeline, MoveIt Task Constructor, Tacto, robosuite, ROS-Industrial, RoboDK, Visual Components, Autoware, Apollo, openpilot, F1TENTH, PX4, ArduPilot, MAVLink, MAVSDK, QGroundControl, MAVROS, Unitree, ANYbotics, PAL Robotics, ROBOTIS, NuttX, PREEMPT_RT, Xenomai, ros2_control, LeRobot, robomimic, ManiSkill, Open X-Embodiment, Open-RMF, openTCS, CrazySwarm2 and ISO 10218/TS 15066/13482/12100/13849/26262 safety references.
+- Enriched 28 existing robotics/AI/embedded anchors (MoveIt, Gazebo, MuJoCo, CoppeliaSim, Webots, CARLA, NVIDIA Isaac Sim, DART, Orocos, Zephyr, FreeRTOS, OpenCV, PyTorch, Hugging Face Datasets) with P11 tags and relations; navigable relations rose 12,210→**12,511** (+11 descriptive); reverse index **2,449** targets; unresolved legacy refs remain **403 pairs/385 IDs** (zero new unresolved P11 targets).
+- Taxonomy: no new categories/types/statuses/component types; 15 canonical tags + `robotics` umbrella.
+- Sources: 189 new official sources (total 7,170); all 79 entries have ≥2 sources, licence and platform metadata. URL sweep of 183 URLs found 153 2xx, 13 bot-protected 403, 8 connection errors and 22 4xx (including 404 docs pages); broken/duplicate sources were removed/replaced where alternate sources remained, with residual unreachable/403 official URLs (e.g., ROS/robotics docs/project pages) flagged for manual verification. No physical robots, drones, vehicles or simulations were operated.
 ### Library Expansion P10 — Telecommunications & Network Infrastructure (2026-12-18)
 
 - Added **84 new entries** (79 resources and 5 components) across 14 canonical telecom/network tags under the `telecommunications` umbrella: standards/governance bodies (21), Internet protocols/implementations and foundations (15), routing/SDN/NFV (10), mobile networks (5), radio/wireless/SDR (4), optical transport (4), satellite/NTN (4), real-time communications (5), network monitoring (4), simulation (4), telecom OSS/BSS (4) and network automation (4); plus foundations standards. The catalog grew from 2,139 to **2,223 entries** (1,993 resources, 230 components).
@@ -818,7 +825,7 @@ never provisions infrastructure, connects to cloud accounts or executes commands
 
 ### Performance and architecture
 
-12. **The catalog fetches 2,223 full JSON documents on load.** The catalogued corpus is about 16.2 MB
+12. **The catalog fetches 2,302 full JSON documents on load.** The catalogued corpus is about 16.8 MB
     (before compression); search deliberately indexes full content, but there is no compact index.
 13. **GitHub Pages serves Library routes with HTTP 404.** The page renders correctly but crawlers do not
     index it. This is a documented platform trade-off.
@@ -829,10 +836,10 @@ never provisions infrastructure, connects to cloud accounts or executes commands
 
 ### Interface
 
-- **The full 2,223-row catalog still needs a real-browser interaction pass.** The pre-expansion 269-row
+- **The full 2,302-row catalog still needs a real-browser interaction pass.** The pre-expansion 269-row
   baseline was exercised with a full-dataset Node DOM harness and serialized CSS previews; the expanded
   dataset still needs a fresh browser/DOM interaction pass.
-- **The tag filter has 2,974 values.** It is scrollable and has styled scrollbars, but has no in-filter
+- **The tag filter has 3,026 values.** It is scrollable and has styled scrollbars, but has no in-filter
   search yet; finding a rare tag still takes scrolling, and the growing tag vocabulary increases
   discoverability pressure.
 - **Tags are intentionally neutral.** Category and status carry semantic colour; tags do not, to avoid
@@ -842,7 +849,7 @@ never provisions infrastructure, connects to cloud accounts or executes commands
 - **Light theme now needs a full-page pass**, including Tracks exercises and filter panels, not only
   the homepage.
 - **Google Fonts remains the only third-party runtime service.**
-- **The catalog still fetches all 2,223 JSON documents** on load.
+- **The catalog still fetches all 2,302 JSON documents** on load.
 
 ### Process
 
@@ -861,17 +868,17 @@ never provisions infrastructure, connects to cloud accounts or executes commands
 
 | Check | Result |
 | --- | --- |
-| JSON parse, all 2,223 catalogued Library files | Pass |
-| Required fields, all 2,223 catalogued files | Pass |
-| ID ↔ filename consistency, all 2,223 catalogued files | Pass |
-| Catalog list ↔ files | 2,223 listed, 2,223 present, no duplicates |
+| JSON parse, all 2,302 catalogued Library files | Pass |
+| Required fields, all 2,302 catalogued files | Pass |
+| ID ↔ filename consistency, all 2,302 catalogued files | Pass |
+| Catalog list ↔ files | 2,302 listed, 2,302 present, no duplicates |
 | Reverse index freshness | Pass — `_relations.json` matches canonical relationships |
 | Library validation (`scripts/validate-library.py`) | Pass — 0 errors, 44 warnings (32 legacy HTTP source URLs, 11 descriptive-only relations, 1 aggregate unresolved-target warning); strict mode still fails while 386 targets remain undocumented |
 | Track manifest ↔ lesson files | 5 public tracks / 52 lessons; 1 development fixture hidden |
 | Tracks validation (`scripts/validate-tracks.py`) | Pass — 0 errors, 0 warnings over 5 public tracks / 52 lessons plus hidden lab |
 | `node --check`, all JS | Pass |
 | `python3 -m py_compile`, all scripts | Pass |
-| `node scripts/check-language.js --titles` | `CONFORME` — 2,223/2,223 rendered, 0 detections, 40/40 approved section labels |
+| `node scripts/check-language.js --titles` | `CONFORME` — 2,302/2,302 rendered, 0 detections, 40/40 approved section labels |
 | Curriculum documentation validation | Pass — 13 Tracks, 144 unique lesson IDs, required lesson fields, required prerequisite graph acyclic, all Library anchors resolve; 52 lessons implemented across 5 Tracks |
 | Generated shells reproducible | `build-pages.py` reproduces all six shells byte-for-byte |
 | Catalog DOM harness | Pre-expansion 269-row baseline passed; 2,139-row expanded-catalog browser/DOM interaction pass remains manual |
@@ -880,7 +887,7 @@ never provisions infrastructure, connects to cloud accounts or executes commands
 | Discord scan | All public occurrences use `VAK8RP43a9`; no obsolete invitation remains |
 | CSS syntax balance | 530 opening / 530 closing braces |
 | Automated unit/integration tests | Ad-hoc Node DOM harness for catalog/builder; no committed test framework |
-| Working tree | Clean after the final Library Expansion P10 commit |
+| Working tree | Clean after the final Library Expansion P11 commit |
 
 The codebase remains small and readable: a single stylesheet, a handful of vanilla JavaScript
 modules, generated HTML shells and Python authoring tools. There is no runtime dependency graph to
@@ -904,6 +911,7 @@ manage and no build artifact to drift.
 
 ## 8. Document history
 
+- **2026-12-18** — Library Expansion P11 completed and post-P11 global Library coverage audit documented: 79 new robotics/autonomous-systems entries raised the Library from 2,223 to 2,302 entries (2,072 resources, 230 components), 189 new official sources (7,170 total), 12,511 navigable relations, reverse index 2,449 targets; no new categories/types/statuses/component types; 28 anchors enriched; residual unresolved legacy refs 403 pairs/385 IDs; docs/shells/source repairs/validation refreshed. Global audit identifies Sciences & Instrumentation, Mathematics & Scientific Computing, Research & Technical Documentation and Advanced Software Development & Infrastructure as prioritized additional content groups before the deferred transversal technical refactor.
 - **2026-12-18** — Library Expansion P10 completed: 84 new telecommunications/network infrastructure entries raised the Library from 2,139 to 2,223 entries (1,993 resources, 230 components), with 200 new official sources (6,981 total); 22 existing network anchors enriched; no new categories/types/statuses; unresolved legacy references 403 pairs/385 IDs; docs/shells/reverse index and validation refreshed.
 - **2026-12-18** — Library Expansion P9 completed: 113 new cybersecurity and information-security entries across 15 domain tags raised the Library from 2,026 to 2,139 entries (1,914 resources, 225 components), with 424 new P9 relations (12,167 navigable total after cross-linking/enrichment) and 273 new official sources (6,781 total). Fifty-five anchors/deferred relationships were integrated; no new categories, types, component types or statuses were added; no renderer/Tracks/backend/dependency changes were made. Source URL repairs, dual-use/authorization boundaries, licence/standards distinctions, docs/shells/reverse index and language/validator checks were refreshed.
 - **2026-12-18** — Library Expansion P8 completed: 177 new life-science, healthcare and laboratory-informatics entries (144 resources, 33 components) across 12 canonical tags raised the Library from 1,849 to 2,026 entries (1,801 resources, 225 components), with 849 new P8 relations and 103 anchor relations (11,672 navigable total after cross-linking/enrichment) and 401 new official sources (6,508 total). Forty-two existing entries were enriched without duplication; no new categories, types or statuses were added (existing Standard/application/component/website types and 13 new component_type values were used), and no renderer/Tracks/backend/dependency changes were made. Open-source/commercial/terminology/data-access distinctions, research-vs-clinical caveats, source URL repairs, docs/shells/reverse index and language/validator checks were refreshed.
@@ -932,3 +940,11 @@ manage and no build artifact to drift.
 - **2026-12-11** — M5 completed: active filter chips and recovery states, category/status semantic
   colour system, neutral tags, Discord invitation update, full Tracks visual integration with lesson
   position/pager, and all five exercise types restyled.
+
+### Post-P11 global Library coverage audit (2026-12-18)
+
+**Scope:** all 2,302 entries / 17 subject groups: P1 Development & Programming (383), P2 Web/Browsers/Accessibility (205), P3 Data/Databases/AI-ML (290), P4 Creative & Media Production (175), P5 CAD/Engineering/Electronics/Simulation/GIS (194), P6 Industrial/Semiconductor/Energy/Earth Sciences (155), P7 AI & Intelligent Systems (178), P8 Life Sciences/Healthcare/Lab Informatics (177), P9 Cybersecurity (113), P10 Telecommunications & Network Infrastructure (84), P11 Robotics & Autonomous Systems (79), plus cross-domain engineering/data resources and pre-expansion foundational/platform entries. **Assessment:** strong breadth for technically oriented readers across software, AI, engineering, life sciences, security, telecom and robotics; remaining coverage is uneven in deep physical-science/instrumentation, mathematics/scientific-computing, research/technical-documentation, and advanced software/infrastructure internals. P6 secondary engineering domains remain intentionally light as planned.
+
+**Prioritized additional content groups (candidate, not started):** (1) Sciences & Instrumentation — physics, chemistry, materials science, scientific instruments, measurement/acquisition/lab hardware, research facilities; (2) Mathematics & Scientific Computing — numerical analysis, optimization, applied math, symbolic/statistical computing, computational physics/chemistry, modelling; (3) Research & Technical Documentation — scientific publishing/repositories, reproducible research, documentation/knowledge systems, academic reference infrastructure; (4) Advanced Software Development & Infrastructure — compilers/toolchains, language implementation, distributed systems, storage/filesystems, OS internals, observability, build systems, formal verification. Cross-domain relationship opportunities: AI↔robotics (embodied AI/robot learning), embedded/industrial↔robotics, CAD/manufacturing↔robotics, security↔robotics firmware/ROS, telecom↔UAV/IoT/edge, biomedical↔surgical/rehab robotics, scientific computing↔simulation/instrumentation. Taxonomy: keep current 10 categories/11 types/5 statuses; audit duplicate/legacy tags (3,026 tags; 37 legacy `type` relation keys; 11 descriptive-only relations) and normalize rather than add categories. Data-quality debt remains: 403 unresolved relation pairs/385 IDs, 71 missing licences, 87 missing platforms, 32 legacy HTTP source URLs; 2,302 individual JSON fetches (~16.8 MB), no compact index, manual browser validation pending.
+
+**Deferred technical refactor (not started):** (1) generated compact catalog/search index + loading/pagination strategy while preserving prose search; (2) filtering/tag-search scalability (3,026 tags), relationship-index lazy loading/backlink optimization; (3) accessibility/mobile/theme/browser performance verification; (4) data normalization: legacy relation keys, descriptive-only refs, missing licences/platforms, source-URL remediation and validation automation/CI; (5) generated-shell/version consistency; (6) documentation/coverage traceability. Dependencies: complete prioritized content expansions first, then refactor with regression tests/DOM harnesses against full catalogue. No refactor or schema migration was begun.
