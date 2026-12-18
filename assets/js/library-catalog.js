@@ -2176,7 +2176,23 @@ var LIBRARY_RESOURCES = [
   "mef",
   "broadband-forum",
   "tm-forum",
-  "ccsds"
+  "ccsds",
+  "osi-model",
+  "diffserv",
+  "ipv6",
+  "quic",
+  "http3",
+  "dnssec",
+  "ptp",
+  "bgp",
+  "mpls-sr",
+  "yang",
+  "netconf",
+  "gnmi",
+  "openconfig",
+  "bind",
+  "powerdns",
+  "kea-dhcp"
 ];
 
 (function () {
