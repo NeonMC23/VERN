@@ -2258,7 +2258,30 @@ var LIBRARY_RESOURCES = [
   "bullet-physics",
   "project-chrono",
   "airsim",
-  "unity-robotics-hub"
+  "unity-robotics-hub",
+  "ompl",
+  "pinocchio",
+  "ruckig",
+  "crocoddyl",
+  "acados",
+  "casadi",
+  "osqp",
+  "ocs2",
+  "nav2",
+  "orb-slam3",
+  "rtabmap",
+  "gtsam",
+  "ceres-solver",
+  "octomap",
+  "grid-map",
+  "lio-sam",
+  "fast-lio",
+  "open3d",
+  "pcl",
+  "apriltag",
+  "colmap",
+  "kornia",
+  "image-pipeline"
 ];
 
 (function () {
