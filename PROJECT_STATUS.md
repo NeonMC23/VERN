@@ -1,9 +1,9 @@
 # VΞRN — Project Status
 
-**Snapshot:** 2026-12-18 (after Library Expansion P9 — Cybersecurity & Information Security)
-**Branch / HEAD:** `main` — Library Expansion P9 commits on top of P8 / P7 / P6 / P5 / P4 / P3 / P2 / P1 / Cloud & Infrastructure
+**Snapshot:** 2026-12-18 (after Library Expansion P10 — Telecommunications & Network Infrastructure)
+**Branch / HEAD:** `main` — Library Expansion P10 commits on top of P9 / P8 / P7 / P6 / P5 / P4 / P3 / P2 / P1 / Cloud & Infrastructure
 **Upstream:** `origin/main` at `https://github.com/NeonMC23/VERN.git`
-**Working tree:** clean after the final Library Expansion P9 commit
+**Working tree:** clean after the final Library Expansion P10 commit
 **Primary deployment target:** GitHub Pages project page (`https://neonmc23.github.io/VERN/`)
 
 This document describes what exists in the repository, not what is planned. It is intentionally
@@ -14,12 +14,12 @@ blunt: the purpose is to make the next decision obvious.
 ## 1. One-paragraph summary
 
 VΞRN is a vanilla, static, JSON-driven technology knowledge base. Its **Library is mature**:
-2,139 catalogued entries (1,914 resources and 225 technical components), including P1 Development &
+2,223 catalogued entries (1,993 resources and 230 technical components), including P1 Development &
 Programming (383), P2 Web Development, Browsers & Accessibility (205), P3 Data, Databases & AI/ML
 (290), P4 Creative & Media Production (175), P5 CAD, Engineering, Electronics, Simulation & GIS
 (194), P6 Industrial Systems, Semiconductor Engineering, Energy & Earth Sciences (155), P7
 Artificial Intelligence & Intelligent Systems (178), P8 Life Sciences, Healthcare & Laboratory
-Informatics (177) and P9 Cybersecurity & Information Security (113) entries,
+Informatics (177) and P9 Cybersecurity & Information Security (113) and P10 Telecommunications & Network Infrastructure (84) entries,
 with a generic renderer, a searchable/filterable catalog with separate category/type axes, component
 pages with backlinks, reusable validation tooling and a passing language guard. **Digital Fundamentals** (six lessons),
 **Programming Foundations** (twelve lessons ending in the Study Session Log project),
@@ -47,9 +47,9 @@ validation and reference debt.
 
 ### Library
 
-- 2,139 catalogued entries in `data/library/`: 1,914 resources and 225 technical components.
-- 2,139 IDs listed in `LIBRARY_RESOURCES`; no duplicate, missing or unlisted non-test file.
-- 2,146 JSON files in `data/library/` (2,139 catalogued + 6 `test-*` development fixtures + generated
+- 2,223 catalogued entries in `data/library/`: 1,993 resources and 230 technical components.
+- 2,223 IDs listed in `LIBRARY_RESOURCES`; no duplicate, missing or unlisted non-test file.
+- 2,230 JSON files in `data/library/` (2,223 catalogued + 6 `test-*` development fixtures + generated
   `_relations.json`).
 - Categories (`Operating System`, `Application`, `Browser`, `Extension`, `Website`, `Web Service`,
   `Web Tool`, `Web Technology`, `Standard`, `Component`) and technical types are separate controlled
@@ -57,7 +57,7 @@ validation and reference debt.
 - Dedicated component pages use the same generic schema and `/library/{id}/` route. Component pages
   show related components and a generated “Referenced by” backlink list.
 - `data/library/_relations.json` is regenerated from canonical relationships by
-  `scripts/build-library-relations.py`; it currently indexes 2,368 targets for component backlinks.
+  `scripts/build-library-relations.py`; it currently indexes 2,386 targets for component backlinks.
 - Required-field validation in the builder (`id`, `name`, `type`, `summary`, `tags`, `status`,
   `content`, `sources`, `last_verified`).
 - ID/filename consistency enforced at render time; invalid IDs rejected.
@@ -349,6 +349,13 @@ validation and reference debt.
   85 component types, 159 components) increases existing performance/discovery pressure documented as
   future work.
 
+### Library Expansion P10 — Telecommunications & Network Infrastructure (2026-12-18)
+
+- Added **84 new entries** (79 resources and 5 components) across 14 canonical telecom/network tags under the `telecommunications` umbrella: standards/governance bodies (21), Internet protocols/implementations and foundations (15), routing/SDN/NFV (10), mobile networks (5), radio/wireless/SDR (4), optical transport (4), satellite/NTN (4), real-time communications (5), network monitoring (4), simulation (4), telecom OSS/BSS (4) and network automation (4); plus foundations standards. The catalog grew from 2,139 to **2,223 entries** (1,993 resources, 230 components).
+- Coverage includes IETF/IANA/ICANN/RIRs/ITU/3GPP/ETSI/IEEE 802/GSMA/O-RAN/Wi-Fi/Bluetooth/LoRa/MEF/Broadband Forum/TM Forum/CCSDS; OSI/DiffServ, IPv6, QUIC, HTTP/3, DNSSEC, IEEE 1588 PTP, BGP, MPLS/Segment Routing, YANG, NETCONF, gNMI, OpenConfig, PowerDNS, Kea DHCP; Open vSwitch, SONiC, FRRouting, BIRD, OpenFlow, ONOS, P4/P4Runtime, DPDK, VPP; OpenAirInterface, srsRAN, free5GC, Open5GS, UERANSIM; GNU Radio, SDRangel, UHD, OpenThread; OpenROADM, TIP, GNPy, ITU-T optical; DTN/Bundle Protocol, SatNOGS, gr-satellites, OpenC3 COSMOS; Asterisk, FreeSWITCH, Kamailio, Janus, coturn; LibreNMS, Zabbix, RIPE Atlas, SmokePing; ns-3, OMNeT++, Mininet, Containerlab; ONAP, OSM, Nephio, OpenStack; NetBox, Nornir, Batfish, NAPALM.
+- Enriched 22 existing networking/security anchors (Wireshark, Zeek, CoreDNS, Unbound, DNS/DNSSEC, WireGuard/Tailscale/Headscale/NetBird, TCP/IP/TLS/OpenSSH, Nginx/Caddy, Kubernetes/Ansible, Prometheus/Grafana, OpenWrt, ntopng, Nmap etc.) with P10 tags and relationships; existing/new relations add 43 navigable links (P10 new entries 11 outgoing + existing enrichment 32). Navigable relations rose 12,167→**12,210** (+11 descriptive-only); reverse index **2,386** targets; unresolved legacy references fell to **403 pairs/385 IDs** (no new unresolved P10 targets).
+- Taxonomy: **no new categories, types or statuses**; 14 canonical tags + `telecommunications` umbrella; 5 new components (SONiC, Asterisk, FreeSWITCH, Kamailio, coturn) with existing/descriptive component types; validator/renderer/Tracks unchanged.
+- Sources: 200 new official sources (2.38 per new entry; 6,981 total); all 84 new entries have ≥2 sources, licence and platform metadata after repairs. URL sweep of 228 URLs found 404/connection/SSL issues; broken sources removed/replaced where alternate sources remained, but several official pages (e.g., ONOS wiki/repo/site, Nephio site, OpenROADM site/repo, PTP/IEEE page, LACNIC/LoRa Alliance subpages, GNPy docs, gNMI docs, OpenConfig/Nephio/etc.) remained unreachable/bot-protected and are flagged for manual verification. No live network tests/scans/deployments were performed; standards/commercial/open-source/licence/protocol-version caveats documented.
 ### Library Expansion P9 — Cybersecurity & Information Security (2026-12-18)
 
 - Added **113 new entries** across 15 canonical tags: security foundations/frameworks (18), network security (13), application security (16), authorized offensive security/research (10), cloud/container security (13), identity & access management (11), cryptography/PKI (11), security operations (7), threat intelligence (9), vulnerability management (8), digital forensics (6), privacy engineering (4), hardware/firmware security (4), governance/risk/compliance (8) and security education/labs (5). Entries may carry multiple domain tags (tag sum 148 across 113 entries). P9 categories: Application (74), Standard (32) and Website (7) — 74 applications, 16 framework/standard splits, 7 websites; all 113 active. The catalog grew from 2,026 to **2,139 entries** (1,914 resources and 225 components).
@@ -811,7 +818,7 @@ never provisions infrastructure, connects to cloud accounts or executes commands
 
 ### Performance and architecture
 
-12. **The catalog fetches 2,139 full JSON documents on load.** The catalogued corpus is about 15.7 MB
+12. **The catalog fetches 2,223 full JSON documents on load.** The catalogued corpus is about 16.2 MB
     (before compression); search deliberately indexes full content, but there is no compact index.
 13. **GitHub Pages serves Library routes with HTTP 404.** The page renders correctly but crawlers do not
     index it. This is a documented platform trade-off.
@@ -822,10 +829,10 @@ never provisions infrastructure, connects to cloud accounts or executes commands
 
 ### Interface
 
-- **The full 2,139-row catalog still needs a real-browser interaction pass.** The pre-expansion 269-row
+- **The full 2,223-row catalog still needs a real-browser interaction pass.** The pre-expansion 269-row
   baseline was exercised with a full-dataset Node DOM harness and serialized CSS previews; the expanded
   dataset still needs a fresh browser/DOM interaction pass.
-- **The tag filter has 2,927 values.** It is scrollable and has styled scrollbars, but has no in-filter
+- **The tag filter has 2,974 values.** It is scrollable and has styled scrollbars, but has no in-filter
   search yet; finding a rare tag still takes scrolling, and the growing tag vocabulary increases
   discoverability pressure.
 - **Tags are intentionally neutral.** Category and status carry semantic colour; tags do not, to avoid
@@ -835,7 +842,7 @@ never provisions infrastructure, connects to cloud accounts or executes commands
 - **Light theme now needs a full-page pass**, including Tracks exercises and filter panels, not only
   the homepage.
 - **Google Fonts remains the only third-party runtime service.**
-- **The catalog still fetches all 2,139 JSON documents** on load.
+- **The catalog still fetches all 2,223 JSON documents** on load.
 
 ### Process
 
@@ -854,17 +861,17 @@ never provisions infrastructure, connects to cloud accounts or executes commands
 
 | Check | Result |
 | --- | --- |
-| JSON parse, all 2,139 catalogued Library files | Pass |
-| Required fields, all 2,139 catalogued files | Pass |
-| ID ↔ filename consistency, all 2,139 catalogued files | Pass |
-| Catalog list ↔ files | 2,139 listed, 2,139 present, no duplicates |
+| JSON parse, all 2,223 catalogued Library files | Pass |
+| Required fields, all 2,223 catalogued files | Pass |
+| ID ↔ filename consistency, all 2,223 catalogued files | Pass |
+| Catalog list ↔ files | 2,223 listed, 2,223 present, no duplicates |
 | Reverse index freshness | Pass — `_relations.json` matches canonical relationships |
 | Library validation (`scripts/validate-library.py`) | Pass — 0 errors, 44 warnings (32 legacy HTTP source URLs, 11 descriptive-only relations, 1 aggregate unresolved-target warning); strict mode still fails while 386 targets remain undocumented |
 | Track manifest ↔ lesson files | 5 public tracks / 52 lessons; 1 development fixture hidden |
 | Tracks validation (`scripts/validate-tracks.py`) | Pass — 0 errors, 0 warnings over 5 public tracks / 52 lessons plus hidden lab |
 | `node --check`, all JS | Pass |
 | `python3 -m py_compile`, all scripts | Pass |
-| `node scripts/check-language.js --titles` | `CONFORME` — 2,139/2,139 rendered, 0 detections, 40/40 approved section labels |
+| `node scripts/check-language.js --titles` | `CONFORME` — 2,223/2,223 rendered, 0 detections, 40/40 approved section labels |
 | Curriculum documentation validation | Pass — 13 Tracks, 144 unique lesson IDs, required lesson fields, required prerequisite graph acyclic, all Library anchors resolve; 52 lessons implemented across 5 Tracks |
 | Generated shells reproducible | `build-pages.py` reproduces all six shells byte-for-byte |
 | Catalog DOM harness | Pre-expansion 269-row baseline passed; 2,139-row expanded-catalog browser/DOM interaction pass remains manual |
@@ -873,7 +880,7 @@ never provisions infrastructure, connects to cloud accounts or executes commands
 | Discord scan | All public occurrences use `VAK8RP43a9`; no obsolete invitation remains |
 | CSS syntax balance | 530 opening / 530 closing braces |
 | Automated unit/integration tests | Ad-hoc Node DOM harness for catalog/builder; no committed test framework |
-| Working tree | Clean after the final Library Expansion P9 commit |
+| Working tree | Clean after the final Library Expansion P10 commit |
 
 The codebase remains small and readable: a single stylesheet, a handful of vanilla JavaScript
 modules, generated HTML shells and Python authoring tools. There is no runtime dependency graph to
@@ -897,6 +904,7 @@ manage and no build artifact to drift.
 
 ## 8. Document history
 
+- **2026-12-18** — Library Expansion P10 completed: 84 new telecommunications/network infrastructure entries raised the Library from 2,139 to 2,223 entries (1,993 resources, 230 components), with 200 new official sources (6,981 total); 22 existing network anchors enriched; no new categories/types/statuses; unresolved legacy references 403 pairs/385 IDs; docs/shells/reverse index and validation refreshed.
 - **2026-12-18** — Library Expansion P9 completed: 113 new cybersecurity and information-security entries across 15 domain tags raised the Library from 2,026 to 2,139 entries (1,914 resources, 225 components), with 424 new P9 relations (12,167 navigable total after cross-linking/enrichment) and 273 new official sources (6,781 total). Fifty-five anchors/deferred relationships were integrated; no new categories, types, component types or statuses were added; no renderer/Tracks/backend/dependency changes were made. Source URL repairs, dual-use/authorization boundaries, licence/standards distinctions, docs/shells/reverse index and language/validator checks were refreshed.
 - **2026-12-18** — Library Expansion P8 completed: 177 new life-science, healthcare and laboratory-informatics entries (144 resources, 33 components) across 12 canonical tags raised the Library from 1,849 to 2,026 entries (1,801 resources, 225 components), with 849 new P8 relations and 103 anchor relations (11,672 navigable total after cross-linking/enrichment) and 401 new official sources (6,508 total). Forty-two existing entries were enriched without duplication; no new categories, types or statuses were added (existing Standard/application/component/website types and 13 new component_type values were used), and no renderer/Tracks/backend/dependency changes were made. Open-source/commercial/terminology/data-access distinctions, research-vs-clinical caveats, source URL repairs, docs/shells/reverse index and language/validator checks were refreshed.
 - **2026-12-17** — Library Expansion P7 completed: 178 new artificial-intelligence and intelligent-systems entries (145 resources, 33 components) across 14 canonical AI tags raised the Library from 1,671 to 1,849 entries (1,657 resources, 192 components), with 1,124 new P7 relations and 757 anchor relations (10,720 navigable total after cross-linking/enrichment) and 401 new official sources (6,107 total). One hundred forty-three existing entries were enriched without duplication; no new categories, types or statuses were added (existing Standard/protocol/framework/application/component/service/website types and 15 new component_type values were used), and no renderer/Tracks/backend/dependency changes were made. Open-weight/model/dataset/licence distinctions, source URL repairs, project renames, docs/shells/reverse index and language/validator checks were refreshed.

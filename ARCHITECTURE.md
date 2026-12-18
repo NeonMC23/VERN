@@ -1,6 +1,6 @@
 # VΞRN — Architecture
 
-**Scope:** current repository after Library Expansion P9 (2026-12-18), originally audited at `e7b6a4e` (2026-11-27).
+**Scope:** current repository after Library Expansion P10 (2026-12-18), originally audited at `e7b6a4e` (2026-11-27).
 **Status:** describes implemented code only. Planned work is in `ROADMAP.md`.
 
 ---
@@ -195,7 +195,7 @@ id, name, type, summary, tags, status, content, sources, last_verified
 not reject a document without it. `type` is the technical kind (`operating_system`, `application`,
 `browser`, `browser_extension`, `service`, `website`, `framework`, `project`, `technology`,
 `protocol`, `standard`, `component`). Entries with `type: "component"` use `category: "Component"`
-and carry a lowercase snake_case `component_type` (225 entries across 113 component types).
+and carry a lowercase snake_case `component_type` (230 entries across 113 component types).
 
 Optional fields: `platforms`, `license`, `components`, `relations`, `variants`, `links`, `articles`.
 Unknown top-level fields are still rendered generically.
@@ -611,3 +611,7 @@ There is no unit-test framework, no JSON Schema file, no HTML validator and no C
 ### 4.13 Cybersecurity & Information Security expansion (Library Expansion P9)
 
 Library Expansion P9 added 113 entries across 15 canonical security tags under the `cybersecurity` umbrella (security foundations, network, application, authorized offensive/research, cloud/container, identity/access, cryptography/PKI, security operations, threat intelligence, vulnerability management, digital forensics, privacy engineering, hardware/firmware, governance/risk/compliance and security education). P9 made **no** schema, category, type, status, component_type, validator, catalog UI/CSS, renderer or Tracks changes. It reused existing Standard/application/website types; 55 anchors/deferred relationships were enriched with P9 tags/related links; reverse index now indexes 2,368 targets. Dual-use tools and security standards are catalogued with authorization/licence responsible-use boundaries; no runtime security functionality was added to the site.
+
+### 4.14 Telecommunications & Network Infrastructure expansion (Library Expansion P10)
+
+P10 added 84 entries across 14 canonical telecommunications/network tags (standards/governance, Internet protocols, routing/switching, SDN/NFV, mobile networks, radio/wireless, optical transport, satellite/NTN, real-time communications, network monitoring, simulation, OSS/BSS and network automation). No schema/category/type/status/component-type or renderer/Tracks changes; 22 anchors enriched; reverse index 2,386 targets.
