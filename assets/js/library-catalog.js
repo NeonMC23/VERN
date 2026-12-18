@@ -2143,7 +2143,19 @@ var LIBRARY_RESOURCES = [
   "nvd",
   "cisa-kev",
   "epss",
-  "defectdojo"
+  "defectdojo",
+  "volatility3",
+  "sleuth-kit",
+  "autopsy",
+  "ghidra",
+  "opendp",
+  "microsoft-seal",
+  "gdpr",
+  "nist-privacy-framework",
+  "chipsec",
+  "opentitan",
+  "trusted-firmware-a",
+  "tpm2-tools"
 ];
 
 (function () {
