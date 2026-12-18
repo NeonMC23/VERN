@@ -1,12 +1,119 @@
+# VΞRN — Library Expansion P13 Audit (2026-12-18)
+
+> **Mission outcome: COMPLETE.** Library Expansion P13 — Static Web Platform Engineering &
+> Quality added **75 entries** (68 resources, 7 components) and enriched **82 existing anchors**
+> for static web standards, accessibility, security, automated QA, hosting/deployment,
+> performance and JSON/content validation. VERN remains **fully static** (HTML/CSS/vanilla
+> JS/JSON/static hosting/local scripts/Git); no backend, server-side database, account/auth,
+> remote API, analytics/tracking or runtime dependency was added.
+>
+> **Previous proposal withdrawn:** the earlier 2026-12-18 Nullsec-oriented strategic proposal
+> (including a backend/identity-oriented P13–P16 sequence) was **not approved and is withdrawn**;
+> it is retained below only as historical context with a withdrawal notice. Current roadmap:
+> P1–P13 complete; **P14 Research & Technical Documentation** and **P15 Advanced Software
+> Development & Infrastructure** remain the next proposed Library expansions; broad Mathematics
+> & Scientific Computing is not reintroduced; technical refactor remains deferred/not started.
+
+## 1. P13 scope audit and delivered coverage
+
+Existing coverage was audited first. The Library already held P2 web tools/standards, browser
+testing/accessibility/performance tools, P9 security guidance and P1 Git/CI/docs tooling, but
+lacked current authoritative standards and practical validation resources in key static-web
+gaps. P13 added only distinct, official-source-backed resources across the approved scope:
+
+| Scope area | New entries | Delivered resources |
+| --- | ---: | --- |
+| Web platform standards & fundamentals | 15 | ECMAScript, DOM, Fetch, URL, MIME Sniffing, Encoding, CSS Grid, Flexbox, Container Queries/Containment, Cascade Layers, Custom Properties, Media Queries, Nesting, Baseline, Browserslist |
+| Accessibility engineering | 8 | WCAG 2.2, WAI-ARIA 1.2, ARIA Authoring Practices, WCAG-EM, ARIA in HTML, W3C WAI, WebAIM, WebAIM Contrast Checker |
+| Static web security | 17 | OWASP Cheat Sheet Series, CSP Level 3, CSP Evaluator, Subresource Integrity, Referrer Policy, Permissions Policy, HSTS, Same-Origin Policy, CORS, Cross-Origin Isolation (COOP/COEP/CORP), Trusted Types, DOMPurify, CSRF prevention, XSS prevention, Clickjacking protection, OpenSSF Scorecard, SLSA |
+| Automated QA/browser testing/validation | 12 | html-validate, HTMLHint, W3C Markup Validator/Nu, W3C CSS Validator, Stylelint, markdownlint-cli2, lychee, Linkinator, Lighthouse CI, sitespeed.io, BackstopJS, @axe-core/playwright |
+| Static hosting, caching & workflows | 8 | HTTP Caching (RFC 9111), HTTP Redirects (RFC 9110), Codeberg Pages, actionlint, zizmor, EditorConfig, commitlint, Lefthook |
+| Performance & browser optimization | 9 | Core Web Vitals, web-vitals, Resource Hints, CSS Containment, native lazy loading, CSS Fonts/font-display, Fontsource, Sharp, webpack-bundle-analyzer |
+| JSON, content integrity & validation | 6 | JSON (RFC 8259/ECMA-404), JSON Schema, Ajv, Zod, SchemaStore, check-jsonschema |
+
+No generic frontend framework/CMS expansion, offensive-security expansion, cloud/backend
+architecture, account/authentication or AI expansion was added; existing entries were enriched
+rather than duplicated.
+
+## 2. Metrics and taxonomy changes
+
+- Library: **2,406→2,481 entries** (2,218 resources, 263 components), 2,488 JSON files, ~18.0 MB,
+  3,229 unique tags (16,974 tag instances), 7,576 source entries (7,442 unique URLs),
+  13,755 navigable relations (+11 descriptive-only), reverse index 2,624 targets.
+- P13 categories: Application (17), Standard (31), Website (10), Component (7), Web Service (1),
+  Web Tool (4), Web Technology (5); types: standard (31), application (20), website (10),
+  component (7), service (2), technology (5). All 75 entries active, all with 2–3 distinct official
+  sources, licence and platform metadata; 162 new source entries (no single-source exceptions).
+- **Taxonomy changes documented:** no new categories, types or statuses. Reused existing canonical
+  tags plus **one reusable umbrella tag** `static-web-platform`. Added **4 component_type values**
+  for genuine JavaScript libraries: `sanitization_library` (DOMPurify),
+  `web_performance_library` (web-vitals), `image_optimization_library` (Sharp) and
+  `schema_validation_library` (Ajv, Zod); reused existing `testing_library` (@axe-core/playwright)
+  and `font_library` (Fontsource). Component types rose 117→121; validator/renderer/Tracks needed
+  no changes.
+- **Enrichment/relationships:** 82 existing entries gained `static-web-platform` and meaningful
+  links. P13 adds 473 new-entry outgoing relations + 312 enrichment relations = +785 navigable
+  relations (12,970→13,755); reverse targets 2,545→2,624. Previously isolated
+  `mozilla-observatory`/`securityheaders` now link to CSP/header/security standards; HTML/CSS/JS
+  connect to relevant specs/accessibility/security/validation; Playwright/axe/Lighthouse connect to
+  CI/hosting/audits; Playwright/axe integration and JSON Schema tooling are linked. No new
+  unresolved references were introduced (legacy 403 pairs/385 IDs unchanged).
+
+## 3. Issues resolved vs outstanding
+
+**Resolved/improved in P13:** missing WCAG/ARIA specifications, JSON Schema/Ajv/Zod/SchemaStore/
+check-jsonschema validation references, HTML/CSS/link/visual/performance validation tools,
+CSP/SRI/referrer/permissions/HSTS/same-origin/CORS/Trusted Types/DOM security references, HTTP
+caching/redirects, static-host/workflow references and browser-platform standards are now
+documented and connected. Isolated security-header tools received meaningful relationships.
+Taxonomy decisions are documented above. New entries all have ≥2 official sources and
+licence/platform metadata.
+
+**Outstanding/pre-existing debt (unchanged, not hidden):** 403 unresolved reference pairs/385
+unique IDs; 71 entries missing licences; 87 missing platforms; 37 legacy relation `type` keys;
+11 descriptive-only relations; 32 legacy HTTP source URLs; 44 validator warnings (32 legacy HTTP,
+11 descriptive-only, 1 aggregate); no compact catalog index (2,481 full JSON fetches/~18.0 MB);
+manual browser validation NOT TESTED. P13 source URL sweep of 159 unique URLs returned **159/159
+HTTP 200** in the final sweep (155 with a standard Firefox UA/Accept header; 4 W3C/Codeberg
+endpoints answered 403 to that UA and 200 with a curl UA, reflecting UA-based bot filtering); two
+docs links were replaced earlier with raw official docs verified 200; no 404s or connection errors
+remained. Existing P11/P12 residual 403/connection-error caveats remain documented. No backend/Supabase/PostgREST/
+PostgreSQL/account/auth resources were added; framework/CMS expansion is intentionally excluded
+by the static architecture.
+
+**Validation executed:** `build-library-relations.py` (2,624 targets); `validate-library.py` exit
+0 (2,481 entries, 263 components, 0 errors, 44 warnings, 403/385 unresolved, 0 duplicate names);
+`validate-tracks.py` exit 0 (0 errors/warnings, Tracks unchanged); `build-pages.py` regenerated six
+shells reproducibly with count 2,481; `node scripts/check-language.js --titles` exit 0 (`CONFORME`,
+2,481/2,481, 0 detections, 40/40 labels); JS `node --check` and `python3 -m py_compile` pass;
+`git diff --check` clean. Manual browser checks remain **NOT TESTED**; no browser automation was
+claimed.
+
+**Next proposed work:** P14 Research & Technical Documentation (useful websites, blogs,
+documentation platforms, standards organizations and resource infrastructures; no direct entries
+for individual articles, papers, publications or isolated blog posts) and P15 Advanced Software
+Development & Infrastructure (compilers, toolchains, build systems, distributed systems, storage,
+filesystems, OS internals, formal methods), both awaiting approval/not started. Technical refactor
+remains deferred.
+
+---
+
 # VΞRN — Strategic Audit & Nullsec Alignment (2026-12-18)
 
 > **Mission scope:** strategic audit and documentation realignment only. No Library entry,
 > schema, script, renderer, Tracks curriculum, application code or generated shell was changed;
 > no Nullsec repository was modified; no new expansion mission was started.
 >
-> **Audit status:** completed. **Roadmap proposal:** awaiting user approval.
-> **Current next recommendation:** proposed **P13 — Nullsec Platform Backend & Identity Stack**
-> (see `ROADMAP.md` §2.7.3 and below); no P13+ implementation has begun.
+> **Audit status:** completed (historical). **Roadmap proposal:** withdrawn/not approved.
+> **Superseding outcome:** this audit's backend-oriented P13–P16 sequence was not approved and is
+> superseded by the completed P13 Static Web Platform Engineering & Quality expansion recorded
+> above. This file is retained only as historical evidence; VERN remains fully static and no
+> backend/account architecture is a VERN roadmap item.
+
+> **Historical/withdrawn-proposal notice (2026-12-18):** The analysis below is retained as
+> historical context only. Its backend/identity/resource proposal is not approved, is not VERN
+> architecture and is not a roadmap item. VERN remains fully static. The approved P13 Static Web
+> Platform Engineering & Quality completion and current next proposal are documented above.
 
 ## A. Executive verdict
 
@@ -40,11 +147,12 @@ has missing relationship links between the relevant resources it already owns (f
 not linked to `github-actions`; `postgresql` relations point heavily at health/geospatial/EHR
 communities while Supabase/RLS/pgcrypto are absent).
 
-**Recommendation:** realign future work to four sequential, Nullsec-justified missions
-(proposed P13–P16, awaiting approval), starting with a narrow **Nullsec Platform Backend &
-Identity Stack** expansion. Withdraw the old P13 Mathematics & Scientific Computing as a
-standalone priority; do not preserve old P14 or P15 in their old form; keep the global
-technical refactor deferred and scope it separately later.
+**Historical recommendation status:** this proposed Nullsec-oriented backend/identity P13–P16
+sequence was **not approved** and is **withdrawn**. It is superseded by the approved
+**P13 — Static Web Platform Engineering & Quality** mission (completed; see audit above), with
+**P14 Research & Technical Documentation** and **P15 Advanced Software Development & Infrastructure**
+as the next proposed Library expansions. VERN remains fully static; no backend, database, account/
+auth or remote API architecture or resource expansion is part of the current roadmap.
 
 ## B. Nullsec project understanding (evidence-based)
 
@@ -357,107 +465,14 @@ coverage profile rather than a partition; the A–E table in §A is the authorit
    (`mozilla-observatory`, `securityheaders`, etc.); add privacy-context links to observability
    tools; link `nist-privacy-framework`/OWASP to Postgres/Supabase/aggregation topics.
 
-## F. Prioritisation methodology and proposed roadmap
+## F. Withdrawn proposal status
 
-Scoring: (1) direct Nullsec relevance, (2) importance to existing/accepted capability,
-(3) severity of current knowledge/resource gap, (4) dependency/prerequisite priority,
-(5) practical usefulness for development, (6) expected value relative to effort. Score 1–5.
-Classes: P0 critical prerequisite/blocking knowledge; P1 high-value next; P2 important but not
-immediate; P3 future strategic; Deferred no sufficient current justification.
-
-| Proposed mission | Direct | Importance | Gap | Dependency | Usefulness | Value/effort | Class | Status |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |
-| **P13 — Nullsec Platform Backend & Identity Stack** | 5 | 5 | 5 | 5 | 5 | 5 | **P0** | Recommended immediate next — awaiting approval |
-| **P14 — Nullsec Web Delivery, Accessibility & Test Automation** | 4 | 4 | 3 | 2 | 5 | 5 | **P1** | Proposed next after P13 — awaiting approval |
-| **P15 — Nullsec Security, Reliability & Deployment Operations** | 4 | 4 | 4 | 3 | 4 | 4 | **P2** | Proposed after P13/P14 — awaiting approval |
-| **P16 — Nullsec Content Operations & Knowledge Systems** | 3 | 3 | 3 | 2 | 3 | 3 | **P3** | Proposed future — awaiting approval |
-| Old P13 Mathematics & Scientific Computing | 1 | 1 | 3 | 1 | 1 | 1 | **Deferred** | Withdrawn as standalone; not started |
-| Old P14 broad Research & Technical Documentation | 2 | 2 | 3 | 1 | 2 | 1 | **Deferred/narrowed** | Only content/knowledge subset folded into P16; publishing/reproducibility breadth deferred |
-| Old P15 broad Advanced Software Development & Infrastructure | 2 | 2 | 3 | 1 | 2 | 1 | **Deferred/narrowed** | Only CI/deploy/security/observability/DB ops portions folded into P13/P15; compilers/OS internals/distributed/formal methods deferred |
-
-### F.1 Proposed mission definitions (recommendations awaiting approval)
-
-**P13 — Nullsec Platform Backend & Identity Stack (P0, immediate next)**
-- **Why Nullsec needs it:** Nullsec's current account/auth, sync, RPC and community data all run
-  on Supabase/PostgreSQL; VERN has only 15 directly relevant entries and no Supabase, PostgREST,
-  RLS, pgcrypto/bcrypt or JSON Schema resources. This is the highest-severity knowledge gap.
-- **Scope/subdomains:** Supabase platform architecture/API, PostgREST/RPC contracts,
-  PostgreSQL RLS/policies/roles/grants, `SECURITY DEFINER`/search_path security, pgcrypto/bcrypt
-  password/recovery hashing, session/token lifecycle and enumeration-safe auth, Supabase
-  Management API/deployment/migrations/idempotence, SQL backup/pooling (enrich existing), JSON
-  Schema/Ajv/Zod and data-contract validation, API/PostgREST testing. Enrich existing
-  `postgresql`, `sql`, `http`, `tls`, `owasp-*`, `nist-privacy-framework`, `github-actions`,
-  `github-pages`, `cloudflare-pages`, `curl`, `git`, OWASP/security/testing entries and map
-  relationships to new resources.
-- **Expected resource types:** official provider/platform documentation and references, standards
-  (RLS/policy/security/SQL), maintained SDKs/CLI/deployment tools, validation libraries, database
-  hardening/administration docs. Prefer official first-party documentation; at least two official
-  sources per entry where available.
-- **Important exclusions:** no OAuth/SSO/email/social auth expansion (Nullsec deliberately uses
-  username/password + recovery key and no email); no scientific computing/math; no alternative
-  database/ORM survey without a Nullsec requirement; no individual articles/papers; do not copy
-  Nullsec's own operational secrets or config values into Library entries.
-- **Dependencies:** none; prerequisite for P15 and content-data validation in P16. **Suggested
-  implementation order:** first.
-
-**P14 — Nullsec Web Delivery, Accessibility & Test Automation (P1)**
-- **Why:** active frontend/accessibility/performance work (M48–M61) relies on vanilla HTML/CSS/JS,
-  GitHub Pages/Cloudflare Pages, Playwright/Chromium and audit tooling; current Library has strong
-  B breadth but weak links and a few missing standards.
-- **Scope:** WCAG/ARIA standards and vanilla accessible UI patterns; static hosting/deployment
-  verification; security headers/CSP; Playwright/browser E2E + axe/Lighthouse/Pa11y/WebPageTest
-  in CI; HTML/link validation; performance/accessibility regression checks; browser compatibility.
-- **Expected types:** standards/reference docs, maintained test/audit tools and components,
-  official platform documentation; mostly **enrichment** and a small set of missing entries.
-- **Exclusions:** frontend framework/CMS/design-system migration (Nullsec explicitly has no
-  framework/build step); analytics/tracking/session replay; generic CMS/design tool expansion.
-- **Dependencies:** can run after/alongside P13; CI links should reference GitHub Actions/Pages
-  entries already present. **Order:** after P13.
-
-**P15 — Nullsec Security, Reliability & Deployment Operations (P2)**
-- **Why:** Nullsec's privacy/security model is strong, but app-level rate limiting/abuse
-  protection is documented as absent, observability/backup/runbook gaps are not documented, and
-  existing security/observability entries are isolated or privacy-unaware.
-- **Scope:** WAF/API-gateway rate limiting and abuse controls for public RPCs (as a documented
-  future need), security headers/CSP validation, secrets/dependency/supply-chain CI, privacy-
-  preserving error/uptime monitoring/log retention (explicitly no analytics/tracking/session
-  replay), backup/PITR/restore and incident runbooks, migration rollback/release safety,
-  Supabase deployment hardening.
-- **Expected types:** official provider/standards docs, security/observability references,
-  deployment/ops tooling and checklists; enrich existing Sentry/GlitchTip/OpenTelemetry/
-  Prometheus/Grafana/PostgreSQL/security entries with privacy caveats and links.
-- **Exclusions:** tracking/analytics/heatmap/session-replay tools promoted as product features;
-  enterprise compliance/SIEM/offensive-tool expansion; Kubernetes/cloud migration; scientific/
-  creative/robotics domains.
-- **Dependencies:** P13 (backend/deployment basics); P14 for CI/test integration.
-  **Order:** after P13/P14.
-
-**P16 — Nullsec Content Operations & Knowledge Systems (P3)**
-- **Why:** Nullsec is an active learning/community content product (30 missions, 50 tools, 15
-  articles, contributor page), with static JSON/HTML datasets and manual content workflows; VERN
-  has documentation/knowledge resources and content-domain references but little content
-  validation/operations integration.
-- **Scope:** JSON Schema/data validation, HTML/link/accessibility checking for static content,
-  content provenance/QA and contributor knowledge workflows, documentation/knowledge-management
-  tools that fit static/privacy-first use. Retain the general rule: **no direct entries for
-  individual articles, papers, publications or isolated blog posts**; only platforms/resources/
-  infrastructures/standards that help maintain Nullsec's content operations.
-- **Expected types:** documentation/knowledge tools, validation/checking standards and libraries,
-  content-governance references; selective enrichment of existing docs/web/a11y entries.
-- **Exclusions:** scientific publishing/reproducibility repositories (old P14 breadth), content
-  CMS/framework migration, replacing Nullsec's articles/tools/missions with Library entries,
-  aggregating external article links.
-- **Dependencies:** P13 (data contracts) and P14 (web/accessibility checks). **Order:** future
-  after P13/P14.
-
-**Withdrawn/deferred old post-P12 scopes:** old P13 Mathematics & Scientific Computing (no current
-Nullsec requirement; defer/abandon as standalone); old P14 broad Research & Technical
-Documentation (narrow content/knowledge portion only in P16; academic/scientific publishing and
-reproducibility breadth deferred/not approved); old P15 broad Advanced Software Development &
-Infrastructure (only the directly relevant CI/CD, deployment, security, observability and DB
-operations portions merged into P13–P15; compilers, language implementation, distributed systems,
-storage/filesystems, OS internals and formal verification deferred with no Nullsec justification).
-The global technical refactor remains **separate and NOT started**.
+The four-mission Nullsec-oriented proposal that occupied this section (backend/identity P13,
+web P14, security/ops P15, content P16) was **withdrawn and not approved**. It is not VERN
+architecture or roadmap. The approved P13 Static Web Platform Engineering & Quality scope is
+complete and documented in §1 of this file and in `ROADMAP.md` §2.7.3; P14 Research & Technical
+Documentation and P15 Advanced Software Development & Infrastructure are the next proposed
+expansions, awaiting approval and not started.
 
 ## G. Technical debt separation and refactor timing
 
@@ -475,17 +490,14 @@ The global technical refactor remains **separate and NOT started**.
    remnants; no committed test/browser CI workflow; missing implemented rate limiting/WAF;
    undocumented backup/restore/incident and observability runbooks; no auto rollback; one expected
    `no_country` activity edge case; legacy cleanup notes/MissionDiscovery cleanup.
-4. **Long-term optional improvements:** old P13/P15 broad domains, old P14 academic/reproducibility
-   breadth, global VERN technical refactor, curated collections/tags and content-domain expansion.
+4. **Long-term optional improvements:** withdrawn broad domains, global VERN technical refactor,
+   curated collections/tags and content-domain expansion (P14/P15 remain next proposed missions).
 
-**Refactor timing recommendation:** do not start the global refactor now. After P13 and P14 are
-approved/completed (and before or alongside P15/P16 if the Library is used as a working reference),
-consider a **bounded, separately approved** improvement focused on what materially helps Nullsec:
-a generated compact catalog/search index (avoid 2,406 full fetches/17.4 MB on load), a small
-curated/tagged Nullsec-oriented reading view or saved filter terms, and correction of key
-relationship metadata/isolated links. Broader migration/refactor, accessibility rework or bulk
-legacy-data cleanup should wait until after the content missions and a post-mission audit; do not
-confuse legacy Library debt with Nullsec product work.
+**Refactor timing recommendation:** do not start the global refactor now. After proposed P14/P15
+are approved/completed and a later audit, consider a **bounded, separately approved** improvement
+such as a generated compact catalog/search index (avoid 2,481 full fetches/~18.0 MB), curated
+views/filter strategies, or targeted relationship corrections. Broader migration/accessibility
+rework or bulk legacy cleanup remains deferred; do not confuse Library debt with external product work.
 
 ## H. Audit validation and limitations
 
@@ -502,7 +514,7 @@ confuse legacy Library debt with Nullsec product work.
 
 ---
 
-> **Historical expansion banner (superseded for roadmap priority by the Strategic Audit above):** The P12 completion record below is preserved. Its former statement that P13 Mathematics & Scientific Computing was next is superseded by the 2026-12-18 strategic realignment.
+> **Historical expansion banner (P12 completion record preserved):** The former statement that P13 Mathematics & Scientific Computing was next is superseded by the completed P13 Static Web Platform Engineering & Quality expansion (see P13 audit above and `ROADMAP.md` §2.7.3).
 
 > **Library Expansion P12 update (2026-12-18):** added 104 sciences & instrumentation entries (78 resources and 26 components) across 11 canonical tags under the `science` umbrella—physics-experimental (9), chemistry-analytical (10), materials-characterization (10), scientific-instrumentation (9), metrology-calibration (10), research-facilities (9), instrumentation-software (10), scientific-sensors (8), scientific-imaging-spectroscopy (9), scientific-data-formats (9) and environmental-geophysical-instrumentation (11). Thirty-four existing anchors were enriched with `science`/P12 tags and related links. Library now has 2,406 entries (2,150 resources, 256 components), 157 Standard entries, 3,165 unique tags (16,392 tag instances), 12,970 navigable relations (plus 11 descriptive-only), reverse index 2,545 targets, 403 unresolved pairs/385 IDs, 255 new official sources (7,414 total; all 104 entries have 2–3 distinct sources, licence and platform metadata; no single-source exceptions). No new categories/types/statuses or component types were added (26 components reuse `scientific_library`, `instrument_control_library`, `scientific_data_format_library`); no renderer/Tracks/validation changes. Initial 262-URL sweep removed 7 obsolete 404 documentation/repository duplicates; final 255-URL sweep returned 246 2xx, 7 bot-protected 403s (OpenHantek, ESRF ×2, Fermilab ×2, IUCr CIF ×2) and 2 connection errors (ILAC publications page, openPMD site), with no 404s; residual URLs flagged for manual verification. Licence/standards repairs include CS-Studio EPL-1.0, TomoPy UChicago Argonne licence, Lab Streaming Layer subproject licences and wradlib mixed licence; openPMD standard is CC BY 4.0. P12 completes Sciences & Instrumentation; **P13 Mathematics & Scientific Computing is next**, then P14 Research & Technical Documentation (resource websites/platforms/infrastructures only; no direct entries for individual articles, papers, publications or isolated blog posts), P15 Advanced Software Development & Infrastructure, post-P15 global audit and only then the deferred technical refactor. Data-quality debt unchanged: 71 missing licences, 87 missing platforms, 37 legacy type keys, 11 descriptive-only relations, 32 legacy HTTP URLs, 403/385 unresolved refs; full 2,406-row browser validation remains manual.
 

@@ -3,7 +3,7 @@
 **Purpose:** record the checks that matter for the public surface and the checks that still need a
 real browser session. This is not an automated test suite.
 
-**Last updated:** 2026-12-18 (Strategic Audit & Nullsec Alignment — documentation only)
+**Last updated:** 2026-12-18 (Library Expansion P13 — Static Web Platform Engineering & Quality)
 
 ---
 
@@ -32,7 +32,7 @@ python3 scripts/build-pages.py
 git diff --check
 ```
 
-Expected current language-guard result: **2,406/2,406 entries rendered, 0 render errors, 0 detections,
+Expected current language-guard result: **2,481/2,481 entries rendered, 0 render errors, 0 detections,
 exit 0** (with 40/40 approved section labels under `--titles`). Expected library validation: **0
 errors**, 44 warnings (32 legacy HTTP source URLs, 11 descriptive-only relations and 1 aggregate
 warning for 403 unresolved reference pairs across 385 target IDs). `--strict-refs` intentionally
@@ -425,16 +425,16 @@ Manual checks still required are listed in §3.
 
 ### Known visual-check limits
 
-The full 2,406-row catalog was **not** rendered in a real browser session after the P12 expansion. The
+The full 2,481-row catalog was **not** rendered in a real browser session after the P13 expansion. The
 pre-expansion 269-row baseline had its complete row markup and filter states serialized from the
 real renderer into static previews, and its search/filter/sort logic exercised against all 269
-documents in a Node DOM harness. The expanded 2,406-entry catalogue needs a fresh full-dataset
-browser/DOM harness pass, especially for the P8 life-science/healthcare tags, filter panel, tag
+documents in a Node DOM harness. The expanded 2,481-entry catalogue needs a fresh full-dataset
+browser/DOM harness pass, especially for the P13 static-web and P8 life-science/healthcare tags, filter panel, tag
 scrolling, relationship/backlink cards for standards and components, licence/medical/dataset notes,
 long descriptions and source links, light/dark themes, mobile layouts, keyboard focus, console errors
 and loading/filtering performance.
 
-The 2,927-value tag filter deliberately uses a scrollable chip area; an in-filter text search is not
+The 3,229-value tag filter deliberately uses a scrollable chip area; an in-filter text search is not
 implemented yet.
 
 ## 3. Still to verify in a full browser session
@@ -443,11 +443,11 @@ These were not automated. They should be checked manually after deployment or be
 
 1. **Home call to action:** clicking “Start with Digital Fundamentals” opens the Digital Fundamentals
    track and the first lesson can be opened.
-2. **Library catalog:** all 2,406 rows render after loading; search, every filter group (including
+2. **Library catalog:** all 2,481 rows render after loading; search, every filter group (including
    Type, the P8 life-science/healthcare tags, P7 AI tags and industrial/semiconductor/energy/earth-science tags), every
    sort mode, active-filter removal, Clear filters, Clear all filters, the filter panel open/close
    state and the empty state behave correctly.
-3. **Tag filter:** scroll the 3,165-value list, select/remove a tag, and confirm the long licence chips’
+3. **Tag filter:** scroll the 3,229-value list, select/remove a tag, and confirm the long licence chips’
    tooltips reveal their full value.
 3a. **Expanded development catalogue (P1):** open representative entries across all 15 P1 subcategories
    (for example `rust`, `visual-studio-code`, `gitlab`, `cargo`, `pytest`, `dbeaver`, `mkdocs`,
@@ -473,7 +473,7 @@ These were not automated. They should be checked manually after deployment or be
    sources and many relationships (for example `directus`, `sentry`, `wordpress`, `mozilla-firefox`,
    `webflow`, `cloudflare-workers`, `axe-devtools`); verify source links, metadata, long text wrapping,
    light and dark themes, 390 px narrow viewport, keyboard navigation/visible focus, no browser
-   console errors, and measure catalogue load/filter responsiveness at 2,406 entries.
+   console errors, and measure catalogue load/filter responsiveness at 2,481 entries.
 3e. **Data/AI search and filters (P3):** search representative entries from all 15 P3 subcategories
    (for example PostgreSQL, DBeaver, Prisma, Apache Airflow, Polars, JupyterLab, Metabase, PyTorch,
    LangChain, llama.cpp, vLLM, Qdrant, Hugging Face Hub, MLflow, Apache Kafka) and filter by each P3
@@ -642,7 +642,7 @@ These were not automated. They should be checked manually after deployment or be
 - Automated unit or integration tests.
 - Automated external citation link checking (P2 source URLs were checked ad hoc; no ongoing link checker).
 - Full screen-reader certification.
-- Performance measurement of the 2,406-document catalog fetch.
+- Performance measurement of the 2,481-document catalog fetch.
 - Progress persistence or completion tracking.
 
 ### Library Expansion P9 validation (2026-12-18)
@@ -691,36 +691,60 @@ Manual checks still required: review P9 canonical tags/umbrellas and dual-use/au
 - Validation: `scripts/build-library-relations.py` regenerated reverse index; `scripts/validate-library.py` exit 0, 0 errors, 44 warnings unchanged (32 legacy HTTP, 11 descriptive-only, 1 aggregate), 403 unresolved pairs/385 IDs; `scripts/build-pages.py` reproducible (no unexpected shell diff); `git diff --check` clean; JS syntax (`node --check`) and `python3 -m py_compile scripts/*.py` pass; `scripts/validate-tracks.py` 0 errors/0 warnings, Tracks unchanged; language guard `node scripts/check-language.js --titles` `CONFORME` 2,406/2,406, 0 detections, 40/40 labels.
 - Manual/browser coverage: **NOT TESTED** for P12. Manual scenarios still required: open `/library/` and filter by each P12 tag (`physics-experimental`, `chemistry-analytical`, `materials-characterization`, `scientific-instrumentation`, `metrology-calibration`, `research-facilities`, `instrumentation-software`, `scientific-sensors`, `scientific-imaging-spectroscopy`, `scientific-data-formats`, `environmental-geophysical-instrumentation`) and `science`; verify counts/search/sort/chips/empty-state; inspect several P12 resource pages (software, component, standard, facility, metrology institute) at desktop/mobile and light/dark themes; confirm source/relationship links render and external links open safely; review long relationship lists and source cards wrap without horizontal overflow; manually open residual 403/connection-error source URLs (OpenHantek, ESRF, Fermilab, IUCr CIF, ILAC, openPMD) from a normal browser/network and repair only if confirmed dead; verify Tracks pages/resources links unchanged and no runtime/network/control functionality was added.
 
-### Strategic Audit & Nullsec Alignment validation (2026-12-18, documentation only)
 
-- **Scope:** documentation-only strategic audit; no `data/library/*.json` changes, no library relations
-  change, no script/renderer/Tracks/shell changes, no Nullsec repository changes. Library state remains
-  2,406 entries (2,150 resources, 256 components), 2,413 JSON files, 3,165 unique tags, 12,970 navigable
-  relations (+11 descriptive-only), reverse index 2,545 targets, 403 unresolved pairs/385 IDs, 71 missing
-  licences, 87 missing platforms, 32 legacy HTTP URLs, 44 validator warnings; generated shells
-  reproducible/unchanged. Existing automated checks (`validate-library.py`, `validate-tracks.py`,
-  `check-language.js --titles`, `build-pages.py` reproducibility, JS/Python syntax, `git diff --check`)
-  remain green. Full manual browser validation remains **NOT TESTED**; Nullsec live Supabase endpoint
-  could not be resolved from this environment, so evidence is repository/report-based with limitations
-  documented in `AUDIT.md`.
-- **Roadmap proposal status:** old P13–P15 broad post-P12 sequence withdrawn/superseded; proposed
-  Nullsec-aligned **P13 Platform Backend & Identity Stack (P0, recommended next) → P14 Web Delivery,
-  Accessibility & Test Automation (P1) → P15 Security, Reliability & Deployment Operations (P2) →
-  P16 Content Operations & Knowledge Systems (P3)** is **awaiting user approval**. No P13+ work or
-  technical refactor has started. Manual review scenarios for the proposed missions are not yet
-  authored/executed.
+### Historical strategic audit note (2026-12-18)
 
+A documentation-only Nullsec alignment audit was previously completed and its backend-oriented
+P13–P16 roadmap proposal was withdrawn/not approved. Its findings remain historical context in
+`AUDIT.md` with a withdrawal notice; it is not part of current validation targets or roadmap.
+VERN remains fully static and no backend/account/database resources were added.
 
-### Manual checks for the proposed Nullsec-aligned roadmap (NOT TESTED)
+### Library Expansion P13 validation (2026-12-18)
 
-These are proposals awaiting approval, not executed work:
+**Automated checks executed for P13; manual browser checks remain NOT TESTED.**
 
-1. Review `AUDIT.md` capability matrix and relevance classification with the Nullsec owner; confirm
-   proposed P13 scope and privacy/no-email/no-social/no-tracking boundaries.
-2. Check that P13–P16 roadmap wording in `ROADMAP.md`, `PROJECT_STATUS.md`, `RESOURCE_INVENTORY.md`,
-   `AUDIT.md` and `README.md` consistently distinguishes completed P1–P12/audit from approvals pending.
-3. Verify no Library entries were added/deleted/edited and no Nullsec repository was modified during
-   the audit; confirm existing P12 residual source URLs (403/connection errors) remain flagged for
-   manual browser verification.
-4. After (and only after) user approval, author dedicated mission acceptance checks and manual
-   browser scenarios for the approved mission before implementing it.
+- Domain coverage: 75 new entries (68 resources, 7 components) across web standards/fundamentals
+  (15), accessibility (8), static web security (17), automated QA/browser testing (12), static
+  hosting/caching/workflows (8), performance/browser optimization (9) and JSON/content validation
+  (6). All new entries active; 82 existing anchors enriched.
+- Schema/sources: Library now 2,481 entries (2,218 resources, 263 components); catalog list/files
+  2,481; JSON files 2,488 (2,481 catalogued + 6 fixtures + `_relations.json`); 2–3 distinct official
+  sources per new entry (162 new source entries; total 7,576, 7,442 unique URLs); all new entries
+  have licence/platform metadata; 0 duplicate display names; 0 new unresolved targets.
+- Taxonomy: no new categories/types/statuses; reused existing canonical tags plus one umbrella tag
+  `static-web-platform`; added 4 precise component types (`sanitization_library`,
+  `web_performance_library`, `image_optimization_library`, `schema_validation_library`) for 7 new
+  components, total component types 121; no validator/renderer/Tracks changes.
+- Relationships: 82 anchors enriched; 473 new-entry outgoing relations +312 enrichment relations =
+  +785 navigable relations (12,970→13,755), reverse index 2,545→2,624 targets; unresolved legacy
+  403 pairs/385 IDs unchanged; isolated `mozilla-observatory`/`securityheaders` linked to security
+  standards; HTML/CSS/JS, accessibility, testing, CI and hosting nodes connected; JSON Schema tools
+  linked.
+- Source URL sweep: 159 unique new URLs; final sweep **159/159 HTTP 200** (155 with a standard
+  Firefox UA/Accept header; 4 W3C/Codeberg endpoints answered 403 to that UA and 200 with a curl UA,
+  reflecting UA-based bot filtering); two docs links switched earlier to raw official docs verified
+  200; no 404s or connection errors remained. Automated UA fallback is not manual browser
+  verification; existing P11/P12 residual source caveats remain flagged.
+- Validation: `python3 scripts/build-library-relations.py` wrote 2,624 targets; `python3
+  scripts/validate-library.py` exit 0 (2,481 entries, 263 components, 0 errors, 44 warnings, 403
+  unresolved pairs/385 IDs, 0 duplicate names); `python3 scripts/validate-tracks.py` exit 0
+  (0 errors/warnings, Tracks unchanged); `python3 scripts/build-pages.py` exit 0 and regenerated six
+  shells reproducibly with 2,481 count; `node scripts/check-language.js --titles` exit 0
+  (`CONFORME`, 2,481/2,481, 0 detections, 40/40 labels); JS `node --check` and Python `py_compile`
+  pass; `git diff --check` clean. No Library schema/validator/application architecture changes; no
+  backend/Supabase/PostgREST/PostgreSQL/account/auth resources or runtime dependencies added.
+- Manual/browser coverage: **NOT TESTED** for P13. Manual scenarios required: open `/library/` and
+  filter/search by new P13 tags/entries (e.g., `static-web-platform`, `web-standards-reference`,
+  `web-accessibility`, `web-security`, `web-testing-automation`, `web-hosting-deployment`,
+  `web-performance-monitoring`, `schema-validation`); verify counts/cards/links/relationships at
+  desktop/mobile and light/dark themes; inspect representative standards, accessibility, security,
+  validator, hosting, performance, JSON Schema and component pages; verify source/relationship
+  navigation, no horizontal overflow, no console errors, and generated shells update counts
+  correctly; manually verify residual/transient external source URLs from a browser/network.
+- Roadmap status: P13 complete; **P14 Research & Technical Documentation** (useful
+  websites/blogs/documentation platforms/standards organizations/resource infrastructures; no
+  individual articles/publications) and **P15 Advanced Software Development & Infrastructure**
+  (compilers/toolchains/build systems/distributed systems/storage/filesystems/OS internals/formal
+  methods) remain next proposed expansions, not started. Broad Mathematics & Scientific Computing
+  is not reintroduced; technical refactor remains deferred/not started. Manual scenarios above and
+  any P14/P15 work remain NOT TESTED/not begun.

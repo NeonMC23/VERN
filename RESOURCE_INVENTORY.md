@@ -1,6 +1,6 @@
 # VΞRN — Resource Inventory
 
-**Snapshot:** 2026-12-18, `main` after Library Expansion P12 (Sciences & Instrumentation) and the strategic Nullsec alignment audit (documentation only; no Library data changed).
+**Snapshot:** 2026-12-18, `main` after Library Expansion P13 — Static Web Platform Engineering & Quality.
 
 This is an inventory of what can be reused. Before proposing a new dependency, asset or content
 format, check whether an equivalent already exists here.
@@ -13,81 +13,82 @@ format, check whether an equivalent already exists here.
 
 | Measure | Value |
 | --- | --- |
-| Catalogued entries | 2,406 (2,150 resources + 256 components) |
-| JSON files in `data/library/` | 2,413 (2,406 catalogued + 6 test fixtures + generated `_relations.json`) |
-| Total size | ~17.4 MB of catalogued JSON |
+| Catalogued entries | 2,481 (2,218 resources + 263 components) |
+| JSON files in `data/library/` | 2,488 (2,481 catalogued + 6 test fixtures + generated `_relations.json`) |
+| Total size | ~18.0 MB of catalogued JSON |
 | Average sections per entry | 13.1 (max 25) |
 | Average sources per entry | 3.1 (none has zero) |
 | Verified date range | 2026-09-19 → 2026-12-18 |
-| Entries with a category | 2,406 / 2,406 |
-| Entries with all required fields | 2,406 / 2,406 |
-| Licences recorded | 2,335 / 2,406 |
-| Platforms recorded | 2,319 / 2,406 |
+| Entries with a category | 2,481 / 2,481 |
+| Entries with all required fields | 2,481 / 2,481 |
+| Licences recorded | 2,410 / 2,481 |
+| Platforms recorded | 2,394 / 2,481 |
 
 **By catalog category**
 
 | Category | Count |
 | --- | --- |
-| Application | 1,422 |
-| Web Service | 183 |
-| Component | 256 |
+| Application | 1,439 |
+| Web Service | 184 |
+| Component | 263 |
 | Operating System | 114 |
-| Website | 197 |
-| Standard | 157 |
+| Website | 207 |
+| Standard | 188 |
 | Extension | 28 |
 | Browser | 24 |
-| Web Tool | 21 |
-| Web Technology | 4 |
+| Web Tool | 25 |
+| Web Technology | 9 |
 
 **By technical type**
 
 | Type | Count |
 | --- | --- |
-| application | 1,426 |
-| service | 188 |
+| application | 1,446 |
+| service | 190 |
 | operating_system | 113 |
-| component | 256 |
-| website | 193 |
-| standard | 121 |
+| component | 263 |
+| website | 203 |
+| standard | 152 |
 | browser_extension | 28 |
 | browser | 24 |
 | protocol | 17 |
 | framework | 34 |
 | project | 6 |
+| technology | 5 |
 
-**Component kinds:** 256 components across 117 `component_type` values. Largest kinds are
+**Component kinds:** 263 components across 121 `component_type` values. Largest kinds are
 `scientific_library` (17), `foundation_model_family` (12), `instrument_control_library` (12),
 `runtime` (11), `geospatial_library` (9), `mapping_library`/`bioinformatics_library` (6 each),
 `package_manager`/`interpreter`/`scientific_data_format_library`/`medical_imaging_library`/
 `epidemiology_library` (5 each), `init_system`/`desktop_environment`/`browser_engine`/
-`numerical_library` (4 each), plus 25 two-entry kinds and 68 single-entry kinds (with the remainder
+`numerical_library` (4 each), with 28 two-entry kinds and 69 single-entry kinds (with the remainder
 larger). P3 added `protocol_sdk`; P4 added 7 kinds; P5 added 13 kinds; P6 added 15 kinds; P7 added
 15 kinds; P8 added 13 kinds (`bioinformatics_library`, `biomedical_signal_library`,
 `biomedical_simulation_framework`, `cheminformatics_library`, `epidemiology_library`,
 `instrument_control_library`, `lab_automation_library`, `mass_spectrometry_library`,
 `medical_imaging_ai_library`, `medical_imaging_ai_model`, `medical_imaging_library`,
-`neuroimaging_library`, `single_cell_library`); P10 added 4 kinds (`nat_traversal_server`, `network_operating_system`, `sip_proxy`, `telephony_platform`). P12 added 26 components but reused existing kinds (`scientific_library`, `instrument_control_library`, `scientific_data_format_library`), so the vocabulary remains 117 values.
+`neuroimaging_library`, `single_cell_library`); P10 added 4 kinds (`nat_traversal_server`, `network_operating_system`, `sip_proxy`, `telephony_platform`). P12 added 26 components reusing existing kinds (`scientific_library`, `instrument_control_library`, `scientific_data_format_library`). P13 added 7 components reusing `font_library` (Fontsource) and `testing_library` (@axe-core/playwright) and adding 4 precise kinds: `sanitization_library` (DOMPurify), `web_performance_library` (web-vitals), `image_optimization_library` (Sharp) and `schema_validation_library` (Ajv, Zod), taking the vocabulary from 117 to 121 values.
 
-**Status values:** `active` 2,370, `discontinued` 20, `experimental` 5, `maintained` 11.
+**Status values:** `active` 2,445, `discontinued` 20, `experimental` 5, `maintained` 11.
 Discontinued entries include P8 BioSPPy, P7 Apache MXNet and Demucs, P5 Autodesk EAGLE, Mbed OS and
 gEDA, P3 historical/retired products (Flowise, Neptune.ai, Amundsen, Papers with Code, TorchServe),
 P2 Highlight.io and P1 tools plus pre-existing entries. Experimental entries include P4 Olive, P3
 PowerInfer and P2 Ladybird/Servo/LibWeb; maintained entries include P6 GRASSMARLIN plus P5 Qucs,
 Orocos, gvSIG Desktop and SAGA GIS, P4 Peek, Luigi, Apache Hadoop, Adobe XD, tota11y and Gogs.
 
-**Most common section keys:** `introduction` (2,406), `verdict` (2,360), `what_is_it` (2,346),
-`who_is_it_for`/`who_is_it_not_for` (2,343 each), `advantages`/`disadvantages` (2,297 each),
-`how_it_works` (2,201), `key_capabilities`/`ecosystem_and_integrations`/`compatibility_and_platforms`/
-`licensing_and_business_model`/`privacy_and_control` (2,137 each), with legacy editorial sections
+**Most common section keys:** `introduction` (2,481), `verdict` (2,435), `what_is_it` (2,421),
+`who_is_it_for`/`who_is_it_not_for` (2,418 each), `advantages`/`disadvantages` (2,372 each),
+`how_it_works` (2,276), `key_capabilities`/`ecosystem_and_integrations`/`compatibility_and_platforms`/
+`licensing_and_business_model`/`privacy_and_control` (2,212 each), with legacy editorial sections
 retained across the original corpus.
 
-**Reference graph:** 13,623 component/relation references: 642 `components` entries, 12,970 navigable
+**Reference graph:** 14,408 component/relation references: 642 `components` entries, 13,755 navigable
 `relations` entries and 11 descriptive-only relations without an ID. 403 pairs target 385 undocumented
-IDs; P12 introduced zero unresolved targets. The curated 256 components cover the reusable core;
+IDs; P12 and P13 introduced zero unresolved targets. The curated 263 components cover the reusable core;
 vendor-specific one-off names remain inert rather than becoming stubs.
 
 **Reverse index:** `data/library/_relations.json` is generated from canonical relationships and
-currently indexes 2,545 targets for component backlinks. It is not hand-edited.
+currently indexes 2,624 targets for component backlinks. It is not hand-edited.
 
 **Legacy data conventions:** 37 `relations` entries use the historical `type` key instead of the
 canonical `relation` key. The 11 relations without an ID remain descriptive-only and non-navigable
@@ -606,55 +607,69 @@ P12 added **104 new entries** (78 resources and 26 components) across 11 canonic
 
 **Enrichment and relationships:** 34 existing anchors (Cantera, CoolProp, OpenMC, Materials Project, Crystallography Open Database, PubChem, ChEMBL, Open Babel, RDKit, OpenMS, OpenChrom, ProteoWizard, PyVISA, QCoDeS, Bluesky, PyLabRobot, Autoprotocol, Micro-Manager, OpenFlexure, ImageJ/Fiji, CellProfiler, QuPath, OMERO, HDF5, NetCDF, Zarr, OME-TIFF, AnIML, NIST Chemistry WebBook, ObsPy, EarthScope, PANGAEA, USGS Water Data, GMT) were enriched with `science`/P12 tags and related links. P12 entries add **386** outgoing relations and enrichment adds **73** anchor relations; navigable relations rose from 12,511 to **12,970**, with zero new unresolved targets.
 
-**Sources and caveats:** P12 adds **255** official source entries (total 7,414; 57 entries have 2 sources, 47 have 3; all new entries have licence and platform metadata and no single-source exceptions). The initial 262-URL sweep found 7 obsolete 404 documentation/repository URLs and 3 connection errors; broken duplicates were removed where two authoritative sources remained. The final 255-URL sweep returned 246 HTTP 2xx, 7 bot-protected 403s (OpenHantek, ESRF ×2, Fermilab ×2, IUCr CIF ×2) and 2 connection errors (ILAC publications page, openPMD site), with no 404s; residual URLs are flagged for manual verification. Licence/standards repairs and distinctions include CS-Studio EPL-1.0, TomoPy UChicago Argonne licence, Lab Streaming Layer subproject licences, wradlib mixed code/documentation licence, openPMD standard CC BY 4.0, and SDI-12/SCPI/LXI/SiLA 2/GUM standards. No physical instruments, accelerators, beamlines, telescopes, labs or hazardous experiments were operated. Roadmap order recorded at P12 completion: P13 Mathematics & Scientific Computing next; P14 Research & Technical Documentation; P15 Advanced Software Development & Infrastructure; post-P15 global audit; then deferred technical refactor. **Superseded by the 2026-12-18 strategic audit (§1.1.13 and `ROADMAP.md` §2.7.3).**
+**Sources and caveats:** P12 adds **255** official source entries (total 7,414; 57 entries have 2 sources, 47 have 3; all new entries have licence and platform metadata and no single-source exceptions). The initial 262-URL sweep found 7 obsolete 404 documentation/repository URLs and 3 connection errors; broken duplicates were removed where two authoritative sources remained. The final 255-URL sweep returned 246 HTTP 2xx, 7 bot-protected 403s (OpenHantek, ESRF ×2, Fermilab ×2, IUCr CIF ×2) and 2 connection errors (ILAC publications page, openPMD site), with no 404s; residual URLs are flagged for manual verification. Licence/standards repairs and distinctions include CS-Studio EPL-1.0, TomoPy UChicago Argonne licence, Lab Streaming Layer subproject licences, wradlib mixed code/documentation licence, openPMD standard CC BY 4.0, and SDI-12/SCPI/LXI/SiLA 2/GUM standards. No physical instruments, accelerators, beamlines, telescopes, labs or hazardous experiments were operated. Roadmap order recorded at P12 completion: P13 Mathematics & Scientific Computing next; P14 Research & Technical Documentation; P15 Advanced Software Development & Infrastructure; post-P15 global audit; then deferred technical refactor. **Historical P12 record; superseded by the completed P13 Static Web Platform Engineering & Quality expansion (§1.1.14 and `ROADMAP.md` §2.7.3).**
 
-### 1.1.13 Nullsec-oriented coverage summary (strategic audit 2026-12-18)
+### 1.1.13 Historical Nullsec alignment audit (2026-12-18; withdrawn roadmap proposal)
 
-The Library was audited against the actual `NeonMC23/NullSec-Website` platform (static vanilla
-HTML/CSS/JS frontend on GitHub Pages/Cloudflare Pages, Supabase/PostgreSQL/PostgREST/RPC backend,
-RLS/privilege-hardened custom username/password + recovery-key accounts, aggregated community
-metrics, 30 missions/50 tools/15 articles). Full evidence and the capability matrix are in
-`AUDIT.md`; this is the inventory summary only. No Library data was modified.
+A documentation-only strategic audit compared the Library with the external Nullsec platform and
+classified the then 2,406 entries as A 15 / B 355 / C 354 / D 812 / E 870 for Nullsec-relevant
+engineering context. Its backend/identity-oriented P13–P16 roadmap proposal was **not approved and
+was withdrawn**; it is retained only as historical context in `AUDIT.md`. VERN remains a fully
+static application, and no backend/database/account/auth architecture or resource expansion is part
+of the roadmap. The approved P13 static-web expansion below supersedes that proposal; P14 and P15
+are the next proposed expansions.
 
-| Relevance class | Entries | Share | Summary |
-| --- | ---: | ---: | --- |
-| A — Directly relevant | 15 | 0.6% | HTML, CSS, JavaScript, TypeScript, HTTP, TLS, DNS, SQL, PostgreSQL, GitHub Pages, Cloudflare Pages, OWASP Top 10/ASVS/API Top 10, NIST Privacy Framework |
-| B — Enabling technology | 355 | 14.8% | Development/version control, testing/browser automation/accessibility/performance, CI/CD, DB admin/migration/backup, security scanning/secrets/crypto, documentation and observability tooling |
-| C — Strategic / domain / future | 354 | 14.7% | Privacy/cybersecurity editorial content, Linux/privacy OS/tools, digital-rights/governance, local AI/AI governance and plausible future operational topics |
-| D — General technical knowledge | 812 | 33.7% | General web frameworks/CMS/design tools, general languages/toolchains, data/AI/ML platforms, non-PostgreSQL databases, generic OS/network/scientific-computing knowledge |
-| E — Outside current scope | 870 | 36.2% | Creative/media, CAD/EDA/electronics, industrial/semiconductor/energy/earth, life sciences/healthcare, robotics, physics/chemistry/materials/instrumentation/science |
-| **Total** | **2,406** | **100%** | Existing content retained; no bulk deletion or hiding |
+### 1.1.14 Static Web Platform Engineering & Quality catalogue (Library Expansion P13)
 
-**Strong/usable now (enrich first):** web standards/docs (`html`, `css`, `javascript`,
-`typescript`, `http`, `tls`, `dns`, `mdn-web-docs`, `w3c`, `whatwg`, `web-platform-tests`),
-testing/accessibility/performance tools (Playwright, Cypress, Selenium, Puppeteer, axe-core,
-Pa11y, WAVE, Lighthouse, WebPageTest, Webhint), CI/hosting (GitHub Actions, GitHub Pages,
-Cloudflare Pages), PostgreSQL/SQL and admin/backup tooling, OWASP/application security/security
-tooling, secrets/crypto tools, observability tools and large P9/Linux/privacy content-domain
-coverage.
+P13 added **75 new entries** (68 resources and 7 components) across approved static-web scopes,
+raising the Library to **2,481 entries** (2,218 resources, 263 components), 2,488 JSON files,
+188 Standard entries, 9 Web Technology entries, 25 Web Tool entries, 3,229 unique tags (16,974 tag
+instances), 7,576 source entries (7,442 unique URLs), **13,755 navigable relations** (+11
+descriptive-only), **2,624 reverse-index targets** and **403 unresolved legacy pairs/385 IDs**.
+P13 categories: Application (17), Standard (31), Website (10), Component (7), Web Service (1),
+Web Tool (4) and Web Technology (5); types: standard (31), application (20), website (10),
+component (7), service (2) and technology (5); all 75 entries are active and carry 2–3 distinct
+official sources plus licence/platform metadata (162 new source entries, no single-source
+exceptions).
 
-**Principal gaps (do not duplicate existing breadth):**
-- **Absent/weak core stack resources:** Supabase, PostgREST, PostgreSQL Row-Level Security/policy
-  patterns, pgcrypto/bcrypt password handling, JSON Schema/Ajv/Zod data validation, explicit
-  WCAG/ARIA standard, HTML/link validation, WAF/rate-limiting/abuse protection, Supabase backup/
-  restore operations guidance and privacy-preserving runtime observability guidance.
-- **Missing relationships/integration:** `mozilla-observatory` and `securityheaders` are isolated
-  (0 relations); `playwright`/`axe-core`/`lighthouse` are not linked to `github-actions`; core
-  `html`/`css`/`javascript` relations foreground generic frameworks rather than the actual vanilla/
-  a11y/testing/security stack; `postgresql` relations skew to health/geospatial/alternative-DB
-  anchors; observability tools lack Nullsec privacy-constraint context and link to session-replay/
-  analytics-adjacent products contrary to Nullsec's no-tracking model.
-- **Overrepresented versus Nullsec:** P4 creative (177 entries, all E), P11 robotics (95–96 E),
-  P12 science (143 mostly E/D), life sciences/healthcare (~194 E), broad engineering/industrial/
-  energy/earth domains, generic AI/ML/frameworks and general programming ecosystems.
+| P13 scope group | New entries | Representative resources |
+| --- | ---: | --- |
+| Web-platform standards & fundamentals | 15 | ECMAScript, DOM, Fetch, URL, MIME Sniffing, Encoding, CSS Grid/Flexbox/Container Queries/Cascade Layers/Custom Properties/Media Queries/Nesting, Baseline, Browserslist |
+| Accessibility engineering | 8 | WCAG 2.2, WAI-ARIA 1.2, ARIA Authoring Practices, WCAG-EM, ARIA in HTML, W3C WAI, WebAIM, WebAIM Contrast Checker |
+| Static web security | 17 | OWASP Cheat Sheet Series, CSP, CSP Evaluator, SRI, Referrer-Policy, Permissions Policy, HSTS, Same-Origin Policy, CORS, Cross-Origin Isolation, Trusted Types, DOMPurify, CSRF/XSS/clickjacking prevention, OpenSSF Scorecard, SLSA |
+| Automated QA & browser testing | 12 | html-validate, HTMLHint, W3C Markup/CSS validators, Stylelint, markdownlint-cli2, lychee, Linkinator, Lighthouse CI, sitespeed.io, BackstopJS, @axe-core/playwright |
+| Static hosting, caching & workflows | 8 | HTTP Caching, HTTP Redirects, Codeberg Pages, actionlint, zizmor, EditorConfig, commitlint, Lefthook |
+| Performance & browser optimization | 9 | Core Web Vitals, web-vitals, Resource Hints, CSS Containment, native lazy loading, CSS Fonts/font-display, Fontsource, Sharp, webpack-bundle-analyzer |
+| JSON, content integrity & validation | 6 | JSON (RFC 8259/ECMA-404), JSON Schema, Ajv, Zod, SchemaStore, check-jsonschema |
 
-**Proposed direction (awaiting user approval; not started):** P13 Nullsec Platform Backend &
-Identity Stack (P0, recommended immediate next) → P14 Nullsec Web Delivery, Accessibility & Test
-Automation (P1) → P15 Nullsec Security, Reliability & Deployment Operations (P2) → P16 Nullsec
-Content Operations & Knowledge Systems (P3). Old post-P12 P13 Mathematics & Scientific Computing,
-old P14 broad Research & Technical Documentation and old P15 broad Advanced Software Development &
-Infrastructure are withdrawn/narrowed/deferred as documented in `ROADMAP.md` §2.7.3. The global
-technical refactor remains deferred and not started.
+**Enrichment and relationships:** 82 existing entries were enriched with the `static-web-platform`
+umbrella and meaningful relationships across standards, accessibility, security, testing, CI,
+hosting, performance and validation. P13 new entries add **473** outgoing relations and enrichment
+adds **312**; navigable relations rose 12,970→13,755, reverse index 2,545→2,624 targets. Isolated
+`mozilla-observatory`/`securityheaders` are now linked to CSP/header/security resources;
+HTML/CSS/JavaScript connect to specs/accessibility/security/validation; Playwright/axe/Lighthouse
+connect to CI/hosting/audits. Zero new unresolved targets.
+
+**Taxonomy:** no new categories, types or statuses. Reused existing canonical tags plus **one new
+umbrella tag** `static-web-platform`; added **4 precise component types** for genuine JS libraries
+(`sanitization_library` — DOMPurify, `web_performance_library` — web-vitals,
+`image_optimization_library` — Sharp, `schema_validation_library` — Ajv/Zod; `font_library` and
+`testing_library` reused), raising component_type values 117→121.
+
+**Sources and validation:** 159 unique new source URLs; final sweep **159/159 HTTP 200** (155 with
+a standard Firefox UA/Accept header; 4 W3C/Codeberg endpoints answered 403 to that UA and 200 with
+a curl UA, reflecting UA-based bot filtering); 2 docs URLs replaced earlier by raw official docs
+verified 200; no 404s or connection errors remained. `validate-library.py` exit 0 (0 errors, 44 existing
+warnings, 403/385 unresolved unchanged, 0 duplicate names), `build-library-relations.py` 2,624
+targets, `validate-tracks.py` exit 0, `build-pages.py` reproducible shells with 2,481 entries,
+`check-language.js --titles` `CONFORME` 2,481/2,481, syntax checks and `git diff --check` clean.
+Manual browser validation remains **NOT TESTED**. No backend, database, account/auth, remote API,
+tracking or runtime dependency was introduced. Remaining proposed expansions: **P14 Research &
+Technical Documentation** (useful websites/blogs/documentation platforms/standards organizations/
+resource infrastructures; no individual articles/publications) and **P15 Advanced Software
+Development & Infrastructure** (compilers/toolchains/build/distributed/storage/filesystems/OS
+internals/formal methods); broad Mathematics & Scientific Computing is withdrawn/not reintroduced;
+technical refactor remains deferred/not started.
 
 ### 1.2 Tracks content
 
@@ -934,22 +949,22 @@ These are citations, not runtime dependencies. No link-rot check is currently au
 1. **Learning content**, not rendering capability, remains the largest gap: Digital Fundamentals,
    Programming Foundations, Operating Systems & Linux, Computer Networking and Cloud & Infrastructure
    are complete (52 lessons), but eight curriculum Tracks are planned.
-2. **Library coverage gaps after the Nullsec strategic audit** center on Nullsec's actual platform
-   requirements: Supabase/PostgREST/RLS/pgcrypto/JSON-schema/WCAG/HTML-link validation/WAF-rate-
-   limiting/backup-observations and missing relationships among existing web, testing, CI,
-   PostgreSQL, security and observability resources. The proposed Nullsec-aligned roadmap
-   (P13 Platform Backend & Identity Stack → P14 Web Delivery, Accessibility & Test Automation →
-   P15 Security, Reliability & Deployment Operations → P16 Content Operations & Knowledge Systems)
-   is awaiting user approval and not started; old P13/P14/P15 broad scopes are withdrawn/narrowed/
-   deferred as documented in `ROADMAP.md` §2.7.3 and `AUDIT.md`. Existing P1–P12 and D/E resources
-   remain intact for education; no bulk deletion/hiding is planned.
+2. **Library coverage gaps after P13** are the remaining proposed expansions: **P14 Research &
+   Technical Documentation** (useful websites, blogs, documentation platforms, standards
+   organizations and resource infrastructures; no direct entries for individual articles,
+   publications or isolated blog posts) and **P15 Advanced Software Development & Infrastructure**
+   (compilers, toolchains, build systems, distributed systems, storage, filesystems, OS internals
+   and formal methods), both awaiting approval/not started. Within P13, manual browser/assistive-
+   technology validation remains untested; framework/CMS/backend/account expansion is intentionally
+   out of scope for VERN's static architecture. Legacy Library debt remains documented below and
+   is not hidden or bulk-deleted.
 3. **Exercises** appear across all five public Tracks (312 total: 17 in Digital Fundamentals, 65 in
    Programming Foundations, 76 in Operating Systems & Linux, 79 in Computer Networking and 75 in Cloud
    & Infrastructure); the widget laboratory remains development-only.
 4. **Media** is one SVG diagram in the hidden laboratory; most lessons use text, tables and code but
    no custom diagrams.
 5. **No progress model** or exported state format exists.
-6. **No compact catalog index** exists; the catalog fetches all 2,406 resource documents.
+6. **No compact catalog index** exists; the catalog fetches all 2,481 resource documents.
 7. **No repository license or formal contribution guide** exists yet.
 8. **385 undocumented reference targets** (403 reference pairs) remain in the Library graph (down from
    631 before the component curation), both a gap and a backlog.
