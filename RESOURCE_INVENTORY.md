@@ -1,6 +1,6 @@
 # VΞRN — Resource Inventory
 
-**Snapshot:** 2026-12-18, `main` after Library Expansion P12 (Sciences & Instrumentation) and post-P11 global audit.
+**Snapshot:** 2026-12-18, `main` after Library Expansion P12 (Sciences & Instrumentation) and the strategic Nullsec alignment audit (documentation only; no Library data changed).
 
 This is an inventory of what can be reused. Before proposing a new dependency, asset or content
 format, check whether an equivalent already exists here.
@@ -606,7 +606,55 @@ P12 added **104 new entries** (78 resources and 26 components) across 11 canonic
 
 **Enrichment and relationships:** 34 existing anchors (Cantera, CoolProp, OpenMC, Materials Project, Crystallography Open Database, PubChem, ChEMBL, Open Babel, RDKit, OpenMS, OpenChrom, ProteoWizard, PyVISA, QCoDeS, Bluesky, PyLabRobot, Autoprotocol, Micro-Manager, OpenFlexure, ImageJ/Fiji, CellProfiler, QuPath, OMERO, HDF5, NetCDF, Zarr, OME-TIFF, AnIML, NIST Chemistry WebBook, ObsPy, EarthScope, PANGAEA, USGS Water Data, GMT) were enriched with `science`/P12 tags and related links. P12 entries add **386** outgoing relations and enrichment adds **73** anchor relations; navigable relations rose from 12,511 to **12,970**, with zero new unresolved targets.
 
-**Sources and caveats:** P12 adds **255** official source entries (total 7,414; 57 entries have 2 sources, 47 have 3; all new entries have licence and platform metadata and no single-source exceptions). The initial 262-URL sweep found 7 obsolete 404 documentation/repository URLs and 3 connection errors; broken duplicates were removed where two authoritative sources remained. The final 255-URL sweep returned 246 HTTP 2xx, 7 bot-protected 403s (OpenHantek, ESRF ×2, Fermilab ×2, IUCr CIF ×2) and 2 connection errors (ILAC publications page, openPMD site), with no 404s; residual URLs are flagged for manual verification. Licence/standards repairs and distinctions include CS-Studio EPL-1.0, TomoPy UChicago Argonne licence, Lab Streaming Layer subproject licences, wradlib mixed code/documentation licence, openPMD standard CC BY 4.0, and SDI-12/SCPI/LXI/SiLA 2/GUM standards. No physical instruments, accelerators, beamlines, telescopes, labs or hazardous experiments were operated. Roadmap order after P12: **P13 Mathematics & Scientific Computing** next; P14 Research & Technical Documentation (resource websites/platforms/infrastructures only; no individual articles, papers, publications or isolated blog posts); P15 Advanced Software Development & Infrastructure; post-P15 global audit; then deferred technical refactor.
+**Sources and caveats:** P12 adds **255** official source entries (total 7,414; 57 entries have 2 sources, 47 have 3; all new entries have licence and platform metadata and no single-source exceptions). The initial 262-URL sweep found 7 obsolete 404 documentation/repository URLs and 3 connection errors; broken duplicates were removed where two authoritative sources remained. The final 255-URL sweep returned 246 HTTP 2xx, 7 bot-protected 403s (OpenHantek, ESRF ×2, Fermilab ×2, IUCr CIF ×2) and 2 connection errors (ILAC publications page, openPMD site), with no 404s; residual URLs are flagged for manual verification. Licence/standards repairs and distinctions include CS-Studio EPL-1.0, TomoPy UChicago Argonne licence, Lab Streaming Layer subproject licences, wradlib mixed code/documentation licence, openPMD standard CC BY 4.0, and SDI-12/SCPI/LXI/SiLA 2/GUM standards. No physical instruments, accelerators, beamlines, telescopes, labs or hazardous experiments were operated. Roadmap order recorded at P12 completion: P13 Mathematics & Scientific Computing next; P14 Research & Technical Documentation; P15 Advanced Software Development & Infrastructure; post-P15 global audit; then deferred technical refactor. **Superseded by the 2026-12-18 strategic audit (§1.1.13 and `ROADMAP.md` §2.7.3).**
+
+### 1.1.13 Nullsec-oriented coverage summary (strategic audit 2026-12-18)
+
+The Library was audited against the actual `NeonMC23/NullSec-Website` platform (static vanilla
+HTML/CSS/JS frontend on GitHub Pages/Cloudflare Pages, Supabase/PostgreSQL/PostgREST/RPC backend,
+RLS/privilege-hardened custom username/password + recovery-key accounts, aggregated community
+metrics, 30 missions/50 tools/15 articles). Full evidence and the capability matrix are in
+`AUDIT.md`; this is the inventory summary only. No Library data was modified.
+
+| Relevance class | Entries | Share | Summary |
+| --- | ---: | ---: | --- |
+| A — Directly relevant | 15 | 0.6% | HTML, CSS, JavaScript, TypeScript, HTTP, TLS, DNS, SQL, PostgreSQL, GitHub Pages, Cloudflare Pages, OWASP Top 10/ASVS/API Top 10, NIST Privacy Framework |
+| B — Enabling technology | 355 | 14.8% | Development/version control, testing/browser automation/accessibility/performance, CI/CD, DB admin/migration/backup, security scanning/secrets/crypto, documentation and observability tooling |
+| C — Strategic / domain / future | 354 | 14.7% | Privacy/cybersecurity editorial content, Linux/privacy OS/tools, digital-rights/governance, local AI/AI governance and plausible future operational topics |
+| D — General technical knowledge | 812 | 33.7% | General web frameworks/CMS/design tools, general languages/toolchains, data/AI/ML platforms, non-PostgreSQL databases, generic OS/network/scientific-computing knowledge |
+| E — Outside current scope | 870 | 36.2% | Creative/media, CAD/EDA/electronics, industrial/semiconductor/energy/earth, life sciences/healthcare, robotics, physics/chemistry/materials/instrumentation/science |
+| **Total** | **2,406** | **100%** | Existing content retained; no bulk deletion or hiding |
+
+**Strong/usable now (enrich first):** web standards/docs (`html`, `css`, `javascript`,
+`typescript`, `http`, `tls`, `dns`, `mdn-web-docs`, `w3c`, `whatwg`, `web-platform-tests`),
+testing/accessibility/performance tools (Playwright, Cypress, Selenium, Puppeteer, axe-core,
+Pa11y, WAVE, Lighthouse, WebPageTest, Webhint), CI/hosting (GitHub Actions, GitHub Pages,
+Cloudflare Pages), PostgreSQL/SQL and admin/backup tooling, OWASP/application security/security
+tooling, secrets/crypto tools, observability tools and large P9/Linux/privacy content-domain
+coverage.
+
+**Principal gaps (do not duplicate existing breadth):**
+- **Absent/weak core stack resources:** Supabase, PostgREST, PostgreSQL Row-Level Security/policy
+  patterns, pgcrypto/bcrypt password handling, JSON Schema/Ajv/Zod data validation, explicit
+  WCAG/ARIA standard, HTML/link validation, WAF/rate-limiting/abuse protection, Supabase backup/
+  restore operations guidance and privacy-preserving runtime observability guidance.
+- **Missing relationships/integration:** `mozilla-observatory` and `securityheaders` are isolated
+  (0 relations); `playwright`/`axe-core`/`lighthouse` are not linked to `github-actions`; core
+  `html`/`css`/`javascript` relations foreground generic frameworks rather than the actual vanilla/
+  a11y/testing/security stack; `postgresql` relations skew to health/geospatial/alternative-DB
+  anchors; observability tools lack Nullsec privacy-constraint context and link to session-replay/
+  analytics-adjacent products contrary to Nullsec's no-tracking model.
+- **Overrepresented versus Nullsec:** P4 creative (177 entries, all E), P11 robotics (95–96 E),
+  P12 science (143 mostly E/D), life sciences/healthcare (~194 E), broad engineering/industrial/
+  energy/earth domains, generic AI/ML/frameworks and general programming ecosystems.
+
+**Proposed direction (awaiting user approval; not started):** P13 Nullsec Platform Backend &
+Identity Stack (P0, recommended immediate next) → P14 Nullsec Web Delivery, Accessibility & Test
+Automation (P1) → P15 Nullsec Security, Reliability & Deployment Operations (P2) → P16 Nullsec
+Content Operations & Knowledge Systems (P3). Old post-P12 P13 Mathematics & Scientific Computing,
+old P14 broad Research & Technical Documentation and old P15 broad Advanced Software Development &
+Infrastructure are withdrawn/narrowed/deferred as documented in `ROADMAP.md` §2.7.3. The global
+technical refactor remains deferred and not started.
 
 ### 1.2 Tracks content
 
@@ -886,7 +934,15 @@ These are citations, not runtime dependencies. No link-rot check is currently au
 1. **Learning content**, not rendering capability, remains the largest gap: Digital Fundamentals,
    Programming Foundations, Operating Systems & Linux, Computer Networking and Cloud & Infrastructure
    are complete (52 lessons), but eight curriculum Tracks are planned.
-2. **Library coverage gaps after P12** center on the remaining roadmap groups: **P13 Mathematics & Scientific Computing** (next), **P14 Research & Technical Documentation** (resource websites/platforms/infrastructures only; no direct entries for individual articles, papers, publications or isolated blog posts), **P15 Advanced Software Development & Infrastructure**, then a post-P15 global audit before any deferred technical refactor. Long-tail depth also remains in clinical/regulatory validation, controlled-access datasets, AI assurance/frontier operations, foundry/energy/geology suites and vendor-specific protocols; candidates without reliable official sources should be added only with verification. P12 now covers physics, chemistry, materials, scientific instrumentation, metrology, research facilities, instrument control, sensors, imaging/spectroscopy, scientific data formats and environmental/geophysical instrumentation.
+2. **Library coverage gaps after the Nullsec strategic audit** center on Nullsec's actual platform
+   requirements: Supabase/PostgREST/RLS/pgcrypto/JSON-schema/WCAG/HTML-link validation/WAF-rate-
+   limiting/backup-observations and missing relationships among existing web, testing, CI,
+   PostgreSQL, security and observability resources. The proposed Nullsec-aligned roadmap
+   (P13 Platform Backend & Identity Stack → P14 Web Delivery, Accessibility & Test Automation →
+   P15 Security, Reliability & Deployment Operations → P16 Content Operations & Knowledge Systems)
+   is awaiting user approval and not started; old P13/P14/P15 broad scopes are withdrawn/narrowed/
+   deferred as documented in `ROADMAP.md` §2.7.3 and `AUDIT.md`. Existing P1–P12 and D/E resources
+   remain intact for education; no bulk deletion/hiding is planned.
 3. **Exercises** appear across all five public Tracks (312 total: 17 in Digital Fundamentals, 65 in
    Programming Foundations, 76 in Operating Systems & Linux, 79 in Computer Networking and 75 in Cloud
    & Infrastructure); the widget laboratory remains development-only.

@@ -1,3 +1,509 @@
+# VΞRN — Strategic Audit & Nullsec Alignment (2026-12-18)
+
+> **Mission scope:** strategic audit and documentation realignment only. No Library entry,
+> schema, script, renderer, Tracks curriculum, application code or generated shell was changed;
+> no Nullsec repository was modified; no new expansion mission was started.
+>
+> **Audit status:** completed. **Roadmap proposal:** awaiting user approval.
+> **Current next recommendation:** proposed **P13 — Nullsec Platform Backend & Identity Stack**
+> (see `ROADMAP.md` §2.7.3 and below); no P13+ implementation has begun.
+
+## A. Executive verdict
+
+The existing VΞRN Library is a broad, well-curated technology corpus, but it was not prioritised
+for Nullsec's actual engineering requirements. Against Nullsec's real architecture (a static
+vanilla HTML/CSS/JS learning platform backed by Supabase/PostgreSQL/PostgREST/RPC, RLS, custom
+username/password + recovery-key accounts, aggregated community statistics and privacy-first
+public content), the strategic classification is:
+
+| Relevance class | Entries | Share | Meaning |
+| --- | ---: | ---: | --- |
+| **A — Directly relevant** | 15 | 0.6% | Direct platform/runtime/security requirements |
+| **B — Enabling technology** | 355 | 14.8% | Development, testing, deployment, security and maintenance enablers |
+| **C — Strategic / domain / future** | 354 | 14.7% | Nullsec's editorial/community topic domains and plausible future needs, not current core engineering |
+| **D — General technical knowledge** | 812 | 33.7% | Useful general technical reference without a clear current or planned Nullsec engineering link |
+| **E — Outside current scope** | 870 | 36.2% | No credible connection to Nullsec's purpose or foreseeable engineering needs |
+| **Total** | **2,406** | **100%** | |
+
+Only **370 entries (15.4%)** are A or B. **1,682 entries (69.9%)** are general knowledge or
+outside scope. This is not a quality judgement: P4 creative media, P7 general AI/ML, P8 life
+sciences, P11 robotics and P12 sciences/instrumentation remain valid educational content, but
+they should not drive the next expansion cycle. The Library should retain them and stop
+expanding them by default.
+
+**Immediate strategic gap:** Nullsec's actual backend stack is almost absent from the Library's
+direct coverage. The Library contains PostgreSQL, SQL, HTTP, TLS, OWASP standards and generic
+security tools, but **no entries for Supabase, PostgREST, PostgreSQL Row-Level Security, pgcrypto/
+bcrypt password hashing, JSON Schema/Ajv/Zod, or WCAG/HTML/link-validation standards**. It also
+has missing relationship links between the relevant resources it already owns (for example,
+`mozilla-observatory` and `securityheaders` have zero relations; `playwright` and `axe-core` are
+not linked to `github-actions`; `postgresql` relations point heavily at health/geospatial/EHR
+communities while Supabase/RLS/pgcrypto are absent).
+
+**Recommendation:** realign future work to four sequential, Nullsec-justified missions
+(proposed P13–P16, awaiting approval), starting with a narrow **Nullsec Platform Backend &
+Identity Stack** expansion. Withdraw the old P13 Mathematics & Scientific Computing as a
+standalone priority; do not preserve old P14 or P15 in their old form; keep the global
+technical refactor deferred and scope it separately later.
+
+## B. Nullsec project understanding (evidence-based)
+
+### B.1 Repository location and uncertainty
+
+- **No local Nullsec repository was present** under the accessible workspace
+  (`/home/neon/Documents/CODE LOCAL`), `/home/neon/Documents`, `/mnt/ssd-2tb`, `/mnt`, `/media`,
+  `/opt` or `/srv`. A workspace-wide grep found no local Nullsec checkout; no local repository was
+  modified.
+- The canonical project was identified from the user's GitHub account metadata and live site:
+  **`NeonMC23/NullSec-Website`** — “The official website for NullSec, a community focused on
+  privacy, cybersecurity, digital rights, Linux, open source, artificial intelligence,
+  self-hosting, and technology.”
+  - Repository: `https://github.com/NeonMC23/NullSec-Website`
+  - Default branch inspected: `main`, commit **`0c08fcedbb5abd2773662683f2c387721bed1d78`**
+    (2026-08-21, “M61: account data and navigation consistency”); gh-pages branch exists.
+  - Inspected via a temporary **read-only clone** at `/tmp/nullsec-audit` (never the original
+    repository; neither the clone nor any Nullsec checkout was modified).
+- Related repository **`NullSec-Community/NullSec-Tools`** (`6d44ab4`) is only a README listing
+  links (to NullSec-Website and a community phone guide); it is not the platform architecture.
+  **`W1CHMANOW/NullSec-Phone`** is a separate Xiaomi Redmi Note 5A (ugglite) privacy/custom-ROM
+  guide, linked by NullSec-Tools; it is a community resource, not the NullSec platform repository.
+- **Limitation:** the live Supabase project host `kjgzfxviopkpykkowdbj.supabase.co` could not be
+  resolved from this audit environment (DNS lookup failed), so live backend behaviour was not
+  independently re-tested. Backend deployment/verification evidence comes from the repository's
+  M46 report and backend/deployment documents. The live GitHub Pages site returned HTTP 200 and
+  served the same public bootstrap configuration present in the repository.
+- **Documentation inconsistency found (Nullsec):** `README.md` still says the Supabase backend is
+  prepared but not deployed, and several docs/reports label real deployment as BLOCKED; later
+  reports/commits (M46–M47, `M46-PRODUCTION-DEPLOYMENT-REPORT.md`, `.github/workflows/
+  supabase-deploy.yml`, `assets/js/__supabase_bootstrap.js` with `enabled: true`) document a
+  deployed and verified backend with 19 migrations and 20 RPCs. The repository state is the
+  authority: treat backend deployment as **implemented/verified per repository reports**, while
+  documentation must be reconciled as Nullsec engineering debt.
+
+### B.2 Purpose, users and current stage
+
+- **Purpose:** NullSec is a privacy-first community learning platform: learn → act → return. It
+  curates privacy/cybersecurity/digital-rights/Linux/open-source/AI/self-hosting tools, publishes
+  long-form articles, offers a 30-mission learning journey organised into campaigns, and displays
+  aggregated community activity without a social network.
+- **Users:** privacy-conscious learners, cybersecurity enthusiasts, Linux/self-hosting users and
+  the NullSec community. The product deliberately avoids email accounts, OAuth/social login,
+  follows/followers/likes/DMs/feeds, individual analytics, IP/GPS tracking, and public account
+  directories.
+- **Stage:** live static frontend plus a server-backed Supabase account/progression/community
+  backend. The repo has progressed through M61 with extensive local/static/mock tests and
+  Chromium audits; M46 records a real Supabase deployment and real browser validation (guest
+  31/31; E2E account flow 12/13 with a benign `no_country` expectation). Remaining work is
+  operational hardening, documentation reconciliation, CI/browser validation coverage and
+  targeted product polish rather than architectural expansion.
+
+### B.3 Actual architecture and technology stack
+
+| Layer | Implemented evidence |
+| --- | --- |
+| Frontend | Semantic HTML5 pages (9 root pages + 15 article pages), CSS3 token/component design system (`assets/css/`), vanilla ES6 IIFE JavaScript (no framework, no build step), local Fuse.js search, no runtime CDN; zero external fonts after M53. |
+| Static hosting | GitHub Pages (live at `https://neonmc23.github.io/NullSec-Website/`), Cloudflare Pages-compatible `_redirects`; relative paths; `.nojekyll`. |
+| Backend | Supabase (PostgreSQL + PostgREST + SQL RPC functions) is the production backend; backend/legacy-express is archived reference; `backend/supabase/legacy-ts` is archived reference. |
+| API / data flow | Frontend `ApiClient` is the single fetch layer; public reads via PostgREST on explicitly public aggregate tables; sensitive writes/auth via `SECURITY DEFINER` SQL RPCs (`ns_register`, `ns_login`, `ns_recover`, `ns_logout`, `ns_validate_session`, `ns_change_password`, `ns_reset_progress`, `ns_sync_pull`, `ns_sync_push`, `ns_country_metrics`, `ns_metrics`, `ns_record_activity`, `ns_update_profile`, `ns_update_public_profile`, etc.). |
+| Database | Supabase PostgreSQL 17.6 per M46 report; 19 migrations (`0001`–`0019`) including schema, RLS, privilege revokes/grants, views, activity-event pipeline, username/password auth, public-profile fields and nullable legacy `identity_id`; 17 tables with RLS per M46/deployment docs. |
+| Storage | Account data (identity/profile/settings/progress) is authoritative in Supabase. Browser `localStorage` is restricted to `ns:theme` + migration marker (and legacy purge); `sessionStorage` holds short-lived auth session token and recovery key; no account data in localStorage; no IndexedDB. |
+| Authentication | Custom username + password (no email); password sent as SHA-256 transport hash and stored as bcrypt `crypt(gen_salt('bf',10))` in Supabase; recovery key (NSK1) used only for recovery (`ns_recover`), stored as bcrypt hash server-side; opaque session tokens stored as SHA-256 hash, 7-day expiry, revocation on logout/password change; generic credential errors avoid user enumeration. |
+| Authorization/privacy | RLS on all tables; private tables deny anon/authenticated direct access; aggregate tables are SELECT-only for anon; `SECURITY DEFINER` RPCs with pinned `search_path` (`public` or `public, extensions`); internal helpers revoked from PUBLIC/anon/authenticated; no service-role key in frontend. Country is an explicit user choice, never inferred from IP/GPS/locale; `community_activity_events` private, only aggregates exposed. |
+| Community metrics | Aggregated participants, mission/tool/community activity, propagation, Europe country metrics, rankings, challenges, inline SVG Europe map; no social graph or individual leaderboard. |
+| Deployment / tooling | `backend/supabase/scripts/deploy.sh` + `apply-sql.sh` use the Supabase Management API; GitHub Actions workflow `.github/workflows/supabase-deploy.yml` runs on pushes touching `backend/supabase/**`; public Supabase URL + anon key injected through committed `assets/js/__supabase_bootstrap.js` with `enabled: true`; no build step for frontend; Python `http.server` for local development. |
+| Testing | `tests/run-all.sh` runs JS syntax, SQL static security audit, M14–M61 static/mock suites (51 stages), production preflight; Playwright/Chromium browser harnesses (`tests/browser-validation.cjs`, `tests/browser-e2e.cjs`) and reports document real Chromium audits; no committed all-in-one CI test workflow was found (the visible GitHub workflow deploys backend only). |
+| Dependencies | Frontend runtime code has no external framework/CDN; Fuse.js vendored locally; development/verification uses Node.js, Python 3 (static server), and Playwright/Chromium when available; backend dependencies are managed through Supabase/Postgres SQL rather than a local Node server. |
+| Observability / operations | No analytics/tracking by design. Error/loading states and network efficiency were audited (M53–M57); Supabase/database operations and deployment verification are scripted. No application-level rate limiter/WAF is implemented (documented as future recommendation); no documented uptime/error-monitoring pipeline or backup/restore runbook was found; M46 reports no automatic rollback. |
+
+### B.4 Capability status: implemented, partial, planned, unconfirmed
+
+**Implemented and evidenced:**
+
+- Static multi-page learning/community site with 30 missions across 4 campaigns + weekly mission,
+  50 curated tools, 15 articles (5 published, 10 in-progress at audit time), global Fuse search,
+  theme toggle, modals, reading progress, TL;DR, responsive/accessibility improvements.
+- Server-backed accounts with username/password, recovery key, session lifecycle, password change,
+  progress reset, cross-device progression, opt-in public learning profiles with bio/interests/
+  achievements and privacy-preserving aggregated community dashboard/Europe map.
+- Supabase PostgreSQL/SQL RPC/RLS/privilege architecture, Management API deployment script,
+  GitHub Actions backend deploy workflow, static/mock test suite, frontend/accessibility/performance
+  hardening commits M50–M61, and M46 real-deployment/browser validation reports.
+
+**Partially implemented / operational caveats:**
+
+- M46 reports frontend hosting as BLOCKED, yet the repository contains an active committed
+  bootstrap (`enabled: true`) and live GitHub Pages serves it; documentation is stale/inconsistent.
+- Mobile/app-level rate limiting/abuse protection is explicitly not implemented; deployment docs
+  recommend an API gateway/WAF or future RPC counter (not in place).
+- Browser E2E/Chromium harnesses exist but no committed CI workflow was found running tests or
+  browser validation; the only visible workflow deploys Supabase backend changes.
+- Legacy `backend/legacy-express/` and `backend/supabase/legacy-ts/` remain archived; some docs
+  still describe the legacy Express API or earlier, undeployed states.
+- The M46 report itself records one benign E2E deviation: `ns_record_activity` returns
+  `400 no_country` when a user has not opted into a country; documented as expected privacy
+  behaviour.
+
+**Planned / documented future work:**
+
+- Rate-limiting/recommended API gateway/WAF hardening (documented recommendation, not implemented).
+- Legacy cleanup: remove or finish cleanup of archived Express/Supabase TS scaffolds, unused
+  MissionDiscovery/legacy UI observations and other M31/M43/M45 notes (documented future cleanup).
+- Real-browser validation workflow when infrastructure is available; current docs retain a
+  manual validation protocol.
+- No accepted roadmap or product requirement was found for social features, analytics/tracking,
+  email/OAuth identity providers, PWA/service worker, AI product features, compilers, OS internals,
+  scientific computing, or a framework/CMS rewrite. These are **not** confirmed requirements;
+  several are explicitly excluded by existing product constraints.
+
+**Long-term engineering ambition (evidence-supported):** privacy-first, dependency-light,
+static-hosted learning/community platform with reliable server-backed private accounts, strong
+RLS/privacy guarantees, aggregated community metrics, accessible/responsive UI, low runtime cost,
+and maintainable Supabase/SQL operations. The privacy/anti-tracking/no-social-network
+boundaries are core invariants, not temporary gaps.
+
+## C. VΞRN Library coverage audit (actual current state)
+
+Recalculated from `data/library/*.json` and generated `_relations.json` (no data modified):
+
+- **2,406 entries**: 2,150 resources + 256 technical components; 2,413 JSON files including
+  6 test fixtures and generated `_relations.json`.
+- **10 categories**, **11 technical types**, **5 allowed statuses** (currently active 2,370,
+  discontinued 20, experimental 5, maintained 11), **117 component_type values**, **157 Standard
+  entries**.
+- **3,165 unique tags / 16,392 tag instances**.
+- **7,414 source entries** (7,286 unique URLs); ~17.4 MB catalogued JSON.
+- **12,970 navigable relations** + **11 descriptive-only relations**; reverse index
+  **2,545 targets**; validator reports **403 unresolved pairs / 385 IDs** and 44 warnings
+  (32 legacy HTTP source URLs, 11 descriptive-only, 1 aggregate) — unchanged by this audit.
+- **71 entries missing licence metadata**; **87 missing platform metadata**; **37 legacy relation
+  `type` keys**; **32 legacy HTTP URLs** — legacy debt, unchanged.
+- P12 remains the latest completed expansion: **104 entries** (78 resources, 26 components)
+  across 11 sciences/instrumentation tags; it is complete and documented historically.
+
+### C.1 Relevance classification method
+
+Every one of the 2,406 entries was classified with a deterministic, reviewable heuristic using
+entry ID, tags, category/type and primary purpose, then spot-checked against representative
+entries. Borderline entries may serve more than one role; the counts below use a **primary**
+strategic classification and are not a quality ranking.
+
+- **A — Directly relevant:** required by Nullsec's actual runtime/product or security/privacy
+  requirements. A = 15: `cloudflare-pages`, `css`, `dns`, `github-pages`, `html`, `http`,
+  `javascript`, `nist-privacy-framework`, `owasp-api-top-10`, `owasp-asvs`, `owasp-top-10`,
+  `postgresql`, `sql`, `tls`, `typescript`. This is deliberately conservative: testing, CI and
+  security tooling is classified B (enabling), not A.
+- **B — Enabling technology:** supports development, testing, deployment, security, operation or
+  maintenance without being the product itself: version control/Code hosting, test and browser
+  automation, accessibility/performance auditing, CI/CD, API/database clients, migration/backup
+  tooling, static analysis/security testing, secrets/crypto tooling, documentation references and
+  general dev utilities. Examples: `git`, `github-actions`, `playwright`, `axe-core`, `lighthouse`,
+  `webpagetest`, `sentry`, `glitchtip`, `opentelemetry`, `prometheus`, `grafana`, `semgrep`,
+  `trivy`, `renovate`, `dependabot`, `sops`, `pgadmin`, `pgbouncer`, `pgbackrest`, `patroni`,
+  `jwt`/token tooling where present, `mdn-web-docs`, `w3c`, `whatwg`, `web-platform-tests`.
+- **C — Strategic / domain / future:** Nullsec's editorial/community domain (privacy/cybersecurity
+  education, digital rights/governance, Linux/self-hosting, privacy tools, local AI/AI governance)
+  and plausible future capabilities not currently part of the product. Includes most P9 security
+  content/research/governance entries, Linux distributions, privacy browsers/extensions/search/
+  mail/DNS tools, AI governance/local AI, and documented future hardening topics. It does not
+  mean Nullsec needs to implement these tools.
+- **D — General technical knowledge:** general web frameworks/CMS/design tools (deliberately not
+  used by Nullsec), general programming languages/toolchains, data engineering/BI/notebooks,
+  non-PostgreSQL database engines/ORMs, general AI/ML platforms/frameworks/model hubs, generic OS
+  internals/desktop tools, networking outside the platform's requirements, mathematical/scientific
+  computing and formats.
+- **E — Outside current scope:** creative/media production, CAD/engineering/electronics/EDA/GIS,
+  industrial/semiconductor/energy/earth sciences, life sciences/healthcare, robotics and most
+  experimental/scientific instrumentation, physics/chemistry/materials/metrology/facilities/imaging.
+  These remain catalogued and must not be bulk-deleted or hidden.
+
+### C.2 Coverage profile by Library family (tag-based, overlapping)
+
+| Family / tag basis | Entries (overlap possible) | A | B | C | D | E | Strategic read |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| P1 development (`development`) | 928 | 8 | 295 | 50 | 556 | 19 | Broad dev corpus; much is general languages/frameworks, not Nullsec stack |
+| P2 web canonical/legacy web | 270 | 2 | 85 | 49 | 134 | 0 | Strong testing/a11y/perf/web ecosystem; many frameworks/CMS are not used |
+| P3 data/database/AI anchors | 305 | 1 | 27 | 0 | 266 | 11 | Postgres present; data/AI breadth mostly general, not Nullsec-specific |
+| P4 creative | 177 | 0 | 0 | 0 | 0 | 177 | Outside current scope; retain educational content |
+| P6 industrial/semiconductor/energy/earth | 182 | 1 | 4 | 11 | 28 | 138 | Mostly outside scope; few cyber/database overlaps |
+| P7 AI (`ai`) | 326 | 1 | 2 | 28 | 281 | 14 | Content/community topic; not a product subsystem |
+| P8 life sciences/healthcare | 196 | 1 | 1 | 0 | 0 | 194 | Outside current scope |
+| P9 cybersecurity (`cybersecurity`) | 142 | 5 | 43 | 89 | 5 | 0 | Strongest relevant coverage; shift from generic cyber content to app/backend/privacy operations |
+| P10 telecommunications | 105 | 2 | 16 | 34 | 53 | 0 | HTTP/DNS/TLS core present; most telecom/satellite/optical is not relevant |
+| P11 robotics | 96 | 0 | 0 | 0 | 0 | 96 | Outside current scope; retain |
+| P12 science (`science`) | 143 | 0 | 0 | 0 | 12 | 131 | Mostly outside current scope; formats/numerical are general knowledge |
+| Operating System category | 114 | 0 | 1 | 100 | 9 | 4 | Linux/privacy-OS content domain, not platform engineering |
+
+The family figures include cross-tagged anchors and are deliberately shown as an overlapping
+coverage profile rather than a partition; the A–E table in §A is the authoritative partition.
+
+### C.3 Strong, weak, missing and overrepresented areas
+
+**Strong / adequate existing coverage (use first; enrich rather than duplicate):**
+
+- Web platform fundamentals and docs: `html`, `css`, `javascript`, `typescript`, `http`, `tls`,
+  `dns`, `mdn-web-docs`, `w3c`, `whatwg`, `web-platform-tests`.
+- Web quality/testing/accessibility/performance: Playwright, Cypress, Selenium, Puppeteer,
+  WebdriverIO, TestCafe, Jest/Vitest/Mocha, axe-core/axe-devtools, Pa11y, WAVE, Lighthouse,
+  WebPageTest, Webhint, accessibility-insights, browser devtools.
+- Deployment/hosting/CI: GitHub Pages, Cloudflare Pages, GitHub Actions, GitLab CI, Jenkins,
+  Buildkite/CircleCI and many alternatives; Git/GitHub and version-control corpus.
+- Security/application security: OWASP Top 10/ASVS/API Top 10, NIST Privacy Framework, GDPR,
+  TLS/crypto/secrets tools, Semgrep/Trivy/CodeQL/ZAP/Renovate/Dependabot, GitHub Actions supply
+  chain options; strong generic P9 breadth.
+- Privacy/community editorial domains: privacy browsers/extensions/DNS/email/search tools,
+  Linux/privacy OS content, local AI/AI governance references; useful for Nullsec's content
+  domain but not a substitute for platform engineering resources.
+- Observability/database operations: Sentry/GlitchTip/OpenTelemetry/Prometheus/Grafana and
+  PostgreSQL admin/backup/pooling tools are present as enabling options, with privacy caveats.
+
+**Weak / missing for Nullsec's actual platform:**
+
+- **Absent or effectively absent specific resources:** Supabase (platform, JS/API usage,
+  Management API, auth/RPC/storage model), PostgREST, PostgreSQL Row-Level Security/policy design,
+  `pgcrypto`/bcrypt/Argon2 password-hashing implementation guidance, JSON Schema/Ajv/Zod/data
+  validation, explicit accessibility standard/ARIA authoring practices (WCAG entry), HTML
+  validation/link-checking tools, API-gateway/WAF/rate-limiting/abuse controls (only documented
+  future need), Supabase backup/PITR/restore operations guidance, privacy-preserving error/
+  uptime observability patterns.
+- **Missing relationships / integration:** `mozilla-observatory` and `securityheaders` have zero
+  relations (isolated relevant tools); `playwright` and `axe-core` are not connected to
+  `github-actions`; `github-actions` is connected to CI alternatives/GitHub but not to browser
+  tests, accessibility/performance audits or security scanners; `html`/`css` relations foreground
+  React/Vue/Angular/Tailwind/Bootstrap frameworks rather than Nullsec's vanilla/WCAG/testing/CI
+  stack; `postgresql` has 37 relations but they skew toward alternative engines, healthcare/EHR
+  and geospatial integrations rather than Supabase/PostgREST/RLS/pgcrypto; observability tools
+  connect to session-replay/analytics-adjacent products (`posthog`, `highlight-io`) that conflict
+  with Nullsec's privacy model and lack privacy-context links.
+- **Content/domain resources hidden under generic categories/tags:** useful resources such as
+  `nist-privacy-framework`, `owasp-top-10/asvs`, `securityheaders`, `web-platform-tests`, and
+  `github-pages` are spread across generic Application/Web Tool/Standard categories and tags;
+  relevant security-header/perf tools are not discoverable from core deployment/security entries.
+- **No direct evidence that Nullsec needs** compilers, OS kernel internals, distributed systems
+  internals, formal methods, robotics, CAD/EDA, life sciences, experimental science or generic
+  AI/ML model infrastructure. Those Library domains are overrepresented relative to Nullsec.
+
+**Overrepresented relative to current Nullsec engineering:**
+
+- Creative/media production (177 entries, all E), robotics (95–96 E), life/health (~194 E), broad
+  engineering/industrial/semiconductor/energy/earth domains (mostly E), and the just-completed P12
+  sciences/instrumentation set (mostly E/D).
+- Generic web frameworks/CMS/design tools and general programming languages/ecosystems (D): useful
+  knowledge, but Nullsec explicitly uses vanilla HTML/CSS/JS and no build step/CMS.
+- General AI/ML/model-serving/agent frameworks (D) and generic security research/tooling beyond
+  the platform's needs (C/D): Nullsec's AI/security interest is editorial/community content plus
+  a narrow application-security need, not an AI runtime or SOC product.
+
+### C.4 Relationship graph findings (actual edges inspected)
+
+- 0 relation/components missing for A entries; A entries average 9.9 outgoing edges; B entries
+  average 5.1, C 3.4, D 6.1, E 5.6. 14 B entries and 56 C entries have no outgoing
+  relation/components; relevant B isolates include `mozilla-observatory`, `securityheaders`,
+  `ssl-labs-server-test`, `librenms`, `zabbix`, `ripe-atlas`, `smokeping`, `containerlab`, `onap`,
+  `nephio`, `netbox`, `nornir`, `batfish`, `napalm`.
+- `html` → `{angular,astro,css,htmx,javascript,react,svelte,vue,webassembly}`; `css` →
+  `{bootstrap,bulma,daisyui,html,javascript,less,lightningcss,postcss,sass,stylus,tailwindcss}`.
+  The core web entries foreground frameworks/design alternatives (not Nullsec's stack) and do not
+  relate directly to WCAG/accessibility tests, HTTP/TLS security headers, or CI.
+- `postgresql` → 37 relations dominated by alternative DBs and health/EHR/geospatial anchors;
+  `sql` → languages/engines/ORMs; no Supabase/PostgREST/RLS/pgcrypto nodes exist to link.
+- `github-actions` → `{act,buildkite,circleci,github,gitlab-ci-cd,jenkins}`; missing links to
+  `playwright`, `axe-core`, `lighthouse`, `semgrep`/`trivy`, `github-pages`, and `supabase`
+  (absent).
+- `playwright` → browser/test alternatives and JS/TS; missing direct `github-actions`/`axe-core`
+  links. `axe-core`/`lighthouse` → audit/performance alternatives; not linked to CI/deployment.
+- `nist-privacy-framework` → `{gdpr,opendp,opacus}` conceptual privacy links; no data-layer,
+  aggregation/RLS or Supabase implementation links.
+- `sentry`/`opentelemetry` → observability tools plus session-replay/analytics/AI-observability
+  products (`posthog`, `highlight-io`, `langfuse`, etc.); privacy constraints and Nullsec's
+  no-tracking model are not captured in relationships.
+- Existing unresolved relation IDs are 13 distinct legacy targets (mostly OS distro aliases such
+  as `garuda-linux`, `mepis`, `arch-linux-arm`, `lxd`, `multipass`) — not Nullsec core gaps; keep
+  the existing legacy-debt policy.
+
+## D. Nullsec ↔ VΞRN capability matrix
+
+| Nullsec capability | Current state | Required knowledge | Existing Library coverage | Coverage quality | Missing resources / integration | Priority | Recommended action | Evidence |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Static vanilla frontend delivery (HTML/CSS/JS, no build) | **Implemented** (24 HTML pages; no framework; GitHub Pages live) | HTML/CSS/JS/TS, DOM safety, browser compatibility, HTTP/static hosting | `html`, `css`, `javascript`, `typescript`, `http`, `github-pages`, `cloudflare-pages`, `mdn-web-docs`, `w3c`, `whatwg`, browsers | Strong core; noisy generic framework/GUI edges | Missing direct links among core web ↔ accessibility/security/test/CI; WCAG/HTML validation standard absent | P1 | Enrich core relationships; add only missing standards/validators within P14 | `README.md`, M48–M61 commits; VERN A/B coverage |
+| Accessibility, responsive UX, performance | **Implemented/active** (M53–M59 audits; 320–1440 Chromium checks; no external fonts) | WCAG/ARIA, a11y/perf testing, responsive CSS, Lighthouse/WebPageTest/axe | `axe-core`, `axe-devtools`, `pa11y`, `wave`, `lighthouse`, `webpagetest`, `webhint`, `accessibility-insights`, `playwright`, `cypress` | Strong tool breadth; weak integration/standard reference | No explicit WCAG/ARIA standard entry; audit tools not linked to CI/Playwright; isolated `securityheaders`/`mozilla-observatory` | P1 | Enrich links; add WCAG/a11y standards and CI/validation guidance in P14 | commits M52–M59; `docs/browser-validation.md`; `docs/production-validation.md` |
+| Supabase / PostgREST API & RPC layer | **Implemented/deployed per M46**; bootstrap enabled; live host not reachable here | Supabase architecture, Management API, PostgREST, RPC API design, client calls | Generic HTTP/API/Postgres/security; **no Supabase/PostgREST entry** | **Absent/weak for actual provider** | Add Supabase, PostgREST, Management API/RPC patterns, anon/service-role boundary, client usage; link to PostgreSQL/HTTP/GitHub Actions | **P0** | Make proposed **P13** first mission; add focused official resources | `backend/README.md`, `docs/supabase-architecture.md`, `backend/supabase/*`, M46 report |
+| PostgreSQL schema, migrations, data integrity | **Implemented** (19 idempotent migrations; views/triggers/privileges) | PostgreSQL, SQL, migrations, roles/grants, RLS, pgcrypto, backup | `postgresql`, `sql`, `pgadmin`, `pgcli`, `dbeaver`, `pgbackrest`, `pgbouncer`, `patroni`, `libpq`, migration tools | Adequate generic; weak Nullsec-specific | Missing RLS/pgcrypto/bcrypt/JSON Schema; Postgres relations polluted by unrelated domains; no Supabase migration path | **P0** | Enrich PostgreSQL/SQL; add RLS/pgcrypto/SQL-hardening and migration/validation resources in P13 | migrations `0001`–`0019`, `rpc_privileges.sql`, `docs/database-schema.md` |
+| Username/password + recovery-key account lifecycle | **Implemented/verified** (no email/OAuth; generic errors; cross-device; sessionStorage only) | Secure password/recovery hashing, session tokens/expiry/revocation, account recovery, enumeration protection, secure RPCs | `owasp-top-10`, `owasp-asvs`, `tls`, crypto/secrets tools, `openid-connect`/`webauthn`/OAuth tools (not used) | Partial: crypto/security concepts present; Nullsec's exact password/recovery/RPC model absent | Add bcrypt/pgcrypto/Postgres RPC security resources; link OWASP/TLS to auth implementation; do **not** prioritise OAuth/IdP/email | **P0** | Fold into P13; enrich existing auth/security entries, avoid irrelevant SSO expansion | `docs/authentication.md`, `rpc_auth.sql`, `M46-PRODUCTION-DEPLOYMENT-REPORT.md` |
+| RLS, privilege hardening and tenant/user isolation | **Implemented/verified** (17 RLS tables, private/aggregate split, helpers revoked, service-role absent from frontend) | PostgreSQL RLS policies, roles/grants, `SECURITY DEFINER`, search_path, data isolation testing | P9 security standards/tools + generic Postgres; no RLS-specific entry | Weak specific; generic security adequate | Missing Postgres RLS/policy/role resources and Supabase RLS conventions; add links from Postgres/OWASP/security entries | **P0** | Fold into P13; add targeted official docs/patterns and enrich core entries | migrations `0002_rls*`, `0003_rls_functions`, `0004_rls_privileges`, `rpc_privileges.sql`; M46 security checks |
+| Aggregated community metrics, map and privacy model | **Implemented** (explicit country opt-in, aggregate RPCs, private events, no user/PII exposure; Europe SVG map) | Privacy engineering, data minimisation/aggregation, SQL views, privacy-preserving ops, accessible data viz | `nist-privacy-framework`, `gdpr`, `opendp`, privacy tools, Postgres, web visualization | Adequate concepts; weak implementation linkage | Missing direct links between privacy frameworks and Supabase/Postgres aggregation/RLS; no privacy-review checklist; do not add analytics/tracking | P1/P2 | Enrich `nist-privacy-framework` ↔ Postgres/Supabase/OWASP links; include privacy checklist in P15; add no tracking resources | `docs/privacy-model.md`, `docs/community-architecture.md`, `docs/community-api.md`, `0009`–`0016` migrations |
+| Learning journey, tools library, articles and public profiles | **Implemented/active** (30 missions, 50 tools, 15 articles, public profile opt-in) | Content schemas/validation, HTML/JS authoring, documentation/knowledge workflows, accessibility/SEO | Strong P1/P2 docs/a11y/testing and content-domain C resources | Strong editorial domain; weak content-operations/validation tooling | Missing JSON Schema/Ajv/Zod, HTML/link validators, content-QA/CI links; no Nullsec-specific integration | P2/P3 | Fold into proposed **P16** (P3) after P13/P14; no individual article/paper/blog entries; no CMS rewrite | `data/missions.json`, `data/tools.json`, `data/articles.json`; `README.md`; M40–M43 reports |
+| CI/CD, deployment, secrets and release workflow | **Implemented/partial** (Supabase deploy workflow + fail-fast script; static GitHub Pages; no committed test/browser CI workflow) | GitHub Actions/Pages, Cloudflare Pages, Supabase Management API, secrets, migrations/rollback, release checks | `github-actions`, `github-pages`, `cloudflare-pages`, many CI/CD alternatives, SOPS/Vault/secrets, migration tools | Adequate/strong breadth; missing integration + Supabase deploy guidance | Missing Supabase Management API/deployment resources; GitHub Actions not linked to tests/security/a11y/pages; legacy docs stale | P1/P2 | Enrich GitHub Actions/Pages/CI links; add Supabase deploy docs in P13; Nullsec should wire tests/CI itself | `.github/workflows/supabase-deploy.yml`, `backend/supabase/scripts/deploy.sh`, `M46` report |
+| Testing, browser E2E and quality gates | **Implemented/partial** (51-stage Node static/mock suite + browser harnesses; no all-tests CI workflow in repo) | Node test runners, Playwright/Chromium, accessibility/perf audits, SQL static security tests, regression strategy | Playwright, Cypress, Selenium, Puppeteer, WebdriverIO, TestCafe, Jest/Vitest/Mocha, axe/Lighthouse/WebPageTest, test tools | Strong B breadth; missing CI/link integration | Link Playwright/axe/Lighthouse to GitHub Actions/Pages; add HTML/link validation if needed; integrate in Nullsec CI (engineering task) | P1 | Enrich relationships in P13/P14; implement Nullsec test CI separately, not via Library | `tests/run-all.sh`, `tests/browser-validation.cjs`, `tests/browser-e2e.cjs`, M46/M55–M61 |
+| Security testing, headers, supply chain and abuse protection | **Partial** (M46 security checks passed; no rate limiting/WAF implemented; headers tools present in VERN but isolated) | OWASP/ASVS, security headers/CSP, dependency/secret scanning, WAF/rate limits, privacy-safe abuse controls | OWASP/TLS, Semgrep/Trivy/Renovate/Dependabot/Checkov/SOPS/Vault; `mozilla-observatory`/`securityheaders` isolated | Strong generic tools; weak integration/specific gaps | Missing WAF/rate-limit/API-gateway guidance; link isolated header tools and scanners to deployment/CI; document privacy constraints | P2 | Add focused operations resources within P15; Nullsec must implement rate limiting/abuse protection itself if desired | `docs/deployment-guide.md` (§ rate limiting non implémenté), docs/security; VERN zero-relation findings |
+| Observability, reliability, error handling and performance | **Partial** (extensive loading/error UX audits; Sentry/GlitchTip/OpenTelemetry/Prometheus/Grafana in VERN; no documented Nullsec error/uptime pipeline) | Privacy-preserving error/uptime monitoring, performance budgets, structured logs/redaction, incident reporting | Sentry, GlitchTip, OpenTelemetry, Prometheus, Grafana, Lighthouse/WebPageTest; privacy tools | Adequate B breadth; missing privacy-preserving operational guidance | Sentry/PostHog/Highlight links include session-replay/analytics surfaces conflicting with Nullsec privacy; no Nullsec runbook/monitoring resource; avoid tracking | P2 | Enrich observability entries with privacy constraints; add uptime/error-monitoring/runbook guidance in P15; do not add analytics/tracking | M53–M57 commits; `docs/privacy-model.md`; VERN relations |
+| Backup, recovery, incident and data lifecycle | **Unconfirmed/not documented** (migration history non-destructive; no documented Supabase backup/restore drill; no auto rollback per docs) | PostgreSQL/Supabase backup/PITR, restore drills, migration rollback, incident runbook | pgBackRest, migration tools, Vault/SOPS, Postgres admin tools; no Supabase ops guide | Weak/absent specific | Add Supabase backup/PITR/restore and incident-runbook references in P15 after scope approval; distinguish from implementation | P2/P3 | Defer to P15 operations scope; Nullsec engineering gap to verify/implement, not assume VERN solves it | `docs/production-deployment.md` (§ rollback none), migrations/docs absence |
+| Documentation, contributor knowledge and content operations | **Partial/active** (contributor page, extensive docs/reports, manual static content; no CMS; content data in JSON) | Documentation/knowledge systems, content validation, link/HTML checks, accessibility authoring, reproducible editorial workflow | `developer-documentation`, docs tools, Markdown/HTML standards, dev learning platforms, docs platforms; content domain C | Adequate generic; weak Nullsec content-operation integration | Missing JSON Schema/validation, HTML/link checks, content CI/QA integration; exclude individual articles/papers/publications/blog posts and generic scientific publishing | P2/P3 | Proposed **P16** (P3) narrow content/knowledge operations after P13/P14; do not promote old P14 wholesale | README, `docs/`, M40–M43; VERN P1/P2/P14-related entries |
+| Editorial/community topic coverage (privacy, cybersecurity, Linux, self-hosting, local AI, digital rights) | **Implemented/active** (articles/tools/missions content capability) | Privacy/security/Linux/self-hosting/local AI references | Large P9/Linux/privacy content coverage (C), 28 AI governance/local AI, privacy browsers/extensions/mail/DNS | Strong editorial domain; avoid duplicating Nullsec's own tools/articles | Not a substitute for platform engineering; no need to mirror Nullsec's 50 tools/15 articles; map only targeted editorial needs | Low/P3 | Do nothing broad; retain existing C content; integrate selective enrichment into P16 if needed | `data/articles.json`, `data/tools.json`, `data/missions.json`; VERN P9/OS C counts |
+
+## E. Missing knowledge vs implementation vs Library vs integration
+
+1. **Missing knowledge (platform engineering):** Supabase/PostgREST operation, PostgreSQL RLS/
+   policy design, pgcrypto/bcrypt password and recovery-key handling, SECURITY DEFINER/search_path
+   hardening, Supabase Management API deployment/rollback, JSON Schema/data contract validation,
+   privacy-preserving operational monitoring. These justify P13/P15.
+2. **Missing Nullsec implementation (not solvable by adding Library entries):** app-level rate
+   limiting/WAF/abuse protection; CI workflow covering tests/browser/accessibility checks;
+   documented backup/restore/incident runbooks; cleanup/reconciliation of stale docs and archived
+   legacy backend references; any future product features (not approved by this audit).
+3. **Missing Library resources:** concrete entries listed in §C.3; no Library data was added
+   because this mission is audit-only.
+4. **Missing integration between existing resources:** add relationships (not duplicate entries)
+   among core web/a11y/testing/CI/security/observability/Postgres resources; fix isolated entries
+   (`mozilla-observatory`, `securityheaders`, etc.); add privacy-context links to observability
+   tools; link `nist-privacy-framework`/OWASP to Postgres/Supabase/aggregation topics.
+
+## F. Prioritisation methodology and proposed roadmap
+
+Scoring: (1) direct Nullsec relevance, (2) importance to existing/accepted capability,
+(3) severity of current knowledge/resource gap, (4) dependency/prerequisite priority,
+(5) practical usefulness for development, (6) expected value relative to effort. Score 1–5.
+Classes: P0 critical prerequisite/blocking knowledge; P1 high-value next; P2 important but not
+immediate; P3 future strategic; Deferred no sufficient current justification.
+
+| Proposed mission | Direct | Importance | Gap | Dependency | Usefulness | Value/effort | Class | Status |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |
+| **P13 — Nullsec Platform Backend & Identity Stack** | 5 | 5 | 5 | 5 | 5 | 5 | **P0** | Recommended immediate next — awaiting approval |
+| **P14 — Nullsec Web Delivery, Accessibility & Test Automation** | 4 | 4 | 3 | 2 | 5 | 5 | **P1** | Proposed next after P13 — awaiting approval |
+| **P15 — Nullsec Security, Reliability & Deployment Operations** | 4 | 4 | 4 | 3 | 4 | 4 | **P2** | Proposed after P13/P14 — awaiting approval |
+| **P16 — Nullsec Content Operations & Knowledge Systems** | 3 | 3 | 3 | 2 | 3 | 3 | **P3** | Proposed future — awaiting approval |
+| Old P13 Mathematics & Scientific Computing | 1 | 1 | 3 | 1 | 1 | 1 | **Deferred** | Withdrawn as standalone; not started |
+| Old P14 broad Research & Technical Documentation | 2 | 2 | 3 | 1 | 2 | 1 | **Deferred/narrowed** | Only content/knowledge subset folded into P16; publishing/reproducibility breadth deferred |
+| Old P15 broad Advanced Software Development & Infrastructure | 2 | 2 | 3 | 1 | 2 | 1 | **Deferred/narrowed** | Only CI/deploy/security/observability/DB ops portions folded into P13/P15; compilers/OS internals/distributed/formal methods deferred |
+
+### F.1 Proposed mission definitions (recommendations awaiting approval)
+
+**P13 — Nullsec Platform Backend & Identity Stack (P0, immediate next)**
+- **Why Nullsec needs it:** Nullsec's current account/auth, sync, RPC and community data all run
+  on Supabase/PostgreSQL; VERN has only 15 directly relevant entries and no Supabase, PostgREST,
+  RLS, pgcrypto/bcrypt or JSON Schema resources. This is the highest-severity knowledge gap.
+- **Scope/subdomains:** Supabase platform architecture/API, PostgREST/RPC contracts,
+  PostgreSQL RLS/policies/roles/grants, `SECURITY DEFINER`/search_path security, pgcrypto/bcrypt
+  password/recovery hashing, session/token lifecycle and enumeration-safe auth, Supabase
+  Management API/deployment/migrations/idempotence, SQL backup/pooling (enrich existing), JSON
+  Schema/Ajv/Zod and data-contract validation, API/PostgREST testing. Enrich existing
+  `postgresql`, `sql`, `http`, `tls`, `owasp-*`, `nist-privacy-framework`, `github-actions`,
+  `github-pages`, `cloudflare-pages`, `curl`, `git`, OWASP/security/testing entries and map
+  relationships to new resources.
+- **Expected resource types:** official provider/platform documentation and references, standards
+  (RLS/policy/security/SQL), maintained SDKs/CLI/deployment tools, validation libraries, database
+  hardening/administration docs. Prefer official first-party documentation; at least two official
+  sources per entry where available.
+- **Important exclusions:** no OAuth/SSO/email/social auth expansion (Nullsec deliberately uses
+  username/password + recovery key and no email); no scientific computing/math; no alternative
+  database/ORM survey without a Nullsec requirement; no individual articles/papers; do not copy
+  Nullsec's own operational secrets or config values into Library entries.
+- **Dependencies:** none; prerequisite for P15 and content-data validation in P16. **Suggested
+  implementation order:** first.
+
+**P14 — Nullsec Web Delivery, Accessibility & Test Automation (P1)**
+- **Why:** active frontend/accessibility/performance work (M48–M61) relies on vanilla HTML/CSS/JS,
+  GitHub Pages/Cloudflare Pages, Playwright/Chromium and audit tooling; current Library has strong
+  B breadth but weak links and a few missing standards.
+- **Scope:** WCAG/ARIA standards and vanilla accessible UI patterns; static hosting/deployment
+  verification; security headers/CSP; Playwright/browser E2E + axe/Lighthouse/Pa11y/WebPageTest
+  in CI; HTML/link validation; performance/accessibility regression checks; browser compatibility.
+- **Expected types:** standards/reference docs, maintained test/audit tools and components,
+  official platform documentation; mostly **enrichment** and a small set of missing entries.
+- **Exclusions:** frontend framework/CMS/design-system migration (Nullsec explicitly has no
+  framework/build step); analytics/tracking/session replay; generic CMS/design tool expansion.
+- **Dependencies:** can run after/alongside P13; CI links should reference GitHub Actions/Pages
+  entries already present. **Order:** after P13.
+
+**P15 — Nullsec Security, Reliability & Deployment Operations (P2)**
+- **Why:** Nullsec's privacy/security model is strong, but app-level rate limiting/abuse
+  protection is documented as absent, observability/backup/runbook gaps are not documented, and
+  existing security/observability entries are isolated or privacy-unaware.
+- **Scope:** WAF/API-gateway rate limiting and abuse controls for public RPCs (as a documented
+  future need), security headers/CSP validation, secrets/dependency/supply-chain CI, privacy-
+  preserving error/uptime monitoring/log retention (explicitly no analytics/tracking/session
+  replay), backup/PITR/restore and incident runbooks, migration rollback/release safety,
+  Supabase deployment hardening.
+- **Expected types:** official provider/standards docs, security/observability references,
+  deployment/ops tooling and checklists; enrich existing Sentry/GlitchTip/OpenTelemetry/
+  Prometheus/Grafana/PostgreSQL/security entries with privacy caveats and links.
+- **Exclusions:** tracking/analytics/heatmap/session-replay tools promoted as product features;
+  enterprise compliance/SIEM/offensive-tool expansion; Kubernetes/cloud migration; scientific/
+  creative/robotics domains.
+- **Dependencies:** P13 (backend/deployment basics); P14 for CI/test integration.
+  **Order:** after P13/P14.
+
+**P16 — Nullsec Content Operations & Knowledge Systems (P3)**
+- **Why:** Nullsec is an active learning/community content product (30 missions, 50 tools, 15
+  articles, contributor page), with static JSON/HTML datasets and manual content workflows; VERN
+  has documentation/knowledge resources and content-domain references but little content
+  validation/operations integration.
+- **Scope:** JSON Schema/data validation, HTML/link/accessibility checking for static content,
+  content provenance/QA and contributor knowledge workflows, documentation/knowledge-management
+  tools that fit static/privacy-first use. Retain the general rule: **no direct entries for
+  individual articles, papers, publications or isolated blog posts**; only platforms/resources/
+  infrastructures/standards that help maintain Nullsec's content operations.
+- **Expected types:** documentation/knowledge tools, validation/checking standards and libraries,
+  content-governance references; selective enrichment of existing docs/web/a11y entries.
+- **Exclusions:** scientific publishing/reproducibility repositories (old P14 breadth), content
+  CMS/framework migration, replacing Nullsec's articles/tools/missions with Library entries,
+  aggregating external article links.
+- **Dependencies:** P13 (data contracts) and P14 (web/accessibility checks). **Order:** future
+  after P13/P14.
+
+**Withdrawn/deferred old post-P12 scopes:** old P13 Mathematics & Scientific Computing (no current
+Nullsec requirement; defer/abandon as standalone); old P14 broad Research & Technical
+Documentation (narrow content/knowledge portion only in P16; academic/scientific publishing and
+reproducibility breadth deferred/not approved); old P15 broad Advanced Software Development &
+Infrastructure (only the directly relevant CI/CD, deployment, security, observability and DB
+operations portions merged into P13–P15; compilers, language implementation, distributed systems,
+storage/filesystems, OS internals and formal verification deferred with no Nullsec justification).
+The global technical refactor remains **separate and NOT started**.
+
+## G. Technical debt separation and refactor timing
+
+1. **Library technical debt (VERN, unchanged):** 403 unresolved relation pairs/385 IDs; 71 missing
+   licences; 87 missing platforms; 37 legacy relation `type` keys; 11 descriptive-only relations;
+   32 legacy HTTP source URLs; 2,406 full JSON fetches (~17.4 MB) with no compact index;
+   3,165 unique tags/filter discoverability; manual browser validation pending; residual P11/P12
+   403/connection-error source URLs. No data cleanup was performed in this audit.
+2. **Nullsec-related knowledge gaps (Library content/integration):** missing Supabase/PostgREST/
+   RLS/pgcrypto/bcrypt/JSON Schema/WCAG/HTML-link-validation/rate-limit/WAF/backup-ops resources;
+   missing relationships around core web/CI/a11y/security/observability/Postgres; noisy
+   relations/no-privacy-context on observability; no Nullsec-oriented curated entry path.
+3. **Nullsec engineering debt (evidence-based, not to be fixed by VERN):** stale README/docs
+   claiming backend not deployed vs live bootstrap/M46 report; legacy Express/Supabase TS scaffold
+   remnants; no committed test/browser CI workflow; missing implemented rate limiting/WAF;
+   undocumented backup/restore/incident and observability runbooks; no auto rollback; one expected
+   `no_country` activity edge case; legacy cleanup notes/MissionDiscovery cleanup.
+4. **Long-term optional improvements:** old P13/P15 broad domains, old P14 academic/reproducibility
+   breadth, global VERN technical refactor, curated collections/tags and content-domain expansion.
+
+**Refactor timing recommendation:** do not start the global refactor now. After P13 and P14 are
+approved/completed (and before or alongside P15/P16 if the Library is used as a working reference),
+consider a **bounded, separately approved** improvement focused on what materially helps Nullsec:
+a generated compact catalog/search index (avoid 2,406 full fetches/17.4 MB on load), a small
+curated/tagged Nullsec-oriented reading view or saved filter terms, and correction of key
+relationship metadata/isolated links. Broader migration/refactor, accessibility rework or bulk
+legacy-data cleanup should wait until after the content missions and a post-mission audit; do not
+confuse legacy Library debt with Nullsec product work.
+
+## H. Audit validation and limitations
+
+- This mission changed documentation only; no `data/library/*.json`, scripts, renderers, Tracks
+  or generated HTML shells were modified. No Nullsec repository or workspace file was modified.
+- Recalculated Library counts directly from the JSON; no new unresolved targets were introduced.
+- Temporary read-only Nullsec clone at commit `0c08fcedbb5abd2773662683f2c387721bed1d78`
+  remained clean; original `NeonMC23/NullSec-Website` was only read via GitHub/curl/clone to `/tmp`.
+- Backend status evidence is from repository reports, SQL/RLS files and live GitHub Pages public
+  bootstrap; live Supabase DNS was unavailable from this audit environment, and no authenticated
+  production test or data access was attempted. Unconfirmed items are labelled as such.
+- Manual browser validation of VERN and Nullsec production flows was not performed; no claim of
+  completed manual browser validation is made.
+
+---
+
+> **Historical expansion banner (superseded for roadmap priority by the Strategic Audit above):** The P12 completion record below is preserved. Its former statement that P13 Mathematics & Scientific Computing was next is superseded by the 2026-12-18 strategic realignment.
+
 > **Library Expansion P12 update (2026-12-18):** added 104 sciences & instrumentation entries (78 resources and 26 components) across 11 canonical tags under the `science` umbrella—physics-experimental (9), chemistry-analytical (10), materials-characterization (10), scientific-instrumentation (9), metrology-calibration (10), research-facilities (9), instrumentation-software (10), scientific-sensors (8), scientific-imaging-spectroscopy (9), scientific-data-formats (9) and environmental-geophysical-instrumentation (11). Thirty-four existing anchors were enriched with `science`/P12 tags and related links. Library now has 2,406 entries (2,150 resources, 256 components), 157 Standard entries, 3,165 unique tags (16,392 tag instances), 12,970 navigable relations (plus 11 descriptive-only), reverse index 2,545 targets, 403 unresolved pairs/385 IDs, 255 new official sources (7,414 total; all 104 entries have 2–3 distinct sources, licence and platform metadata; no single-source exceptions). No new categories/types/statuses or component types were added (26 components reuse `scientific_library`, `instrument_control_library`, `scientific_data_format_library`); no renderer/Tracks/validation changes. Initial 262-URL sweep removed 7 obsolete 404 documentation/repository duplicates; final 255-URL sweep returned 246 2xx, 7 bot-protected 403s (OpenHantek, ESRF ×2, Fermilab ×2, IUCr CIF ×2) and 2 connection errors (ILAC publications page, openPMD site), with no 404s; residual URLs flagged for manual verification. Licence/standards repairs include CS-Studio EPL-1.0, TomoPy UChicago Argonne licence, Lab Streaming Layer subproject licences and wradlib mixed licence; openPMD standard is CC BY 4.0. P12 completes Sciences & Instrumentation; **P13 Mathematics & Scientific Computing is next**, then P14 Research & Technical Documentation (resource websites/platforms/infrastructures only; no direct entries for individual articles, papers, publications or isolated blog posts), P15 Advanced Software Development & Infrastructure, post-P15 global audit and only then the deferred technical refactor. Data-quality debt unchanged: 71 missing licences, 87 missing platforms, 37 legacy type keys, 11 descriptive-only relations, 32 legacy HTTP URLs, 403/385 unresolved refs; full 2,406-row browser validation remains manual.
 
 > **Library Expansion P11 & post-P11 audit update (2026-12-18):** added 79 robotics/autonomous-systems entries (all resources; 0 new components) across 15 canonical tags, enriching 28 anchors; Library now 2,302 entries (2,072 resources, 230 components), 3,026 tags, 12,511 navigable relations, reverse index 2,449 targets, 403 unresolved pairs/385 IDs, 189 new official sources (7,170 total). No new categories/types/statuses/component types or renderer/Tracks changes. Post-P11 global audit identifies Sciences & Instrumentation, Mathematics & Scientific Computing, Research & Technical Documentation and Advanced Software/Infrastructure as prioritized additional content groups before the deferred technical refactor; data-quality debt unchanged (71 missing licences, 87 missing platforms, 37 legacy type keys, 11 descriptive-only relations, 32 legacy HTTP URLs, 403/385 unresolved refs). Residual P11 URL caveats flagged; full 2,302-row browser validation remains manual.
