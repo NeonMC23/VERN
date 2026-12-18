@@ -55,7 +55,7 @@ format, check whether an equivalent already exists here.
 | framework | 16 |
 | project | 6 |
 
-**Component kinds:** 225 components across 117 `component_type` values. Largest kinds are
+**Component kinds:** 230 components across 117 `component_type` values. Largest kinds are
 `foundation_model_family` (12), `runtime` (11), `geospatial_library` (9), `mapping_library` (6),
 `package_manager` (5), `interpreter` (5), `init_system`/`desktop_environment`/`browser_engine`/
 `numerical_library` (4 each), plus `javascript_engine`/`compiler_toolchain`/`toolchain`/
