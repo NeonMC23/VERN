@@ -2190,7 +2190,6 @@ var LIBRARY_RESOURCES = [
   "netconf",
   "gnmi",
   "openconfig",
-  "bind",
   "powerdns",
   "kea-dhcp"
 ];
