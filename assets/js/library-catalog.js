@@ -2131,7 +2131,19 @@ var LIBRARY_RESOURCES = [
   "gnupg",
   "step-ca",
   "cert-manager",
-  "sigstore"
+  "sigstore",
+  "wazuh",
+  "elastic-security",
+  "thehive",
+  "velociraptor",
+  "misp",
+  "opencti",
+  "yara",
+  "sigma",
+  "nvd",
+  "cisa-kev",
+  "epss",
+  "defectdojo"
 ];
 
 (function () {
