@@ -2081,7 +2081,20 @@ var LIBRARY_RESOURCES = [
   "headscale",
   "netbird",
   "coredns",
-  "openvas"
+  "openvas",
+  "owasp-top-10",
+  "owasp-asvs",
+  "owasp-api-top-10",
+  "owasp-masvs",
+  "burp-suite",
+  "codeql",
+  "gitleaks",
+  "trufflehog",
+  "trivy",
+  "checkov",
+  "dependency-track",
+  "osv-scanner",
+  "snyk"
 ];
 
 (function () {
