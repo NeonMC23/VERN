@@ -2068,7 +2068,20 @@ var LIBRARY_RESOURCES = [
   "dora",
   "cyber-resilience-act",
   "enisa",
-  "anssi"
+  "anssi",
+  "zeek",
+  "suricata",
+  "snort",
+  "arkime",
+  "ntopng",
+  "nmap",
+  "masscan",
+  "wireguard",
+  "tailscale",
+  "headscale",
+  "netbird",
+  "coredns",
+  "openvas"
 ];
 
 (function () {
