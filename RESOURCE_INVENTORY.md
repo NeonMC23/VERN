@@ -1,6 +1,6 @@
 # VΞRN — Resource Inventory
 
-**Snapshot:** 2026-12-18, `main` after Library Expansion P8 (Life Sciences, Healthcare & Laboratory Informatics).
+**Snapshot:** 2026-12-18, `main` after Library Expansion P9 (Cybersecurity & Information Security).
 
 This is an inventory of what can be reused. Before proposing a new dependency, asset or content
 format, check whether an equivalent already exists here.
@@ -13,27 +13,27 @@ format, check whether an equivalent already exists here.
 
 | Measure | Value |
 | --- | --- |
-| Catalogued entries | 2,026 (1,801 resources + 225 components) |
-| JSON files in `data/library/` | 2,033 (2,026 catalogued + 6 test fixtures + generated `_relations.json`) |
-| Total size | ~15.0 MB of catalogued JSON |
+| Catalogued entries | 2,139 (1,914 resources + 225 components) |
+| JSON files in `data/library/` | 2,146 (2,139 catalogued + 6 test fixtures + generated `_relations.json`) |
+| Total size | ~15.7 MB of catalogued JSON |
 | Average sections per entry | 13.1 (max 25) |
 | Average sources per entry | 3.2 (none has zero) |
 | Verified date range | 2026-09-19 → 2026-12-18 |
-| Entries with a category | 2,026 / 2,026 |
-| Entries with all required fields | 2,026 / 2,026 |
-| Licences recorded | 1,955 / 2,026 |
-| Platforms recorded | 1,939 / 2,026 |
+| Entries with a category | 2,139 / 2,139 |
+| Entries with all required fields | 2,139 / 2,139 |
+| Licences recorded | 2,068 / 2,139 |
+| Platforms recorded | 2,052 / 2,139 |
 
 **By catalog category**
 
 | Category | Count |
 | --- | --- |
-| Application | 1,206 |
+| Application | 1,280 |
 | Web Service | 181 |
 | Component | 225 |
 | Operating System | 114 |
-| Website | 130 |
-| Standard | 93 |
+| Website | 137 |
+| Standard | 125 |
 | Extension | 28 |
 | Browser | 24 |
 | Web Tool | 21 |
@@ -43,12 +43,12 @@ format, check whether an equivalent already exists here.
 
 | Type | Count |
 | --- | --- |
-| application | 1,210 |
+| application | 1,284 |
 | service | 186 |
 | operating_system | 113 |
 | component | 225 |
-| website | 126 |
-| standard | 78 |
+| website | 133 |
+| standard | 94 |
 | browser_extension | 28 |
 | browser | 24 |
 | protocol | 14 |
@@ -67,7 +67,7 @@ larger). P3 added `protocol_sdk`; P4 added 7 kinds; P5 added 13 kinds; P6 added 
 `medical_imaging_ai_library`, `medical_imaging_ai_model`, `medical_imaging_library`,
 `neuroimaging_library`, `single_cell_library`).
 
-**Status values:** `active` 1,991, `discontinued` 19, `experimental` 5, `maintained` 11.
+**Status values:** `active` 2,104, `discontinued` 19, `experimental` 5, `maintained` 11.
 Discontinued entries include P8 BioSPPy, P7 Apache MXNet and Demucs, P5 Autodesk EAGLE, Mbed OS and
 gEDA, P3 historical/retired products (Flowise, Neptune.ai, Amundsen, Papers with Code, TorchServe),
 P2 Highlight.io and P1 tools plus pre-existing entries. Experimental entries include P4 Olive, P3
@@ -80,13 +80,13 @@ Orocos, gvSIG Desktop and SAGA GIS, P4 Peek, Luigi, Apache Hadoop, Adobe XD, tot
 `licensing_and_business_model` (1,757 each), with legacy editorial sections retained across the
 original corpus.
 
-**Reference graph:** 12,325 component/relation references: 642 `components` entries, 11,672 navigable
-`relations` entries and 11 descriptive-only relations without an ID. 11,910 resolve to a catalogued
+**Reference graph:** 12,820 component/relation references: 642 `components` entries, 12,167 navigable
+`relations` entries and 11 descriptive-only relations without an ID. 12,405 resolve to a catalogued
 entry; 404 target 386 undocumented IDs. The curated 225 components cover the reusable core;
 vendor-specific one-off names remain inert rather than becoming stubs.
 
 **Reverse index:** `data/library/_relations.json` is generated from canonical relationships and
-currently indexes 2,257 targets for component backlinks. It is not hand-edited.
+currently indexes 2,368 targets for component backlinks. It is not hand-edited.
 
 **Legacy data conventions:** 37 `relations` entries use the historical `type` key instead of the
 canonical `relation` key. The 11 relations without an ID remain descriptive-only and non-navigable
@@ -550,6 +550,32 @@ presented as clinically validated devices; de-identification/privacy/consent and
 required. ArrayExpress is documented as integrated into EMBL-EBI BioStudies; BioSPPy is marked
 discontinued (archived).
 
+### 1.1.9 Cybersecurity & Information Security catalogue (Library Expansion P9)
+
+Library Expansion P9 added **113 new entries** across 15 canonical tags under the `cybersecurity` umbrella, bringing the Library to **2,139 entries** (1,914 resources and 225 components). P9 categories are Application (74), Standard (32) and Website (7); all entries are active. No categories/types/statuses/component types were added.
+
+| Security domain | Canonical tag | New entries | Tagged entries |
+| --- | --- | ---: | ---: |
+| Foundations, frameworks and security engineering | `security-foundations` | 18 | 18 |
+| Network security and monitoring | `network-security` | 13 | 23 |
+| Application security and secure development | `application-security` | 16 | 21 |
+| Authorized offensive security and research | `offensive-security` | 10 | 13 |
+| Cloud, container and infrastructure security | `cloud-container-security` | 13 | 13 |
+| Identity, authentication and access management | `identity-access-management` | 11 | 13 |
+| Cryptography, PKI and trust infrastructure | `cryptography-pki` | 11 | 17 |
+| Security operations, SOC and incident response | `security-operations` | 7 | 8 |
+| Threat intelligence | `threat-intelligence` | 9 | 11 |
+| Vulnerability management | `vulnerability-management` | 8 | 8 |
+| Digital forensics and reverse engineering | `digital-forensics` | 6 | 7 |
+| Privacy engineering and data protection | `privacy-engineering` | 4 | 10 |
+| Hardware, firmware and embedded security | `hardware-security` | 4 | 7 |
+| Governance, risk, compliance and standards | `governance-risk-compliance` | 8 | 8 |
+| Security education and controlled labs | `security-education` | 5 | 8 |
+
+**Enrichment and relationships:** 55 anchors/deferred relationships were integrated (Wireshark, ZAP, Semgrep, SonarQube, Security Onion, firewall/VPN/TLS/PKI/privacy/education tools and new entries), adding **71 related links** to existing entries plus deferred P9 forward links. P9 entries contribute **424** structured outgoing relations; navigable relations rose from 11,672 to **12,167** (plus 11 descriptive-only); reverse index now indexes **2,368** targets. P9 introduced no unresolved targets; legacy unresolved references remain 404 pairs/386 IDs.
+
+**Sources, licensing and responsible use:** P9 adds **273** official sources (total 6,781; all 113 entries have ≥2 distinct sources plus licence/platform metadata). Initial 271-URL sweep found four 404 URLs and one transient GitHub 429; broken sources were repaired (NIST, sqlmap repository, SABSA, FIRST EPSS) and 9 bot-protected 403 official pages remain flagged (no 404/connection errors). Open-source vs commercial/hosted editions, standards/regulatory and licence terms (ISO/NIST/PCI/SOC 2/FIPS/EU regulations/terminology) are documented. Dual-use offensive, forensics and hardware tools are framed around authorized, isolated use; no operational attack playbooks, malware, payloads, scanning/probing functionality or unsupported certification/security guarantees were added.
+
 ### 1.2 Tracks content
 
 | Item | File | Size | Blocks | Notes |
@@ -838,14 +864,14 @@ These are citations, not runtime dependencies. No link-rot check is currently au
    interoperability/EHR, public health/epidemiology, biomedical engineering, life-science datasets,
    clinical research, laboratory automation and bio/health formats; long-tail candidates intentionally
    omitted for lack of sufficient verification sources should be added only with reliable official
-   documentation. The agreed roadmap next turns to P9 Cybersecurity & Information Security.
+   documentation. The agreed roadmap now turns to P10 Telecommunications & Network Infrastructure.
 3. **Exercises** appear across all five public Tracks (312 total: 17 in Digital Fundamentals, 65 in
    Programming Foundations, 76 in Operating Systems & Linux, 79 in Computer Networking and 75 in Cloud
    & Infrastructure); the widget laboratory remains development-only.
 4. **Media** is one SVG diagram in the hidden laboratory; most lessons use text, tables and code but
    no custom diagrams.
 5. **No progress model** or exported state format exists.
-6. **No compact catalog index** exists; the catalog fetches all 2,026 resource documents.
+6. **No compact catalog index** exists; the catalog fetches all 2,139 resource documents.
 7. **No repository license or formal contribution guide** exists yet.
 8. **386 undocumented reference targets** (404 reference pairs) remain in the Library graph (down from
    631 before the component curation), both a gap and a backlog.

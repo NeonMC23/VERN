@@ -1,6 +1,6 @@
 # VΞRN — Architecture
 
-**Scope:** current repository after Library Expansion P8 (2026-12-18), originally audited at `e7b6a4e` (2026-11-27).
+**Scope:** current repository after Library Expansion P9 (2026-12-18), originally audited at `e7b6a4e` (2026-11-27).
 **Status:** describes implemented code only. Planned work is in `ROADMAP.md`.
 
 ---
@@ -607,3 +607,7 @@ There is no unit-test framework, no JSON Schema file, no HTML validator and no C
 | Google Fonts | Consistent typography with no font files in the repo; external request and CDN dependency. |
 | No persistence | Strong privacy default; no resume/progress experience yet. |
 | JSON prose with free-form `content` keys | Flexible and schema-tolerant; `validate-library.py` checks structure and references, but section vocabulary remains editorial. |
+
+### 4.13 Cybersecurity & Information Security expansion (Library Expansion P9)
+
+Library Expansion P9 added 113 entries across 15 canonical security tags under the `cybersecurity` umbrella (security foundations, network, application, authorized offensive/research, cloud/container, identity/access, cryptography/PKI, security operations, threat intelligence, vulnerability management, digital forensics, privacy engineering, hardware/firmware, governance/risk/compliance and security education). P9 made **no** schema, category, type, status, component_type, validator, catalog UI/CSS, renderer or Tracks changes. It reused existing Standard/application/website types; 55 anchors/deferred relationships were enriched with P9 tags/related links; reverse index now indexes 2,368 targets. Dual-use tools and security standards are catalogued with authorization/licence responsible-use boundaries; no runtime security functionality was added to the site.

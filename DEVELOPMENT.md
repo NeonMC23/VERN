@@ -664,3 +664,7 @@ sweep. Earlier phases referred to `research/verify/phase111/p111_sweep_dom.sh`, 
 tree is **not present in this checkout**; the sweep must be recreated if it is needed. It requires
 the local server and a browser, so it is run occasionally, while the check above is the one for
 every review.
+
+### Cybersecurity and information-security conventions (Library Expansion P9)
+
+P9 added 113 entries across 15 canonical tags (`security-foundations`, `network-security`, `application-security`, `offensive-security`, `cloud-container-security`, `identity-access-management`, `cryptography-pki`, `security-operations`, `threat-intelligence`, `vulnerability-management`, `digital-forensics`, `privacy-engineering`, `hardware-security`, `governance-risk-compliance`, `security-education`) under the `cybersecurity` umbrella. No new categories, types, statuses, component types, validator, renderer or Tracks changes were made; 55 anchors/deferred links were enriched. Standards/frameworks/regulations use `Standard`; tools/platforms use `Application`/`Website`/`Component`; dual-use tools must state legitimate purpose and authorization/isolation boundaries without operational attack instructions or guarantees. Official project/standards/government sources are required (at least two distinct sources per new entry); licence/commercial/open-source and bot-protected URL caveats are documented.
