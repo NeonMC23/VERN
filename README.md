@@ -1,6 +1,6 @@
 # VΞRN
 
-VΞRN is a static, self-hosted knowledge site about technology: operating systems, desktop environments, protocols, tools and the concepts around them. It documents rather than advertises.
+VΞRN is a static, self-hosted knowledge site about technology. Following the **2026-12-18 strategic audit**, its future Library expansion priorities are evaluated against the actual requirements of **Nullsec** (the privacy-first community learning platform); existing P1–P12 educational content is retained. The proposed Nullsec-aligned mission sequence is awaiting user approval — see `AUDIT.md` and `ROADMAP.md`.
 
 The project follows one idea:
 
@@ -25,8 +25,8 @@ The site is therefore **Library-complete, with five complete public learning Tra
 | [PROJECT_STATUS.md](PROJECT_STATUS.md) | What is implemented, partial, missing and broken right now. |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | How the static site, Library and Tracks are built. |
 | [RESOURCE_INVENTORY.md](RESOURCE_INVENTORY.md) | Content, assets, components and tools already available. |
-| [AUDIT.md](AUDIT.md) | Full UX, educational, privacy and technical audit with evidence. |
-| [ROADMAP.md](ROADMAP.md) | Prioritised milestones and the recommended next mission. |
+| [AUDIT.md](AUDIT.md) | Full UX/technical audit history plus the 2026-12-18 Strategic Audit & Nullsec Alignment (capability matrix, coverage classification and evidence). |
+| [ROADMAP.md](ROADMAP.md) | Prioritised milestones and the proposed Nullsec-aligned next mission (awaiting approval). |
 | [TEST_PLAN.md](TEST_PLAN.md) | Commands run for every change and the browser checks still to perform. |
 | [DEVELOPMENT.md](DEVELOPMENT.md) | Contributor workflow and editorial conventions. |
 | [TRACKS-WIDGET-DESIGN.md](TRACKS-WIDGET-DESIGN.md) | Frozen lesson-widget specification. |

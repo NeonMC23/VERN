@@ -1,9 +1,9 @@
 # VΞRN — Project Status
 
-**Snapshot:** 2026-12-18 (after Library Expansion P12 — Sciences & Instrumentation and post-P11 global audit)
-**Branch / HEAD:** `main` — Library Expansion P12 commits on top of P11 / P10 / P9 / P8 / P7 / P6 / P5 / P4 / P3 / P2 / P1 / Cloud & Infrastructure
+**Snapshot:** 2026-12-18 (after Library Expansion P12 — Sciences & Instrumentation, post-P11 global audit and the strategic Nullsec alignment audit)
+**Branch / HEAD:** `main` — P12 commits plus strategic-audit documentation commits (documentation-only audit; no Library data/script/shell changes in the audit)
 **Upstream:** `origin/main` at `https://github.com/NeonMC23/VERN.git`
-**Working tree:** clean after the final Library Expansion P12 commit
+**Working tree:** clean after the final strategic-audit documentation commit
 **Primary deployment target:** GitHub Pages project page (`https://neonmc23.github.io/VERN/`)
 
 This document describes what exists in the repository, not what is planned. It is intentionally
@@ -32,6 +32,18 @@ multiple exercise types, recaps and transitions. The Tracks engine remains gener
 dependency-free. The definitive curriculum (four families, thirteen Tracks, 144 lesson
 specifications) is documented in `TRACKS-CURRICULUM.md`: 52 lessons across five Tracks are
 implemented and eight Tracks are planned; no planned Track is published in the manifest yet.
+
+**Strategic realignment (2026-12-18):** a documentation-only strategic audit compared the Library
+with the actual Nullsec platform (`NeonMC23/NullSec-Website`: static vanilla frontend + live
+Supabase/PostgreSQL/PostgREST/RPC backend, RLS-hardened custom accounts, aggregated community
+metrics and a 30-mission/50-tool/15-article learning product). Library relevance classification:
+A 15 (0.6%), B 355 (14.8%), C 354 (14.7%), D 812 (33.7%), E 870 (36.2%) across all 2,406 entries;
+A+B = 370 (15.4%), D+E = 1,682 (69.9%). Full evidence and the capability matrix are in `AUDIT.md`.
+The old post-P12 sequence (P13 Mathematics/Scientific Computing, P14 Research & Technical
+Documentation, P15 Advanced Software Development & Infrastructure) was reassessed and withdrawn
+before implementation. The proposed, **awaiting-approval** Nullsec-aligned sequence is described
+in `ROADMAP.md` §2.7.3 and `AUDIT.md`; no P13+ work, Library entry change, or technical refactor
+has begun.
 
 M4 redesigned the public interface: shared shell and navigation, complete dark/light tokens, compact
 Library index, reading-oriented resource pages, redesigned About/Tools and consistent error panels.
@@ -357,6 +369,37 @@ validation and reference debt.
 - Enriched 34 existing anchors (Cantera, CoolProp, OpenMC, Materials Project, Crystallography Open Database, PubChem, ChEMBL, Open Babel, RDKit, OpenMS, OpenChrom, ProteoWizard, PyVISA, QCoDeS, Bluesky, PyLabRobot, Autoprotocol, Micro-Manager, OpenFlexure, ImageJ/Fiji, CellProfiler, QuPath, OMERO, HDF5, NetCDF, Zarr, OME-TIFF, AnIML, NIST Chemistry WebBook, ObsPy, EarthScope, PANGAEA, USGS Water Data, GMT) with `science`/P12 tags and related links. P12 adds 386 outgoing relations from new entries plus 73 anchor relations; navigable relations rose 12,511→**12,970** (+11 descriptive-only), reverse index **2,545** targets, unresolved legacy refs remain **403 pairs/385 IDs** (zero new unresolved P12 targets).
 - Taxonomy: no new categories/types/statuses/component types; 11 canonical tags + `science` umbrella; reused Application/Component/Website/Standard/Web Service and existing component_type values. Categories: Application 35, Website 27, Component 26, Standard 14, Web Service 2; types: application 35, website 27, component 26, standard 14, service 2.
 - Sources: 255 new official sources (total 7,414; 57 entries have 2 sources and 47 have 3; all 104 entries have ≥2 distinct official sources, licence and platform metadata). Initial 262-URL sweep found 7 404s (mostly obsolete docs/repository paths) and 3 connection errors; broken/duplicate sources were removed where two authoritative sources remained, and the final 255-URL sweep returned 246 HTTP 2xx, 7 bot-protected 403s (OpenHantek, ESRF ×2, Fermilab ×2, IUCr CIF ×2) and 2 connection errors (ILAC publications page, openPMD site), with no 404s; those residual URLs are flagged for manual verification. Licence/standards distinctions were repaired/documented (CS-Studio EPL-1.0, TomoPy UChicago Argonne licence, Lab Streaming Layer subproject licences, wradlib mixed licence, openPMD standard CC BY 4.0, SDI-12/SCPI/LXI/SiLA/GUM standards). No physical instruments, accelerators, beamlines, telescopes, laboratories or hazardous experiments were operated.
+### Strategic realignment audit — Nullsec alignment (2026-12-18, documentation only)
+
+- **What was done:** inspected the canonical Nullsec platform read-only from GitHub
+  (`NeonMC23/NullSec-Website`, commit `0c08fced...`, 2026-08-21; no local Nullsec checkout was
+  found; no Nullsec repository was modified), audited the entire VERN Library state and
+  relationships, built a capability matrix and proposed a new roadmap. Details and evidence are in
+  `AUDIT.md`; no `data/library/*.json`, scripts, renderers, Tracks or generated shells changed.
+- **Actual Nullsec needs:** static vanilla frontend delivery; accessible/responsive/performance
+  quality; Supabase/PostgREST/RPC backend and SQL migrations; PostgreSQL RLS/privilege security;
+  username/password + recovery-key account lifecycle (no email/OAuth); privacy-preserving
+  aggregate community metrics; CI/CD, browser tests, security/ops hygiene and content operations.
+  Nullsec has no compiler, OS-kernel, distributed-systems, scientific-computing, robotics or
+  creative-media product requirement; its content-domain coverage (privacy/cybersecurity/Linux/
+  self-hosting/AI) is editorial, not an AI product subsystem.
+- **Coverage result:** P1–P12 are complete and retained (P12 = 104 entries). Relevance classes
+  A 15 / B 355 / C 354 / D 812 / E 870; strong relevant breadth in generic web/testing/security/
+  DB/CI/privacy tooling, but **missing core resources** (Supabase, PostgREST, RLS, pgcrypto/bcrypt,
+  JSON Schema/Ajv/Zod, WCAG/ARIA standards, HTML/link validation, WAF/rate-limiting, backup/ops
+  guidance) and **missing relationships/integration** (`mozilla-observatory` and
+  `securityheaders` isolated; Playwright/axe/Lighthouse not connected to GitHub Actions/Pages;
+  core web/Postgres relations skew to unrelated frameworks/health/geospatial anchors).
+- **New direction (proposed, awaiting user approval):** P13 Nullsec Platform Backend & Identity
+  Stack (P0, recommended next) → P14 Nullsec Web Delivery, Accessibility & Test Automation (P1) →
+  P15 Nullsec Security, Reliability & Deployment Operations (P2) → P16 Nullsec Content Operations
+  & Knowledge Systems (P3). Old P13/P14/P15 are withdrawn/narrowed/deferred; technical refactor
+  remains deferred and not started.
+- **Nullsec engineering debt observed (not changed):** stale README/docs claiming backend not
+  deployed vs active bootstrap/M46 deployment report; legacy Express/Supabase-TS remnants; no
+  visible CI test/browser workflow; no app-level rate limiting; no documented backup/restore/
+  observability runbook; live Supabase host could not be resolved from the audit environment.
+
 ### Library Expansion P11 — Robotics & Autonomous Systems (2026-12-18)
 
 - Added **79 new entries** across 15 canonical robotics tags under the `robotics` umbrella: foundations/description formats (3), ROS 2/middleware (9), simulation/digital twins (15 including existing anchors), planning/control (9), SLAM/navigation (9), perception (7), manipulation/grasping (4), industrial/collaborative (6), autonomous vehicles/mobile robots (7), drones/UAV (8), legged/humanoid (4), embedded/real-time (8), robot learning/embodied AI (10), multi-robot fleets (3) and safety standards (6). Catalog grew from 2,223 to **2,302 entries** (2,072 resources and 230 components); all 79 were resources; no components or component_type values added; all P11 entries active except archived AirSim marked discontinued (overall discontinued 20).
@@ -812,18 +855,15 @@ never provisions infrastructure, connects to cloud accounts or executes commands
    the reusable core; vendor-specific one-off targets still render inert by design. P1–P12 new entries
    introduced no unresolved targets (P12 added zero unresolved targets).
 8. **37 `relations` entries use the legacy `type` key** instead of the canonical `relation` key.
-9. **Library coverage remains uneven after P12.** Applications (1,422) and web services (183) dominate,
-   followed by components (256), websites (197), standards (157), operating systems (114), extensions
-   (28), browsers (24), web tools (21) and web technologies (4). P12 now adds deep sciences and
-   instrumentation coverage across physics/computational science, chemistry/analytical science,
-   materials/characterization, instruments/lab platforms, metrology/calibration, research facilities,
-   instrument control, sensors, scientific imaging/spectroscopy, scientific data formats and
-   environmental/geophysical instrumentation. Remaining gaps include P13 Mathematics & Scientific
-   Computing, P14 Research & Technical Documentation (resource websites/platforms/infrastructures only;
-   no direct entries for individual articles, papers, publications or isolated blog posts), P15 Advanced
-   Software Development & Infrastructure and post-P15 global audit before any technical refactor; P6
-   secondary engineering domains remain intentionally light. Because the schema has no dedicated
-   subcategory field, P1–P12 subcategories are encoded through consistent tags and relation labels.
+9. **Library coverage is uneven relative to Nullsec after the strategic audit (2026-12-18).**
+   Applications (1,422) and web services (183) still dominate, followed by components (256),
+   websites (197), standards (157), operating systems (114), extensions (28), browsers (24), web
+   tools (21) and web technologies (4). P12 completed sciences/instrumentation, but against Nullsec
+   only 15 entries are direct (A) and 355 enabling (B); 354 are strategic/domain (C), 812 general
+   (D) and 870 outside current scope (E). The next recommended mission is the proposed P13 Nullsec
+   Platform Backend & Identity Stack (awaiting approval), addressing Supabase/PostgREST/RLS/
+   pgcrypto/JSON-schema gaps and missing relationships; old P13/P14/P15 broad scopes are withdrawn/
+   narrowed/deferred. The Library retains P1–P12 content for education.
 10. **Some original entries still have no licence or platform metadata.** 71 entries lack `license`
     and 87 lack `platforms`, including most components.
 11. **Six `test-*` fixtures remain in `data/library/`.** They are excluded from the catalog but remain
@@ -917,6 +957,7 @@ manage and no build artifact to drift.
 
 ## 8. Document history
 
+- **2026-12-18** — Strategic Audit & Nullsec Alignment completed (documentation only): canonical Nullsec platform inspected read-only (`NeonMC23/NullSec-Website` at `0c08fced`; no local checkout found; no Nullsec or VERN Library data modified); 2,406 Library entries classified A 15 (0.6%), B 355 (14.8%), C 354 (14.7%), D 812 (33.7%), E 870 (36.2%); capability matrix, missing resources/relationships and debt recorded in `AUDIT.md` and `ROADMAP.md`. Prior post-P12 proposal withdrawn before implementation; proposed Nullsec-aligned P13–P16 sequence is awaiting user approval, with P13 Platform Backend & Identity Stack recommended next; technical refactor remains deferred/not started.
 - **2026-12-18** — Library Expansion P12 completed: 104 new sciences/instrumentation entries (78 resources, 26 components) across 11 canonical tags raised the Library from 2,302 to 2,406 entries (2,150 resources, 256 components), with 386 new-entry relations plus 73 anchor relations (12,970 navigable total) and 255 new official sources (7,414 total). Thirty-four existing anchors enriched; no new categories/types/statuses/component types; unresolved legacy refs remain 403 pairs/385 IDs; docs/shells/source repairs/validation refreshed. P12 completes Sciences & Instrumentation and leaves P13 Mathematics & Scientific Computing as next in roadmap order, followed by P14 Research & Technical Documentation (resources/platforms/infrastructures only; no individual articles/papers/publications/isolated blog posts), P15 Advanced Software Development & Infrastructure, post-P15 global audit and the deferred technical refactor.
 - **2026-12-18** — Library Expansion P11 completed and post-P11 global Library coverage audit documented: 79 new robotics/autonomous-systems entries raised the Library from 2,223 to 2,302 entries (2,072 resources, 230 components), 189 new official sources (7,170 total), 12,511 navigable relations, reverse index 2,449 targets; no new categories/types/statuses/component types; 28 anchors enriched; residual unresolved legacy refs 403 pairs/385 IDs; docs/shells/source repairs/validation refreshed. Global audit identifies Sciences & Instrumentation, Mathematics & Scientific Computing, Research & Technical Documentation and Advanced Software Development & Infrastructure as prioritized additional content groups before the deferred transversal technical refactor.
 - **2026-12-18** — Library Expansion P10 completed: 84 new telecommunications/network infrastructure entries raised the Library from 2,139 to 2,223 entries (1,993 resources, 230 components), with 200 new official sources (6,981 total); 22 existing network anchors enriched; no new categories/types/statuses; unresolved legacy references 403 pairs/385 IDs; docs/shells/reverse index and validation refreshed.
@@ -952,6 +993,6 @@ manage and no build artifact to drift.
 
 **Scope:** all 2,302 entries / 17 subject groups: P1 Development & Programming (383), P2 Web/Browsers/Accessibility (205), P3 Data/Databases/AI-ML (290), P4 Creative & Media Production (175), P5 CAD/Engineering/Electronics/Simulation/GIS (194), P6 Industrial/Semiconductor/Energy/Earth Sciences (155), P7 AI & Intelligent Systems (178), P8 Life Sciences/Healthcare/Lab Informatics (177), P9 Cybersecurity (113), P10 Telecommunications & Network Infrastructure (84), P11 Robotics & Autonomous Systems (79), plus cross-domain engineering/data resources and pre-expansion foundational/platform entries. **Assessment:** strong breadth for technically oriented readers across software, AI, engineering, life sciences, security, telecom and robotics; remaining coverage is uneven in deep physical-science/instrumentation, mathematics/scientific-computing, research/technical-documentation, and advanced software/infrastructure internals. P6 secondary engineering domains remain intentionally light as planned.
 
-**Post-P12 status (2026-12-18):** P12 Sciences & Instrumentation is complete (104 entries; see above). **Remaining prioritized content groups (not started):** (1) **P13 — Mathematics & Scientific Computing** — numerical analysis, optimization, applied mathematics, symbolic/statistical computing, computational physics/chemistry and mathematical modelling (next); (2) **P14 — Research & Technical Documentation** — scientific publishing/repositories, reproducible research, documentation/knowledge systems and academic reference infrastructure; **special constraint:** only blogs/websites/platforms/infrastructures providing resources—no direct entries for individual articles, papers, publications or isolated blog posts; (3) **P15 — Advanced Software Development & Infrastructure** — compilers/toolchains, language implementation, distributed systems, storage/filesystems, OS internals, observability, build systems and formal verification. Cross-domain relationship opportunities remain: AI↔robotics (embodied AI/robot learning), embedded/industrial↔robotics, CAD/manufacturing↔robotics, security↔robotics firmware/ROS, telecom↔UAV/IoT/edge, biomedical↔surgical/rehab robotics and scientific computing↔simulation/instrumentation. **Taxonomy/data-quality audit:** 10 categories, 11 types, 5 statuses, 117 component types and 3,165 tags remain coherent but require duplicate/near-duplicate tag review; 37 legacy relation `type` keys and 11 descriptive-only relations remain. Debt: 403 unresolved relation pairs/385 IDs, 71 missing licences, 87 missing platforms, 32 legacy HTTP source URLs, residual unreachable/403 P11/P12 URLs, 2,406 individual JSON fetches (~17.4 MB), no compact index, manual browser validation pending. Order after P13–P15: complete post-P15 global audit, then deferred technical refactor.
+**Post-audit status (2026-12-18, supersedes the old post-P12 proposal):** P12 Sciences & Instrumentation is complete (104 entries; see above), and the **strategic Nullsec alignment audit is complete** (documentation only). The previous post-P12 plan (P13 Mathematics & Scientific Computing; P14 Research & Technical Documentation; P15 Advanced Software Development & Infrastructure; post-P15 audit) was withdrawn before implementation and replaced by a proposed Nullsec-aligned sequence **awaiting user approval**: **P13 — Nullsec Platform Backend & Identity Stack (P0; recommended immediate next)**, P14 — Nullsec Web Delivery, Accessibility & Test Automation (P1), P15 — Nullsec Security, Reliability & Deployment Operations (P2), P16 — Nullsec Content Operations & Knowledge Systems (P3). Only blogs/websites/platforms/infrastructures providing resources are eligible; no direct entries for individual articles, papers, publications or isolated blog posts. **No P13/P14/P15/P16 work has started.** **Taxonomy/data-quality audit:** 10 categories, 11 types, 5 statuses, 117 component types and 3,165 tags remain coherent but require duplicate/near-duplicate tag review; 37 legacy relation `type` keys and 11 descriptive-only relations remain. Debt: 403 unresolved relation pairs/385 IDs, 71 missing licences, 87 missing platforms, 32 legacy HTTP source URLs, residual unreachable/403 P11/P12 URLs, residual P12 connection/403 source caveats, 2,406 individual JSON fetches (~17.4 MB), no compact index, manual browser validation pending. The global technical refactor remains deferred/not started; any bounded index/relationship improvement should follow P13/P14 approval and a separate decision.
 
-**Deferred technical refactor (not started):** (1) generated compact catalog/search index + loading/pagination strategy while preserving prose search; (2) filtering/tag-search scalability (3,165 unique tags), relationship-index lazy loading/backlink optimization; (3) accessibility/mobile/theme/browser performance verification; (4) data normalization: legacy relation keys, descriptive-only refs, missing licences/platforms, source-URL remediation and validation automation/CI; (5) generated-shell/version consistency; (6) documentation/coverage traceability. Dependencies: complete P13–P15 and the post-P15 global audit first, then refactor with regression tests/DOM harnesses against full catalogue. No refactor or schema migration was begun.
+**Deferred technical refactor (not started):** (1) generated compact catalog/search index + loading/pagination strategy while preserving prose search; (2) filtering/tag-search scalability (3,165 unique tags), relationship-index lazy loading/backlink optimization; (3) accessibility/mobile/theme/browser performance verification; (4) data normalization: legacy relation keys, descriptive-only refs, missing licences/platforms, source-URL remediation and validation automation/CI; (5) generated-shell/version consistency; (6) documentation/coverage traceability. Dependencies: complete the approved Nullsec-aligned content missions (currently proposed P13–P16, awaiting approval) and a later audit first; then consider a bounded, separately approved refactor with regression tests/DOM harnesses against the full catalogue. No refactor or schema migration was begun.

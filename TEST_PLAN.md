@@ -3,7 +3,7 @@
 **Purpose:** record the checks that matter for the public surface and the checks that still need a
 real browser session. This is not an automated test suite.
 
-**Last updated:** 2026-12-18 (Library Expansion P12 — Sciences & Instrumentation)
+**Last updated:** 2026-12-18 (Strategic Audit & Nullsec Alignment — documentation only)
 
 ---
 
@@ -691,6 +691,36 @@ Manual checks still required: review P9 canonical tags/umbrellas and dual-use/au
 - Validation: `scripts/build-library-relations.py` regenerated reverse index; `scripts/validate-library.py` exit 0, 0 errors, 44 warnings unchanged (32 legacy HTTP, 11 descriptive-only, 1 aggregate), 403 unresolved pairs/385 IDs; `scripts/build-pages.py` reproducible (no unexpected shell diff); `git diff --check` clean; JS syntax (`node --check`) and `python3 -m py_compile scripts/*.py` pass; `scripts/validate-tracks.py` 0 errors/0 warnings, Tracks unchanged; language guard `node scripts/check-language.js --titles` `CONFORME` 2,406/2,406, 0 detections, 40/40 labels.
 - Manual/browser coverage: **NOT TESTED** for P12. Manual scenarios still required: open `/library/` and filter by each P12 tag (`physics-experimental`, `chemistry-analytical`, `materials-characterization`, `scientific-instrumentation`, `metrology-calibration`, `research-facilities`, `instrumentation-software`, `scientific-sensors`, `scientific-imaging-spectroscopy`, `scientific-data-formats`, `environmental-geophysical-instrumentation`) and `science`; verify counts/search/sort/chips/empty-state; inspect several P12 resource pages (software, component, standard, facility, metrology institute) at desktop/mobile and light/dark themes; confirm source/relationship links render and external links open safely; review long relationship lists and source cards wrap without horizontal overflow; manually open residual 403/connection-error source URLs (OpenHantek, ESRF, Fermilab, IUCr CIF, ILAC, openPMD) from a normal browser/network and repair only if confirmed dead; verify Tracks pages/resources links unchanged and no runtime/network/control functionality was added.
 
-### Remaining post-P12 roadmap checks (NOT TESTED)
+### Strategic Audit & Nullsec Alignment validation (2026-12-18, documentation only)
 
-- P13 Mathematics & Scientific Computing has **not** been started; P14 Research & Technical Documentation (resource websites/platforms/infrastructures only; no individual article/paper/publication/isolated blog-post entries) and P15 Advanced Software Development & Infrastructure remain planned after P13; post-P15 global audit and deferred technical refactor remain not started.
+- **Scope:** documentation-only strategic audit; no `data/library/*.json` changes, no library relations
+  change, no script/renderer/Tracks/shell changes, no Nullsec repository changes. Library state remains
+  2,406 entries (2,150 resources, 256 components), 2,413 JSON files, 3,165 unique tags, 12,970 navigable
+  relations (+11 descriptive-only), reverse index 2,545 targets, 403 unresolved pairs/385 IDs, 71 missing
+  licences, 87 missing platforms, 32 legacy HTTP URLs, 44 validator warnings; generated shells
+  reproducible/unchanged. Existing automated checks (`validate-library.py`, `validate-tracks.py`,
+  `check-language.js --titles`, `build-pages.py` reproducibility, JS/Python syntax, `git diff --check`)
+  remain green. Full manual browser validation remains **NOT TESTED**; Nullsec live Supabase endpoint
+  could not be resolved from this environment, so evidence is repository/report-based with limitations
+  documented in `AUDIT.md`.
+- **Roadmap proposal status:** old P13–P15 broad post-P12 sequence withdrawn/superseded; proposed
+  Nullsec-aligned **P13 Platform Backend & Identity Stack (P0, recommended next) → P14 Web Delivery,
+  Accessibility & Test Automation (P1) → P15 Security, Reliability & Deployment Operations (P2) →
+  P16 Content Operations & Knowledge Systems (P3)** is **awaiting user approval**. No P13+ work or
+  technical refactor has started. Manual review scenarios for the proposed missions are not yet
+  authored/executed.
+
+
+### Manual checks for the proposed Nullsec-aligned roadmap (NOT TESTED)
+
+These are proposals awaiting approval, not executed work:
+
+1. Review `AUDIT.md` capability matrix and relevance classification with the Nullsec owner; confirm
+   proposed P13 scope and privacy/no-email/no-social/no-tracking boundaries.
+2. Check that P13–P16 roadmap wording in `ROADMAP.md`, `PROJECT_STATUS.md`, `RESOURCE_INVENTORY.md`,
+   `AUDIT.md` and `README.md` consistently distinguishes completed P1–P12/audit from approvals pending.
+3. Verify no Library entries were added/deleted/edited and no Nullsec repository was modified during
+   the audit; confirm existing P12 residual source URLs (403/connection errors) remain flagged for
+   manual browser verification.
+4. After (and only after) user approval, author dedicated mission acceptance checks and manual
+   browser scenarios for the approved mission before implementing it.
