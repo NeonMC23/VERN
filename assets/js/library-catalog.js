@@ -2462,7 +2462,19 @@ var LIBRARY_RESOURCES = [
   "xss-prevention",
   "clickjacking-protection",
   "openssf-scorecard",
-  "slsa"
+  "slsa",
+  "html-validate",
+  "htmlhint",
+  "w3c-markup-validator",
+  "w3c-css-validator",
+  "stylelint",
+  "markdownlint-cli2",
+  "lychee",
+  "linkinator",
+  "lighthouse-ci",
+  "sitespeed-io",
+  "backstopjs",
+  "axe-core-playwright"
 ];
 
 (function () {
