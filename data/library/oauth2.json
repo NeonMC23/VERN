@@ -1,0 +1,91 @@
+{
+  "id": "oauth2",
+  "name": "OAuth 2.0",
+  "type": "standard",
+  "category": "Standard",
+  "summary": "OAuth 2.0 is the IETF authorization framework (RFC 6749 and extensions) enabling third-party applications to obtain scoped access tokens for HTTP APIs without sharing passwords.",
+  "tags": [
+    "identity-access-management",
+    "standard",
+    "protocol",
+    "oauth",
+    "cybersecurity"
+  ],
+  "status": "active",
+  "platforms": [
+    "Web"
+  ],
+  "license": "Open IETF specification (RFC 6749 and related RFCs; implementations vary)",
+  "content": {
+    "introduction": "OAuth 2.0 is the IETF authorization framework (RFC 6749 and extensions) enabling third-party applications to obtain scoped access tokens for HTTP APIs without sharing passwords. This entry covers a cybersecurity resource—a identity, authentication, authorization, federation, SSO or access-management resource—including its legitimate purpose, deployment model, ecosystem and responsible-use boundaries.",
+    "what_is_it": "OAuth 2.0 is associated with IETF / OAuth Working Group. It is catalogued here as a identity, authentication, authorization, federation, SSO or access-management resource for delegated API authorization and token-based access design. Its summary and feature list capture the main purpose, audience and capability boundaries.",
+    "key_capabilities": {
+      "overview": "Main capabilities and characteristics recorded for OAuth 2.0.",
+      "capabilities": [
+        "Authorization code/client credentials/refresh/device flows and scopes",
+        "Bearer/refresh tokens and delegation framework",
+        "Security best current practice/extensions (PKCE, token introspection, DPoP etc.)",
+        "Widely implemented across identity providers/APIs"
+      ]
+    },
+    "how_it_works": "Security resources differ by function: standards/frameworks define risk, controls and governance; scanners/analyzers inspect authorized systems and code; defensive platforms detect/respond to telemetry; cryptographic/identity components establish trust; and forensic/research tools examine evidence or controlled lab environments. Match the tool to the actual risk and verify maintenance, licence and supported platforms before relying on it.",
+    "ecosystem_and_integrations": "Cybersecurity ecosystems connect telemetry sources, protocols/standards, policy/config engines, CI/CD and identity systems. Interoperability formats (STIX/TAXII, Sigma, YARA, SARIF, OpenVEX, CSAF, OCSF-like telemetry), API integrations and human workflows matter as much as individual features; no tool guarantees security by itself. Structured relationships below point to compatible or complementary entries in this Library.",
+    "compatibility_and_platforms": "Documented platform metadata: Web. Most tools run on Linux/macOS/Windows, in containers or as hosted services; network/instrument/agent tools have device/OS/API-specific requirements. Standards are technology-neutral but implementations/profiles vary. Verify vendor/platform support, agent/kernel compatibility, data sources and licensing for the target environment; cloud/hosted services store data externally under provider terms. Platform support, architecture requirements and version compatibility should be confirmed in official documentation for the release being evaluated.",
+    "licensing_and_business_model": "Open IETF specification (RFC 6749 and related RFCs; implementations vary). The specification is publicly documented; implementations, compilers and tools can carry their own licenses and compatibility constraints.",
+    "privacy_and_control": "This is a published standard or specification. Privacy and data control depend on the implementations, tools or hosted services you choose; the specification itself does not process user data.",
+    "advantages": [
+      "Ubiquitous authorization framework with rich extension ecosystem",
+      "OS-independent standard and broad library/provider support"
+    ],
+    "disadvantages": [
+      "Not an authentication protocol by itself; implementation pitfalls (redirect URI, token storage, PKCE, confused deputy) are significant",
+      "OAuth is not OIDC; use secure BCP/PKCE and avoid implicit/legacy flows for new deployments; token leakage scope matters"
+    ],
+    "who_is_it_for": "OAuth 2.0 is intended for security engineers, developers, system/network administrators, SOC analysts, researchers, auditors and students. It fits especially when the project needs delegated API authorization and token-based access design and the listed platform, licensing and workflow constraints match the team.",
+    "who_is_it_not_for": "Teams that cannot accept the first limitation above (Not an authentication protocol by itself; implementation pitfalls (redirect URI, token storage, PKCE, confused deputy) are significant) should compare alternatives before adopting OAuth 2.0. It is also a poor fit when its documented platform or licensing model conflicts with project requirements.",
+    "verdict": "OAuth 2.0 is a credible option for delegated API authorization and token-based access design. Compare it against the related alternatives below on license, platform support, workflow fit, maintenance and data-control needs; the right choice depends on the project rather than a universal ranking."
+  },
+  "relations": [
+    {
+      "id": "openid-connect",
+      "name": "OpenID Connect (OIDC)",
+      "relation": "related"
+    },
+    {
+      "id": "saml",
+      "name": "SAML 2.0",
+      "relation": "related"
+    },
+    {
+      "id": "keycloak",
+      "name": "Keycloak",
+      "relation": "related"
+    },
+    {
+      "id": "authelia",
+      "name": "Authelia",
+      "relation": "related"
+    }
+  ],
+  "links": {
+    "homepage": "https://oauth.net/2/",
+    "documentation": "https://datatracker.ietf.org/doc/html/rfc6749"
+  },
+  "sources": [
+    {
+      "title": "Official website",
+      "url": "https://oauth.net/2/",
+      "type": "official_site",
+      "publisher": "IETF / OAuth Working Group",
+      "accessed": "2026-12-18"
+    },
+    {
+      "title": "Official documentation",
+      "url": "https://datatracker.ietf.org/doc/html/rfc6749",
+      "type": "official_documentation",
+      "publisher": "IETF / OAuth Working Group",
+      "accessed": "2026-12-18"
+    }
+  ],
+  "last_verified": "2026-12-18"
+}

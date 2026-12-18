@@ -2114,7 +2114,24 @@ var LIBRARY_RESOURCES = [
   "kyverno",
   "hashicorp-vault",
   "openbao",
-  "sops"
+  "sops",
+  "keycloak",
+  "authentik",
+  "zitadel",
+  "authelia",
+  "oauth2-proxy",
+  "oauth2",
+  "openid-connect",
+  "saml",
+  "webauthn",
+  "spiffe-spire",
+  "openssl",
+  "libsodium",
+  "age",
+  "gnupg",
+  "step-ca",
+  "cert-manager",
+  "sigstore"
 ];
 
 (function () {
