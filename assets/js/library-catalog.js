@@ -2422,7 +2422,30 @@ var LIBRARY_RESOURCES = [
   "wradlib",
   "gsw",
   "arm",
-  "neon"
+  "neon",
+  "ecmascript",
+  "dom-standard",
+  "fetch-standard",
+  "url-standard",
+  "mime-sniffing",
+  "encoding-standard",
+  "css-grid",
+  "css-flexbox",
+  "css-container-queries",
+  "css-cascade-layers",
+  "css-custom-properties",
+  "css-media-queries",
+  "css-nesting",
+  "web-platform-baseline",
+  "browserslist",
+  "wcag-2-2",
+  "wai-aria",
+  "aria-authoring-practices",
+  "wcag-em",
+  "aria-in-html",
+  "web-accessibility-initiative",
+  "webaim",
+  "webaim-contrast-checker"
 ];
 
 (function () {
