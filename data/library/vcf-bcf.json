@@ -1,0 +1,118 @@
+{
+  "id": "vcf-bcf",
+  "name": "VCF and BCF Variant Formats",
+  "type": "standard",
+  "category": "Standard",
+  "summary": "VCF (Variant Call Format) and BCF (Binary Call Format) are standard formats for storing genetic variants/Genotypes, annotations and sample-level genotype data, used by variant callers, annotation databases and clinical/research genomics pipelines.",
+  "tags": [
+    "healthcare",
+    "scientific-formats",
+    "vcf-bcf",
+    "variant-format",
+    "genomics",
+    "data-format",
+    "standard",
+    "life-science"
+  ],
+  "status": "active",
+  "platforms": [
+    "Any"
+  ],
+  "license": "Open specifications under MIT/Expat-style terms (HTSlib/hts-specs; check repository/licence)",
+  "content": {
+    "introduction": "VCF (Variant Call Format) and BCF (Binary Call Format) are standard formats for storing genetic variants/Genotypes, annotations and sample-level genotype data, used by variant callers, annotation databases and clinical/research genomics pipelines. This entry covers a life-science/healthcare data format, metadata standard or interoperability specification, including its purpose, responsible body, ecosystem and implementation considerations.",
+    "what_is_it": "VCF and BCF Variant Formats is associated with HTSlib/SAMtools community / GA4GH lineage specifications. It is catalogued here as a life-science or healthcare data format, metadata standard or interoperability specification for storing/exchanging variant calls and genotype/annotation data across genomics pipelines and databases. Its summary and feature list capture the main purpose, audience and capability boundaries.",
+    "key_capabilities": {
+      "overview": "Main capabilities and characteristics recorded for VCF and BCF Variant Formats.",
+      "capabilities": [
+        "VCF text format with meta-information, variant records and genotype columns",
+        "BCF binary compressed equivalent and tabix/indexing",
+        "Support for SNPs/indels/structural variants and annotations",
+        "Widely supported by bcftools/GATK/ClinVar/dbSNP/cloud genomics tools",
+        "Specifications and format validation tools"
+      ]
+    },
+    "how_it_works": "Scientific formats/standards define how biological, imaging, laboratory or clinical data/metadata are represented and exchanged: sequence/mapping/variant formats, structural/omics/mass-spectrometry formats, imaging formats and clinical terminology/data models. Formats differ in binary vs text, indexing/compression, required metadata, validation tools, extension mechanisms, versioning and community governance. Distinguish file formats, interchange standards/data models, terminology systems and implementation specifications; avoid duplicating general formats already covered by the Library.",
+    "ecosystem_and_integrations": "Formats connect instruments, pipelines, databases, viewers and clinical systems via parsers/writers, validation/converters and standard libraries. Adoption depends on tool support, controlled vocabularies/ontologies, reference implementations and regulatory/community guidance; lossy conversions and version mismatches are common risks. Structured relationships below point to compatible or complementary entries in this Library.",
+    "compatibility_and_platforms": "Documented platform metadata: Any. Implementations exist across C/C++/Python/R/Java/.NET and web/cloud tools; support varies by format version and optional profile. Binary compression/indexing may require reference builds or metadata sidecar files; clinical/terminology standards may require licensed code systems/terminology servers. Always verify conformance/validation and version compatibility for the target tools. Platform support, architecture requirements and version compatibility should be confirmed in official documentation for the release being evaluated.",
+    "licensing_and_business_model": "Open specifications under MIT/Expat-style terms (HTSlib/hts-specs; check repository/licence). The specification is publicly documented; implementations, compilers and tools can carry their own licenses and compatibility constraints.",
+    "privacy_and_control": "This is a published standard or specification. Privacy and data control depend on the implementations, tools or hosted services you choose; the specification itself does not process user data.",
+    "advantages": [
+      "Standard variant formats with broad tool/archive adoption and rich annotation/genotype expressiveness",
+      "VCF readability plus BCF efficiency/indexing support"
+    ],
+    "disadvantages": [
+      "Annotation fields/headers/version differences can break parsers; huge multi-sample VCFs need indexed binary tools",
+      "Human genotype/variant data may be sensitive/regulated; clinical interpretation requires expert/validated workflows and format/coordinal correctness"
+    ],
+    "who_is_it_for": "VCF and BCF Variant Formats is intended for bioinformaticians, laboratory/clinical informaticists, software engineers, data stewards and standards implementers. It fits especially when the project needs storing/exchanging variant calls and genotype/annotation data across genomics pipelines and databases and the listed platform, licensing and workflow constraints match the team.",
+    "who_is_it_not_for": "Teams that cannot accept the first limitation above (Annotation fields/headers/version differences can break parsers; huge multi-sample VCFs need indexed binary tools) should compare alternatives before adopting VCF and BCF Variant Formats. It is also a poor fit when its documented platform or licensing model conflicts with project requirements.",
+    "verdict": "VCF and BCF Variant Formats is a credible option for storing/exchanging variant calls and genotype/annotation data across genomics pipelines and databases. Compare it against the related alternatives below on license, platform support, workflow fit, maintenance and data-control needs; the right choice depends on the project rather than a universal ranking."
+  },
+  "relations": [
+    {
+      "id": "sam-bam-cram",
+      "name": "SAM, BAM and CRAM Alignment Formats",
+      "relation": "alternative"
+    },
+    {
+      "id": "bcftools",
+      "name": "BCFtools",
+      "relation": "related"
+    },
+    {
+      "id": "gatk",
+      "name": "GATK (Genome Analysis Toolkit)",
+      "relation": "related"
+    },
+    {
+      "id": "freebayes",
+      "name": "FreeBayes",
+      "relation": "related"
+    },
+    {
+      "id": "clinvar",
+      "name": "ClinVar",
+      "relation": "related"
+    },
+    {
+      "id": "gnomad",
+      "name": "gnomAD (Genome Aggregation Database)",
+      "relation": "related"
+    },
+    {
+      "id": "dbsnp",
+      "name": "dbSNP",
+      "relation": "related"
+    }
+  ],
+  "links": {
+    "homepage": "https://samtools.github.io/hts-specs/",
+    "documentation": "https://samtools.github.io/hts-specs/VCFv4.2.pdf",
+    "source_repository": "https://github.com/samtools/hts-specs"
+  },
+  "sources": [
+    {
+      "title": "Official website",
+      "url": "https://samtools.github.io/hts-specs/",
+      "type": "official_site",
+      "publisher": "HTSlib/SAMtools community / GA4GH lineage specifications",
+      "accessed": "2026-12-18"
+    },
+    {
+      "title": "Official documentation",
+      "url": "https://samtools.github.io/hts-specs/VCFv4.2.pdf",
+      "type": "official_documentation",
+      "publisher": "HTSlib/SAMtools community / GA4GH lineage specifications",
+      "accessed": "2026-12-18"
+    },
+    {
+      "title": "Official source repository",
+      "url": "https://github.com/samtools/hts-specs",
+      "type": "source_repository",
+      "publisher": "HTSlib/SAMtools community / GA4GH lineage specifications",
+      "accessed": "2026-12-18"
+    }
+  ],
+  "last_verified": "2026-12-18"
+}

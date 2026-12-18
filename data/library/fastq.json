@@ -1,0 +1,135 @@
+{
+  "id": "fastq",
+  "name": "FASTQ Format",
+  "type": "standard",
+  "category": "Standard",
+  "summary": "FASTQ is the standard text format for sequencing reads with per-base Phred quality scores, used by Illumina/long-read platforms and archives (NCBI SRA, ENA) as raw read input for alignment/assembly pipelines.",
+  "tags": [
+    "healthcare",
+    "scientific-formats",
+    "fastq",
+    "sequencing-format",
+    "bioinformatics",
+    "data-format",
+    "standard",
+    "life-science"
+  ],
+  "status": "active",
+  "platforms": [
+    "Any"
+  ],
+  "license": "Public/de facto open format specification (data/instruments may carry their own terms)",
+  "content": {
+    "introduction": "FASTQ is the standard text format for sequencing reads with per-base Phred quality scores, used by Illumina/long-read platforms and archives (NCBI SRA, ENA) as raw read input for alignment/assembly pipelines. This entry covers a life-science/healthcare data format, metadata standard or interoperability specification, including its purpose, responsible body, ecosystem and implementation considerations.",
+    "what_is_it": "FASTQ Format is associated with Community format maintained by sequencing archives/tooling (NCBI/ENA/CRUK/Illumina lineage). It is catalogued here as a life-science or healthcare data format, metadata standard or interoperability specification for storing/exchanging raw sequencing reads and feeding QC/alignment/assembly workflows. Its summary and feature list capture the main purpose, audience and capability boundaries.",
+    "key_capabilities": {
+      "overview": "Main capabilities and characteristics recorded for FASTQ Format.",
+      "capabilities": [
+        "Sequence plus per-base quality scores for each read",
+        "Multi-line/4-line records and paired-end conventions",
+        "Gzip/BGZF compression common for large data",
+        "Supported by aligners/assemblers/QC tools and archives",
+        "Optional read names/metadata in headers"
+      ]
+    },
+    "how_it_works": "Scientific formats/standards define how biological, imaging, laboratory or clinical data/metadata are represented and exchanged: sequence/mapping/variant formats, structural/omics/mass-spectrometry formats, imaging formats and clinical terminology/data models. Formats differ in binary vs text, indexing/compression, required metadata, validation tools, extension mechanisms, versioning and community governance. Distinguish file formats, interchange standards/data models, terminology systems and implementation specifications; avoid duplicating general formats already covered by the Library.",
+    "ecosystem_and_integrations": "Formats connect instruments, pipelines, databases, viewers and clinical systems via parsers/writers, validation/converters and standard libraries. Adoption depends on tool support, controlled vocabularies/ontologies, reference implementations and regulatory/community guidance; lossy conversions and version mismatches are common risks. Structured relationships below point to compatible or complementary entries in this Library.",
+    "compatibility_and_platforms": "Documented platform metadata: Any. Implementations exist across C/C++/Python/R/Java/.NET and web/cloud tools; support varies by format version and optional profile. Binary compression/indexing may require reference builds or metadata sidecar files; clinical/terminology standards may require licensed code systems/terminology servers. Always verify conformance/validation and version compatibility for the target tools. Platform support, architecture requirements and version compatibility should be confirmed in official documentation for the release being evaluated.",
+    "licensing_and_business_model": "Public/de facto open format specification (data/instruments may carry their own terms). The specification is publicly documented; implementations, compilers and tools can carry their own licenses and compatibility constraints.",
+    "privacy_and_control": "This is a published standard or specification. Privacy and data control depend on the implementations, tools or hosted services you choose; the specification itself does not process user data.",
+    "advantages": [
+      "Essential raw-read format with per-base quality and ubiquitous support",
+      "Human-readable text and broad compression/tool ecosystem"
+    ],
+    "disadvantages": [
+      "Very large text files/storage/IO; quality encoding/format variations and malformed files occur",
+      "Not a processed alignment/variant format and lacks rich metadata/indexing; sensitive human reads require privacy/controlled-access handling"
+    ],
+    "who_is_it_for": "FASTQ Format is intended for bioinformaticians, laboratory/clinical informaticists, software engineers, data stewards and standards implementers. It fits especially when the project needs storing/exchanging raw sequencing reads and feeding QC/alignment/assembly workflows and the listed platform, licensing and workflow constraints match the team.",
+    "who_is_it_not_for": "Teams that cannot accept the first limitation above (Very large text files/storage/IO; quality encoding/format variations and malformed files occur) should compare alternatives before adopting FASTQ Format. It is also a poor fit when its documented platform or licensing model conflicts with project requirements.",
+    "verdict": "FASTQ Format is a credible option for storing/exchanging raw sequencing reads and feeding QC/alignment/assembly workflows. Compare it against the related alternatives below on license, platform support, workflow fit, maintenance and data-control needs; the right choice depends on the project rather than a universal ranking."
+  },
+  "relations": [
+    {
+      "id": "fasta",
+      "name": "FASTA Format",
+      "relation": "alternative"
+    },
+    {
+      "id": "ncbi",
+      "name": "NCBI (National Center for Biotechnology Information)",
+      "relation": "related"
+    },
+    {
+      "id": "sra",
+      "name": "Sequence Read Archive (SRA)",
+      "relation": "related"
+    },
+    {
+      "id": "ena",
+      "name": "European Nucleotide Archive (ENA)",
+      "relation": "related"
+    },
+    {
+      "id": "bwa",
+      "name": "BWA (Burrows-Wheeler Aligner)",
+      "relation": "related"
+    },
+    {
+      "id": "bowtie2",
+      "name": "Bowtie 2",
+      "relation": "related"
+    },
+    {
+      "id": "minimap2",
+      "name": "minimap2",
+      "relation": "related"
+    },
+    {
+      "id": "spades",
+      "name": "SPAdes",
+      "relation": "related"
+    },
+    {
+      "id": "megahit",
+      "name": "MEGAHIT",
+      "relation": "related"
+    },
+    {
+      "id": "flye",
+      "name": "Flye",
+      "relation": "related"
+    },
+    {
+      "id": "trinity",
+      "name": "Trinity",
+      "relation": "related"
+    },
+    {
+      "id": "stringtie",
+      "name": "StringTie",
+      "relation": "related"
+    }
+  ],
+  "links": {
+    "homepage": "https://www.ncbi.nlm.nih.gov/sra/docs/submitformats/",
+    "documentation": "https://ena-docs.readthedocs.io/en/latest/"
+  },
+  "sources": [
+    {
+      "title": "Official website",
+      "url": "https://www.ncbi.nlm.nih.gov/sra/docs/submitformats/",
+      "type": "official_site",
+      "publisher": "Community format maintained by sequencing archives/tooling (NCBI/ENA/CRUK/Illumina lineage)",
+      "accessed": "2026-12-18"
+    },
+    {
+      "title": "Official documentation",
+      "url": "https://ena-docs.readthedocs.io/en/latest/",
+      "type": "official_documentation",
+      "publisher": "Community format maintained by sequencing archives/tooling (NCBI/ENA/CRUK/Illumina lineage)",
+      "accessed": "2026-12-18"
+    }
+  ],
+  "last_verified": "2026-12-18"
+}

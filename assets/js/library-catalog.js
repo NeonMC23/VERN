@@ -2028,7 +2028,21 @@ var LIBRARY_RESOURCES = [
   "proteowizard",
   "agilent-openlab",
   "imagej",
-  "cellprofiler"
+  "cellprofiler",
+  "fasta",
+  "fastq",
+  "sam-bam-cram",
+  "vcf-bcf",
+  "gff-gtf",
+  "bed",
+  "pdb-mmcif",
+  "mzml",
+  "mzidentml",
+  "mztab",
+  "animl",
+  "isa-tab",
+  "nifti",
+  "ome-tiff"
 ];
 
 (function () {
