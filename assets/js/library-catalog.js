@@ -2060,7 +2060,15 @@ var LIBRARY_RESOURCES = [
   "iso-iec-27005",
   "iso-22301",
   "soc-2",
-  "pci-dss"
+  "pci-dss",
+  "iec-62443",
+  "csa-ccm",
+  "fips-140-3",
+  "nis2",
+  "dora",
+  "cyber-resilience-act",
+  "enisa",
+  "anssi"
 ];
 
 (function () {
