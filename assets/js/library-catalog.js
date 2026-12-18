@@ -2191,7 +2191,26 @@ var LIBRARY_RESOURCES = [
   "gnmi",
   "openconfig",
   "powerdns",
-  "kea-dhcp"
+  "kea-dhcp",
+  "openvswitch",
+  "sonic",
+  "frr",
+  "bird",
+  "openflow",
+  "onos",
+  "p4",
+  "p4runtime",
+  "dpdk",
+  "vpp",
+  "openairinterface",
+  "srsran",
+  "free5gc",
+  "open5gs",
+  "ueransim",
+  "gnuradio",
+  "sdrangel",
+  "uhd",
+  "openthread"
 ];
 
 (function () {
