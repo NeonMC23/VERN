@@ -3,7 +3,7 @@
 **Purpose:** record the checks that matter for the public surface and the checks that still need a
 real browser session. This is not an automated test suite.
 
-**Last updated:** 2026-12-18 (Library Expansion P14 — Research & Technical Documentation)
+**Last updated:** 2026-12-18 (Library Expansion P15 — Advanced Software Development & Infrastructure)
 
 ---
 
@@ -32,7 +32,7 @@ python3 scripts/build-pages.py
 git diff --check
 ```
 
-Expected current language-guard result: **2,617/2,617 entries rendered, 0 render errors, 0 detections,
+Expected current language-guard result: **2,744/2,744 entries rendered, 0 render errors, 0 detections,
 exit 0** (with 40/40 approved section labels under `--titles`). Expected library validation: **0
 errors**, 44 warnings (32 legacy HTTP source URLs, 11 descriptive-only relations and 1 aggregate
 warning for 403 unresolved reference pairs across 385 target IDs). `--strict-refs` intentionally
@@ -425,16 +425,16 @@ Manual checks still required are listed in §3.
 
 ### Known visual-check limits
 
-The full 2,617-row catalog was **not** rendered in a real browser session after the P14 expansion. The
+The full 2,744-row catalog was **not** rendered in a real browser session after the P15 expansion. The
 pre-expansion 269-row baseline had its complete row markup and filter states serialized from the
 real renderer into static previews, and its search/filter/sort logic exercised against all 269
-documents in a Node DOM harness. The expanded 2,617-entry catalogue needs a fresh full-dataset
-browser/DOM harness pass, especially for the P14 research/documentation, P13 static-web and P8 life-science/healthcare tags, filter panel, tag
+documents in a Node DOM harness. The expanded 2,744-entry catalogue needs a fresh full-dataset
+browser/DOM harness pass, especially for the P15 advanced software/infrastructure, P14 research/documentation, P13 static-web and P8 life-science/healthcare tags, filter panel, tag
 scrolling, relationship/backlink cards for standards and components, licence/medical/dataset notes,
 long descriptions and source links, light/dark themes, mobile layouts, keyboard focus, console errors
 and loading/filtering performance.
 
-The 3,239-value tag filter deliberately uses a scrollable chip area; an in-filter text search is not
+The 3,241-value tag filter deliberately uses a scrollable chip area; an in-filter text search is not
 implemented yet.
 
 ## 3. Still to verify in a full browser session
@@ -443,11 +443,11 @@ These were not automated. They should be checked manually after deployment or be
 
 1. **Home call to action:** clicking “Start with Digital Fundamentals” opens the Digital Fundamentals
    track and the first lesson can be opened.
-2. **Library catalog:** all 2,617 rows render after loading; search, every filter group (including
-   Type, the P14 research/documentation tags, P8 life-science/healthcare tags, P7 AI tags and industrial/semiconductor/energy/earth-science tags), every
+2. **Library catalog:** all 2,744 rows render after loading; search, every filter group (including
+   Type, the P15 advanced software/infrastructure tags, P14 research/documentation tags, P8 life-science/healthcare tags, P7 AI tags and industrial/semiconductor/energy/earth-science tags), every
    sort mode, active-filter removal, Clear filters, Clear all filters, the filter panel open/close
    state and the empty state behave correctly.
-3. **Tag filter:** scroll the 3,239-value list, select/remove a tag, and confirm the long licence chips’
+3. **Tag filter:** scroll the 3,241-value list, select/remove a tag, and confirm the long licence chips’
    tooltips reveal their full value.
 3a. **Expanded development catalogue (P1):** open representative entries across all 15 P1 subcategories
    (for example `rust`, `visual-studio-code`, `gitlab`, `cargo`, `pytest`, `dbeaver`, `mkdocs`,
@@ -473,7 +473,7 @@ These were not automated. They should be checked manually after deployment or be
    sources and many relationships (for example `directus`, `sentry`, `wordpress`, `mozilla-firefox`,
    `webflow`, `cloudflare-workers`, `axe-devtools`); verify source links, metadata, long text wrapping,
    light and dark themes, 390 px narrow viewport, keyboard navigation/visible focus, no browser
-   console errors, and measure catalogue load/filter responsiveness at 2,617 entries.
+   console errors, and measure catalogue load/filter responsiveness at 2,744 entries.
 3e. **Data/AI search and filters (P3):** search representative entries from all 15 P3 subcategories
    (for example PostgreSQL, DBeaver, Prisma, Apache Airflow, Polars, JupyterLab, Metabase, PyTorch,
    LangChain, llama.cpp, vLLM, Qdrant, Hugging Face Hub, MLflow, Apache Kafka) and filter by each P3
@@ -642,7 +642,7 @@ These were not automated. They should be checked manually after deployment or be
 - Automated unit or integration tests.
 - Automated external citation link checking (P2 source URLs were checked ad hoc; no ongoing link checker).
 - Full screen-reader certification.
-- Performance measurement of the 2,617-document catalog fetch.
+- Performance measurement of the 2,744-document catalog fetch.
 - Progress persistence or completion tracking.
 
 ### Library Expansion P9 validation (2026-12-18)
@@ -743,9 +743,9 @@ VERN remains fully static and no backend/account/database resources were added.
   correctly; manually verify residual/transient external source URLs from a browser/network.
 - Roadmap status at P13 completion: P13 complete; **P14 Research & Technical Documentation** and
   **P15 Advanced Software Development & Infrastructure** were recorded as the next proposed
-  expansions. P14 has since been completed (see the P14 validation below) and P15 remains next
-  proposed, not started. Broad Mathematics & Scientific Computing is not reintroduced; technical
-  refactor remains deferred/not started. Manual scenarios above and any P15 work remain
+  expansions. P14 has since been completed (see the P14 validation below) and P15 has since been
+  completed (see the P15 validation at the end). Broad Mathematics & Scientific Computing is not
+  reintroduced; technical refactor remains deferred/not started. Manual scenarios above remain
   NOT TESTED/not begun.
 
 
@@ -760,4 +760,18 @@ VERN remains fully static and no backend/account/database resources were added.
 - Source URL sweep: 271 unique new source URLs; final sweep returned 253 HTTP 200, 3 HTTP 202 challenge responses (`iec.ch` ×2, `ieee.org`), 14 HTTP 403 bot-protected endpoints (ISO ×2, ANSI ×2, MITRE ×2, Alan Turing Institute ×2, OpenLearn ×2, Netflix Technology Blog, ACM Queue, CACM, `acm.org`), and 1 HTTP 429 rate-limited homepage (`ror.org`); some endpoints were reachable through a curl UA fallback, and ROR's alternate official documentation URLs verified 200. No 404 or connection errors were observed; HTTP status is not full content verification and UA fallback is not manual browser testing.
 - Validation: `python3 scripts/build-library-relations.py` wrote 2,765 targets; `python3 scripts/validate-library.py` exit 0 (2,617 entries, 263 components, 0 errors, 44 pre-existing warnings, 403 unresolved pairs/385 IDs, 0 duplicate names); `python3 scripts/validate-tracks.py` exit 0 (0 errors/0 warnings, 6 tracks/5 public, 53/52 lessons, Tracks unchanged); `python3 scripts/build-pages.py` exit 0 and regenerated six shells reproducibly with count 2,617; `node scripts/check-language.js --titles` exit 0 (`CONFORME`, 2,617/2,617 rendered, 0 render errors, 0 detections, 40/40 labels); JS `node --check` and Python `py_compile` pass; `git diff --check` clean. No schema, validator, renderer, Tracks or application behavior changed.
 - Manual/browser coverage: **NOT TESTED** for P14. Manual scenarios required: open `/library/` and filter/search by new P14 tags/entries (e.g., `research-documentation`, `technical-blog`, `research-institution`, `open-educational-resources`, `scholarly-communication`, `open-access`, `documentation-tooling`, `knowledge-management`, `software-engineering`, `systems`); verify counts/cards/links/relationships at desktop/mobile and light/dark themes; inspect representative standards organizations, documentation portals, research labs, scholarly infrastructures, educational/editorial platforms and documentation tools; verify source/relationship navigation, no horizontal overflow, no console errors, and generated shells update counts correctly; manually verify bot-protected/rate-limited sources (ISO, ANSI, MITRE, Alan Turing Institute, OpenLearn, ACM pages, Netflix Technology Blog, ROR) from a normal browser/network and confirm access restrictions/paywalls.
-- Roadmap status: P14 complete; **P15 — Advanced Software Development & Infrastructure** (compilers, toolchains, build systems, distributed systems, storage systems, filesystems, OS internals, formal methods and advanced software engineering) is the next proposed Library expansion, not started. Broad Mathematics & Scientific Computing remains withdrawn; technical refactor remains deferred/not started. Any P15 work and manual scenarios above remain NOT TESTED/not begun.
+- Roadmap status: P14 complete; **P15 — Advanced Software Development & Infrastructure** was the next proposed expansion at P14 completion and has since been completed (see the P15 validation below). Broad Mathematics & Scientific Computing remains withdrawn; technical refactor remains deferred/not started. Any final-audit or manual scenarios above remain NOT TESTED/not begun.
+
+
+### Library Expansion P15 validation (2026-12-18)
+
+**Automated checks executed for P15; manual browser checks remain NOT TESTED.**
+
+- Domain coverage: 127 new durable resources (110 resources, 17 components) across compiler engineering/language toolchains (17), build systems and reproducible builds (13), distributed systems (18), storage and filesystem engineering (22), operating-system internals (13), formal methods and software verification (20) and advanced software engineering (24). All 127 entries are active and cover the nine requested P15 subject areas.
+- Schema/sources: Library now 2,744 entries (2,464 resources, 280 components); catalog list/files 2,744; JSON files 2,751 (2,744 catalogued + 6 fixtures + `_relations.json`); 254 new source entries (254 unique URLs; every entry has exactly two distinct official HTTPS sources); all new entries have licence/platform metadata; 0 duplicate names; 0 new unresolved targets. 10 P15-relevant legacy entries received verified licence/platform metadata, reducing missing licence/platform counts to 61/77.
+- Taxonomy: no new categories, types, statuses or component types. P15 categories: Application 77, Component 17, Standard 16 (14 standard + 2 framework), Website 16, Operating System 1; types: application 77, component 17, website 16, standard 14, framework 2, operating_system 1. Added only umbrella `software-infrastructure` and reusable `binary-format`; other new-entry tags normalized onto existing vocabulary. Library totals: 3,241 unique tags (19,132 tag instances), 10 categories, 12 types, 121 component_type values (17 new components reuse eight existing component types: filesystem 5, library 3, compiler_framework 2, hypervisor 2, container_engine 2, toolchain 1, kernel 1, testing_library 1).
+- Relationships/enrichment: 121 existing anchors enriched (all gained `software-infrastructure`; 256 added relations); new entries add 676 outgoing relations and enrichment adds 256, raising navigable relations 14,765→15,697 (+11 descriptive-only); reverse index 2,765→2,897 targets; unresolved legacy references remain 403 pairs/385 IDs unchanged with zero new P15 unresolved targets; no duplicate relationship target IDs within entries.
+- Source URL sweep: 254 unique new source URLs; final sweep 252 HTTP 200 (244 direct Firefox-UA + 8 curl-UA fallback), 2 HTTP 403 bot-protected OSDev Wiki URLs (`wiki.osdev.org/` and `/Getting_Started`), no 404/429/202/connection errors. `xfs.org` produced intermittent 000/301/200 results and was replaced with the stable official `git.kernel.org` XFS documentation repository; HTTP status/UA fallback are not full content verification.
+- Validation: `python3 scripts/build-library-relations.py` wrote 2,897 targets; `python3 scripts/validate-library.py` exit 0 (2,744 entries, 280 components, 0 errors, 44 pre-existing warnings, 403 unresolved pairs/385 IDs, 0 duplicate names); `python3 scripts/validate-tracks.py` exit 0 (0 errors/0 warnings, 6 tracks/5 public, 53/52 lessons, Tracks unchanged); `python3 scripts/build-pages.py` exit 0 and regenerated six shells reproducibly with count 2,744; `node scripts/check-language.js --titles` exit 0 (`CONFORME`, 2,744/2,744 rendered, 0 render errors, 0 detections, 40/40 labels); JS `node --check` and Python `py_compile` pass; `git diff --check` clean. No schema, validator, renderer, Tracks or application behavior changed.
+- Manual/browser coverage: **NOT TESTED** for P15. Manual scenarios required: open `/library/` and filter/search by new P15 tags/entries (e.g., `software-infrastructure`, `binary-format`, `compiler`, `toolchain`, `build-system`, `distributed-systems`, `storage`, `filesystem`, `kernel`, `formal-verification`, `architecture`, `supply-chain`); verify counts/cards/links/relationships at desktop/mobile and light/dark themes; inspect representative compiler/parser/linker, build/reproducibility, distributed-system, storage/filesystem, OS-internals, formal-method and advanced-engineering entries; verify source/relationship navigation, no horizontal overflow, no console errors, and generated shells update counts correctly; manually verify bot-protected OSDev Wiki and other access-restricted sources from a normal browser/network.
+- Roadmap status: P15 complete as the last currently planned Library expansion; no P16 is planned or started. A separate final Library-wide audit is recommended next (not started): coverage gaps, duplicates, legacy unresolved refs, missing licence/platform metadata, legacy HTTP/inaccessible sources, taxonomy consistency, relationship graph integrity, catalog loading/performance and compact-index justification, documentation consistency and validation limitations. Broad Mathematics & Scientific Computing remains withdrawn; technical refactor remains deferred/not started. Any final-audit or manual work above remains NOT TESTED/not begun.

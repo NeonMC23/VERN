@@ -1,4 +1,129 @@
-# VΞRN — Library Expansion P14 Audit (2026-12-18)
+# VΞRN — Library Expansion P15 Audit (2026-12-18)
+
+> **Mission outcome: COMPLETE WITH LIMITATIONS.** P15 — Advanced Software Development &
+> Infrastructure added **127 durable resources** (110 resources and 17 components) and enriched
+> **121 existing anchors** across compiler engineering/toolchains, build systems/reproducible
+> builds, distributed systems, storage/filesystems, OS internals, formal methods/verification and
+> advanced software engineering. VERN remains **fully static** (HTML/CSS/vanilla JS/JSON/static
+> hosting/local scripts/Git); no backend, database, accounts/auth, remote API, tracking, storage or
+> runtime dependency was added.
+>
+> **Final planned expansion:** P15 was the last currently planned Library expansion. No P16 is
+> planned or started. A separate final Library-wide audit is recommended next (not started).
+> Manual browser validation remains **NOT TESTED**.
+
+## 1. Coverage audit and P15 delivery
+
+The initial P15 baseline was recalculated from the repository at 2,617 entries (2,354 resources,
+263 components), 2,624 JSON files, ~18.8 MB, 3,239 unique tags (18,110 instances), 7,848 source
+entries (7,691 unique URLs), 14,765 navigable relations, 2,765 reverse-index targets, 403 unresolved
+pairs/385 IDs, 44 warnings, 71 missing licences and 87 missing platforms. Existing coverage already
+included GCC, Clang/LLVM, GDB, LLDB, Valgrind, perf, sanitizers, fuzzers, Bazel, Buck2, CMake,
+Meson, Ninja, GNU Make/Autotools, Gradle, Maven, MSBuild, Cargo, Nix, Guix, Spack, Kafka, Pulsar,
+RabbitMQ, NATS, ZeroMQ, Temporal, Ray, Erlang, Elixir, PostgreSQL/MySQL/SQLite/Redis, ZFS, Btrfs,
+Linux kernel/OS distributions, KVM, QEMU, podman, eBPF tools and selected security/testing tools.
+Major gaps remained in compiler infrastructure/parsers/linkers/binary/debug formats, reproducible-
+build and supply-chain tooling, distributed coordination/consensus/mesh/testing, storage/filesystem
+breadth, OS boot/hypervisor/container/tracing internals, formal methods/verification, and advanced
+engineering guidance/architecture/testing/supply-chain practices.
+
+| P15 group (requested areas) | Entries | Representative resources |
+| --- | ---: | --- |
+| Compiler engineering & language toolchains (A/B) | 17 | MLIR, Cranelift, ANTLR 4, Tree-sitter, GNU Flex/Bison/Binutils, Mold, Binaryen, wasm-tools, Capstone, libffi, wasm-bindgen, Itanium C++ ABI, ELF, DWARF, WASI |
+| Build systems & reproducible builds (C) | 13 | SCons, Waf, just, sccache, ccache, BuildKit, Reproducible Builds, in-toto, diffoscope, BitBake, Buildroot, Dune, GN |
+| Distributed systems (D) | 18 | Raft site, etcd, Apache ZooKeeper, HashiCorp Consul/Nomad, Dapr, Envoy, Istio, Linkerd, TiKV, OpenRaft, HashiCorp Raft, Jepsen, Microservices.io, CloudEvents, Apache BookKeeper, Akka, Orleans |
+| Storage systems & filesystems (E/F) | 22 | Ceph, GlusterFS, Lustre, MinIO, SeaweedFS, Samba, NFSv4, NVM Express, nvme-cli, fio, smartmontools, mdadm, LVM2, FUSE, ext4, XFS, F2FS, NTFS3, APFS, exFAT, Restic, BorgBackup |
+| Operating-system internals (G) | 13 | eBPF, BCC, OSDev Wiki, xv6, Xen, Firecracker, runc, containerd, Open Container Initiative, coreboot, U-Boot, drgn, SystemTap |
+| Formal methods & verification (H) | 20 | TLA+, Alloy, Rocq Prover, Lean, Isabelle, Dafny, SPIN, CBMC, Frama-C, Z3, CVC5, Why3, Boogie, seL4, angr, KLEE, Apalache, F*, Verus, Kani |
+| Advanced software engineering (I) | 24 | OpenAPI Specification, AsyncAPI, GraphQL, gRPC, Protocol Buffers, SemVer, Conventional Commits, Twelve-Factor App, C4 model, arc42, ADRs, Google Engineering Practices, Google SRE, Infer, Stryker, Chaos Mesh, Toxiproxy, Loom, herdtools7, OpenSSF Best Practices Badge, CycloneDX, REUSE, NIST SSDF, SEI CERT Coding Standards |
+
+No articles, papers, books, posts or single release notes were added as standalone entries; entries
+are standards, official docs/portals, tools, libraries, foundations/communities, educational
+references and durable guidance.
+
+## 2. Metrics, taxonomy, relationships and metadata
+
+- Library: **2,617→2,744 entries** (+127; 2,464 resources, 280 components), 2,751 JSON files,
+  ~19.6 MB, **3,241 unique tags** (19,132 tag instances), **8,102 source entries** (7,945 unique
+  URLs), **15,697 navigable relations** (+11 descriptive-only) and **2,897 reverse-index targets**.
+- P15 categories: Application (77), Component (17), Standard (16: 14 standard + 2 framework),
+  Website (16), Operating System (1); types: application (77), component (17), website (16),
+  standard (14), framework (2), operating_system (1). All 127 entries are active; each has exactly
+  two distinct official HTTPS sources plus licence/platform metadata.
+- **No new categories, types, statuses or component types.** Added only two reusable tags:
+  umbrella `software-infrastructure` and `binary-format`; all other new descriptive tags were
+  normalized onto the existing vocabulary. The 17 new components reuse existing `component_type`
+  values: `filesystem` (5), `library` (3), `compiler_framework` (2), `hypervisor` (2),
+  `container_engine` (2), `toolchain` (1), `kernel` (1) and `testing_library` (1); vocabulary
+  remains 121 values. No schema, validator, renderer or Tracks changes were required.
+- **Relationships:** 121 existing entries enriched with `software-infrastructure` and 256 added
+  relations; new entries contribute 676 outgoing relations, taking navigable relations
+  14,765→15,697 and reverse targets 2,765→2,897. Links connect compilers/toolchains to standards,
+  formats and runtimes; builds to caches/reproducibility/CI; distributed systems to consensus,
+  messaging/mesh and observability; storage/filesystems to kernel/backup/hardware anchors; OS tools
+  to virtualization/containers/tracing; formal methods to specs/solvers and systems anchors; and
+  advanced engineering resources to API/architecture/testing/supply-chain anchors. Zero new
+  unresolved targets; 403 pairs/385 IDs legacy baseline unchanged.
+- **Metadata closure:** verified licence/platform metadata filled on 10 P15-relevant existing
+  entries (btrfs, busybox, gcc, glibc, grub, kvm, linux-kernel, podman, systemd-boot, zfs), reducing
+  legacy missing licences 71→61 and missing platforms 87→77.
+
+## 3. Source verification and quality findings
+
+- 254 new source entries covering **254 unique HTTPS URLs** (exactly two distinct official sources
+  per entry); no URL/display-name/schema validation errors.
+- Final source sweep (Firefox UA with retry and curl-UA fallback): **252 HTTP 200** (244 direct
+  Firefox + 8 requiring curl-UA fallback for sourceware.org/dwarfstd.org bot filtering) and
+  **2 HTTP 403** bot-protected OSDev Wiki URLs (`wiki.osdev.org/` and `/Getting_Started`). No 404,
+  429, 202 or connection errors.
+- `xfs.org` gave intermittent HTTP 000/301/200 results and was replaced as a source with the stable
+  official `git.kernel.org` XFS documentation repository. HTTP 200/status/UA fallback are **not**
+  full content verification; bot-protected/access-restricted sources require manual browser
+  verification. Access boundaries (BSL/source-available HashiCorp/Akka, commercial/enterprise tiers,
+  membership/academic/paid resources, etc.) are documented per entry.
+- Manual browser/assistive-technology validation remains **NOT TESTED**.
+
+## 4. Validation executed
+
+- `python3 scripts/build-library-relations.py` → wrote `_relations.json` with **2,897 targets**.
+- `python3 scripts/validate-library.py` → exit 0: 2,744 entries, 280 components, **0 errors**,
+  44 pre-existing warnings, 403 unresolved pairs/385 IDs, 0 duplicate names.
+- `python3 scripts/validate-tracks.py` → exit 0: 6 total / 5 public tracks, 53/52 lessons,
+  0 warnings, 0 errors; Tracks unchanged.
+- `python3 scripts/build-pages.py` → six shells reproducibly regenerated with count 2,744; diff only
+  count lines in `index.html`, `about/index.html`, `library/index.html`.
+- `node scripts/check-language.js --titles` → exit 0: `CONFORME`, 2,744/2,744 rendered, 0 render
+  errors/empty pages/detections/problems, 40/40 labels, read-only confirmed over 2,820 hashed files.
+- `node --check` all JS and `python3 -m py_compile scripts/*.py` pass; `git diff --check` clean.
+- Custom checks: all 127 new IDs unique/non-colliding; 0 duplicate names; required new fields
+  present; 0 duplicate relation target IDs; catalog 2,744 IDs match files; no scripts/renderers/
+  Tracks/schema/application behavior changes; no Nullsec modifications or runtime dependencies.
+
+## 5. Remaining debt and recommended final Library-wide audit
+
+Legacy debt remains open and is not hidden: 403 unresolved reference pairs/385 IDs; 61 missing
+licences; 77 missing platforms; 37 legacy relation `type` keys; 11 descriptive-only relations;
+32 legacy HTTP source URLs; 44 warnings; no compact catalog index (2,744 JSON fetches/~19.6 MB);
+no committed browser test suite/CI; manual browser validation NOT TESTED.
+
+**Recommended next step (separate mission, not started):** conduct a final Library-wide audit to
+assess: (1) coverage and remaining meaningful gaps; (2) duplicate/near-duplicate resources;
+(3) legacy unresolved relationship pairs; (4) missing licence/platform metadata; (5) legacy HTTP
+and inaccessible sources; (6) taxonomy consistency; (7) relationship graph integrity; (8) catalog
+loading/performance and whether a generated compact catalog/search index is justified; (9)
+documentation consistency; (10) outstanding validation limitations. Do not start P16 or the
+deferred technical refactor automatically; broad Mathematics & Scientific Computing remains
+withdrawn; no backend/account architecture is part of the roadmap.
+
+---
+
+# VΞRN — Library Expansion P14 Audit (2026-12-18; historical record)
+
+> **Historical expansion audit:** preserved below as the completed P14 record. P15 Advanced
+> Software Development & Infrastructure has since been completed; see the P15 audit at the top of
+> this file and `ROADMAP.md` §2.7.5. P15 was the final planned expansion; no P16 is planned and a
+> separate final Library-wide audit is recommended next.
+
 
 > **Mission outcome: COMPLETE WITH LIMITATIONS.** Library Expansion P14 — Research & Technical
 > Documentation added **136 durable resources** (136 entries, 0 new components) across standards

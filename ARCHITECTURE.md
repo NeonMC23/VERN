@@ -1,6 +1,6 @@
 # VΞRN — Architecture
 
-**Scope:** current repository after Library Expansion P14 — Research & Technical Documentation (2026-12-18), originally audited at `e7b6a4e` (2026-11-27).
+**Scope:** current repository after Library Expansion P15 — Advanced Software Development & Infrastructure (2026-12-18), originally audited at `e7b6a4e` (2026-11-27).
 **Status:** describes implemented code only. Planned work is in `ROADMAP.md`.
 
 ---
@@ -21,7 +21,7 @@ development.
 │      ├── assets/css/vern.css        design system               │
 │      ├── assets/js/vern-ui.js       nav, theme, header          │
 │      │                                                          │
-│      ├── Library page ──► library-catalog.js ──► 2,617 JSON entries │
+│      ├── Library page ──► library-catalog.js ──► 2,744 JSON entries │
 │      ├── Library route ─► library-builder.js ──► one JSON file  │
 │      └── Tracks page ───► tracks-*.js ─────────► tracks JSON    │
 │                                                                 │
@@ -70,7 +70,7 @@ development.
 │           └── tracks-app.js
 │
 ├── data/
-│   ├── library/*.json          Library source of truth (2,617 entries + 6 fixtures + generated index)
+│   ├── library/*.json          Library source of truth (2,744 entries + 6 fixtures + generated index)
 │   └── tracks/
 │       ├── index.json          Track/lesson manifest
 │       ├── digital-fundamentals/*.json
@@ -191,11 +191,11 @@ id, name, type, summary, tags, status, content, sources, last_verified
 
 `category` is the broad catalog classification (one of ten fixed values: `Operating System`,
 `Application`, `Browser`, `Extension`, `Website`, `Web Service`, `Web Tool`, `Web Technology`,
-`Standard`, `Component`) and is present in all 2,617 catalogued entries, although the builder does
+`Standard`, `Component`) and is present in all 2,744 catalogued entries, although the builder does
 not reject a document without it. `type` is the technical kind (`operating_system`, `application`,
 `browser`, `browser_extension`, `service`, `website`, `framework`, `project`, `technology`,
 `protocol`, `standard`, `component`). Entries with `type: "component"` use `category: "Component"`
-and carry a lowercase snake_case `component_type` (263 entries across 121 component types).
+and carry a lowercase snake_case `component_type` (280 entries across 121 component types).
 
 Optional fields: `platforms`, `license`, `components`, `relations`, `variants`, `links`, `articles`.
 Unknown top-level fields are still rendered generically.
@@ -602,7 +602,7 @@ There is no unit-test framework, no JSON Schema file, no HTML validator and no C
 | Trade-off | Consequence |
 | --- | --- |
 | Dynamic Library route via 404 fallback | Works without a build step; GitHub Pages returns HTTP 404 and crawlers skip it. |
-| Catalog fetches all JSON | Zero index duplication and instant local search; 2,617 requests and ~18.8 MB on first load. |
+| Catalog fetches all JSON | Zero index duplication and instant local search; 2,744 requests and ~19.6 MB on first load. |
 | No build step | Simple contribution model; no place to generate a compact index, sitemap or hashed assets. |
 | Google Fonts | Consistent typography with no font files in the repo; external request and CDN dependency. |
 | No persistence | Strong privacy default; no resume/progress experience yet. |
@@ -641,9 +641,9 @@ component types for genuine JS libraries (`sanitization_library`, `web_performan
 (473 from new entries +312 enrichment), with zero new unresolved targets; unresolved legacy refs
 remain 403 pairs/385 IDs. The earlier backend-oriented strategic proposal was withdrawn/not
 approved; VERN remains fully static and no backend/database/account/API/runtime dependency was
-introduced. P14 Research & Technical Documentation was subsequently completed (see §4.18) and
-P15 Advanced Software Development & Infrastructure remains the next proposed expansion; technical
-refactor remains deferred and not started.
+introduced. P14 Research & Technical Documentation and P15 Advanced Software Development &
+Infrastructure were subsequently completed (see §4.18–§4.19); no further expansion is currently
+planned and technical refactor remains deferred and not started.
 
 
 ### 4.18 Research & Technical Documentation expansion (Library Expansion P14)
@@ -674,3 +674,27 @@ analytics/tracking or runtime dependency was introduced. **P15 — Advanced Soft
 Infrastructure** (compilers, toolchains, build systems, distributed systems, storage systems,
 filesystems, OS internals, formal methods and advanced software engineering) is the next proposed
 expansion; technical refactor remains deferred and not started.
+
+
+### 4.19 Advanced Software Development & Infrastructure expansion (Library Expansion P15)
+
+P15 added **127 durable resources** (110 resources and 17 components): compiler engineering and
+language toolchains (17), build systems and reproducible builds (13), distributed systems (18),
+storage systems and filesystem engineering (22), operating-system internals (13), formal methods
+and software verification (20) and advanced software engineering (24). The Library now has **2,744
+entries** (2,464 resources, 280 components), 2,751 JSON files, 3,241 unique tags (19,132 tag
+instances), 8,102 source entries (7,945 unique URLs), 15,697 navigable relations (+11
+descriptive-only), 2,897 reverse-index targets and 121 component_type values. No schema, category,
+type, status or component_type changes were made. P15 added two reusable tags (`software-infrastructure`
+umbrella and `binary-format`) and normalized other descriptive tags onto the existing vocabulary.
+Its 17 components reuse existing type values: `filesystem` (5), `library` (3), `compiler_framework`
+(2), `hypervisor` (2), `container_engine` (2), `toolchain` (1), `kernel` (1) and `testing_library`
+(1). P15 enriched 121 existing anchors with the umbrella and 256 added relations, and filled verified
+licence/platform metadata on 10 P15-relevant legacy entries (btrfs, busybox, gcc, glibc, grub, kvm,
+linux-kernel, podman, systemd-boot, zfs), reducing missing licences/platforms to 61/77. Legacy
+unresolved references remain 403 pairs/385 IDs, warnings remain 44 and errors are 0. New-source sweep
+(254 unique HTTPS URLs): 252 HTTP 200 (244 direct Firefox-UA + 8 curl-UA fallback), 2 HTTP 403
+bot-protected OSDev Wiki URLs and no 404/connection errors. The renderer, validators, Tracks engine,
+backend-free architecture and generated-shell contract were unchanged. P15 was the final planned
+Library expansion; no P16 or technical refactor has begun. A separate final Library-wide audit is
+recommended next (not started). Manual browser validation remains **NOT TESTED**.
