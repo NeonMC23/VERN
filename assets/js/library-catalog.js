@@ -2445,7 +2445,24 @@ var LIBRARY_RESOURCES = [
   "aria-in-html",
   "web-accessibility-initiative",
   "webaim",
-  "webaim-contrast-checker"
+  "webaim-contrast-checker",
+  "owasp-cheat-sheet-series",
+  "content-security-policy",
+  "csp-evaluator",
+  "subresource-integrity",
+  "referrer-policy",
+  "permissions-policy",
+  "strict-transport-security",
+  "same-origin-policy",
+  "cors",
+  "cross-origin-isolation",
+  "trusted-types",
+  "dompurify",
+  "csrf-prevention",
+  "xss-prevention",
+  "clickjacking-protection",
+  "openssf-scorecard",
+  "slsa"
 ];
 
 (function () {

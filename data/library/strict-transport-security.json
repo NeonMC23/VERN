@@ -1,0 +1,86 @@
+{
+  "id": "strict-transport-security",
+  "name": "HTTP Strict Transport Security (HSTS)",
+  "type": "standard",
+  "category": "Standard",
+  "summary": "HTTP Strict Transport Security (HSTS) is an HTTP response header policy (RFC 6797) that tells browsers to access a host only over HTTPS for a chosen period, preventing protocol-downgrade and cookie/URL leakage over plain HTTP.",
+  "tags": [
+    "static-web-platform",
+    "web-security",
+    "web-standards-reference",
+    "hsts",
+    "https",
+    "security-headers",
+    "tls"
+  ],
+  "status": "active",
+  "platforms": [
+    "Any"
+  ],
+  "license": "IETF RFC 6797 and MDN documentation terms; implementations/browser support vary",
+  "content": {
+    "introduction": "HTTP Strict Transport Security (HSTS) is an HTTP response header policy (RFC 6797) that tells browsers to access a host only over HTTPS for a chosen period, preventing protocol-downgrade and cookie/URL leakage over plain HTTP. This entry covers a static-web-platform engineering resource—its standards, tooling, hosting or validation role—and how it fits privacy-first static sites such as VERN and Nullsec.",
+    "what_is_it": "HTTP Strict Transport Security (HSTS) is associated with IETF / RFC Editor. It is catalogued here as a static web platform engineering, standards, accessibility, security, quality-assurance, hosting, performance or validation resource for enforcing HTTPS-only access and preventing downgrade issues for custom domains/static hosting. Its summary and feature list capture the main purpose, audience and capability boundaries.",
+    "key_capabilities": {
+      "overview": "Main capabilities and characteristics recorded for HTTP Strict Transport Security (HSTS).",
+      "capabilities": [
+        "Strict-Transport-Security max-age directive and policy caching",
+        "includeSubDomains and preload opt-in considerations",
+        "Browser enforcement against HTTP downgrade attempts",
+        "Static-host HTTPS configuration and redirect-to-HTTPS interaction",
+        "Preload-list caveats and reversibility constraints"
+      ]
+    },
+    "how_it_works": "Static web platforms combine HTML, CSS and vanilla JavaScript with static assets, JSON content and local validation/build scripts, deployed to static hosts and versioned with Git. Useful knowledge spans web standards, accessibility, security headers and browser boundaries, automated quality gates, performance budgets, hosting/caching rules and JSON/content integrity checks. Entries distinguish standards/specifications, documentation references, browser/development tools, libraries and hosted services; inclusion does not imply VERN depends on them at runtime.",
+    "ecosystem_and_integrations": "These resources connect standards bodies and browser documentation (WHATWG, W3C, MDN, ECMA), accessibility guidance and audit tools, browser automation/validation tools, linters/validators, link and visual regression checkers, Git/GitHub Actions quality gates, static hosts and caching/header configurations, performance auditing libraries and JSON Schema/data-validation tools. Prefer official documentation, standards and repositories; keep dependencies optional and local-first, and do not reproduce server-side/backend architecture in VERN. Structured relationships below point to compatible or complementary entries in this Library.",
+    "compatibility_and_platforms": "Documented platform metadata: Any. Static sites run in modern browsers and can be developed/validated on Linux, macOS or Windows with local Node/Python tooling and optional browsers. Hosting features (custom headers, redirects, build hooks, caching) vary by static host; browser support and standards conformance should be verified in official docs. Tools and hosted services may require specific runtimes, browser versions or accounts; none are mandatory runtime dependencies for VERN. Platform support, architecture requirements and version compatibility should be confirmed in official documentation for the release being evaluated.",
+    "licensing_and_business_model": "IETF RFC 6797 and MDN documentation terms; implementations/browser support vary. The specification is publicly documented; implementations, compilers and tools can carry their own licenses and compatibility constraints.",
+    "privacy_and_control": "Runs locally on hardware you control, so project files and execution can stay on your machine. Network features, updates, extensions or account services may still contact external servers depending on defaults and settings; review telemetry, update and extension behavior for sensitive work.",
+    "advantages": [
+      "Simple, widely supported header with strong protection against HTTP downgrades",
+      "Standardized by IETF RFC 6797",
+      "Essential complement to TLS and HTTPS redirects"
+    ],
+    "disadvantages": [
+      "Preload/includeSubDomains have long-lived consequences; avoid premature preload",
+      "HSTS cannot protect the very first plain-HTTP request before the header is learned",
+      "Requires valid HTTPS/certificate; static hosts may set HSTS automatically or restrict header config"
+    ],
+    "who_is_it_for": "HTTP Strict Transport Security (HSTS) is intended for static-web developers, accessibility/security/quality engineers, technical writers, maintainers and learners building privacy-first static sites. It fits especially when the project needs enforcing HTTPS-only access and preventing downgrade issues for custom domains/static hosting and the listed platform, licensing and workflow constraints match the team.",
+    "who_is_it_not_for": "Teams that cannot accept the first limitation above (Preload/includeSubDomains have long-lived consequences; avoid premature preload) should compare alternatives before adopting HTTP Strict Transport Security (HSTS). It is also a poor fit when its documented platform or licensing model conflicts with project requirements.",
+    "verdict": "HTTP Strict Transport Security (HSTS) is a credible option for enforcing HTTPS-only access and preventing downgrade issues for custom domains/static hosting. Compare it against the related alternatives below on license, platform support, workflow fit, maintenance and data-control needs; the right choice depends on the project rather than a universal ranking."
+  },
+  "relations": [
+    {
+      "id": "tls",
+      "name": "TLS",
+      "relation": "related"
+    },
+    {
+      "id": "http",
+      "name": "HTTP",
+      "relation": "related"
+    }
+  ],
+  "links": {
+    "homepage": "https://www.rfc-editor.org/rfc/rfc6797",
+    "documentation": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Strict-Transport-Security"
+  },
+  "sources": [
+    {
+      "title": "Official website",
+      "url": "https://www.rfc-editor.org/rfc/rfc6797",
+      "type": "official_site",
+      "publisher": "IETF / RFC Editor",
+      "accessed": "2026-12-18"
+    },
+    {
+      "title": "Official documentation",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Strict-Transport-Security",
+      "type": "official_documentation",
+      "publisher": "IETF / RFC Editor",
+      "accessed": "2026-12-18"
+    }
+  ],
+  "last_verified": "2026-12-18"
+}

@@ -1,0 +1,115 @@
+{
+  "id": "xss-prevention",
+  "name": "Cross-Site Scripting (XSS) Prevention",
+  "type": "website",
+  "category": "Website",
+  "summary": "XSS prevention guidance covers reflected, stored and DOM-based cross-site scripting risks and defenses: context-aware output encoding, safe DOM APIs, HTML sanitization, Trusted Types and Content Security Policy as defense in depth.",
+  "tags": [
+    "static-web-platform",
+    "web-security",
+    "application-security",
+    "xss",
+    "web-standards-reference",
+    "documentation"
+  ],
+  "status": "active",
+  "platforms": [
+    "Web"
+  ],
+  "license": "OWASP CC BY-SA 4.0 and MDN documentation terms; implementations vary",
+  "content": {
+    "introduction": "XSS prevention guidance covers reflected, stored and DOM-based cross-site scripting risks and defenses: context-aware output encoding, safe DOM APIs, HTML sanitization, Trusted Types and Content Security Policy as defense in depth. This entry covers a static-web-platform engineering resource—its standards, tooling, hosting or validation role—and how it fits privacy-first static sites such as VERN and Nullsec.",
+    "what_is_it": "Cross-Site Scripting (XSS) Prevention is associated with OWASP Foundation / MDN Web Docs. It is catalogued here as a static web platform engineering, standards, accessibility, security, quality-assurance, hosting, performance or validation resource for preventing script injection and reviewing static-site DOM/data rendering for XSS safety. Its summary and feature list capture the main purpose, audience and capability boundaries.",
+    "key_capabilities": {
+      "overview": "Main capabilities and characteristics recorded for Cross-Site Scripting (XSS) Prevention.",
+      "capabilities": [
+        "Reflected/stored/DOM-based XSS attack models",
+        "Context-aware output encoding and safe DOM construction (textContent/createElement)",
+        "HTML/SVG sanitization policies and dangerous URL handling",
+        "Trusted Types and strict CSP/nonce/hash integration",
+        "Static-site-specific risks from inline scripts, third-party embeds, search/render code and user-provided content"
+      ]
+    },
+    "how_it_works": "Static web platforms combine HTML, CSS and vanilla JavaScript with static assets, JSON content and local validation/build scripts, deployed to static hosts and versioned with Git. Useful knowledge spans web standards, accessibility, security headers and browser boundaries, automated quality gates, performance budgets, hosting/caching rules and JSON/content integrity checks. Entries distinguish standards/specifications, documentation references, browser/development tools, libraries and hosted services; inclusion does not imply VERN depends on them at runtime.",
+    "ecosystem_and_integrations": "These resources connect standards bodies and browser documentation (WHATWG, W3C, MDN, ECMA), accessibility guidance and audit tools, browser automation/validation tools, linters/validators, link and visual regression checkers, Git/GitHub Actions quality gates, static hosts and caching/header configurations, performance auditing libraries and JSON Schema/data-validation tools. Prefer official documentation, standards and repositories; keep dependencies optional and local-first, and do not reproduce server-side/backend architecture in VERN. Structured relationships below point to compatible or complementary entries in this Library.",
+    "compatibility_and_platforms": "Documented platform metadata: Web. Static sites run in modern browsers and can be developed/validated on Linux, macOS or Windows with local Node/Python tooling and optional browsers. Hosting features (custom headers, redirects, build hooks, caching) vary by static host; browser support and standards conformance should be verified in official docs. Tools and hosted services may require specific runtimes, browser versions or accounts; none are mandatory runtime dependencies for VERN. Platform support, architecture requirements and version compatibility should be confirmed in official documentation for the release being evaluated.",
+    "licensing_and_business_model": "OWASP CC BY-SA 4.0 and MDN documentation terms; implementations vary. It is free to use under its documented terms. Verify whether paid business editions, hosted plans or separate support contracts exist and which limitations they remove.",
+    "privacy_and_control": "Runs locally on hardware you control, so project files and execution can stay on your machine. Network features, updates, extensions or account services may still contact external servers depending on defaults and settings; review telemetry, update and extension behavior for sensitive work.",
+    "advantages": [
+      "Authoritative OWASP/MDN guidance directly applicable to browser-side rendering",
+      "Covers modern DOM XSS beyond simple HTML escaping",
+      "Maps to library primitives (textContent, sanitizers, CSP/Trusted Types)"
+    ],
+    "disadvantages": [
+      "No single bypass-proof escaping method across all contexts; encoding rules depend on context",
+      "Static sites can still suffer DOM XSS from unsafe JavaScript/third-party scripts",
+      "CSP/sanitizers reduce but do not replace secure rendering; avoid innerHTML with untrusted data"
+    ],
+    "who_is_it_for": "Cross-Site Scripting (XSS) Prevention is intended for static-web developers, accessibility/security/quality engineers, technical writers, maintainers and learners building privacy-first static sites. It fits especially when the project needs preventing script injection and reviewing static-site DOM/data rendering for XSS safety and the listed platform, licensing and workflow constraints match the team.",
+    "who_is_it_not_for": "Teams that cannot accept the first limitation above (No single bypass-proof escaping method across all contexts; encoding rules depend on context) should compare alternatives before adopting Cross-Site Scripting (XSS) Prevention. It is also a poor fit when its documented platform or licensing model conflicts with project requirements.",
+    "verdict": "Cross-Site Scripting (XSS) Prevention is a credible option for preventing script injection and reviewing static-site DOM/data rendering for XSS safety. Compare it against the related alternatives below on license, platform support, workflow fit, maintenance and data-control needs; the right choice depends on the project rather than a universal ranking."
+  },
+  "relations": [
+    {
+      "id": "owasp-top-10",
+      "name": "OWASP Top 10 (Web Application Security Risks)",
+      "relation": "related"
+    },
+    {
+      "id": "owasp-cheat-sheet-series",
+      "name": "OWASP Cheat Sheet Series",
+      "relation": "related"
+    },
+    {
+      "id": "content-security-policy",
+      "name": "Content Security Policy (CSP) Level 3",
+      "relation": "related"
+    },
+    {
+      "id": "trusted-types",
+      "name": "Trusted Types",
+      "relation": "related"
+    },
+    {
+      "id": "dompurify",
+      "name": "DOMPurify",
+      "relation": "related"
+    },
+    {
+      "id": "javascript",
+      "name": "JavaScript",
+      "relation": "related"
+    },
+    {
+      "id": "html",
+      "name": "HTML",
+      "relation": "related"
+    },
+    {
+      "id": "mdn-web-docs",
+      "name": "MDN Web Docs",
+      "relation": "related"
+    }
+  ],
+  "links": {
+    "homepage": "https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html",
+    "documentation": "https://developer.mozilla.org/en-US/docs/Web/Security/Attacks/XSS"
+  },
+  "sources": [
+    {
+      "title": "Official website",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html",
+      "type": "official_site",
+      "publisher": "OWASP Foundation / MDN Web Docs",
+      "accessed": "2026-12-18"
+    },
+    {
+      "title": "Official documentation",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/Security/Attacks/XSS",
+      "type": "official_documentation",
+      "publisher": "OWASP Foundation / MDN Web Docs",
+      "accessed": "2026-12-18"
+    }
+  ],
+  "last_verified": "2026-12-18"
+}
