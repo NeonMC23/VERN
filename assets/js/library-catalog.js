@@ -2239,7 +2239,26 @@ var LIBRARY_RESOURCES = [
   "netbox",
   "nornir",
   "batfish",
-  "napalm"
+  "napalm",
+  "urdf",
+  "sdf",
+  "fcl",
+  "ros2",
+  "cyclonedds",
+  "fast-dds",
+  "dds",
+  "zenoh",
+  "micro-ros",
+  "yarp",
+  "behaviortree-cpp",
+  "groot",
+  "isaac-lab",
+  "pybullet",
+  "drake",
+  "bullet-physics",
+  "project-chrono",
+  "airsim",
+  "unity-robotics-hub"
 ];
 
 (function () {
