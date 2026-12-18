@@ -2094,7 +2094,18 @@ var LIBRARY_RESOURCES = [
   "checkov",
   "dependency-track",
   "osv-scanner",
-  "snyk"
+  "snyk",
+  "metasploit-framework",
+  "sqlmap",
+  "nuclei",
+  "hashcat",
+  "bloodhound",
+  "caldera",
+  "atomic-red-team",
+  "juice-shop",
+  "webgoat",
+  "dvwa",
+  "portswigger-academy"
 ];
 
 (function () {
